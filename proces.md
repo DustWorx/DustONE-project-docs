@@ -80,7 +80,7 @@ Wyrób uznaje się za gotowy, gdy **wszystkie** poniższe są spełnione i udoku
 | A3 | Praca ciągła w całym zakresie obrotów bez przerw w zapłonie | 800–10 000 obr/min | Rejestracja przerw |
 | A4 | Dokładność momentu zapłonu | wg ECU-IGN-002 (≤ 1,0° w 99,9 %) **oraz ECU-IGN-022: w 100 % zapłonów wcześniej ≤ 1°, później ≤ 2°**; w rozruchu iskra w GMP (ECU-IGN-019) | T-IGN-002, T-IGN-019, T-IGN-022 |
 | A5 | Każdy mechanizm klasy K4 zweryfikowany wstrzykiwaniem usterki | 100% pozycji | Protokoły T-SAF-* |
-| A6 | Pobór prądu w uśpieniu | ECU ≤ 150 µA, zestaw ≤ 250 µA (bilans: ≤ 143,5 / ≤ 203,5 µA — przeliczone 28.11.2026, kondensatory wejściowe) | T-PWR-001, T-PWR-002 |
+| A6 | Pobór prądu w uśpieniu | ECU ≤ 150 µA, zestaw ≤ 250 µA (bilans: ≤ 131,0 / ≤ 191,0 µA — przeliczone 29.11.2026, domena podtrzymywana z ogniwa CR2032) | T-PWR-001, T-PWR-002 |
 | A7 | Przejazd terenowy bez usterki krytycznej i bez fałszywego odcięcia | **10 godzin** pracy silnika w terenie | Log czarnej skrzynki |
 | A8 | Temperatura wewnątrz obudów w granicach klas komponentów z marginesem SYS-ENV-003b | **Komora klimatyczna +50 °C otoczenia** (SYS-ENV-003, zmiana 1.11.2026) oraz **dane z czujników temperatury ECU z przejazdu A7**; w miejscu akcelerometru **≤ 100 °C** (Z17); żadne zadziałanie progu T3 (ECU-SAF-020) | Protokół z komory + log |
 | A9 | Czytelność wyświetlacza w pełnym słońcu | wg HMI-UI-005 | T-UI-005 |

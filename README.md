@@ -24,15 +24,15 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 218 |
-| Pokrycie w tabeli traceability | 218 / 218 |
+| Wymagania z identyfikatorem | 220 |
+| Pokrycie w tabeli traceability | 220 / 220 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **1** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 8 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
-| Kody usterek w macierzy | 75 |
-| Identyfikatory testów | 220 |
-| Pozycje otwarte | 67 |
-| Założenia (3 obalone, 3 potwierdzone, 27 niepotwierdzonych) | 33 |
+| Kody usterek w macierzy | 76 |
+| Identyfikatory testów | 222 |
+| Pozycje otwarte | 68 |
+| Założenia (3 obalone, 3 potwierdzone, 30 niepotwierdzonych) | 36 |
 
 ---
 

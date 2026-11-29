@@ -7,7 +7,7 @@
 3. Sieć z jednym połączeniem na arkuszu musi wychodzić z arkusza albo być szyną zasilania.
 4. Odwołania do pinów MCU w etykietach („PD1 (83)”) zgodne z tabelą produkt.md 3.1.
 5. Element ze statusem ⚠ wypisany jako pozycja otwarta arkusza.
-6. Łączna pojemność nominalna na szynach VDD5, VDD3_3, VSOUT1, VBAT_PROT w granicach karty PMIC i listy kontrolnej TI.
+6. Łączna pojemność nominalna na szynach VDD5, VDD3_3 (z VDDA za koralikiem), VSOUT1, VBAT_PROT w granicach karty PMIC i listy kontrolnej TI.
 7. Żadna kreska nie kończy się w powietrzu (koniec bez wyprowadzenia, etykiety, kropki ani innej kreski).
 Kod wyjścia 1 przy błędach 1–4.
 """
@@ -19,6 +19,8 @@ SZYNY = {'GND', 'VDD3_3', 'VDD5', 'VBAT_PROT', 'NC'}
 # Łączna pojemność nominalna na szynie (wszystkie arkusze) — karta TPS65381A-Q1 SLVSDJ1A rozdz. 4.5
 POJEMNOSC = {'VDD5': (1e-6, 5e-6), 'VDD3_3': (1e-6, 5e-6), 'VSOUT1': (0.5e-6, 10e-6),
              'VBAT_PROT': (10e-6, 100e-6)}   # VBATP: zasobnik 10–100 µF — TI SLVA611A tab. 1 pin 29
+# Sieci połączone z szyną stałoprądowo (koralik, filtr) — ich pojemność obciąża stabilizator szyny (decyzja Pawła 29.11.2026)
+PODSIECI = {'VDDA': 'VDD3_3'}
 
 
 def wartosc_c(s):
@@ -80,6 +82,7 @@ def kontroluj(arkusze):
     suma = defaultdict(float)
     for a in arkusze:
         for (r, p), s in a.piny.items():
+            s = PODSIECI.get(s, s)
             if r.startswith('C') and s in POJEMNOSC:
                 c = wartosc_c(a.elementy[r]['wartosc'])
                 if c:

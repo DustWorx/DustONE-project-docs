@@ -14,8 +14,8 @@ NR, TYTUL = '1.1', 'Zasilanie — wejście 12 V i ochrona'
 SKRYPT = 'scripts/ochrona_wejscia.py'
 
 
-REW, DATA = 'D', '2026-11-28'
-STATUS = 'SPRAWDZONY przez Pawła 28.11.2026'
+REW, DATA = 'E', '2026-11-29'
+STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
 
 
 def rysuj():
@@ -61,7 +61,7 @@ def rysuj():
     a.tekst((54, Y - 6.5), 'C1102…C1107: 6 × 10 µF 50 V X7S 1210', fontsize=7)
     # wyjście VBAT_PROT
     a.kreska([(74, Y), (74, Y + 6)], 'VBAT_PROT')
-    a.zewnetrzna((74, Y + 6), 'VBAT_PROT', '1.2 PMIC · 1.3 TPS7B81 · 6.1 TJA1043', 'left')
+    a.zewnetrzna((74, Y + 6), 'VBAT_PROT', '1.2 PMIC · 6.1 TJA1043', 'left')
 
     a.uwagi += [
         'D1101 i C1101 do pinów masy mocy przy złączu, w punkcie połączenia mas (produkt.md 4.4.1). Ścieżka VBAT_IN–D1101–masa możliwie krótka.',

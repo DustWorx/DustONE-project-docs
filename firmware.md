@@ -497,16 +497,17 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 | DTC-SYS-05 | Brak komunikacji z pamięcią W25Q128 | 3 nieudane odczyty SPI | 3 próby | **K1** | Logowanie i czarna skrzynka nieczynne, silnik pracuje |
 | DTC-SYS-06 | Błąd zapisu do pamięci | weryfikacja odczytem po zapisie | 3 próby na różnych sektorach | **K1** | Po wyczerpaniu prób jak DTC-SYS-05 |
 | DTC-SYS-07 | Brak wolnych sektorów lub zużycie pamięci | licznik cykli kasowania sektora | — | **K0** | Nadpisywanie najstarszych wpisów, zapis zdarzenia |
-| DTC-SYS-08 | Zegar utracił czas | domena podtrzymywana nieważna **po odłączeniu akumulatora** dłuższym, niż wytrzyma superkondensator | — | **K0** | Znaczniki czasu względne od startu, **oznaczone w logu jako niepewne**; czas ustawia aplikacja desktop |
+| DTC-SYS-08 | Zegar utracił czas | domena podtrzymywana nieważna przy starcie (od 29.11.2026: wyczerpane lub wyjęte ogniwo CR2032 — odłączenie akumulatora domeny nie kasuje) | — | **K0** | Znaczniki czasu względne od startu, **oznaczone w logu jako niepewne**; czas ustawia aplikacja desktop |
 | DTC-SYS-10 | Niespójny licznik motogodzin | suma kontrolna rekordu | — | **K1** | Odtworzenie z ostatniego spójnego zapisu, zdarzenie w logu |
 | **DTC-SYS-11** | **Naruszenie ochrony pamięci (MPU)** | wyjątek MemManage — zapis do chronionego obszaru, np. rejestrów HRTIM spoza modułu zapłonu (ECU-SAF-023) | natychmiast | **K4** | Reset z zapisem migawki i przyczyny, jak DTC-SAF-02; wlicza się do licznika resetów (ECU-SAF-006) |
-| **DTC-SYS-12** | **Utrata domeny podtrzymywanej przy podłączonym akumulatorze** (od 4.11.2026) | domena nieważna przy starcie bez flagi Pwon (B.4) | — | **K1** | Log, ostrzeżenie; czas niepewny jak DTC-SYS-08. Wskazuje usterkę stałego stabilizatora, diody lub superkondensatora |
+| **DTC-SYS-12** | **Utrata domeny podtrzymywanej** (od 4.11.2026; od 29.11.2026 niezależnie od Pwon) | domena nieważna przy starcie (B.4) | — | **K1** | Log, ostrzeżenie; czas niepewny jak DTC-SYS-08. Wskazuje wyczerpane lub wyjęte ogniwo CR2032, usterkę gniazda albo diody (arkusz 1.3) |
 | **DTC-SYS-13** | Temperatura wnętrza ECU — próg T1 | **> 95 °C** (NTC lub czujnik MCU) | 5 s | **K1** | Ostrzeżenie na HMI (ECU-SAF-020) |
 | **DTC-SYS-14** | Temperatura wnętrza ECU — próg T2 | **> 105 °C** | 5 s | **K1** | Wyłączenie świateł i wyjść aux; wentylator chłodnicy i rozrusznik pozostają (ECU-SAF-020) |
 | **DTC-SYS-15** | Temperatura wnętrza ECU — próg T3 | **> 120 °C na dwóch niezależnych czujnikach naraz** (NTC i czujnik MCU) | 10 s | **K4** | Zgaszenie silnika, zatrzask; odblokowanie po ostygnięciu poniżej 95 °C (ECU-SAF-020, zatrzymanie nr 9 z listy B.1.1) |
 | **DTC-SYS-16** | Czujnik temperatury ECU niewiarygodny | odczyt poza zakresem fizycznym (przerwa/zwarcie NTC) albo rozbieżność NTC–MCU > 20 °C | 1 s | **K1** | Kod usterki; **czujnik nie może uczestniczyć w T3** — zgaszenie termiczne nieczynne do usunięcia usterki |
 | **DTC-SYS-17** | **Niezgodność odniesień ADC** (od 9.11.2026, O-025) | VREF+ z VREFINT różni się od VREF+ z VMON_BG PMIC o **> 5 %** | 1 s | **K1** | Ostrzeżenie; wstrzymane diagnostyki oparte na wartościach bezwzględnych (pomiar kondensatora ECU-IGN-028/029, spójność drabinki kill B.2.5.1); wartości bezwzględne w logu oznaczone jako niepewne; pomiary stosunkowe bez zmian; **na silnik bez wpływu** |
 | **DTC-SYS-18** | **Konfiguracja sprzętowa niezgodna z płytką** (od 25.11.2026, O-021) | kod wariantu z rezystora (PB2) różny od wariantu w profilu granic albo poza oknami | przy starcie | — | **Blokada startu silnika** + komunikat z oboma wariantami (D.1) |
+| **DTC-SYS-19** | **Słabe ogniwo domeny podtrzymywanej** (od 29.11.2026, ECU-PWR-014) | odczyt VBAT/3 (kompensowany temperaturowo) < 85 % odniesienia albo < 1,9 V | 3 kolejne wybudzenia | **K1** | Log, komunikat na HMI „Wymień ogniwo zegara CR2032 (−40 °C)”; silnik bez zmian. Ustępuje po 3 wybudzeniach z odczytem ≥ 90 % odniesienia |
 
 **Zakres autotestu pełnego:** DTC-SYS-02, 03a, 03b, 04. Wykonywany po podłączeniu akumulatora i po aktualizacji firmware.
 
@@ -611,7 +612,7 @@ Kryterium podziału: **czy wartość wpływa na to, co ECU robi z silnikiem.** P
 
 | Etap | Gdzie | Kiedy zapis |
 |---|---|---|
-| **Ślad bieżący** | rejestry domeny podtrzymywanej w STM32 (stały stabilizator, przy całkowitym zaniku zasilania superkondensator — od 4.11.2026) | **w trakcie pracy**, przy każdym punkcie kontrolnym — zero zapisów do Flash |
+| **Ślad bieżący** | rejestry domeny podtrzymywanej w STM32 (ogniwo CR2032 — od 29.11.2026) | **w trakcie pracy**, przy każdym punkcie kontrolnym — zero zapisów do Flash |
 | **Migawka** | W25Q128 | **raz, po resecie**, w trakcie startu — ślad bieżący przepisywany do pamięci trwałej razem z licznikiem |
 
 Zużycie Flash jest z definicji ograniczone: zapis następuje wyłącznie po resecie watchdoga, a trzeci reset przenosi ECU w trwały stan awarii i kończy dalsze próby. **Scenariusz pętli resetów, który licznik ma wykrywać, daje najwyżej trzy zapisy.**
@@ -752,21 +753,29 @@ Poza zatrzaskiem pozostają: zdarzenie 1 — naciśnięcie kill switcha, bo jest
 - Zapis zatrzasku (flaga, przyczyna, suma kontrolna) w **rejestrach domeny podtrzymywanej**, natychmiast przy wejściu w K4 — bez Flash. Zerowany przy odblokowaniu. **Przeżywa każdy reset procesora.**
 - **Zapis nieczytelny (zła suma kontrolna) = zatrzask aktywny.**
 - Zapisu przed uśpieniem nie trzeba: ECU w AWARII nie usypia (rozdz. 9 `otwarte.md`).
-- **Odłączenie akumulatora kończy zatrzask:** flaga Pwon z TJA1043 przy starcie kasuje go celowo, z wpisem do logu. Bez tego superkondensator trzymałby zatrzask jeszcze kilka dni i wynik zależałby od czasu odłączenia. Przyczyna zostaje w logu usterek (W25Q128).
+- **Odłączenie akumulatora kończy zatrzask:** flaga Pwon z TJA1043 przy starcie kasuje go celowo, z wpisem do logu. Bez tego ogniwo CR2032 (od 29.11.2026) trzymałoby zatrzask bez końca — odłączenie akumulatora nie kasuje domeny. Przyczyna zostaje w logu usterek (W25Q128).
 
 **Rozpoznanie resetu przy starcie — poprawka 4.11.2026.** Flaga BOR procesora **ustawia się przy każdym włączeniu zasilania** (STM32G4: zaniku zasilania i zapaści nie da się rozróżnić flagami — potwierdzenie ST). PMIC wyłącza 3,3 V w uśpieniu, więc wykrywanie zapaści samą flagą BOR (dawne DTC-SAF-04) dawałoby K4 po każdym wybudzeniu. Rozróżnienie daje znacznik **„ECU pracuje”** w domenie podtrzymywanej: ustawiany po starcie, kasowany jako ostatnia czynność przed rozkazem uśpienia i przed planowym resetem programowym.
 
 | Warunek przy starcie (w tej kolejności) | Interpretacja | Reakcja |
 |---|---|---|
-| Pwon z TJA1043, znacznik „ECU pracuje” ustawiony, w śladzie bieżącym stan ROZRUCH lub PRACA | Zasilanie zniknęło całkowicie przy pracującym silniku (wtyczka, bezpiecznik, klema); domenę utrzymał superkondensator | DTC-SAF-04, migawka ze śladu bieżącego, K4 |
-| Pwon w pozostałych przypadkach | Akumulator odłączony, także w AWARII | Zatrzask skasowany, start normalny; przy domenie nieważnej DTC-SYS-08 |
+| Pwon z TJA1043, znacznik „ECU pracuje” ustawiony, w śladzie bieżącym stan ROZRUCH lub PRACA | Zasilanie zniknęło całkowicie przy pracującym silniku (wtyczka, bezpiecznik, klema); domenę utrzymało ogniwo | DTC-SAF-04, migawka ze śladu bieżącego, K4 |
+| Pwon w pozostałych przypadkach | Akumulator odłączony, także w AWARII | Zatrzask skasowany, start normalny; przy domenie nieważnej DTC-SYS-08 i DTC-SYS-12 (ogniwo) |
 | Flaga IWDG lub WWDG | Reset watchdoga procesora | DTC-SAF-02, K4 |
 | Reset programowy, w domenie zapisana przyczyna MPU | Naruszenie ochrony pamięci | DTC-SYS-11, K4 |
 | Zasilenie lub NRES z PMIC, **znacznik „ECU pracuje” ustawiony** | ECU było obudzone i straciło zasilanie albo PMIC wymusił reset | Ostatni zapisany licznik WD_FAIL_CNT PMIC ≥ 5 → reset watchdoga PMIC (DTC-SAF-02); inaczej zapaść napięcia (DTC-SAF-04). K4 |
 | Znacznik skasowany | Wybudzenie z uśpienia albo planowy reset | Start normalny |
-| Domena nieważna bez Pwon | Usterka zasilania domeny podtrzymywanej (stabilizator, dioda, superkondensator) albo uszkodzenie domeny (errata 2.2.5) | Start normalny, DTC-SYS-12 |
+| Domena nieważna bez Pwon | Wyczerpane lub wyjęte ogniwo, usterka gniazda lub diody albo uszkodzenie domeny (errata 2.2.5) | Start normalny, DTC-SYS-12, DTC-SYS-08 |
 
 Uszkodzenie domeny po spadku napięcia bez resetu (errata 2.2.5, I.1) wykrywa suma kontrolna; w trakcie pracy zapis nieczytelny oznacza zatrzask aktywny.
+
+**Ogniwo domeny — reguły (od 29.11.2026, ECU-PWR-012):** ładowanie VBAT (PWR_CR4.VBE) **nigdy nie jest włączane** — ogniwo CR2032 jest pierwotne; kontrola rejestru przy starcie i w autotestach. Pomiar VBAT/3 do ostrzeżenia o słabym ogniwie — DTC-SYS-19 (ECU-PWR-014, decyzja Pawła 29.11.2026):
+- **Kiedy:** raz na wybudzenie, po ustaleniu VDD i przed rozruchem (nie w trakcie kręcenia rozrusznikiem — spadek VDDA). Mostek VBAT/3 (39 kΩ, ST DS12712 tab. 77) włączany tylko na pomiar, czas próbkowania ≥ 12 µs, mediana 8 próbek, potem mostek wyłączony — inaczej pobiera z ogniwa do 77 µA.
+- **Kompensacja temperatury:** odczyt + 2 mV/K × (T_MCU − 25 °C) — spadek na diodzie D1301 rośnie na mrozie; bez kompensacji świeże ogniwo w −40 °C dawałoby iloraz 0,854, tuż nad progiem (`scripts/podtrzymanie.py`).
+- **Odniesienie:** pierwszy ważny pomiar po włożeniu ogniwa (domena nieważna przy starcie = nowe ogniwo albo ogniwo wyjęte), zapis w W25Q128. Iloraz znosi błąd mostka ±10 %.
+- **Zadziałanie:** iloraz < 0,85 albo odczyt < 1,9 V na 3 kolejnych wybudzeniach; **ustąpienie:** iloraz ≥ 0,90 na 3 kolejnych wybudzeniach.
+- **Zadziałanie bez usterki:** mróz (spadek na diodzie, niższe napięcie ogniwa), odniesienie wzięte przy wysokim napięciu świeżego ogniwa, pomiar w trakcie rozruchu, wstrzykiwanie z VDD tuż po starcie (podnosi odczyt — maskuje, nie fałszuje). Przeciwdziałają: kompensacja temperatury, pomiar przed rozruchem i po ustaleniu VDD, potwierdzenie na 3 wybudzeniach. Najgorszy iloraz świeżego ogniwa: 0,887. **Test negatywny:** T-PWR-014.
+- Ostrzeżenie zapala się przy ogniwie ok. 2,56–2,81 V; domena ginie przy ok. 1,9–2,15 V (Z36).
 
 **Konsekwencja testowa:** wymaganie ECU-SAF-003 weryfikuje się **dwoma wariantami testu** — T-SAF-003a (odblokowanie kill switchem) i T-SAF-003b (odblokowanie z HMI). To dwie różne ścieżki w kodzie i obie muszą przechodzić przez ten sam warunek zatrzymania wału.
 
@@ -1384,7 +1393,7 @@ Rewizje krzemu: Z, Y, X. Lista obowiązujących pozycji do potwierdzenia dla rew
 |---|---|---|
 | 2.2.2 Pamięć podręczna danych może się uszkodzić przy zapisie Flash w trakcie odczytu z drugiego banku | Bootloader: nowy obraz do banku nieaktywnego (ECU-BTL-003) | Wyłączenie pamięci podręcznej danych na czas programowania (wg errata) |
 | 2.2.3 FLASH_ECCR uszkodzony po resecie lub zaniku zasilania w trakcie programowania | Przerwana aktualizacja (ECU-BTL-003) | Wg errata — obsługa przy starcie po przerwanym zapisie |
-| 2.2.5 Domena podtrzymywana uszkodzona po spadku napięcia bez resetu zasilania | Migawka przy resecie watchdoga w domenie podtrzymywanej (ECU-SAF-006a), superkondensator | Wg errata; dane w domenie podtrzymywanej zawsze z sumą kontrolną |
+| 2.2.5 Domena podtrzymywana uszkodzona po spadku napięcia bez resetu zasilania | Migawka przy resecie watchdoga w domenie podtrzymywanej (ECU-SAF-006a), ogniwo CR2032 | Wg errata; dane w domenie podtrzymywanej zawsze z sumą kontrolną |
 | 2.2.4 Niestabilny LSI przy taktowaniu RTC | RTC | **RTC z kwarcu LSE** (decyzja Pawła 3.11.2026) |
 | 2.2.8 Kwarc LSE zaburzany przez przełączanie PC13 (bez obejścia) | LSE | PC13 nieużywany, statyczny |
 | 2.2.1 Pełny JTAG niedostępny przy PB4 jako GPIO | PB4 = GPIO | Debug wyłącznie przez SWD |
@@ -1399,6 +1408,14 @@ Rewizje krzemu: Z, Y, X. Lista obowiązujących pozycji do potwierdzenia dla rew
 Zakres: priorytety przerwań, budżet czasowy, obsługa watchdoga okienkowego, rozdział rdzeń real-time / zadania tła.
 
 ---
+
+### I.3 Konfiguracja procesora wynikająca ze schematu (arkusz 2.1, 29.11.2026)
+
+- **LSE:** napęd **LSEDRV = 10** (średnio-wysoki) ustawiony **przed** LSEON — po włączeniu napędu nie można zwiększyć (ST AN5093 4.3). Kwarc CM7V-T1A 7 pF: gm_crit 0,80 µA/V; napęd średnio-niski (0,75 µA/V) za słaby.
+- **HSE:** kwarc 8 MHz → PLL (rdzeń 170 MHz, FDCAN, USB). Czas startu HSE do 2 ms typowo (DS12712 tab. 44) — uwzględniony w czasie od wybudzenia (A.4).
+- **Bajty opcji (produkcja, przez SWD):** nSWBOOT0 = 0, nBOOT0 = 1 — start z Flash niezależnie od pinu PB8-BOOT0 (ściągniętego R2101); próg BOR wg B.1 (pozycja 7). Bootloader zabezpieczony przed zapisem (ECU-BTL-006).
+- **SWO (PB3):** wyjście śledzenia SWV dla diagnostyki deweloperskiej; w eksploatacji nieużywane (pin w stanie po resecie).
+- **VBAT:** ładowanie VBAT wyłączone (VBE = 0), mostek VBAT/3 tylko na pomiar (B.4, ECU-PWR-014).
 
 ## J. Firmware HMI
 

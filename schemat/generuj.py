@@ -4,10 +4,10 @@ import os, sys
 from matplotlib.backends.backend_pdf import PdfPages
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU); sys.path.insert(0, os.path.join(TU, 'ecu')); sys.path.insert(0, os.path.join(TU, 'lib'))
-import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_6_1_can
+import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_6_1_can
 
 WYDANIE = '2026-11-29'
-ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_6_1_can]
+ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_6_1_can]
 
 def main():
     out = os.path.join(TU, 'wynik'); os.makedirs(out, exist_ok=True)
@@ -19,7 +19,7 @@ def main():
             a.zapisz(pdf)
     import csv
     with open(os.path.join(out, 'ECU-netlista.csv'), 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f, delimiter=';'); w.writerow(['arkusz', 'siec', 'element', 'pin'])
+        w = csv.writer(f, delimiter=';', lineterminator='\n'); w.writerow(['arkusz', 'siec', 'element', 'pin'])
         for a in gotowe:
             for s, r, p in a.netlista():
                 w.writerow([a.nr, s, r, p])

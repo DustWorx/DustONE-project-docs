@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
 REW, DATA = 'B', '2026-11-29'
-STATUS = 'PROJEKT — do przeglądu'
+STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 

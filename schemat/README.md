@@ -33,16 +33,17 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 - **⚠** — wartość jeszcze niepotwierdzona w karcie producenta albo czekająca na decyzję Pawła. **Wartości potwierdza Claude z kartami** (dokument, rewizja, tabela/rozdział w kolumnie „źródło”); Paweł sprawdza poprawność schematu, nie karty (decyzja 28.11.2026). Arkusz z ⚠ nie idzie do przeglądu.
 - Etykieta sieci wychodzącej: nazwa sieci → arkusz docelowy (i pin procesora z numerem wyprowadzenia).
 - Numery katalogowe elementów biernych i zabezpieczeń — w Fazie 4 (O-063); do tego czasu „do doboru” albo „np. … — numer w O-063” z kryterium doboru.
+- **Wyprowadzenia elementów biegunowych** (od arkusza 1.3): diody A/K, ogniwa +/−; na liście połączeń jako np. D1301.A. Arkusze 1.1, 1.2, 6.1 — numery 1/2 (bez zmian).
 - **Oznaczenia: litera + numer arkusza + dwie cyfry** (arkusz 1.1 → R1101, C1102; arkusz 6.1 → U6101) — jednoznaczne w całym schemacie; sprawdza kontrola (od 28.11.2026).
 
 ## Arkusze ECU
 
 | Sekcja | Arkusz | Zawartość | Stan |
 |---|---|---|---|
-| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. D — sprawdzony przez Pawła 28.11.2026** (`scripts/ochrona_wejscia.py`) |
-| | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. A — do przeglądu** |
-| | 1.3 | Domena podtrzymywana: TPS7B81, superkondensator, VBAT procesora | — |
-| 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | — |
+| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. E — sprawdzony przez Pawła 29.11.2026** (rew. E: tylko etykieta VBAT_PROT bez arkusza 1.3) (`scripts/ochrona_wejscia.py`) |
+| | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. B — sprawdzony przez Pawła 29.11.2026** |
+| | 1.3 | Domena podtrzymywana: ogniwo CR2032 w gnieździe, dioda, VBAT procesora (decyzja Pawła 29.11.2026, `scripts/podtrzymanie.py`) | **rew. A — sprawdzony przez Pawła 29.11.2026** |
+| 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | **rew. A — do przeglądu** (szyna 3,3 V ≤ 5 µF, SWD Cortex 10-pin — decyzje Pawła 29.11.2026) |
 | | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | — |
 | 3 Zapłon | 3.1 | AC-CDI: tor energii, kondensator, tyrystor TN3050H | — (po pomiarach O-001) |
 | | 3.2 | Bramka tyrystora, bramka AND, ENDRV, komparator kill, ograniczenie wyzwalania (ECU-IGN-005) | — |

@@ -79,7 +79,7 @@ class Arkusz:
         e = elm.Ic(size=rozmiar, pins=[elm.IcPin(name=n, pin=p, side=s, anchorname=f'p{p}') for p, n, s in kolejnosc])
         for s in 'LRTB':
             e.side(s, spacing=odstep[s], pad=1.0, leadlen=1.0, label_size=8, pinlabel_size=7)
-        e = e.at(xy).label(f'{ref}\n{nazwa}', loc='center', fontsize=9)
+        e = e.at(xy).theta(0).label(f'{ref}\n{nazwa}', loc='center', fontsize=9)   # kierunek niezależny od poprzednich elementów
         self.d.add(e)
         self.d.draw(show=False)
         numery = {q[0] for q in piny}
@@ -103,11 +103,17 @@ class Arkusz:
         self.d.add(elm.Dot().at(xy))
         self._punkt(xy, siec)
 
-    def dwojnik(self, rodzaj, ref, a, b, siec_a, siec_b, opis, strona='right'):
-        e = {'R': elm.Resistor, 'C': elm.Capacitor, 'TVS': elm.DiodeTVS, 'D': elm.Schottky, 'F': elm.Fuse, 'L': elm.Inductor2}[rodzaj]()
+    def dwojnik(self, rodzaj, ref, a, b, siec_a, siec_b, opis, strona='right', piny=('1', '2')):
+        """Element dwukońcówkowy od a do b. 'Dsi' — dioda krzemowa (anoda w a), 'BAT' — ogniwo (+ w a).
+        piny: nazwy wyprowadzeń w a i b (od arkusza 1.3: diody A/K, ogniwa +/−)."""
+        e = {'R': elm.Resistor, 'C': elm.Capacitor, 'TVS': elm.DiodeTVS, 'D': elm.Schottky, 'Dsi': elm.Diode,
+             'BAT': elm.BatteryCell, 'F': elm.Fuse, 'L': elm.Inductor2, 'Y': elm.Crystal, 'FB': elm.Inductor2}[rodzaj]()
         e = e.endpoints(a, b).label(f'{ref}\n{opis}', loc='top' if strona == 'right' else 'bottom', fontsize=7.5)
         self.d.add(e)
-        self.pin(ref, '1', siec_a, a); self.pin(ref, '2', siec_b, b)
+        if rodzaj == 'BAT':
+            sx = 0.9 if strona == 'right' else -0.9
+            self.ax.text(a[0] + (b[0] - a[0]) * 0.38 + sx * 0.6, a[1] + (b[1] - a[1]) * 0.38, '+', fontsize=9, ha='center', va='center')
+        self.pin(ref, piny[0], siec_a, a); self.pin(ref, piny[1], siec_b, b)
         return e
 
     def tvs_podwojny(self, ref, a1, b1, a2, b2, siec1, siec2, opis):
@@ -272,7 +278,8 @@ class Arkusz:
                 out.append(f'{r}.{p} {self.ic_nazwy[r][p]}')
             else:
                 dalej = self._druga_strona(r, p)
-                out.append(f'{r} ({self.elementy[r]["wartosc"]})' + (f' → {dalej}' if dalej else ''))
+                nazwa = f'{r}.{p}' if p in ('A', 'K', '+', '−') else r   # biegunowe: pokaż wyprowadzenie
+                out.append(f'{nazwa} ({self.elementy[r]["wartosc"]})' + (f' → {dalej}' if dalej else ''))
         if siec in self.zewn:
             out.append('→ arkusz ' + '; '.join(sorted(self.zewn[siec])))
         if siec in self.szyny:

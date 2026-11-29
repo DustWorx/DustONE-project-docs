@@ -64,6 +64,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 | `kontrola.py` | Spójność dokumentów i liczniki — po każdej zmianie |
 | `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, pamięci zewnętrzne |
 | `ochrona_wejscia.py` | Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V (arkusz 1.1) |
+| `podtrzymanie.py` | Domena podtrzymywana z ogniwa CR2032: czas pracy ogniwa, VBAT, podtrzymanie przy przerwie styku, bilans uśpienia (arkusz 1.3) |
 | `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
 | `bilans_logu.py` | Czarna skrzynka i podział W25Q128 |

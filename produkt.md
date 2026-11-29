@@ -63,7 +63,8 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | Element (arkusz) | Stan pola 11 wobec polityki (25.11.2026) |
 |---|---|
 | MAX9926UAEE/V+ | ✅ Active; Mouser, Farnell, DigiKey — na stanie; czas dostawy ~10 tygodni. Jeden producent, **bez zamiennika** (decyzja Pawła) |
-| TPS7B8133QDRVRQ1 (4.6) | ✅ Mouser i DigiKey — na stanie (4.11.2026) |
+| ~~TPS7B8133QDRVRQ1 (4.6)~~ | odrzucony 29.11.2026 — domena z ogniwa (4.7) |
+| Ogniwo CR2032 −40…+85 °C lub szerzej, gniazdo (4.7) | gniazdo Renata SMTU2032-C: ✅ Mouser 4809, TME 264 szt. (29.11.2026); ⚠️ ogniwo: DigiKey CR2032W 3500 szt. (ostatnia partia u DigiKey), pozostałe typy do sprawdzenia przy zakupie — ogniwo jest wymienne, wymaganie spełnia kilka typów (O-068) |
 | TN3050H-12GY-TR (3.2) | ⚠️ Farnell w ofercie, DigiKey — stan nie sprawdzony; do potwierdzenia przy zakupie |
 | STGB25N40LZAG (3.4, B/C) | ⚠️ Farnell i DigiKey w ofercie, stan nie sprawdzony |
 | TPS65381A-Q1 (4.5) | ⚠️ DigiKey — stan nie sprawdzony; reszta nie potwierdzona |
@@ -87,11 +88,11 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | **Próg tranzystorowy kill switcha** | dyskretny, do doboru | — | elementy do kwalifikacji (próg zależy od Vbe i rezystorów — pola 4, 6 arkusza) | **Drugi, niezależny od komparatora układ czytający przewód kill switcha** (decyzja Pawła 1.11.2026). Steruje kluczem zwierającym uzwojenie wzbudzające (**ten sam klucz załącza też ogranicznik ładowania kondensatora — suma logiczna**, 9.11.2026), blokadą klucza masy rozrusznika i **(B/C) wejściem RESN TLE9104**. Utknięcie jednego z progów w RUN nie znosi wszystkich blokad. Zasilanie z innej szyny niż komparator — propozycja VDD3/5 (3,3 V), do potwierdzenia przy schemacie. Wyjście odczytywane przez procesor (ECU-SAF-021) |
 | **Podciągnięcie drabinki kill switcha** | rezystor | — | — | **Z VDD5 (szyna wewnętrzna), nigdy z VSOUT1** (reguła 1.11.2026): kill switch nie może zależeć od zasilania czujników w wiązce. Wariant Hall czujnika wału (zworka, rozdz. 2.4) potrzebuje zasilania — źródło do rozstrzygnięcia przy wariancie Hall: VSOUT1 (zwarcie w wiązce innego czujnika gasi silnik) albo VDD5 (brak ochrony przed zwarciem do akumulatora) |
 | **Klucz masy cewki przekaźnika rozrusznika** | do doboru | — | — | Zamknięty tylko przy **fizycznie wciśniętym przycisku START** i RUN z progu tranzystorowego (ECU-SAF-022, poprawka 1.11.2026). Sygnał przycisku idzie w trzy miejsca: wejście WAKE transceivera, wejście procesora, ten klucz **Obciążenie (O-029, 11.11.2026): cewka fabrycznego przekaźnika rozrusznika, 2–5 A przez ≤ 5 s** (typowo 3–6 Ω; Beta do pomiaru, Z25) — nie ~0,3 A, jak zakładano. **Gaszenie: dioda + Zener ~24 V na płytce między dwoma pinami cewki** (decyzja Pawła) — chroni oba klucze niezależnie od tego, który otworzy się pierwszy, i skraca czas puszczania przekaźnika (styki ~100 A, mniejsze ryzyko sklejenia) |
-| **Kwarc LSE** | 32,768 kHz | do doboru | AEC-Q200 | Zegar RTC — znaczniki czasu w logach, motogodziny (decyzja Pawła 3.11.2026). LSI ma rozrzut rzędu procent, a errata ES0430 (2.2.4) opisuje jego niestabilność przy taktowaniu RTC. Piny PC14/PC15; PC13 nie może się przełączać (errata 2.2.8) |
-| Rezonator HSE | 8 MHz | do doboru | AEC-Q200, −40…+125 °C | Przy 10 000 obr/min błąd kwarcu ±50 ppm to ~0,3 µs ≈ **0,002° kąta wału** — kilkaset razy mniej niż tolerancje mechaniczne koła (0,5–1°). TCXO niepotrzebny |
+| **Kwarc LSE** | 32,768 kHz | **Micro Crystal CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA** (arkusz 2.1, 29.11.2026; napęd LSEDRV = 10) | AEC-Q200 | Zegar RTC — znaczniki czasu w logach, motogodziny (decyzja Pawła 3.11.2026). LSI ma rozrzut rzędu procent, a errata ES0430 (2.2.4) opisuje jego niestabilność przy taktowaniu RTC. Piny PC14/PC15; PC13 nie może się przełączać (errata 2.2.8) |
+| Rezonator HSE | 8 MHz | **Abracon ABM8AIG-8.000MHZ-8-V1R-T** (CL 8 pF, gm_crit 0,51 mA/V ≤ 1,5; arkusz 2.1, 29.11.2026) | AEC-Q200, −40…+125 °C | Przy 10 000 obr/min błąd kwarcu ±50 ppm to ~0,3 µs ≈ **0,002° kąta wału** — kilkaset razy mniej niż tolerancje mechaniczne koła (0,5–1°). TCXO niepotrzebny |
 | ~~Watchdog zewnętrzny TPS3430-Q1~~ | — | — | — | **Usunięty 1.11.2026** razem z przetwornicami i przełącznikiem obciążenia — watchdog i nadzór szyn w PMIC. TPS3430 nie nadzorował napięcia i odcinał wyjścia tylko przez reset procesora (`firmware.md` B.1.3) |
-| Podtrzymanie domeny podtrzymywanej przy całkowitym zaniku zasilania | Superkondensator 0,1–0,47 F na pinie VBAT procesora | do doboru | **upływ ≤ 5 µA przy 3 V** — kryterium doboru (rozdz. 6.1) | **Zmiana roli 4.11.2026.** Na co dzień domenę zasila stały stabilizator (wiersz niżej). Superkondensator przejmuje ją przy **całkowitym zaniku zasilania** (wtyczka, bezpiecznik, klema, odłączony akumulator) na kilka dni — szacunek. Zachowuje RTC i rejestry: ślad bieżący (B.2.5.3), zatrzask K4, znacznik „ECU pracuje” (`firmware.md` B.4). **Nie zasila procesora ani pamięci — nie daje czasu na żaden zapis**; dlatego zapis migawki odbywa się dopiero przy następnym starcie. Ładowany przez **diodę blokującą i rezystor szeregowy**: stabilizator nie ma określonej ochrony przed prądem wstecznym, a jest stabilny tylko do 200 µF na wyjściu. Rozładowany superkondensator przy pierwszym podłączeniu zachowuje się jak zwarcie — rezystor ogranicza prąd |
-| **Stały stabilizator domeny podtrzymywanej** | TI TPS7B81-Q1, 3,3 V | **TPS7B8133QDRVRQ1** (WSON-6 2×2) | AEC-Q100 Grade 1; TJ −40…150 °C | **Decyzja Pawła 4.11.2026.** PMIC w uśpieniu wyłącza 3,3 V, a stanu „3,3 V przy małym poborze” nie ma (STANDBY: wszystko wyłączone; ACTIVE: przetwornica, monitory i watchdog pracują). Stabilizator zasila z akumulatora wyłącznie pin VBAT procesora: RTC ciągły, póki akumulator jest podłączony. Pobór ≤ 4,5 µA. Arkusz: rozdz. 4.6 |
+| **Domena podtrzymywana procesora (RTC, rejestry)** | Ogniwo CR2032 Li-MnO2 w gnieździe, **nieładowane** | ogniwo −40…+85 °C lub szerzej (Murata CR2032W, Panasonic CR2032A, Murata CR2032X); gniazdo **Renata SMTU2032-C** (decyzja Pawła 29.11.2026) | czas pracy najgorzej ≥ 5 lat przy 3 µA (ECU-PWR-012) | **Decyzja Pawła 29.11.2026 (zmienia O-066).** Ogniwo zasila domenę w uśpieniu i po całkowitym zaniku zasilania; przy pracy procesor przełącza domenę na VDD. Zachowuje RTC i rejestry: ślad bieżący (B.2.5.3), zatrzask K4, znacznik „ECU pracuje” (`firmware.md` B.4) — także po zimie z odłączonym akumulatorem. **Nie zasila procesora ani pamięci — nie daje czasu na żaden zapis**; migawka zapisywana przy następnym starcie. Dioda blokująca + rezystor (ładowanie ogniwa zabronione), firmware VBE = 0. Zastępuje superkondensator i stały stabilizator TPS7B8133 (bilans uśpienia −12,5 µA). Arkusz: rozdz. 4.7, schemat 1.3 |
+| ~~Stały stabilizator domeny podtrzymywanej~~ — **odrzucony 29.11.2026** (domena z ogniwa, wiersz wyżej) | TI TPS7B81-Q1, 3,3 V | **TPS7B8133QDRVRQ1** (WSON-6 2×2) | AEC-Q100 Grade 1; TJ −40…150 °C | **Decyzja Pawła 4.11.2026.** PMIC w uśpieniu wyłącza 3,3 V, a stanu „3,3 V przy małym poborze” nie ma (STANDBY: wszystko wyłączone; ACTIVE: przetwornica, monitory i watchdog pracują). Stabilizator zasila z akumulatora wyłącznie pin VBAT procesora: RTC ciągły, póki akumulator jest podłączony. Pobór ≤ 4,5 µA. Arkusz: rozdz. 4.6 |
 | Złącze główne | **do wyboru przez Pawła — większe niż 28 obwodów** (decyzja 3.11.2026) | — | IP67, −40…+125 °C | Bilans (rozdz. 5, ostatnio 26.11.2026): **22 styki sygnałowe (≤ 2,5 A), 9 średnich (12 A), 2–3 duże (21 A)**, razem 33–34, plus zapas. Molex CMC 28 (18× 0,635 + 5× 1,50 + 5× 2,80 mm) nie mieści styków sygnałowych. NTSEAL 26 odrzucony wcześniej — zero rezerwy |
 | **Złącze zapłonu** | do wyboru, 3–4 piny | — | IP67, odstępy WN (ECU-IGN-027) | **Decyzja Pawła 3.11.2026:** wysokie napięcie i impulsy prądu zapłonu fizycznie oddzielone od sygnałów. Wyjście na cewkę (CDI w A, TCI w B/C), uzwojenie wzbudzające (A, 1–2 piny), masa mocy zapłonu |
 | **Przełącznik zasilania HMI** | do doboru | — | — | **Domyślnie załączony** (decyzja Pawła 3.11.2026, ECU-PWR-011): HMI zasilane także w uśpieniu, więc jego przyciski budzą system; pracujące ECU może odłączyć HMI (restart, zwarcie w kablu). Ochrona zwarciowa. Pobór w uśpieniu ≤ 5 µA (przydział, rozdz. 6.1) |
@@ -119,6 +120,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PC14-OSC32_IN | 8 | Kwarc 32,768 kHz — RTC (decyzja 3.11.2026) | RCC_OSC32_IN |
 | PC15-OSC32_OUT | 9 | Kwarc 32,768 kHz | RCC_OSC32_OUT |
 | PA14 | 77 | SWD | SYS_JTCK-SWCLK |
+| PB3 | 90 | SWO — śledzenie SWV, złącze SWD (arkusz 2.1, 29.11.2026) | SYS_JTDO-SWO |
 | PA13 | 76 | SWD — programowanie bootloadera (ECU-BTL-006) | SYS_JTMS-SWDIO |
 | PA11 | 72 | USB-C | USB_DM |
 | PA12 | 73 | USB-C | USB_DP |
@@ -193,7 +195,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PD11 | 58 | TLE9104 EN — żądanie MCU (× komparator × ENDRV) | GPIO |
 | PB4 | 91 | Prędkość koła — przełączany podciągacz | GPIO |
 
-**Wolne (6, po 26.11.2026):** PA1, PA15, PA9, PB10, PB3, PC13. Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
+**Wolne (5, po 29.11.2026):** PA1, PA15, PA9, PB10, PC13 (PB3 zajęty przez SWO — arkusz 2.1). Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
 
 
 **Do zrobienia przy schemacie:** odtworzenie przydziału w projekcie CubeMX (konfiguracja zegarów, DMA, wyzwalaczy ADC z HRTIM) i potwierdzenie rewizji krzemu (Z, Y albo X) przy zakupie — od niej zależy lista obowiązujących obejść (`firmware.md` I).
@@ -287,8 +289,8 @@ W B/C zapas 3 mA — każdy dodatkowy odbiornik na VSOUT1 w B/C wymaga osobnego 
                                                                                 │       (czuwa zawsze, ~18 µA w Sleep)
                                                                                 │              │ INH ─► ≥ 10 kΩ ─┐
                                                                                 │                                ▼ IGN
-                                                                                ├─► TPS7B8133-Q1 3,3 V, stały (≤ 4,5 µA) ─► dioda ─► R ─┬─► VBAT MCU (RTC, rejestry podtrzymywane)
-                                                                                │                                                      └─► superkondensator
+                                                                                │
+                                                                                │   ogniwo CR2032 (w gnieździe, nieładowane) ─► dioda ─► R ─► VBAT MCU (RTC, rejestry podtrzymywane) — od 29.11.2026, osobno od 12 V
                                                                                 └─► TPS65381A-Q1: przetwornica wstępna 6 V
                                                                                       ├─► VDD5 5,0 V ─► TJA1043 VCC, MAX9926, komparator, bramka AND
                                                                                       ├─► VDD3/5 3,3 V ─► MCU, pamięć, AIS2IH, TJA1043 VIO, próg tranzystorowy
@@ -297,7 +299,7 @@ W B/C zapas 3 mA — każdy dodatkowy odbiornik na VSOUT1 w B/C wymaga osobnego 
                                                                                       ├─► ENDRV ─► bramka AND zapłonu, blokada PROFET rozrusznika
                                                                                       └─► NRES ─► reset MCU
 
-W uśpieniu: INH niesterowane → IGN niski → PMIC w STANDBY, wszystkie szyny wyłączone (rozdz. 6). Czuwają TJA1043 i stały stabilizator domeny podtrzymywanej (od 4.11.2026)
+W uśpieniu: INH niesterowane → IGN niski → PMIC w STANDBY, wszystkie szyny wyłączone (rozdz. 6). Czuwa TJA1043; domenę podtrzymywaną zasila ogniwo CR2032 (od 29.11.2026; wcześniej stały stabilizator z akumulatora, 4.11.2026)
 ```
 
 **PMIC zamiast dwóch przetwornic, watchdoga i przełącznika obciążenia (decyzja Pawła 1.11.2026, O-018).** Powód: w poprzedniej topologii watchdog odcinał wyjścia tylko przez reakcję procesora na reset, nic niezależnego nie nadzorowało szyny 3,3 V, a przełącznik obciążenia był wspólny dla czujników w wiązce i kondycjonera wału (`firmware.md` B.1.3). PMIC daje sprzętowe ENDRV, nadzór wszystkich szyn i osobne, chronione zasilanie czujników. Arkusz kwalifikacji: rozdz. 4.5.
@@ -416,7 +418,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 - **Punkt 3:** niezależny nadzór podnapięcia i przepięcia wszystkich szyn.
 - **Punkt 4:** MAX9926, komparator i bramka AND na VDD5; czujniki w wiązce na VSOUT1, z ochroną przed zwarciem do masy i do akumulatora.
 
-**Bilans uśpienia po zamianie (rozdz. 6.1):** 58 − 10 (dwie przetwornice) + 75 = **≤ 123 µA**; z przełącznikiem zasilania HMI (3.11.2026) **≤ 128 µA**. *Poprawka 4.11.2026: suma bazowa wynosiła 58, nie 63 — błąd dodawania z 18.10.2026, sprawdzony skryptem.* Z zasilaniem domeny podtrzymywanej (4.11.2026) **≤ 140,5 µA**, zapas 9,5 µA.
+**Bilans uśpienia po zamianie (rozdz. 6.1):** 58 − 10 (dwie przetwornice) + 75 = **≤ 123 µA**; z przełącznikiem zasilania HMI (3.11.2026) **≤ 128 µA**. *Poprawka 4.11.2026: suma bazowa wynosiła 58, nie 63 — błąd dodawania z 18.10.2026, sprawdzony skryptem.* Z zasilaniem domeny podtrzymywanej (4.11.2026) **≤ 140,5 µA**, zapas 9,5 µA. *29.11.2026: domena z ogniwa CR2032 — bez stabilizatora, domeny i superkondensatora w bilansie 12 V: ≤ 131,0 µA (rozdz. 6.1).*
 
 **Termika — szacunek:** regulatory liniowe pracują z 6 V zamiast osobnych przetwornic — około +0,2 W względem rozdz. 9.2. Do przeliczenia z drzewa zasilania przy schemacie.
 
@@ -430,7 +432,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 ### 4.6 Stały stabilizator domeny podtrzymywanej TI TPS7B81-Q1 — arkusz kwalifikacji (4.11.2026)
 
-**Status: arkusz kompletny z karty SBVS370F (rev. F, wrzesień 2025). Przyjęty — decyzja Pawła 4.11.2026 (O-066).**
+**Status: ODRZUCONY 29.11.2026 — decyzja Pawła: domenę zasila ogniwo CR2032 w gnieździe (rozdz. 4.7).** Arkusz zostaje jako zapis decyzji z 4.11.2026 (O-066). Arkusz był kompletny z karty SBVS370F (rev. F, wrzesień 2025); strona TI 29.11.2026: Active, TI wskazuje nowszą wersję pin do pinu.
 
 | # | Pole | Wartość | Źródło |
 |---|---|---|---|
@@ -449,6 +451,26 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 **Węzeł zasilania:** za diodą Schottky'ego i filtrem LC, równolegle do gałęzi TJA1043 BAT. W pracy domenę podtrzymywaną zasila VDD procesora (przełącznik wewnętrzny STM32), więc pin VBAT pobiera wtedy prąd pomijalny.
 
 **Odrzucone:** utrzymywanie 3,3 V przez PMIC w uśpieniu — karta nie przewiduje stanu z włączonym 3,3 V i małym poborem (STANDBY 5.4.20, ACTIVE 5.4.23); poboru w ACTIVE karta nie podaje, przy pracującej przetwornicy to rząd mA (szacunek), a watchdog wymaga odpowiedzi co ~20 ms.
+
+### 4.7 Ogniwo domeny podtrzymywanej CR2032 w gnieździe — arkusz kwalifikacji (29.11.2026)
+
+**Status: przyjęte — decyzja Pawła 29.11.2026: ogniwo żaroodporne, wymienne w gnieździe (zmienia O-066). Schemat: arkusz 1.3. Obliczenia: `scripts/podtrzymanie.py`.** Pytanie Pawła o ładowaną CR2032: CR2032 to ogniwo pierwotne — ładowanie zabronione (Maxell: gaz, zwarcie wewnętrzne); ładowalne odpowiedniki odrzucone niżej.
+
+| # | Pole | Wartość | Źródło |
+|---|---|---|---|
+| 1 | Numer zamówieniowy | **Ogniwo jest elementem wymiennym — wymaganie zamiast numeru:** CR2032 Li-MnO2, 3 V, zakres pracy **co najmniej −40…+85 °C**, wersja bez blaszek. Spełniają: Murata **CR2032W** (−40…+125 °C), Panasonic **CR2032A** (−40…+125 °C), Maxell CR2032HR (−40…+125 °C), Murata CR2032X (−40…+85 °C). **Gniazdo:** SMD z zatrzaskiem ogniwa, **Renata SMTU2032-C** (zatrzask ogniwa) — decyzja Pawła 29.11.2026 | Murata CR2032W (XII 2019); Panasonic CR2032A (2024, stan II 2026); Maxell i Murata — strony serii |
+| 2 | Cykl życia | CR2032W: DigiKey 29.11.2026 — „po wyczerpaniu zapasu nie będzie sprzedawany przez DigiKey” (sygnał do obserwacji, nie NRND producenta); CR2032A: karta aktualna (II 2026). Gniazdo SMTU2032-C: Active (Future Electronics) | DigiKey, Future, Panasonic |
+| 3 | Kwalifikacja | Ogniwa: **bez AEC** (Panasonic: przeznaczenie m.in. motoryzacja, TPMS — bez deklaracji kwalifikacji); UL1642. Gniazdo: bez AEC; UL E218732 | karty; Farnell (opis Renata SMTU 2032) |
+| 4 | Temperatura | Ogniwa −40…+125 °C (CR2032W, CR2032A), gniazdo −40…+100 °C — obejmują SYS-ENV-003 (−40…+50 °C) i wnętrze obudowy ≤ 68 °C. **Zwykłe CR2032: Maxell −20…+85 °C, Panasonic −30…+85 °C — nie spełniają −40 °C** | karty Maxell CR2032, Panasonic CR-2032; Renata (strona serii SMTU) |
+| 5 | Zasilanie i pobór | 3 V, **210 mAh** do 2,0 V, 20 °C; samorozładowanie < 1 %/rok w temperaturze pokojowej. Pobór domeny STM32 (RTC + LSE): typ. 0,525 µA (3 V, 25 °C), 0,91 µA (85 °C); **maksimum karta nie podaje → przydział 3 µA**. Czas pracy ogniwa: **najgorzej 5,8 roku, typowo ponad 20 lat** (założenie: 80 % pojemności powyżej 2,45 V) | Murata, Panasonic; ST DS12712 Rev 1 tab. 37; `scripts/podtrzymanie.py` |
+| 6 | Piny sterujące i stan bez sterowania | Brak. Biegunowość: ogniwo włożone odwrotnie blokuje D1301 | arkusz 1.3 |
+| 7 | Zanik szyn | Ogniwo zasila domenę zawsze, gdy nie ma VDD (uśpienie, odłączony akumulator); przy VDD procesor przełącza domenę na VDD. Przerwa styku gniazda lub wymiana ogniwa bez VDD: C1302 10 µF podtrzymuje **najgorzej 1,4 s, typowo 19 s**, potem domena ginie (DTC-SYS-12, DTC-SYS-08) | `scripts/podtrzymanie.py` |
+| 8 | Limity ochron | Ogniwo bez ochron. Obwód: **D1301 BAS416-Q** (IR ≤ 5 nA przy 75 V) blokuje prąd do ogniwa — ST AN5093 2.1.3: przy starcie, gdy VDD > VBAT + 0,6 V, prąd może wpływać do źródła VBAT; **R1301 1 kΩ** ogranicza go do ≤ 0,4 mA przy zwartej diodzie; **firmware: VBE = 0** (ładowanie VBAT nigdy nie włączane) | Nexperia BAS416-Q (18.04.2023), BAS416 (02.10.2020) tab. 7; ST AN5093 Rev 2 |
+| 9 | Zakresy wobec wymagań | VBAT 1,55–3,6 V: **2,10–2,65 V przy ogniwie 3,0 V**; ≥ 1,55 V do ogniwa 2,45 V (VF diody ≤ 0,9 V — wartość przy 1 mA jako ograniczenie górne) | ST DS12712 Rev 1 tab. 17; `scripts/podtrzymanie.py` |
+| 10 | **Czego NIE robi** | (1) **Nie znosi ładowania** — VBAT_MCU zasilane z innego źródła wyłącznie przez D1301. (2) **Zwykłe CR2032 nie pracują w −40 °C** — wymiana tylko na typ z wiersza 1 (napis na sitodruku). (3) **Styk gniazda pod drganiami nie jest gwarantowany** — C1302 pokrywa przerwy do ~1,4 s; profil drgań SYS-ENV-006 otwarty. (4) **Nie sygnalizuje wyczerpania** — ostrzeżenie DTC-SYS-19 z pomiaru VBAT/3 (ECU-PWR-014): zapala się przy ogniwie ok. 2,56–2,81 V, przed utratą domeny (1,9–2,15 V) | jw. |
+| 11 | Dostępność | Gniazdo SMTU2032-C: **✅ Mouser 4809 szt. (SMTU2032-C.TR), TME 264 szt. (SMTU 2032-C)** — 29.11.2026. Ogniwo: DigiKey CR2032W 3500 szt.; pozostałe typy — do sprawdzenia przy zakupie (O-068) | DigiKey, Mouser |
+
+**Odrzucone (29.11.2026):** ładowanie CR2032 — zabronione (ogniwo pierwotne); **ML2032** (Maxell, ładowalne Li-Mn) — zakres pracy −20…+60 °C i napięcie ładowania ≤ 3,3 V, a gałąź ładowania dawała do 3,35 V; **LIR2032** (Li-ion) — ładowanie do 4,2 V, powyżej VBAT maks. 3,6 V; **superkondensator** (KEMET FCS0H224ZFTBR24 policzony) — podtrzymanie najgorzej ~8 h, typowo ~2,4 doby, zegar ginie po zimie z odłączonym akumulatorem; **stały stabilizator TPS7B8133** — niepotrzebny przy ogniwie, −4,5 µA; ogniwo lutowane (z blaszkami) — decyzja Pawła: wymienne w gnieździe.
 
 ## 5. Złącze i sygnały
 
@@ -543,7 +565,7 @@ Rozważona i odrzucona obsługa kill switcha przez HMI i CAN:
 | PB2 | Kod wariantu A/B/C | VDDA | dzielnik rezystorowy, okna rozłączne | — | rezystory 1 % | RC | płytka |
 | wewn. | VREFINT | procesor | — | — | kalibracja fabryczna (Z24) | — | — |
 | wewn. | Czujnik temperatury procesora (T1–T3) | procesor | bezwzględne, VREFINT, kalibracja TS_CAL | — | — | — | — |
-| wewn. | VBAT/3 — zasilanie domeny podtrzymywanej | stały stabilizator / superkondensator | bezwzględne, VREFINT | 1/3 | — | — | — |
+| wewn. | VBAT/3 — zasilanie domeny podtrzymywanej | ogniwo CR2032 przez diodę (od 29.11.2026) | bezwzględne, VREFINT | 1/3 | — | — | — |
 
 Wartości fg i rezystorów — kierunkowe, do przeliczenia przy schemacie z czasem próbkowania ADC.
 
@@ -580,11 +602,9 @@ Punkt odniesienia: **zaciski akumulatora, 12,0 V, +25 °C** (ECU-PWR-001). Dla e
 | 4× PROFET, wyłączone (od 16.11.2026) | ≤ 4 | przydział |
 | Dzielnik pomiaru akumulatora, podciągnięcia kill switcha i czujników | 0 | **reguła: zasilane wyłącznie z szyn wyłączanych** |
 | Przełącznik zasilania HMI, domyślnie załączony (od 3.11.2026) | ≤ 5 | przydział |
-| Stały stabilizator domeny podtrzymywanej TPS7B8133QDRVRQ1 (od 4.11.2026) | 4,5 | karta SBVS370F s. 5: IOUT 0,2 mA, obudowa DRV, TJ −40…150 °C |
-| Domena podtrzymywana STM32G474 (RTC, LSE, rejestry) z pinu VBAT | ≤ 3 | przydział — do potwierdzenia kartą STM32G474 (IDD_VBAT) |
-| Upływ superkondensatora przy ~3 V | ≤ 5 | przydział — kryterium doboru |
+| Domena podtrzymywana STM32G474 (RTC, LSE, rejestry) | 0 | **od 29.11.2026 zasilana z ogniwa CR2032, nie z akumulatora** (rozdz. 4.7); w ogniwie przydział 3 µA (typ. 0,525 µA — ST DS12712 tab. 37). Wcześniej: stabilizator 4,5 + domena 3 + superkondensator 5 µA |
 | Kondensatory ceramiczne na VBAT_PROT (6 × 10 µF, 28.11.2026) | ≤ 2 | karta TDK CGA6P3X7S1H106: IR ≥ 50 MΩ → ≤ 0,26 µA na sztukę przy 13 V |
-| **Razem** | **≤ 143,5** | wobec limitu 150 µA, zapas 6,5 µA (28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
+| **Razem** | **≤ 131,0** | wobec limitu 150 µA, zapas 19,0 µA (29.11.2026: −12,5 µA, domena z ogniwa; 28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
 
 Do potwierdzenia pomiarem T-PWR-001 na prototypie.
 
@@ -733,7 +753,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 **Zabezpieczenie przed utratą polecenia:** gdyby ramka zaginęła, HMI zostałoby wybudzone na stałe i rozładowało akumulator. Dlatego **HMI ma własny timeout awaryjny** — brak jakiejkolwiek ramki z ECU przez **30 s** skutkuje samodzielnym zaśnięciem.
 
-W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, dwie wyłączone przetwornice ≤ 10, TVS ≤ 5, dioda polaryzacji 0 — **razem ≤ 60 µA**. System ECU + HMI **≤ 201,5 µA** (ECU ≤ 141,5 — rozdz. 6.1; HMI ≤ 60) wobec SYS-PWR-002 (250 µA). *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
+W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, dwie wyłączone przetwornice ≤ 10, TVS ≤ 5, dioda polaryzacji 0 — **razem ≤ 60 µA**. System ECU + HMI **≤ 191,0 µA** (ECU ≤ 131,0 — rozdz. 6.1, 29.11.2026; HMI ≤ 60) wobec SYS-PWR-002 (250 µA). *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
 
 **Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 150 kΩ i drabinką ≤ 2,3 kΩ spełniony z dużym zapasem. Nacisk budzący tylko budzi.
 

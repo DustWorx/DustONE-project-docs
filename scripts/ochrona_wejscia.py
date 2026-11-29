@@ -4,7 +4,7 @@
 Układ (produkt.md 4.1, 4.4, 13.1):
   B+ ─ złącze ─ węzeł A: TVS dwukierunkowy + gałąź mocy (PROFET-y)
                 węzeł A ─ dioda Schottky'ego ─ PTC ─ R_S ─ węzeł C: C_BULK, PMIC VBATP,
-                TPS7B81, TJA1043 BAT (gałąź logiki)
+                TJA1043 BAT (gałąź logiki)
 
 Sprawdza wymagania SYS-ENV-008 (−14 V), SYS-ENV-009 (35 V / 400 ms), SYS-ENV-010
 (ISO 7637-2: impulsy 1, 2a, 3a, 3b) i rozruch od 7 V (ECU-IGN-021, SYS-ENV-002).
