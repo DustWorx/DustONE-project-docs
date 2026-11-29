@@ -1,0 +1,82 @@
+"""Arkusz 1.1 — Zasilanie: wejście 12 V, ochrona przed przepięciami i odwrotną polaryzacją.
+
+Dobór wartości: scripts/ochrona_wejscia.py (impulsy ISO 7637-2, zrzut 35 V / 400 ms,
+−14 V, rozruch od 7 V). Decyzja Pawła 28.11.2026: PTC + dioda Schottky'ego.
+Źródła: Littelfuse SMCJ (TVS), Diodes SMCJ33CAQ (AEC-Q101), Nexperia PMEG100T20ELP-Q
+(19.07.2024), Bourns MF-SM, Panasonic ERJ-P (09.06.2015), TDK CGA6P3X7S1H106,
+Infineon BTS7008-2EPA Rev. 1.20 (2020-12-14), TI TPS65381A-Q1 SLVSDJ1A.
+"""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
+from arkusz import Arkusz
+
+NR, TYTUL = '1.1', 'Zasilanie — wejście 12 V i ochrona'
+SKRYPT = 'scripts/ochrona_wejscia.py'
+
+
+REW, DATA = 'D', '2026-11-28'
+STATUS = 'SPRAWDZONY przez Pawła 28.11.2026'
+
+
+def rysuj():
+    a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
+    a.element('D1101', 'TVS dwukier. 33 V 1500 W', 'SMCJ33CA (AEC-Q101: Diodes SMCJ33CAQ) — numer w O-063', 'SMC',
+              f'Littelfuse SMCJ: VRWM 33 V, VBR 36,7–40,6 V, VC 53,3 V / 28,2 A; nie przewodzi przy 35 V (αT 0,1 %/K); '
+              f'aplikacja BTS7008-2EPA: TVS 33 V; {SKRYPT}: impuls 2a ≤ 14 A / 6 mJ, impuls 1 202 mJ (dop. ok. 1,7 J)')
+    a.element('C1101', '1 µF 50 V X7R', 'do doboru (O-063)', '1206',
+              f'BTS7008-2EPA Rev. 1.20 tab. 24: kondensator przy złączu (CVS2); {SKRYPT}: z kondensatorami PROFET tłumi impulsy 3a/3b')
+    a.element('D1102', 'Schottky 100 V 2 A', 'PMEG100T20ELP-Q — numer w O-063', 'CFP5',
+              f'Nexperia PMEG100T20ELP-Q tab. 5, 7: VR 100 V, VF ≤ 0,80 V / 2 A (−40…25 °C), IFSM 70 A; {SKRYPT}: wstecznie 56 V, szczyt 25 A')
+    a.element('F1101', 'PTC 0,5 A 60 V', 'MF-SM050/60-2 — numer w O-063', 'SMD 7,3×5,4',
+              'Bourns MF-SM: 60 V, Imax 40 A, Ihold 0,5 A, Rmin 0,35 Ω, R1max 1,4 Ω, −40…+85 °C; PTC zamiast bezpiecznika — decyzja Pawła 28.11.2026')
+    a.element('R1101', '1,0 Ω 5 % 0,66 W', 'ERJ-P08 (antyprzepięciowy) — numer w O-063', '1206',
+              f'{SKRYPT}: z C1102–C1107 tłumi impuls 2a (VBATP ≤ 27 V); energia impulsu ok. 8 mJ — kryterium doboru; Panasonic ERJ-P08: 0,66 W, AEC-Q200, 1 Ω tylko ±5 %')
+    for i in range(2, 8):
+        a.element(f'C110{i}', '10 µF 50 V X7S', 'CGA6P3X7S1H106 (miękkie wyprowadzenia)' if i == 2 else 'jw.', '1210',
+                  f'TDK CGA6P3X7S1H106, AEC-Q200: IR ≥ 50 MΩ → upływ ≤ 0,26 µA przy 13 V; {SKRYPT}: 6 szt., ok. 60 % pojemności przy 14 V' if i == 2 else 'jw.')
+
+    Y = 20.0
+    # złącze → węzeł VBAT_IN
+    a.zewnetrzna((22, Y), 'VBAT_IN', '8 złącze: B+', 'left')
+    a.kreska([(22, Y), (39, Y)], 'VBAT_IN')
+    # TVS i kondensator przy złączu
+    for x, ref, rodzaj, opis, st in [(26, 'D1101', 'TVS', 'SMCJ33CA', 'left'), (31, 'C1101', 'C', '1 µF', 'right')]:
+        a.kropka((x, Y), 'VBAT_IN')
+        a.dwojnik(rodzaj, ref, (x, Y - 4), (x, Y), 'GND', 'VBAT_IN', opis, strona=st)
+        a.masa((x, Y - 4))
+    # gałąź mocy
+    a.kropka((35, Y), 'VBAT_IN')
+    a.kreska([(35, Y), (35, Y + 6)], 'VBAT_IN')
+    a.zewnetrzna((35, Y + 6), 'VBAT_IN', '5.1 PROFET-y (gałąź mocy, przed diodą)', 'left')
+    # gałąź logiki: dioda → PTC → R
+    a.dwojnik('D', 'D1102', (39, Y), (43, Y), 'VBAT_IN', 'VBAT_D', 'PMEG100T20ELP-Q')
+    a.dwojnik('F', 'F1101', (43, Y), (47, Y), 'VBAT_D', 'VBAT_F', 'PTC 0,5 A')
+    a.dwojnik('R', 'R1101', (47, Y), (51, Y), 'VBAT_F', 'VBAT_PROT', '1,0 Ω')
+    a.kreska([(51, Y), (74, Y)], 'VBAT_PROT')
+    # kondensatory 6 × 10 µF
+    for i, x in enumerate([54, 57, 60, 63, 66, 69], start=2):
+        a.kropka((x, Y), 'VBAT_PROT')
+        a.dwojnik('C', f'C110{i}', (x, Y), (x, Y - 4), 'VBAT_PROT', 'GND', '', strona='left')
+        a.masa((x, Y - 4))
+    a.tekst((54, Y - 6.5), 'C1102…C1107: 6 × 10 µF 50 V X7S 1210', fontsize=7)
+    # wyjście VBAT_PROT
+    a.kreska([(74, Y), (74, Y + 6)], 'VBAT_PROT')
+    a.zewnetrzna((74, Y + 6), 'VBAT_PROT', '1.2 PMIC · 1.3 TPS7B81 · 6.1 TJA1043', 'left')
+
+    a.uwagi += [
+        'D1101 i C1101 do pinów masy mocy przy złączu, w punkcie połączenia mas (produkt.md 4.4.1). Ścieżka VBAT_IN–D1101–masa możliwie krótka.',
+        'Gałąź mocy (PROFET-y) zasilana z VBAT_IN przed diodą; gałąź logiki za D1102, F1101 i R1101 (VBAT_PROT).',
+        'C1102…C1107: kondensatory z miękkimi wyprowadzeniami; pęknięcie zwiera VBAT_PROT — F1101 ogranicza skutki.',
+        'F1101 pracuje do +85 °C: wymaga obudowy aluminiowej (wewnątrz ≤ 68 °C, produkt.md 9.2).',
+        f'Wyniki ({SKRYPT}): impuls 2a → VBATP ≤ 27 V (próg resetu PMIC 34,7 V); impuls 1 → wstecznie na D1102 56 V; '
+        '35 V / 400 ms → VBATP 34,5 V (PMIC może się zresetować — praca niewymagana); rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V.',
+        'Ryzyko przyjęte (Paweł 28.11.2026): przy niskiej temperaturze rozruch kopniakiem przy 7 V niegwarantowany (−40 °C: 5,60 V).',
+        'Przy 35 V PROFET-y pracują na granicy karty (VBAT(LD) 35 V) — do weryfikacji po pomiarze napięcia jałowego uzwojenia ładującego (O-022).',
+    ]
+    U = a.uzasadnij_siec
+    U('VBAT_IN', 'Wejście akumulatora za złączem: TVS ogranicza impulsy, gałąź mocy bez spadku na diodzie (produkt.md 4.4).')
+    U('VBAT_D', 'Za diodą Schottky\'ego: ochrona odwrotnej polaryzacji gałęzi logiki, 0 µA w uśpieniu (decyzja 18.10.2026).')
+    U('VBAT_F', 'Za PTC: ograniczenie prądu przy zwarciu w gałęzi logiki (decyzja Pawła 28.11.2026).')
+    U('VBAT_PROT', 'Szyna logiki zasilana stale: R1101 z C1102–C1107 tłumi impulsy (scripts/ochrona_wejscia.py).')
+    U('GND', 'Masa — TVS i C1101 do masy mocy przy złączu.')
+    return a

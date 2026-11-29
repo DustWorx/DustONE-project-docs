@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Generuje PDF arkuszy, netlistę CSV i uruchamia kontrolę. Uruchomienie: python3 schemat/generuj.py"""
+import os, sys
+from matplotlib.backends.backend_pdf import PdfPages
+TU = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TU); sys.path.insert(0, os.path.join(TU, 'ecu')); sys.path.insert(0, os.path.join(TU, 'lib'))
+import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_6_1_can
+
+WYDANIE = '2026-11-29'
+ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_6_1_can]
+
+def main():
+    out = os.path.join(TU, 'wynik'); os.makedirs(out, exist_ok=True)
+    from arkusz import strona_spisu
+    gotowe = [m.rysuj() for m in ARKUSZE]
+    with PdfPages(os.path.join(out, 'ECU-schemat.pdf')) as pdf:
+        strona_spisu(pdf, gotowe, WYDANIE)
+        for a in gotowe:
+            a.zapisz(pdf)
+    import csv
+    with open(os.path.join(out, 'ECU-netlista.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, delimiter=';'); w.writerow(['arkusz', 'siec', 'element', 'pin'])
+        for a in gotowe:
+            for s, r, p in a.netlista():
+                w.writerow([a.nr, s, r, p])
+    from kontrola_schematu import kontroluj
+    bledy, otwarte = kontroluj(gotowe)
+    print(f'Arkusze: {len(gotowe)}, elementy: {sum(len(a.elementy) for a in gotowe)}, '
+          f'połączenia: {sum(len(a.piny) for a in gotowe)}')
+    print('Pojemność na szynach PMIC: ' + ', '.join(f'{s} {c*1e6:.2f} µF' for s, c in sorted(kontroluj.pojemnosci.items())))
+    print(f'Pozycje otwarte (⚠): {len(otwarte)}')
+    for o in otwarte:
+        print('  ⚠ ' + o)
+    for b in bledy:
+        print('  ✗ ' + b)
+    print('Kontrola schematu: OK' if not bledy else f'Kontrola schematu: {len(bledy)} błędów')
+    return 0 if not bledy else 1
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -96,7 +96,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | **Złącze zapłonu** | do wyboru, 3–4 piny | — | IP67, odstępy WN (ECU-IGN-027) | **Decyzja Pawła 3.11.2026:** wysokie napięcie i impulsy prądu zapłonu fizycznie oddzielone od sygnałów. Wyjście na cewkę (CDI w A, TCI w B/C), uzwojenie wzbudzające (A, 1–2 piny), masa mocy zapłonu |
 | **Przełącznik zasilania HMI** | do doboru | — | — | **Domyślnie załączony** (decyzja Pawła 3.11.2026, ECU-PWR-011): HMI zasilane także w uśpieniu, więc jego przyciski budzą system; pracujące ECU może odłączyć HMI (restart, zwarcie w kablu). Ochrona zwarciowa. Pobór w uśpieniu ≤ 5 µA (przydział, rozdz. 6.1) |
 | Złącze USB | USB-C | — | — | Uszczelnione lub standardowe z zaślepką IP67. Wymaga rezystorów 5,1 kΩ na liniach CC (tryb urządzenia) |
-| Ochrona wejścia | TVS, ochrona odwrotnej polaryzacji, filtr LC, PTC | do doboru | — | Patrz rozdz. 4.4 |
+| Ochrona wejścia | TVS SMCJ33CA, dioda Schottky'ego 100 V, PTC 0,5 A 60 V, rezystor 1 Ω + 6 × 10 µF | dobrane 28.11.2026 (arkusz schematu 1.1); numery w O-063 | — | Patrz rozdz. 4.4 |
 
 **8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2. W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny.
 
@@ -283,7 +283,7 @@ W B/C zapas 3 mA — każdy dodatkowy odbiornik na VSOUT1 w B/C wymaga osobnego 
 ### 4.1 Topologia (od 1.11.2026 — PMIC TPS65381A-Q1)
 
 ```
-12 V B+ ─► ochrona wejścia (TVS) ─► dioda Schottky'ego (gałąź logiki) ─► filtr LC ─┬─► 1 kΩ + 10 nF ─► TJA1043 BAT
+12 V B+ ─► ochrona wejścia (TVS) ─► dioda Schottky'ego (gałąź logiki) ─► PTC + 1 Ω + 6×10 µF ─┬─► 1 kΩ + 10 nF ─► TJA1043 BAT
                                                                                 │       (czuwa zawsze, ~18 µA w Sleep)
                                                                                 │              │ INH ─► ≥ 10 kΩ ─┐
                                                                                 │                                ▼ IGN
@@ -337,11 +337,13 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 - **ECU:** 120 Ω na stałe (jako gateway zawsze pozostaje jednym końcem)
 - **HMI i każdy przyszły moduł:** terminacja przełączana zworką. Dziś HMI jest drugim końcem; po dołożeniu modułu za HMI zworka schodzi i terminacja przechodzi na nowy ostatni moduł
-- **Terminacja dzielona:** 2×60 Ω szeregowo z kondensatorem ~4,7 nF ze środka do masy zamiast pojedynczego 120 Ω — tłumi zakłócenia wspólne, standard automotive, koszt marginalny. Zgodne z rys. 30 noty NXP AH1014, która dodaje **ok. 100 pF z CANH i z CANL do masy**
+- **Terminacja dzielona:** 2×60 Ω szeregowo z kondensatorem ~4,7 nF ze środka do masy zamiast pojedynczego 120 Ω — tłumi zakłócenia wspólne, standard automotive, koszt marginalny. Zgodne z rys. 30 noty NXP AH1014, która dodaje **ok. 100 pF z CANH i z CANL do masy** (w ECU **68 pF** — suma z TVS < 100 pF przy 500 kbit/s, AH1014 rozdz. 8.2; rozdz. 6.2, 28.11.2026)
 
 ### 4.4 Ochrona przed przepięciami, ESD i EMI
 
 **Warstwa 1 — zasilanie:** **TVS dwukierunkowy** na wejściu B+ (zmiana 18.10.2026 — jednokierunkowy nie przetrwa odwrotnej polaryzacji; dobór wg rozdz. 13.1); ochrona odwrotnej polaryzacji **diodą Schottky'ego na gałęzi logiki** (decyzja 18.10.2026: ~120 mA × ~0,4 V ≈ 50 mW strat, **0 µA w uśpieniu**; sterownik diody idealnej odrzucony — pobiera prąd spoczynkowy albo wymaga wyłączania przez INH; zapas napięcia dla przetwornicy 5 V przy 7 V na złączu do potwierdzenia przy jej doborze); filtr LC blokujący szum w obu kierunkach; **PTC 500 mA–1 A tylko na gałęzi logiki, nie na całym B+** — gałąź mocy ciągnie kilka amperów, a PTC o takim prądzie ma zauważalną rezystancję szeregową i wolną reakcję, a te obwody są już chronione indywidualnie przez PROFET-y.
+
+**Wykonanie warstwy 1 (28.11.2026, arkusz schematu 1.1, `scripts/ochrona_wejscia.py`):** TVS dwukierunkowy **33 V / 1500 W** (SMCJ33CA, VBR 36,7–40,6 V — nie przewodzi przy 35 V; Infineon w aplikacji BTS7008-2EPA też stosuje TVS 33 V); dioda Schottky'ego **100 V** (impuls 1 daje na niej wstecznie 56 V); **PTC 0,5 A / 60 V** (Bourns MF-SM050/60-2; PTC zamiast bezpiecznika — decyzja Pawła 28.11.2026); **zamiast filtra LC rezystor 1,0 Ω + 6 × 10 µF ceramiczne** — filtr LC z kondensatorami ceramicznymi dzwoni przy impulsach. Wyniki: impuls 2a → VBATP ≤ 27 V (próg resetu PMIC 34,7 V), 35 V / 400 ms → VBATP 34,5 V, rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V. **Ryzyka przyjęte:** rozruch przy 7 V w niskiej temperaturze niegwarantowany (−40 °C: 5,60 V); przy 35 V PROFET-y na granicy karty (`otwarte.md` 9, O-022).
 
 **Warstwa 2 — linie wychodzące z obudowy:** czujniki — TVS niskopojemnościowy + filtr RC na każdej linii; CAN — dedykowany dwukanałowy TVS; USB — TVS o bardzo niskiej pojemności, żeby nie zniekształcić pary różnicowej; **trigger — TVS + filtr, linia najbardziej narażona, biegnie przy cewce zapłonowej**.
 
@@ -404,6 +406,8 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 | 9 | Timery wobec wymagań | WD_FAIL_CNT startuje od 5; dobre zdarzenie −1, złe +1; ENDRV możliwy przy < 5, czyli po pierwszym dobrym zdarzeniu; reset przy 8. **Okna watchdoga:** okno 1 do 127 × 0,55 ms ≈ 70 ms, okno 2 do 32 × 0,55 ms ≈ 17,6 ms (krok 0,55 ms ±5 %). **ENDRV opada dopiero po 5 złych zdarzeniach netto** — przy sekwencji 20 ms to ~100 ms, czyli tyle co dzisiejsze okno TPS3430. Reset przy 8. zdarzeniu (WD_RST_EN). **Stan DIAGNOSTIC: 512 ms (typ.) na wyjście**, inaczej SAFE (ENDRV niski, procesor zasilony). Start z uśpienia: filtr IGN 7,5–22 ms + BIST 21 ms + przedłużenie resetu 1,4–4,5 ms + konfiguracja + jedno dobre zdarzenie watchdoga ≈ **45–65 ms do zezwolenia ENDRV** — mieści się w ≤ 200 ms (ECU-SAF-018) | karta s. 15, 22–23, 38–40, 66–68; SLVA528D rozdz. 5.3.1.2 |
 | 10 | **Czego NIE robi** | (1) **Nie czyta kill switcha** — dwa układy progowe zostają. (2) **Nie ma transceivera CAN** — TJA1043 zostaje, INH → IGN. (3) **Nie chroni przed odwrotną polaryzacją i nie pracuje powyżej 34 V** — dioda i TVS zostają; praca w czasie zrzutu nie jest wymagana (SYS-ENV-009). (4) **ENDRV może utknąć w stanie wysokim** — instrukcja bezpieczeństwa TI sama zaleca drugą, niezależną ścieżkę odcięcia (mamy dwie). (5) Nadzór sygnału błędu MCU tylko w trybie Q&A watchdoga — więcej pracy w firmware. (6) **Nie reaguje natychmiast na zawieszenie procesora** — ENDRV opada po 5 złych sekwencjach watchdoga. (7) Każde wybudzenie wymaga obsługi stanu DIAGNOSTIC w 512 ms, inaczej SAFE | SLVA528D tab. 7-1, rozdz. 5.3.1.1; karta s. 66 |
 | 11 | Dostępność | TME, Mouser, Farnell — nie potwierdzone w wyszukiwaniu 1.11.2026; DigiKey — pozycja 7244182, stan nie sprawdzony | wyszukiwanie 1.11.2026 |
+
+**Wykonanie na schemacie (29.11.2026, arkusz 1.2; karta SLVSDJ1A i lista kontrolna TI SLVA611A):** przetwornica VDD6 — dławik 33 µH (MSS1246T-333ML, Isat 3,24 A ≥ limit SDN6 2,5 A), dioda Schottky'ego 100 V **3 A** (przy zwarciu VDD6 niesie do 2,5 A średnio), wyjście **4 × 10 µF 50 V przez rezystor 0,15 Ω** (karta wymaga ESR 100–300 mΩ); VSIN z VDD6, **VSOUT1 w trybie śledzenia VDD5** (VTRACK1 = VDD5, VSFB1 jako wtórnik); RSTEXT 22 kΩ (reset 4,05–4,95 ms); VDDIO = 3,3 V; CANWU i VDD1 nieużywane. **Ograniczenia dla innych arkuszy:** (1) **łączna pojemność na VDD5 i VDD3_3 1–5 µF** razem z odsprzęganiem procesora i peryferiów (karta 4.5) — sumuje kontrola schematu; (2) **ENDRV ma poziom 3,3 V** — bramka AND zapłonu zasilana z VDD5 musi mieć wejścia o progu TTL (arkusz 3.2); (3) linia VSOUT1 do wiązki wymaga ochrony i filtra (arkusz 4.2).
 
 **Zastępuje:** obie przetwornice, TPS3430-Q1 i przełącznik obciążenia 5 V. Rdzeń STM32G474 ma własny regulator — wyjście VDD1 niewykorzystane (karta: VDD1_G i VDD1_SENSE rozwarte, nadzór VDD1 domyślnie wyłączony).
 
@@ -579,7 +583,8 @@ Punkt odniesienia: **zaciski akumulatora, 12,0 V, +25 °C** (ECU-PWR-001). Dla e
 | Stały stabilizator domeny podtrzymywanej TPS7B8133QDRVRQ1 (od 4.11.2026) | 4,5 | karta SBVS370F s. 5: IOUT 0,2 mA, obudowa DRV, TJ −40…150 °C |
 | Domena podtrzymywana STM32G474 (RTC, LSE, rejestry) z pinu VBAT | ≤ 3 | przydział — do potwierdzenia kartą STM32G474 (IDD_VBAT) |
 | Upływ superkondensatora przy ~3 V | ≤ 5 | przydział — kryterium doboru |
-| **Razem** | **≤ 141,5** | wobec limitu 150 µA, zapas 8,5 µA (16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
+| Kondensatory ceramiczne na VBAT_PROT (6 × 10 µF, 28.11.2026) | ≤ 2 | karta TDK CGA6P3X7S1H106: IR ≥ 50 MΩ → ≤ 0,26 µA na sztukę przy 13 V |
+| **Razem** | **≤ 143,5** | wobec limitu 150 µA, zapas 6,5 µA (28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
 
 Do potwierdzenia pomiarem T-PWR-001 na prototypie.
 
@@ -591,13 +596,14 @@ Z karty TJA1043 (rys. 9) i noty AH1014 (rys. 30, rozdz. 6.3–6.4), sprawdzone n
 |---|---|
 | BAT | Za diodą zabezpieczającą; **ok. 1 kΩ szeregowo + ok. 10 nF** przy pinie |
 | INH → wejście IGN PMIC (od 1.11.2026) | Przez rezystor szeregowy **≥ 10 kΩ** (zalecenie karty PMIC; spełnia też obciążenie INH ≥ 10 kΩ wg AH1014). IGN: próg 2–3 V, wewnętrzne ściąganie, odporność −7…40 V, upływ ≤ 50 µA, filtr 7,5–22 ms. **Bit podtrzymania IGN_PWRL nieużywany** — opadnięcie INH wyłącza PMIC |
-| WAKE | Przełącznik do masy (przycisk startu; w HMI drabinka przycisków), **Rexbias ≤ 150 kΩ** do BAT za diodą, **RS ≥ 2,7 kΩ** szeregowo (maks. 15 mA pinu przy utracie masy, U do 40 V) |
+| WAKE | Przełącznik do masy (przycisk startu; w HMI drabinka przycisków), **Rexbias ≤ 150 kΩ** do BAT za diodą, **RS ≥ 2,7 kΩ** szeregowo (maks. 15 mA pinu przy utracie masy, U do 40 V). **ECU: RS 3,3 kΩ, Rexbias 20 kΩ** — AH1014 rozdz. 6.4 (3 kΩ przy VBAT ≤ 40 V; Rexbias typowo 20 kΩ — prąd styku ok. 0,7 mA tylko przy wciśnięciu), sprawdzone z kartą TJA1043 Rev. 7.0 tab. 7 i 9 (28.11.2026) |
 | Linia przycisku startu do MCU | W uśpieniu przy puszczonym przycisku niesie napięcie akumulatora — dzielnik lub ogranicznik do 3,3 V |
 | USB | Tranzystor zwierający węzeł WAKE do masy, sterowany napięciem z USB |
 | STB_N, EN | Wprost do portów procesora, **bez zewnętrznych rezystorów** — jak w schematach NXP (decyzja Pawła 18.10.2026). Stan przy niesterowanych pinach: założenie Z16 |
 | ERR_N | Do wejścia procesora z włączonym wewnętrznym podciąganiem. Diagnostyka: Pwon, źródło wybudzenia, usterka magistrali, usterka lokalna |
-| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora |
-| CANH, CANL | Terminacja dzielona (rozdz. 4.3) + **ok. 100 pF** z każdej linii do masy |
+| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora. **VCC: 100 nF przy pinie** (AH1014 rozdz. 7.1.1: 47–100 nF); **VIO: kondensator do VCC, nie do masy** (AH1014 rozdz. 8.9) — 28.11.2026 |
+| CANH, CANL | Terminacja dzielona (rozdz. 4.3) + **68 pF C0G** z każdej linii do masy — suma pojemności linii z TVS < 100 pF przy 500 kbit/s (AH1014 rozdz. 8.2; zmiana z ok. 100 pF 28.11.2026); TVS ≤ 20 pF, np. PESD2CAN (AH1014 rozdz. 8.3). Rezystory terminacji **1206, 0,25 W** — podwójne zwarcie w wiązce (CANH do +16 V i CANL do masy, ~1,1 W na rezystor) przerywa je; ryzyko przyjęte (decyzja Pawła 28.11.2026, `otwarte.md` 9) |
+| SPLIT | **Do środka terminacji dzielonej** — wyjście 0,5·VCC stabilizuje poziom recesywny przy wyłączonym HMI (decyzja Pawła 28.11.2026; NXP TR1135). Przy zamienniku bez SPLIT (TCAN1043) pin 11 nieużywany |
 
 ### 6.3 Źródła wybudzenia
 

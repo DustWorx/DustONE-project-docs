@@ -35,6 +35,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Niepewność zaznaczać wprost**, twierdzenia sprawdzać w kartach katalogowych i normach, podawać źródło. Paweł weryfikuje.
 - **Progi automatycznych działań ECU** (progi, czasy, kryteria): przed zapisaniem przejść przez realne sytuacje jazdy; to propozycja do akceptacji Pawła, nigdy samodzielna decyzja; każde takie wymaganie ma test negatywny.
 - **Budżety i bilanse liczy skrypt**, nie proza.
+- **Schemat** (`schemat/`): Paweł przerysowuje arkusze PDF w Autodesk i projektuje PCB; sprawdza poprawność połączeń z listą pin po pinie. **Wartości elementów potwierdza Claude z kartami producentów** (dokument, rewizja, tabela lub rozdział w kolumnie „źródło”) — Paweł nie sprawdza kart (decyzja 28.11.2026). Arkusz z wartością ⚠ nie idzie do przeglądu.
 - **Normy** (AUTOSAR, ISO 26262, ISO 16750, ISO 20653, IPC-2221B, AEC) — jako dobra praktyka dostosowana do wyrobu, nie 1:1.
 - **Bezpieczeństwo nie zależy od firmware** — odcięcia sprzętowe jako podstawa.
 - **Komponenty:** AEC-Q100/Q200 i status Active; NRND dyskwalifikuje; element bez kwalifikacji tylko z zatwierdzonym odstępstwem (SYS-ENV-003b). Dostawcy w kolejności TME → Mouser → Farnell → DigiKey; element dopuszczony, gdy Active i na stanie u co najmniej 2 z nich. Pełne numery katalogowe — w Fazie 4. Bez decyzji Pawła Claude dobiera samodzielnie tylko elementy bierne.
@@ -62,6 +63,8 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 |---|---|
 | `kontrola.py` | Spójność dokumentów i liczniki — po każdej zmianie |
 | `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, pamięci zewnętrzne |
+| `ochrona_wejscia.py` | Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V (arkusz 1.1) |
+| `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
 | `bilans_logu.py` | Czarna skrzynka i podział W25Q128 |
 | `bilans_map.py` | Rozmiar profilu map i RAM na mapy (profil aktywny + „następny”) |

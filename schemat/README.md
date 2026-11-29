@@ -1,0 +1,63 @@
+# Schemat ECU — arkusze PDF do przerysowania
+
+Paweł przerysowuje arkusze w Autodesk i projektuje PCB. Claude przygotowuje arkusze, netlistę i kontrolę (ustalenie 27.11.2026).
+
+## Zasada: rysunek jest źródłem netlisty
+
+Każdy arkusz to skrypt w `ecu/`. Rysując element, skrypt zapisuje, do jakiej sieci należy każdy jego pin. Dwie różne sieci w jednym punkcie rysunku zatrzymują generowanie. Z tego samego zapisu powstają:
+
+| Plik | Do czego |
+|---|---|
+| `wynik/ECU-schemat.pdf` | Arkusze A3 do przerysowania (od 29.11.2026 każdy arkusz: strona rysunku z uwagami, strony elementów ze źródłami wartości, strony listy połączeń — tabele dzielone na strony): rysunek, tabela elementów ze źródłem każdej wartości, uwagi do PCB, lista decyzji ⚠. **Po każdym arkuszu strona „lista połączeń pin po pinie”**: z czym, przez co, dlaczego (źródło) i kolumna ✓ do odhaczania — sprawdzenie poprawności z kartą i zgodności przerysowania (decyzja Pawła 28.11.2026) |
+| `wynik/ECU-netlista.csv` | Netlista (arkusz; sieć; element; pin) — porównanie ze schematem w Autodesk po eksporcie netlisty |
+
+**Jeden plik PDF dla całego ECU** (decyzja Pawła 28.11.2026): strona 1 — spis arkuszy z rewizją i statusem („sprawdzony” / „do przeglądu”), potem kolejno arkusze, każdy ze stroną listy połączeń. Rewizję, datę i status ustawia każdy arkusz (`REW`, `DATA`, `STATUS`); zmiana arkusza = nowa rewizja i status „do przeglądu”.
+
+Uruchomienie: `python3 schemat/generuj.py`. Wymaga `schemdraw` (biblioteka MIT, instalowana z repozytorium autora na GitHub) i matplotlib.
+
+## Kontrola (`kontrola_schematu.py`, przy każdym generowaniu)
+
+1. Każdy pin każdego układu podłączony albo jawnie NC.
+2. Każdy element z tabeli narysowany i odwrotnie.
+3. Sieć z jednym połączeniem musi wychodzić z arkusza albo być szyną zasilania.
+4. Odwołania do pinów procesora (np. „PD1 (83)”) zgodne z tabelą `produkt.md` 3.1.
+5. Elementy ⚠ i decyzje wypisane jako pozycje otwarte.
+6. Łączna pojemność nominalna na VDD5, VDD3_3 (1–5 µF) i VSOUT1 (0,5–10 µF) ze wszystkich arkuszy — karta TPS65381A-Q1 4.5.
+7. Oznaczenia jednoznaczne w całym schemacie i zgodne z numerem arkusza.
+
+Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-sierota, sieć z jednym połączeniem, dwie sieci w jednym punkcie — wszystkie wykryte (27.11.2026).
+
+## Oznaczenia
+
+- **✓** — wartość ze źródła (wymaganie, `produkt.md`, karta katalogowa).
+- **⚠** — wartość jeszcze niepotwierdzona w karcie producenta albo czekająca na decyzję Pawła. **Wartości potwierdza Claude z kartami** (dokument, rewizja, tabela/rozdział w kolumnie „źródło”); Paweł sprawdza poprawność schematu, nie karty (decyzja 28.11.2026). Arkusz z ⚠ nie idzie do przeglądu.
+- Etykieta sieci wychodzącej: nazwa sieci → arkusz docelowy (i pin procesora z numerem wyprowadzenia).
+- Numery katalogowe elementów biernych i zabezpieczeń — w Fazie 4 (O-063); do tego czasu „do doboru” albo „np. … — numer w O-063” z kryterium doboru.
+- **Oznaczenia: litera + numer arkusza + dwie cyfry** (arkusz 1.1 → R1101, C1102; arkusz 6.1 → U6101) — jednoznaczne w całym schemacie; sprawdza kontrola (od 28.11.2026).
+
+## Arkusze ECU
+
+| Sekcja | Arkusz | Zawartość | Stan |
+|---|---|---|---|
+| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. D — sprawdzony przez Pawła 28.11.2026** (`scripts/ochrona_wejscia.py`) |
+| | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. A — do przeglądu** |
+| | 1.3 | Domena podtrzymywana: TPS7B81, superkondensator, VBAT procesora | — |
+| 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | — |
+| | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | — |
+| 3 Zapłon | 3.1 | AC-CDI: tor energii, kondensator, tyrystor TN3050H | — (po pomiarach O-001) |
+| | 3.2 | Bramka tyrystora, bramka AND, ENDRV, komparator kill, ograniczenie wyzwalania (ECU-IGN-005) | — |
+| | 3.3 | Pomiary: napięcie kondensatora, uzwojenie wzbudzające | — |
+| | 3.4 | [B/C] TCI: IGBT STGB25N40LZAG, obsadzenie wariantowe | — |
+| 4 Wejścia | 4.1 | VR: MAX9926 | — |
+| | 4.2 | Analogowe: NTC, czujnik biegu, napięcia, rezystor wariantu | — |
+| | 4.3 | Cyfrowe: kill switch, START, przełączniki | — |
+| 5 Wyjścia | 5.1 | PROFET ×4: światła, wentylator, aux | — |
+| | 5.2 | Rozrusznik: klucz masy sterowany przyciskiem | — |
+| | 5.3 | Wyjście PWM lampy LED i odczyt linii | — |
+| | 5.4 | Przełącznik zasilania HMI | — |
+| 6 Komunikacja | 6.1 | CAN TJA1043, wybudzanie, INH | **rew. D — sprawdzony przez Pawła 28.11.2026** (rew. D: tylko nowe oznaczenia): wartości potwierdzone z kartami (TJA1043 Rev. 7.0, AH1014 Rev. 1.4, TPS65381A-Q1 SLVSDJ1A); numery katalogowe w O-063 |
+| | 6.2 | USB: ESD, VBUS, tranzystor WAKE | — |
+| 7 Pamięć, czujniki | 7.1 | W25Q128JV, AIS2IH | — |
+| 8 Złącze | 8.1 | Złącze główne 33–34 obwody | — |
+
+HMI — osobny zestaw arkuszy po ECU.
