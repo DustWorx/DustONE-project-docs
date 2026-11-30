@@ -45,7 +45,7 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 | | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. B — sprawdzony przez Pawła 29.11.2026** |
 | | 1.3 | Domena podtrzymywana: ogniwo CR2032 w gnieździe, dioda, VBAT procesora (decyzja Pawła 29.11.2026, `scripts/podtrzymanie.py`) | **rew. A — sprawdzony przez Pawła 29.11.2026** |
 | 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | **rew. A — sprawdzony przez Pawła 29.11.2026** (szyna 3,3 V ≤ 5 µF, SWD Cortex 10-pin — decyzje Pawła 29.11.2026) |
-| | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | **rew. A — do przeglądu** (77 pinów I/O, 5 wolnych; nazwy sieci obowiązują na arkuszach docelowych) |
+| | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | **rew. A — sprawdzony przez Pawła 30.11.2026** (77 pinów I/O, 5 wolnych; nazwy sieci obowiązują na arkuszach docelowych; numery arkuszy 3.2 i 4.3 dla THRESH_FB, KILL_CMP_FB, KILL_LADDER, START_IN przyjęte z góry — kontrola 9 wychwyci zmianę) |
 | 3 Zapłon | 3.1 | AC-CDI: tor energii, kondensator, tyrystor TN3050H | — (po pomiarach O-001) |
 | | 3.2 | Bramka tyrystora, bramka AND, ENDRV, komparator kill, ograniczenie wyzwalania (ECU-IGN-005) | — |
 | | 3.3 | Pomiary: napięcie kondensatora, uzwojenie wzbudzające | — |

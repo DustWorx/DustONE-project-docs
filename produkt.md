@@ -76,7 +76,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | Funkcja | Układ | Pełny numer | Kwalifikacja / zakres | Uwagi |
 |---|---|---|---|---|
 | Mikrokontroler | **STM32G474VET3** | STM32G474VET3 | −40…+125 °C | Wybrany za HRTIM. **Sufiks T3, nie T6** — T6 ma tylko −40…+85 °C, a analiza termiczna daje do 84 °C wewnątrz obudowy. **LQFP100, nie LQFP64** — bilans wykazał 55 potrzebnych sygnałów wobec ~50 użytkowych w LQFP64; LQFP100 daje ~82 piny, zapas ~27. 512 KB Flash, 128 KB RAM, 170 MHz, HRTIM, FDCAN, USB |
-| Tor zapłonu | **AC-CDI — blok dyskretny** | tyrystor **ST TN3050H-12GY-TR** (arkusz 3.2, 9.11.2026); pozostałe do doboru | tyrystor AEC-Q101; reszta ⚠️ do kwalifikacji | Prostownik WN, kondensator zapłonowy, tyrystor, rezystor rozładowujący, ochrona przepięciowa; **sprzętowy ogranicznik ładowania kondensatora** — próg WN zasilany z obwodu WN załącza klucz zwierający uzwojenie wzbudzające, działa bez firmware i bez zasilania ECU (ECU-IGN-034, decyzja Pawła 9.11.2026); **obwód tłumiący RC na tyrystorze i rezystor bramka–katoda** (ECU-IGN-035); **bramka tyrystora sprzężona pojemnościowo** (ECU-IGN-005), **bramka AND w torze impulsu**: impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach (ECU-SAF-001, -016; decyzja Pawła 1.11.2026 — zastępuje tranzystor zwierający bramkę do katody), **dzielnik napięcia uzwojenia wzbudzającego** do ADC (ECU-SAF-021); **dwa łańcuchy rezystorów na kondensatorze**: rozładowujący (ECU-IGN-026) i pomiarowy do ADC, próbkowany sprzętowo przed iskrą (ECU-IGN-028, -029; decyzja Pawła 1.11.2026). Dobór i arkusze kwalifikacji w O-001 — elementy istotne dla bezpieczeństwa. **VBG08H-E usunięty 15.10.2026** |
+| Tor zapłonu | **AC-CDI — blok dyskretny** | tyrystor **ST TN3050H-12GY-TR** (arkusz 3.2, 9.11.2026); pozostałe do doboru | tyrystor AEC-Q101; reszta ⚠️ do kwalifikacji | Prostownik WN, kondensator zapłonowy, tyrystor, rezystor rozładowujący, ochrona przepięciowa; **sprzętowy ogranicznik ładowania kondensatora** — próg WN zasilany z obwodu WN załącza klucz zwierający uzwojenie wzbudzające, działa bez firmware i bez zasilania ECU (ECU-IGN-034, decyzja Pawła 9.11.2026); **obwód tłumiący RC na tyrystorze i rezystor bramka–katoda** (ECU-IGN-035); **bramka tyrystora sprzężona pojemnościowo** (ECU-IGN-005), **bramka AND w torze impulsu**: impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach (ECU-SAF-001, -016; decyzja Pawła 1.11.2026 — zastępuje tranzystor zwierający bramkę do katody), **dzielnik napięcia uzwojenia wzbudzającego** do ADC (ECU-SAF-021); **dwa łańcuchy rezystorów na kondensatorze**: rozładowujący (ECU-IGN-026) i pomiarowy do ADC, próbkowany sprzętowo przed iskrą (ECU-IGN-028, -029; decyzja Pawła 1.11.2026). **Miejsce na dławik szeregowy kilku µH w obwodzie rozładowania; pierwszy prototyp z dławikiem, mostek po pomiarze indukcyjności** (Z22, decyzja Pawła 30.11.2026). Dobór i arkusze kwalifikacji w O-001 — elementy istotne dla bezpieczeństwa. **VBG08H-E usunięty 15.10.2026** |
 | Tor zapłonu **[B/C]** | **DC-TCI — IGBT zapłonowy + zabezpieczenia dyskretne** | **ST STGB25N40LZAG** (D²PAK); zamienniki w tym samym footprincie: onsemi FGB3040G2-F085, ISL9V3040S3ST | AEC-Q101 (ST) | **Decyzja Pawła 11.11.2026 (O-065).** Miękkie wyłączenie, ograniczenie prądu i sprzętowy limit czasu ładowania na płytce — arkusz i zasady w rozdz. 3.4. Obsadzany tylko w B/C (rozdz. 3.3) |
 | Driver wtryskiwaczy | **TLE9104SH** | TLE9104SHXUMA1 | ✅ Aktywny, AEC-Q100/101 | Historia doboru: L9960 (błąd — mostek H do silników DC) → TLE8104E (funkcjonalnie dobry, **status NRND**) → TLE9104SH. Dane wtryskiwaczy KTM TPI/TBI: 11,7 Ω nom., prąd ~1,23 A przy 14,4 V = wysokoimpedancyjne, **peak-and-hold niepotrzebne, wystarcza tryb nasycony**. 4 kanały low-side (2 na wtryskiwacze, 2 zapas), 3 A/kanał, SPI z diagnostyką. Pin EN jest punktem sprzętowego bramkowania od kill switcha |
 | Transceiver CAN ×2 | **TJA1043** | ⚠️ do ustalenia | ✅ Aktywny, AEC-Q100 (strona NXP) | TJA1051T/3 odrzucony — nie ma wybudzania przez magistralę. **Od 18.10.2026 steruje zasilaniem: wyjście INH włącza obie przetwornice, w uśpieniu (Sleep) czuwa sam z pinu BAT, 18 µA typ. / 30 µA maks.** Reguły schematu: rozdz. 6.2. Ten sam układ w ECU i HMI. **NXP wskazuje TJA1443A jako następcę** — zgodność do sprawdzenia przy doborze pełnego numeru (Faza 4) |
@@ -379,7 +379,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 **Obudowa aluminiowa** połączona z masą płytki **przez R‖C w punkcie połączenia mas** (kondensator WN rzędu nF, rezystor rzędu MΩ): ekranowanie i odprowadzenie ESD bez pętli prądu stałego przez ramę, gdy obudowa dotknie ramy mimo tulei. **Pady termiczne izolujące** — PROFET ma na padzie zasilanie, tyrystor anodę z setkami woltów.
 
 **Wiązka sygnałowa (własna — fabryczna jest usuwana, rozdz. 11; decyzja Pawła 11.11.2026):**
-- **pary skręcone:** VR (oba końce do ECU, wejście różnicowe; jeśli pick-up ma koniec na masie silnika — drugi przewód pary zakończony w tym punkcie, bez prądu, jako odniesienie), wyjście na cewkę + masa zapłonu, uzwojenie wzbudzające (jeśli pływające — pomiar krok 2);
+- **pary skręcone:** VR (oba końce do ECU, wejście różnicowe; **pick-up Bety pływający, 90,5 Ω przy 2 °C — pomiar 30.11.2026**), wyjście na cewkę + masa zapłonu, uzwojenie wzbudzające (**pływające, 13,7 Ω — pomiar 30.11.2026**);
 - wiązka czujników **≥ 10 cm od przewodu WN świecy i od cewki**, krzyżowanie pod kątem prostym, nigdy we wspólnej wiązce z parą zapłonu;
 - **bez ekranu**; ekran VR (po stronie ECU) tylko jeśli próby na stanowisku wykażą potrzebę (SYS-ENV-011).
 
@@ -484,14 +484,14 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 | Grupa | Obwody | Styki ≤ 2,5 A | Styki 12 A | Styki 21 A |
 |---|---|---|---|---|
-| Zasilanie ECU | B+ (szczyt ~18,6 A + aux, przeliczone 26.11.2026), masa ECU | — | — | **2–3** (B+ podwójne, jeśli aux duże) |
+| Zasilanie ECU | B+ (szczyt ~17,2 A + aux, przeliczone 30.11.2026), masa ECU | — | — | **2–3** (B+ podwójne, jeśli aux duże) |
 | Zasilanie HMI (ECU-PWR-011) | +12 V przez przełącznik domyślnie załączony, masa HMI | 2 | — | — |
 | Czujnik wału | VR+, VR− | 2 | — | — |
 | Czujniki analogowe | temp. cieczy, temp. powietrza, bieg, TPS *(B/C)* | 4 | — | — |
 | Wspólne czujników | +5 V (VSOUT1), masa czujników | 2 | — | — |
 | Wejścia cyfrowe | start, kill, **wspólny powrót masy obu przycisków** (decyzja 3.11.2026), prędkość koła, faza wałka *(rezerwa 4T)* | 5 | — | — |
 | Wtrysk *(B/C)* | wtryskiwacz 1, 2 (~1 A) | 2 | — | — |
-| Rozrusznik | cewka przekaźnika + (PROFET, **2–5 A**, O-029), **klucz masy przekaźnika** (ECU-SAF-022) | — | **2** | — |
+| Rozrusznik | cewka przekaźnika + (PROFET, **≤ 5,4 A**, O-029, pomiar 30.11.2026), **klucz masy przekaźnika** (ECU-SAF-022) | — | **2** | — |
 | CAN | H, L | 2 | — | — |
 | Rezerwa B/C | czujnik ciśnienia (O-060) | 1 | — | — |
 | Rezerwa — opcja | czujnik prądu akumulatora (ECU-AUX-003, O-055) | 1 | — | — |
@@ -857,8 +857,8 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
 | Oświetlenie: przód 35 W (halogen fabryczny albo lampa LED — ECU-AUX-005, cel Pawła 26.11.2026), tył ~5 W | ~3,3 A | ~40 W |
-| Przekaźnik rozrusznika (cewka, ≤ 5 s) | **2–5 A** (O-029, do pomiaru) | **24–60 W** |
-| **Szczyt** | **~18,6 A** | **~224 W** |
+| Przekaźnik rozrusznika (cewka, ≤ 5 s) | **≤ 3,6 A** przy 12 V (4,0 Ω przy 2 °C → 3,34 Ω przy −40 °C; pomiar 30.11.2026). Kanał projektowany na 5,4 A przy 18 V (ECU-PWR-013) | **≤ 43 W** |
+| **Szczyt** | **~17,2 A** | **~207 W** |
 | Typowa jazda (bez wentylatora) | ~3,6 A | ~44 W |
 
 **Moc uzwojenia ładującego — niezmierzona (Z33, korekta 26.11.2026).** Dawny zapis „typowo 150–200 W” nie miał źródła. Fabryczny reflektor Beta 2T to halogen 35 W, a wzmocnione statory do Beta 300 RR 2015 deklarują 100 W DC jako wyraźny wzrost względem fabrycznego — fabryczny daje więc prawdopodobnie < 100 W. Typowa jazda (~44 W) powinna się mieścić; **wentylator (~72 W) razem ze światłami prawdopodobnie przekracza moc ładowania** — różnicę pokrywa akumulator, a niskie napięcie wykrywają DTC-PWR-05/06. Samo ECU z HMI to < 4 W.
