@@ -36,6 +36,9 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 | Closed-loop lambda, EGT, czujnik spalania stukowego | Poza MVP |
 | Sterowanie pompką olejową | Pompka usuwana, przejście na premiks |
 | Launch control, kontrola trakcji | Poza MVP. Sprzętowo możliwe do dodania później — wymagają tylko istniejących wejść |
+| **Elektroniczny zawór wydechowy i silnik krokowy biegu jałowego** | Poza zakresem projektu (decyzja 2.10, 29.11.2026). Możliwa przyszła realizacja jako osobny projekt: moduły zewnętrzne zasilane z kanałów aux i sterowane po CAN |
+| **Łączność bezprzewodowa (Bluetooth, Wi-Fi)** | Połączenie z aplikacją desktop wyłącznie przez USB — stabilność, bez parowania i problemów z zasięgiem. Decyzja 0.7 Fazy 0 (13.10.2026), przywrócona 29.11.2026 po utracie przy konsolidacji dokumentacji |
+| **Karta microSD na logi** | Logi wyłącznie w przylutowanej pamięci SPI NOR (W25Q128) — gniazdo karty to punkt awarii (błoto, drgania). Decyzja 1.5 Fazy 1 (13.10.2026), przywrócona 29.11.2026 po utracie przy konsolidacji |
 
 ---
 
@@ -51,6 +54,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 | 2.7 | Motocykl referencyjny | Beta 300 RR (2015), 1-cyl. 2T, gaźnik, **bez TPS** | Dostępny fizycznie. Motocykl nie ma czujnika przepustnicy i nie będzie on dokładany |
 | 2.8 | Narzędzie PCB | Claude dostarcza schemat, netlistę i wytyczne; Paweł przerysowuje w Fusion 360 Electronics | Dokumentacja transferowalna |
 | 2.9 | Tor energii zapłonu MVP-A | **AC-CDI** z fabryczną cewką | Energia iskry sprawdzona fabrycznie na tym silniku w całym zakresie obrotów, także przy kopnięciu. Akumulator zasila tylko logikę, więc rozruch kopnięciem przy słabym akumulatorze ma największy zapas (ECU-IGN-021). Bez zakupu cewki, przeróbek mechanicznych i dodatkowego obciążenia ładowania. Odrzucone alternatywy i otwarte punkty: O-001 |
+| 2.10 | **Elektroniczny zawór wydechowy i regulacja biegu jałowego (silnik krokowy)** | **Poza zakresem projektu** (decyzja Pawła 29.11.2026). Ewentualna realizacja w przyszłości — **osobny projekt**: zewnętrzne moduły zasilane z kanałów PROFET aux 1 / aux 2 i sterowane po CAN; płytka ECU nie potrzebuje do tego zmian | W MVP-A oba tematy nie występują: Beta 300 RR ma zawór wydechowy mechaniczny, odśrodkowy (regulacja sprężyną), a obroty jałowe ustawia śruba gaźnika Keihin. Zapis informacyjny, bez prac w tym projekcie. **Przywraca decyzję 0.6 Fazy 0 z 13.10.2026** („power valve: nie w MVP, zarezerwowany kanał aux”), utraconą przy konsolidacji dokumentacji 15.10.2026, i rozszerza ją na bieg jałowy |
 
 ---
 
@@ -99,7 +103,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | Złącze USB | USB-C | — | — | Uszczelnione lub standardowe z zaślepką IP67. Wymaga rezystorów 5,1 kΩ na liniach CC (tryb urządzenia) |
 | Ochrona wejścia | TVS SMCJ33CA, dioda Schottky'ego 100 V, PTC 0,5 A 60 V, rezystor 1 Ω + 6 × 10 µF | dobrane 28.11.2026 (arkusz schematu 1.1); numery w O-063 | — | Patrz rozdz. 4.4 |
 
-**8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2. W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny.
+**8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2 (aux 1 / aux 2 mogłyby w przyszłości zasilać moduły zewnętrzne na CAN — decyzja 2.10, poza zakresem projektu). W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny.
 
 ### 3.1 Przydział pinów procesora STM32G474VET3 (O-028, 3.11.2026)
 
@@ -195,7 +199,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PD11 | 58 | TLE9104 EN — żądanie MCU (× komparator × ENDRV) | GPIO |
 | PB4 | 91 | Prędkość koła — przełączany podciągacz | GPIO |
 
-**Wolne (5, po 29.11.2026):** PA1, PA15, PA9, PB10, PC13 (PB3 zajęty przez SWO — arkusz 2.1). Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
+**Wolne (5, po 29.11.2026):** PA1, PA15, PA9, PB10, PC13 (PB3 zajęty przez SWO — arkusz 2.1). **Nazwy sieci pinów — arkusz schematu 2.2** (29.11.2026); kontrola schematu porównuje porty i numery z danymi ST. Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
 
 
 **Do zrobienia przy schemacie:** odtworzenie przydziału w projekcie CubeMX (konfiguracja zegarów, DMA, wyzwalaczy ADC z HRTIM) i potwierdzenie rewizji krzemu (Z, Y albo X) przy zakupie — od niej zależy lista obowiązujących obejść (`firmware.md` I).

@@ -1559,6 +1559,8 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 
 **ISO-TP:** aktualizacja HMI (H.2), zasoby wyglądu (HMI-UI-013), dostęp deweloperski do pamięci HMI (D.4). Zasady transakcji jak w K.5, z tym samym progiem bezczynności 5 s. Parametry przepływu ISO-TP (rozmiar bloku, odstęp ramek) dobrane tak, by obciążenie wynosiło ≤ 80 % w trybie aktualizacji i ≤ 50 % poza nim (SYS-RES-003).
 
+**Poza zakresem projektu (decyzja 2.10, 29.11.2026):** magistrala pozwala w przyszłości dołączyć zewnętrzne moduły (zawór wydechowy, silnik krokowy biegu jałowego) jako osobne węzły z własnym zakresem identyfikatorów w DBC — osobny projekt, bez prac w tym.
+
 ### K.7 Zostaje
 
 - Lista ramek z identyfikatorami i okresami (DBC) oraz lista zmiennych A2L — z jednego źródła definicji, przy implementacji (Faza 5).

@@ -9,6 +9,9 @@
 5. Element ze statusem ⚠ wypisany jako pozycja otwarta arkusza.
 6. Łączna pojemność nominalna na szynach VDD5, VDD3_3 (z VDDA za koralikiem), VSOUT1, VBAT_PROT w granicach karty PMIC i listy kontrolnej TI.
 7. Żadna kreska nie kończy się w powietrzu (koniec bez wyprowadzenia, etykiety, kropki ani innej kreski).
+8. Piny procesora: port zgodny z danymi ST, każdy pin I/O na dokładnie jednym arkuszu, pin z przydziałem w 3.1 nie jest NC.
+   Część układu na drugim arkuszu (kontynuacja) zwolniona z numeracji i jednoznaczności oznaczeń.
+9. Etykieta „sieć → PX (n)” zgodna z siecią pinu n na arkuszu procesora.
 Kod wyjścia 1 przy błędach 1–4.
 """
 import os, re
@@ -37,13 +40,71 @@ def piny_mcu():
             re.finditer(r'^\| (P[A-G]\d+) \| (\d+) \| ([^|]+)\|', s[a:b], re.M)}
 
 
+def piny_io():
+    """Wszystkie wyprowadzenia I/O procesora z danych ST (schemat/dane/stm32g474vet_io.csv): numer -> port."""
+    wynik = {}
+    for linia in open(os.path.join(TU, 'dane', 'stm32g474vet_io.csv'), encoding='utf-8'):
+        if linia.startswith('#') or linia.startswith('nazwa'):
+            continue
+        nazwa, nr = linia.strip().split(';')
+        wynik[nr] = nazwa.split('-')[0]
+    return wynik
+
+
+def kontrola_mcu(arkusze, mcu, bledy):
+    """8. Piny procesora: nazwa portu zgodna z danymi ST, każdy pin I/O na dokładnie jednym arkuszu,
+    pin z przydziałem w produkt.md 3.1 nie może być NC."""
+    io = piny_io()
+    pokrycie = defaultdict(list)
+    przydzielone = {nr for (_, nr) in mcu}
+    for a in arkusze:
+        for ref, nazwy in a.ic_nazwy.items():
+            if not a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G474'):
+                continue
+            for nr, nazwa in nazwy.items():
+                if nr not in io:
+                    continue
+                port = re.split(r'[ -]', nazwa)[0]
+                if port != io[nr]:
+                    bledy.append(f'arkusz {a.nr}: {ref}.{nr} opisany „{nazwa}”, a wg danych ST to {io[nr]}')
+                pokrycie[nr].append(a.nr)
+                if a.piny.get((ref, nr)) == 'NC' and nr in przydzielone:
+                    bledy.append(f'arkusz {a.nr}: {ref}.{nr} ({io[nr]}) NC, a ma przydział w produkt.md 3.1')
+    if pokrycie:
+        for nr, port in sorted(io.items(), key=lambda t: int(t[0])):
+            if len(pokrycie[nr]) != 1:
+                bledy.append(f'procesor: pin {nr} ({port}) na arkuszach {pokrycie[nr] or "żadnym"} — wymagany dokładnie jeden')
+    for (port, nr) in mcu:
+        if io.get(nr) != port:
+            bledy.append(f'produkt.md 3.1: {port} ({nr}) niezgodne z danymi ST ({io.get(nr)})')
+    # 9. etykieta „sieć → arkusz PX (n)” na innym arkuszu: na arkuszu procesora pin n musi mieć tę samą sieć
+    siec_pinu = {}
+    for a in arkusze:
+        for ref in a.ic_nazwy:
+            if a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G474'):
+                for nr in a.ic_nazwy[ref]:
+                    if (ref, nr) in a.piny:
+                        siec_pinu[nr] = (a.nr, a.piny[(ref, nr)])
+    for a in arkusze:
+        for siec, cel in getattr(a, 'etykiety', []):
+            for port, nr in re.findall(r'(P[A-G]\d+) \((\d+)\)', cel):
+                if nr in siec_pinu and siec_pinu[nr][1] != siec:
+                    bledy.append(f'arkusz {a.nr}: etykieta {siec} → {port} ({nr}), a na arkuszu {siec_pinu[nr][0]} pin {nr} ma sieć {siec_pinu[nr][1]}')
+
+
 def kontroluj(arkusze):
     bledy, otwarte = [], []
     mcu = piny_mcu()
     widziane = {}
+    numery = {a.nr for a in arkusze}
     for a in arkusze:
         pref = a.nr.replace('.', '')
         for r in a.elementy:
+            kont = getattr(a, 'kontynuacje', {})
+            if r in kont:                       # część układu z innego arkusza (np. U2101 na 2.1 i 2.2)
+                if kont[r] not in numery or not any(b.nr == kont[r] and r in b.elementy for b in arkusze):
+                    bledy.append(f'arkusz {a.nr}: {r} — kontynuacja z arkusza {kont[r]}, którego nie ma albo nie zawiera {r}')
+                continue
             num = ''.join(c for c in r if c.isdigit())
             if not num.startswith(pref) or len(num) != len(pref) + 2:
                 bledy.append(f'arkusz {a.nr}: {r} — oznaczenie poza numeracją arkusza ({pref}xx)')
@@ -91,4 +152,5 @@ def kontroluj(arkusze):
         if s in suma and not (lo <= suma[s] <= hi):
             bledy.append(f'szyna {s}: łączna pojemność {suma[s]*1e6:.2f} µF poza {lo*1e6:g}–{hi*1e6:g} µF (karta PMIC 4.5 / SLVA611A)')
     kontroluj.pojemnosci = dict(suma)
+    kontrola_mcu(arkusze, mcu, bledy)
     return bledy, otwarte

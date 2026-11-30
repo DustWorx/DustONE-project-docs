@@ -16,6 +16,10 @@ Fazy, bramki i kryteria odbioru wyrobu. Nic więcej.
 
 Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. Dotyczy to także obu dotychczasowych audytów.
 
+**Zasady pierwotne przywrócone 29.11.2026** (zasady procesu nr 3 i 6 z 2026-08-31, utracone przy konsolidacji 15.10.2026; pozostałe 15 zasad jest w `CLAUDE.md` i w tym dokumencie):
+- **ECU jest komponentem wiodącym** — HMI i aplikację desktop projektuje się względem interfejsów ECU (protokoły, dane, stany), nie odwrotnie.
+- **Nic nie trafia do implementacji bez zatwierdzonej specyfikacji** — kod firmware i aplikacji powstaje dopiero na podstawie specyfikacji zatwierdzonej przez Pawła.
+
 ---
 
 ## 2. Fazy

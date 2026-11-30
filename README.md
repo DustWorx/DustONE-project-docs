@@ -31,7 +31,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 76 |
 | Identyfikatory testów | 222 |
-| Pozycje otwarte | 68 |
+| Pozycje otwarte | 69 |
 | Założenia (3 obalone, 3 potwierdzone, 30 niepotwierdzonych) | 36 |
 
 ---
