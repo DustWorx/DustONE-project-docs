@@ -221,6 +221,8 @@ Dla każdego mechanizmu opisanego jako działający bez firmware: co pokrywa, cz
 
 Rozrusznik = **(polecenie procesora × komparator RUN)** po stronie plusa **i (przycisk START wciśnięty × próg tranzystorowy RUN)** po stronie masy.
 
+**Od 2.12.2026 (wariant NO, B.2.5.1)** każdy z dwóch układów — komparator i próg tranzystorowy — jest **oknem**: „RUN” oznacza napięcie między dolnym a górnym progiem; poniżej (STOP, zwarcie do masy) i powyżej (przerwa) — odcięcie.
+
 **ENDRV z PMIC** (1.11.2026) jest dodatkowym, niezależnym od procesora warunkiem dla: bramki AND zapłonu, PROFET rozrusznika, (B/C) EN TLE9104 i PROFET pompy.
 
 | # | Mechanizm | Pokrywa | Jawnie nie pokrywa | Zasób współdzielony | Ocena |
@@ -332,7 +334,7 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 | Tyrystor | Rozładowanie kondensatora przez uzwojenie pierwotne = iskra. Wyłącza się sam po spadku prądu poniżej prądu podtrzymania | — |
 | **Bramka tyrystora sprzężona pojemnościowo** (kondensator szeregowy + dioda rozładowująca + rezystor bramka–katoda) | Zbocze z HRTIM daje jeden krótki impuls prądu bramki; **zawieszone wyjście w stanie wysokim daje najwyżej jedną iskrę** | **ECU-IGN-005** |
 | **Bramka AND w torze impulsu:** impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach | Druga ścieżka odcięcia (obok zwarcia uzwojenia wzbudzającego). **Komparator jest zezwoleniem, nie wetem:** zanik jego zasilania blokuje iskrę sprzętowo. Zastępuje tranzystor zwierający bramkę do katody (decyzja Pawła 1.11.2026) | ECU-SAF-001, -016 |
-| **Klucz zwierający uzwojenie wzbudzające**, sterowany **progiem tranzystorowym** kill switcha (nie komparatorem — 1.11.2026) **oraz ogranicznikiem ładowania** (suma logiczna, 9.11.2026) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
+| **Klucz zwierający uzwojenie wzbudzające**, sterowany **progiem tranzystorowym** kill switcha (nie komparatorem — 1.11.2026) **oraz ogranicznikiem ładowania** (suma logiczna, 9.11.2026); odporność na narastanie napięcia **≥ 500 V/µs** (2× zmierzonych 230 V/µs, 2.12.2026) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
 | **Ogranicznik ładowania kondensatora** (próg WN zasilany z obwodu WN → klucz zwierający uzwojenie wzbudzające) | Zatrzymuje ładowanie, gdy napięcie kondensatora przekroczy próg; **bez firmware i bez zasilania ECU**. Szczegóły niżej | **ECU-IGN-034** |
 | **Obwód tłumiący RC na tyrystorze + rezystor bramka–katoda** | Odporność na zakłócenia z przewodu cewki | **ECU-IGN-035** |
 | Dzielnik napięcia uzwojenia wzbudzającego → ADC | Test obu ścieżek kill switcha przy zgaszeniu; diagnostyka utraty wzbudzającego | ECU-SAF-021, DTC-IGN-08 |
@@ -351,9 +353,10 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 **Ogranicznik ładowania (ECU-IGN-034, decyzja Pawła 9.11.2026):** próg wysokonapięciowy (łańcuch diod Zenera) na kondensatorze załącza **ten sam klucz, który zwiera uzwojenie wzbudzające przy kill** — suma logiczna z progiem tranzystorowym. Prąd sterujący pobiera z obwodu WN, więc **działa bez firmware i bez zasilania ECU**. Klucz w stanie zwarcia prawie nie grzeje. Odrzucony sam ogranicznik przepięć (TVS/warystor): przy długim odcięciu musiałby stale rozpraszać moc uzwojenia — szacunek z energii iskry ½·C·U² × liczba iskier: rzędu 10 W przy 10 000 obr/min.
 - **Pokrywa:** wszystkie przyczyny pominiętej iskry wymienione wyżej. **Nie pokrywa:** rozwarcia klucza zwierającego (traci się wtedy też ścieżka 1 kill — wykrywa test przy zgaszeniu, ECU-SAF-021); zakłóceń szybszych niż reakcja klucza — zostaje ochrona przepięciowa na kondensatorze.
-- **Próg:** powyżej najwyższego napięcia kondensatora fabrycznego CDI w całym zakresie obrotów (pomiar, krok 4), z zapasem ustalonym po pomiarze; **≤ 60 % VDRM tyrystora (720 V)** i poniżej napięcia znamionowego kondensatora. Wartość do zatwierdzenia przez Pawła po pomiarze. Reakcja w obrębie półokresu — przeładowanie narasta przez wiele obrotów.
+- **Próg: 300 V ±10 % (270–330 V) — decyzja Pawła 2.12.2026** po pomiarze: kondensator fabrycznego CDI 246–251 V od wolnych obrotów do 9600 obr/min (szczyty 259 V), kopnięcie do 249 V; **≤ 60 % VDRM tyrystora (720 V)** i poniżej napięcia znamionowego kondensatora. Reakcja w obrębie półokresu.
+- **Rola w normalnej pracy (pomiar 2.12.2026, Z37):** uzwojenie bez obciążenia daje przy pracy kilka kV, a jeden impuls ładujący przy 9500 obr/min doładowuje kondensator do ~190 V — **od ~1500 obr/min ogranicznik działa w każdym obrocie** jako regulator napięcia kondensatora (fabryczne CDI robi to samo przy ~250 V). Próg wyznacza napięcie robocze i energię iskry.
 - **Zasób współdzielony:** klucz zwierający ze ścieżką 1 kill switcha. Nie zależy od zasilania ECU, zegara ani procesora.
-- **Zadziałanie bez usterki:** za niski próg przy wysokich obrotach obciąłby energię iskry (narusza ECU-IGN-025). **Test negatywny:** pełny zakres obrotów przy normalnym zapłonie — ogranicznik nie działa ani razu (zapaść napięcia uzwojenia widoczna na ADC).
+- **Zadziałanie bez usterki:** w pracy — zamierzone (regulacja, wyżej). Niepożądane przy rozruchu: za niski próg obciąłby energię iskry przy kopnięciu (narusza ECU-IGN-025). **Test negatywny:** kopnięcie i rozruch rozrusznikiem — ogranicznik nie działa (kondensator do ~250 V). Poprzedni test negatywny („w pełnym zakresie obrotów nie działa ani razu”) wycofany 2.12.2026 — sprzeczny z pomiarem (Z37).
 
 **Samoczynne załączenie tyrystora przy przełączaniu odcięć — wykluczone (O-003).** Napięcie anody rośnie najwyżej z szybkością prąd uzwojenia / pojemność kondensatora, a prąd ogranicza od góry szczyt napięcia / rezystancja uzwojenia (pomiar, kroki 2 i 4; Z23). Szacunkowo pojedyncze V/µs wobec ≥ 1000 V/µs tyrystora. Realne zagrożenie to **zakłócenie z wiązki na przewodzie cewki**, które kondensator sprzęga wprost na anodę — stąd obwód RC i rezystor bramka–katoda (ECU-IGN-035). Pojedyncza iskra w złym kącie może dać odbicie kopniaka, więc chroni zapobieganie, nie wykrywanie.
 
@@ -480,14 +483,14 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 
 | DTC | Usterka | Wykrycie | Potwierdzenie | Klasa | Reakcja |
 |---|---|---|---|---|---|
-| DTC-SAF-01 | **Przerwa w przewodzie kill switcha lub rozłączona wtyczka** | napięcie na wejściu w górnym oknie (powyżej poziomu STOP) | 50 ms | **K4** | Odcięcie sprzętowe (komparator) + zatrzask + komunikat „PRZERWA W PRZEWODZIE KILL SWITCHA" |
+| DTC-SAF-01 | **Przerwa w przewodzie kill switcha lub rozłączona wtyczka** | napięcie na wejściu powyżej górnego progu (powyżej poziomu RUN; wariant NO od 2.12.2026) | 50 ms | **K4** | Odcięcie sprzętowe (komparator) + zatrzask + komunikat „PRZERWA W PRZEWODZIE KILL SWITCHA" |
 | *zdarzenie, nie kod usterki* | Kill switch naciśnięty | napięcie w oknie środkowym | 50 ms | — | Normalne gaszenie silnika, **bez zatrzasku**, wpis w logu jako zdarzenie (dawny DTC-SAF-01a, zmiana 25.11.2026) |
 | DTC-SAF-02 | Reset watchdoga | rejestr przyczyny resetu w STM32G474 (IWDG, WWDG) **albo reset z PMIC przy ostatnim zapisanym WD_FAIL_CNT ≥ 5** (B.4) | natychmiast | **K4** | Zatrzask + zapis migawki (B.2.5.3) + inkrementacja licznika |
 | DTC-SAF-03 | Trzeci reset watchdoga | licznik ≥ 3, zerowany po 60 s bezawaryjnej pracy silnika (ECU-SAF-006) | — | **K4** | Stan AWARIA trwały, koniec prób startu, kasowanie wyłącznie aplikacją desktop |
 | DTC-SAF-04 | Zapaść napięcia (brown-out) | **reset nieplanowany:** zasilenie lub NRES z PMIC przy ustawionym znaczniku „ECU pracuje” (B.4). **Sama flaga BOR nie wystarcza** — ustawia się przy każdym włączeniu zasilania (poprawka 4.11.2026) | natychmiast | **K4** | Zatrzask + zapis migawki |
 | DTC-SAF-05 | **Potwierdzona wywrotka** | kąt przechyłu **> 65°** z AIS2IH, **ważny tylko przy 0,8–1,2 g** (ECU-SAF-005) | **3 s nieprzerwanie; kąt nieważny zeruje licznik** | **K4** | Odcięcie + zatrzask |
 | **DTC-SAF-06** | **Jedna ścieżka odcięcia kill switcha nie zadziałała** | przy przejściu w STOP: napięcie uzwojenia wzbudzającego nie zanikło **albo** linia wyzwalania tyrystora nie jest zablokowana (odczyt zwrotny) | 1 zdarzenie | **K1** | Ostrzeżenie „KILL SWITCH — USTERKA JEDNEJ ŚCIEŻKI”; kolejny start dozwolony — druga ścieżka działa (ECU-SAF-021) |
-| **DTC-SAF-07** | **Kill switch: poziom poniżej RUN** — zwarcie przewodu do masy albo przerwa podciągnięcia w ECU | ADC poniżej dolnej granicy poziomu RUN (wartość z Fazy 4) | 50 ms | **K1** | **Bez odcięcia** (decyzja Pawła 1.11.2026). Ostrzeżenie „KILL SWITCH NIE DZIAŁA — GAŚ SPRZĘGŁEM” na HMI do usunięcia usterki; zapis w logu |
+| **DTC-SAF-07** | **Kill aktywny przy próbie rozruchu** (od 2.12.2026, wariant NO — zastępuje „poziom poniżej RUN, bez odcięcia” z 1.11.2026) | ADC poniżej dolnego progu w chwili naciśnięcia START — wciśnięty kill albo zwarcie przewodu do masy, przerwa R_pull, zwarcie R_par | 50 ms | **K1** | Odcięcie już działa sprzętowo (dolny próg). Komunikat „KILL AKTYWNY — PUŚĆ PRZYCISK. JEŚLI NIE WCIŚNIĘTY: ZWARCIE PRZEWODU” na HMI; zapis w logu |
 | **DTC-SAF-08** | **Kill switch: niezgodność odczytu ADC z wyjściami układów progowych** | stan z ADC inny niż stan komparatora albo progu tranzystorowego (odczyt zwrotny) | 50 ms | **K1** | Ostrzeżenie i zapis w logu; ścieżki sprzętowe działają niezależnie |
 | DTC-SYS-02 | Błędna suma kontrolna firmware | autotest pełny przy starcie | — | — | **Brak startu**, komunikat, wejście w tryb bootloadera |
 | DTC-SYS-03a | **Błędna suma kontrolna map sterowania** (zapłon, wtrysk, korekty, progi wentylatora, próg ogranicznika) | autotest pełny przy starcie | — | — | **Blokada startu silnika** + komunikat „MAPY USZKODZONE — WGRAJ PONOWNIE" |
@@ -515,11 +518,11 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 
 ---
 
-##### B.2.5.1 Kill switch — rozpoznanie trzech stanów (decyzja 2026-09-22)
+##### B.2.5.1 Kill switch — rozpoznanie trzech stanów (decyzja 2026-09-22; **wariant zwierny NO od 2.12.2026**)
 
-**Przyjęte: układ trzypoziomowy z bramkowaniem komparatorem.**
+**Zmiana 2.12.2026 (decyzja Pawła, O-015): obwód dla fabrycznego przycisku zwiernego (NO).** Pomiar 30.11.2026: przycisk Bety po naciśnięciu zwiera sygnał do masy, jest dwuprzewodowy i odizolowany od kierownicy — typowy dla platformy enduro. Poprzedni wariant (styk rozwierny: zwarty = RUN, jeden próg na ścieżkę, R_ser i R_par w module) zastąpiony; jego analiza uszkodzeń z 1.11.2026 — `HISTORIA.md` i repozytorium.
 
-Problem: przy zwykłym okablowaniu normalnie zamkniętym przerwa w przewodzie i naciśnięcie przycisku dają ten sam stan elektryczny. Kierunek jest bezpieczny w obu przypadkach, ale ECU-SAF-002 wymaga **zapisania usterki przerwania przewodu**, czego dwa stany nie umożliwiają.
+Problem (bez zmian): ECU-SAF-002 wymaga odróżnienia przerwy w przewodzie od naciśnięcia przycisku.
 
 **Rozwiązanie:**
 
@@ -530,58 +533,59 @@ Problem: przy zwykłym okablowaniu normalnie zamkniętym przerwa w przewodzie i 
          │
          ├──────────────► wejście ADC mikrokontrolera (rozpoznanie 3 stanów)
          │
-         ├──────────────► komparator ──► bramkowanie EN driverów (niezależne od FW)
+         ├──────────────► okno: dolny i górny próg ──► bramkowanie EN (niezależne od FW),
+         │                 w każdej z dwóch ścieżek odcięcia (B.1.3)
          │
       ─ ─┼─ ─ ─ ─ ─ ─ ─ ─ ─ złącze ─ ─ ─ ─ ─ ─ ─ ─ ─
-         │
-        R_ser (w module przycisku)
-         │
-         ├── styk kill switcha ──┐   (zwarty = RUN)
-         │                       │
-        R_par (równolegle)       │
-         │                       │
-         └───────────────────────┴──► drugi przewód ──► masa ECU (pin złącza)
+         │  przewód sygnałowy
+         ├── styk kill switcha (NO) ──┐   (zwarty = STOP)
+         │                            │
+        R_par (zalany przy przycisku) │
+         │                            │
+         └────────────────────────────┴──► przewód powrotny ──► masa ECU (pin złącza)
 ```
 
-**Od 1.11.2026 (decyzja Pawła, O-015): obwód dwuprzewodowy.** Masa przycisku wraca osobnym przewodem do masy ECU, przycisk jest odizolowany od ramy. Przesunięcie masy ramy przy kręceniu rozrusznikiem nie zmienia poziomów, więc nie powoduje fałszywego odcięcia w trakcie rozruchu.
+**Bez rezystora szeregowego ze stykiem** — jego przerwa sprawiłaby, że naciśnięcie niczego nie zmienia, a tego nie da się wykryć. **Obwód dwuprzewodowy z masą z ECU** (decyzja 1.11.2026) bez zmian.
 
 | Stan | Droga do masy | Napięcie na wejściu | Bramkowanie |
 |---|---|---|---|
-| **RUN** — styk zwarty | R_ser | **dolne** | przepuszcza |
-| **STOP** — styk rozwarty | R_ser + R_par | **środkowe** | odcina |
-| **Przerwa lub rozłączona wtyczka** | brak | **górne (pełne podciągnięcie)** | odcina |
+| **RUN** — styk rozwarty | R_par | **środkowe** | przepuszcza |
+| **STOP** — styk zwarty | styk | **~0 V** | odcina (dolny próg) |
+| **Przerwa lub rozłączona wtyczka** | brak | **górne (pełne podciągnięcie)** | odcina (górny próg) |
+| **Zwarcie przewodu sygnałowego do masy** | zwarcie | **0 V** | **odcina — nieodróżnialne od STOP** |
 
-**Bramkowanie sprzętowe wymaga jednego komparatora, nie dwóch.** Próg ustawiony pomiędzy poziomem RUN a poziomem STOP odcina zarówno przy naciśnięciu, jak i przy przerwie — obie sytuacje leżą powyżej progu. Rozróżnieniem zajmuje się mikrokontroler, czytając ten sam punkt przetwornikiem, i robi to wyłącznie na potrzeby logu i komunikatu. **Funkcja bezpieczeństwa nie zależy od tego odczytu.**
+**Bramkowanie sprzętowe: okno w każdej ścieżce.** Odcięcie poniżej dolnego progu (między 0 V a poziomem RUN) **albo** powyżej górnego (między RUN a pełnym podciągnięciem). Obie niezależne ścieżki z B.1.3 (komparator i próg tranzystorowy) realizują okno — dwa progi na ścieżkę. Mikrokontroler czyta ten sam punkt przetwornikiem wyłącznie na potrzeby logu i komunikatu. **Funkcja bezpieczeństwa nie zależy od tego odczytu.**
 
-**Bilans pinów bez zmian.** Wejście kill switcha już istnieje; wymaga jedynie przypisania do pinu z dostępem do przetwornika ADC. Wyjście komparatora prowadzi do wejść EN driverów po stronie płytki i nie zajmuje pinu złącza.
+**Unieruchomienie przy przetarciu przewodu — decyzja Pawła 2.12.2026.** Przy styku zwiernym zwarcie przewodu sygnałowego do masy daje to samo 0 V co wciśnięty kill, więc musi odciąć. Przetarty przewód dotykający ramy gasi silnik i nie pozwala go uruchomić do naprawy. **Zastępuje decyzję z 1.11.2026** (ostrzeżenie bez odcięcia). Naprawa w terenie: izolacja przewodu albo wtyczka zastępcza z samym R_par — silnik pracuje bez kill switcha, świadomie. Komunikat przy próbie rozruchu pozwala odróżnić zwarcie od trzymanego przycisku (DTC-SAF-07, ECU-SAF-025).
 
-**Zachowanie przy zwykłym przycisku bez rezystorów w wiązce** (ktoś podłączy fabryczny kill switch): styk zwarty daje poziom dolny, czyli RUN — poprawnie; styk rozwarty daje poziom górny, czyli odcięcie — również poprawnie, ale zgłoszone jako przerwa w przewodzie. **Degradacja jest bezpieczna**: funkcja działa, myli się wyłącznie komunikat. ⚠️ **Korekta 1.11.2026:** to zachowanie zakłada przycisk **normalnie zamknięty**. Typowy fabryczny przycisk enduro jest **normalnie otwarty** (wciśnięcie zwiera do masy). Taki przycisk bez naszej wiązki daje odcięcie w spoczynku — silnik pracuje tylko przy wciśniętym przycisku. Bezpieczne, ale nieużywalne. **Pomiar 30.11.2026: przycisk Bety jest zwierny (NO)**, dwuprzewodowy, izolowany od kierownicy (`measurements/wynik-pomiaru-wzbudzajacego.md`) — z drabinką w obecnej postaci nieużywalny; wybór rozwiązania przed arkuszami 3.2 i 4.3 (O-015). Wymóg zastosowania wiązki z rezystorami trafia do wymagań instalacyjnych (rozdz. 6.7 dok. procesu).
+**Bilans pinów bez zmian.** Wejście kill switcha wymaga pinu z dostępem do przetwornika ADC. Wyjścia progów prowadzą do wejść EN driverów po stronie płytki i nie zajmują pinów złącza.
 
-**Analiza pojedynczych uszkodzeń (O-015, 1.11.2026):**
+**Zachowanie przy fabrycznym przycisku bez R_par** (ktoś pominie rezystor): styk rozwarty daje pełne podciągnięcie, czyli jak przerwa — **odcięcie, silnik nie pracuje**, DTC-SAF-01. Degradacja bezpieczna; R_par przy przycisku jest wymogiem instalacyjnym (`produkt.md` rozdz. 11).
+
+**Analiza pojedynczych uszkodzeń (wariant NO, 2.12.2026):**
 
 | Element | Uszkodzenie | Skutek dla odcięcia | Wykrycie | Ocena |
 |---|---|---|---|---|
-| Przewód / wtyczka | przerwa | odcięcie (poziom górny) | DTC-SAF-01 | bezpieczne |
-| Przewód | zwarcie do +12 V | odcięcie (poziom górny) | ADC poza zakresem | bezpieczne; wejście z rezystorem szeregowym i ograniczeniem napięcia |
-| **Przewód** | **zwarcie do masy** | **kill nie działa — także dla firmware**, bo przycisk nie zmienia napięcia | DTC-SAF-07 (poziom poniżej RUN) | **ryzyko zaakceptowane — decyzja Pawła: kod usterki i ostrzeżenie, bez odcięcia** |
-| **R_pull (w ECU)** | **przerwa** | jw. — napięcie 0 V, czyli RUN | DTC-SAF-07 | jw. |
-| R_pull | zwarcie | odcięcie (poziom górny) | ADC | bezpieczne |
-| R_ser | przerwa | odcięcie, zgłoszone jako przerwa | DTC-SAF-01 | bezpieczne |
-| R_ser | zwarcie | RUN = 0 V, STOP nadal rozróżnialny | DTC-SAF-07 | dostępność; zalane rezystory |
-| R_par | przerwa | STOP zgłoszony jako przerwa, odcięcie działa | DTC-SAF-01 | bezpieczne |
-| **R_par / styk** | **zwarcie, mostek z wody lub błota** | **STOP przesuwa się do RUN — kill może nie zadziałać** | — | **reguła projektowa:** drabinka niskoomowa (setki Ω, prąd kilku mA) i rezystory zalane w module przycisku — decyzja Pawła |
-| Styk | zablokowany rozwarty | silnik nie pracuje | widoczne | bezpieczne |
-| **Styk** | **zablokowany zwarty** | **kill nie działa** | elektrycznie niewykrywalne | **ryzyko zaakceptowane** — bez stacyjki kill jest naciskany przy każdym gaszeniu, więc kierowca zauważy przy najbliższym postoju |
-| Masa ramy | przesunięcie przy kręceniu rozrusznikiem | fałszywe odcięcie w rozruchu | — | **usunięte obwodem dwuprzewodowym** |
-| Komparator / próg tranzystorowy | utknięcie w RUN | druga ścieżka działa | ECU-SAF-021, ECU-SAF-024 | bezpieczne (B.1.3) |
+| Przewód / wtyczka | przerwa | odcięcie (górny próg) | DTC-SAF-01 | bezpieczne |
+| Przewód | zwarcie do +12 V | odcięcie (górny próg) | ADC poza zakresem | bezpieczne; wejście z rezystorem szeregowym i ograniczeniem napięcia |
+| **Przewód sygnałowy** | **zwarcie do masy** | **odcięcie (dolny próg), jak STOP** | DTC-SAF-07 przy próbie rozruchu | **bezpieczne; dostępność — unieruchomienie do naprawy (decyzja Pawła 2.12.2026)** |
+| **R_pull (w ECU)** | **przerwa** | 0 V przez R_par — **odcięcie** | DTC-SAF-07 | bezpieczne; dostępność |
+| R_pull | zwarcie | odcięcie (górny próg) | ADC | bezpieczne |
+| R_par | przerwa | RUN czytany jak przerwa — odcięcie | DTC-SAF-01 | bezpieczne; dostępność; zalany rezystor |
+| R_par | zwarcie | RUN = 0 V — odcięcie | DTC-SAF-07 | bezpieczne; dostępność; zalany rezystor |
+| **Styk / przewody przy przycisku** | **mostek z wody lub błota** | przesunięcie **w stronę STOP** — najwyżej fałszywe odcięcie | — | **reguła projektowa:** R_par niskoomowy (setki Ω), dolny próg nisko względem RUN — mostek wodny (kΩ) równolegle do R_par go nie przekracza |
+| **Styk** | **zablokowany rozwarty** | **kill nie działa** | elektrycznie niewykrywalne | **ryzyko zaakceptowane** — analogicznie do decyzji 1.11.2026 dla styku zablokowanego w wariancie NC: bez stacyjki kill jest naciskany przy każdym gaszeniu, więc kierowca zauważy przy najbliższym postoju |
+| Styk | zablokowany zwarty | silnik nie pracuje | widoczne (DTC-SAF-07 przy rozruchu) | bezpieczne |
+| Masa ramy | przesunięcie przy kręceniu rozrusznikiem | — | — | **usunięte obwodem dwuprzewodowym** |
+| Próg (komparator albo tranzystorowy, dolny albo górny) | utknięcie w stanie „przepuszcza” | druga ścieżka działa | ECU-SAF-021, ECU-SAF-024 | bezpieczne (B.1.3) |
 | Wejście ADC procesora | uszkodzenie | tylko diagnostyka; ścieżki sprzętowe działają | ECU-SAF-024 (niezgodność z wyjściami progów) | bezpieczne |
-| Szyna VDD5 | zanik | komparator bez zasilania → bramka AND odcina | DTC-PWR-08b | bezpieczne |
+| Szyna VDD5 | zanik | progi bez zasilania → bramka AND odcina | DTC-PWR-08b | bezpieczne |
 
-**Wspólna przyczyna, która zostaje:** przewód i moduł przycisku — oba progi i ADC czytają ten sam punkt.
+**Wspólna przyczyna, która zostaje:** przewód i przycisk z R_par — oba progi obu ścieżek i ADC czytają ten sam punkt.
 
-**Reguły dla schematu (O-015):** filtr RC na wejściu ze stałą czasową ≤ 1 ms (budżet 10 ms z ECU-SAF-001); histereza komparatora; dzielnik do wejścia ADC (5 V → zakres 3,3 V); rezystor szeregowy i ograniczenie napięcia na wejściu na wypadek zwarcia do +12 V; podciągnięcie z VDD5, nigdy z VSOUT1.
+**Reguły dla schematu (O-015):** filtr RC na wejściu ze stałą czasową ≤ 1 ms (budżet 10 ms z ECU-SAF-001); histereza obu progów; dolny próg nisko względem poziomu RUN, górny między RUN a pełnym podciągnięciem, oba z zapasem na tolerancje; dzielnik do wejścia ADC (5 V → zakres 3,3 V); rezystor szeregowy i ograniczenie napięcia na wejściu na wypadek zwarcia do +12 V; podciągnięcie z VDD5, nigdy z VSOUT1; R_par zalany przy przycisku.
 
-**Do domknięcia w Fazie 4:** wartości R_pull, R_ser i R_par wraz z analizą najgorszego przypadku (tolerancje rezystorów, rezystancja przejścia styku, spadki na złączach i wiązce) oraz dobór komparatora. **Komparatora świadomie nie wskazuję teraz** — zgodnie z zasadą przyjętą 20.09.2026 propozycja komponentu powstaje dopiero po sprawdzeniu karty katalogowej i dostępności w TME.
+**Do domknięcia w Fazie 4:** wartości R_pull i R_par oraz obu progów wraz z analizą najgorszego przypadku (tolerancje rezystorów, rezystancja przejścia styku, mostek wodny, spadki na złączach i wiązce) oraz dobór komparatorów okna i progu tranzystorowego. **Progi odcięcia są propozycją do zatwierdzenia przez Pawła** razem z testami negatywnymi (woda na styku, przesunięcie mas przy rozruchu — brak odcięcia przy RUN). **Komparatorów świadomie nie wskazuję teraz** — zgodnie z zasadą przyjętą 20.09.2026 propozycja komponentu powstaje dopiero po sprawdzeniu karty katalogowej i dostępności.
 
 **Rozważone i odrzucone: wykorzystanie komparatora wbudowanego w STM32G474.** Układ ma sprzętowe komparatory z bezpośrednim połączeniem do HRTIM, więc kusi, żeby nie dokładać elementu. Odrzucone, bo komparator wewnętrzny jest konfigurowany przez firmware, a błąd firmware może go przekonfigurować lub wyłączyć — to dokładnie ta zależność, którą audyt zakwestionował w pozycji F-004. Zewnętrzny komparator działa od chwili podania zasilania i firmware nie ma do niego dostępu.
 

@@ -31,8 +31,8 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 76 |
 | Identyfikatory testów | 222 |
-| Pozycje otwarte | 69 |
-| Założenia (3 obalone, 3 potwierdzone, 30 niepotwierdzonych) | 36 |
+| Pozycje otwarte | 70 |
+| Założenia (3 obalone, 8 potwierdzonych, 27 niepotwierdzonych) | 38 |
 
 ---
 
@@ -40,7 +40,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 **Tor zapłonu MVP-A: AC-CDI** (decyzja 18.10.2026). Beta 300 RR 2015 ma osobne uzwojenie wzbudzające w statorze; zachowujemy fabryczną cewkę, a energię iskry bierzemy z tego uzwojenia. Driver VBG08H-E wypadł z projektu.
 
-Następny krok: **pomiar przebiegu uzwojenia wzbudzającego względem GMP** (kroki 3–6; krok 2 wykonany 30.11.2026), potem projekt bloku CDI. Szczegóły: `otwarte.md` O-001, [`measurements/wynik-triazu-zaplonu.md`](measurements/wynik-triazu-zaplonu.md), [`measurements/wynik-pomiaru-wzbudzajacego.md`](measurements/wynik-pomiaru-wzbudzajacego.md).
+Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie). Następny krok: **decyzje wynikające z pomiarów** — ładowanie (O-071), obwiednia napięciowa (SYS-ENV-009), typ przycisku kill (O-015), blok CDI (O-001) — potem dalsze arkusze schematu. Szczegóły: `otwarte.md` O-001, [`measurements/wynik-triazu-zaplonu.md`](measurements/wynik-triazu-zaplonu.md), [`measurements/wynik-pomiaru-wzbudzajacego.md`](measurements/wynik-pomiaru-wzbudzajacego.md).
 
 ---
 
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Trzydzieści założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Dwadzieścia siedem założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

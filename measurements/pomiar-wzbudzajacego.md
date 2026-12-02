@@ -1,46 +1,250 @@
-# Pomiar uzwojenia wzbudzającego, iskry i pick-upu — Beta 300 RR 2015
+# Pomiar uzwojenia wzbudzającego, iskry, pick-upu i instalacji ładowania — Beta 300 RR 2015
 
-**Jedna sesja, trzy odpowiedzi:**
+**Plan sesji z oscyloskopem — wersja 30.11.2026, na sesję 1.12.2026.** Kolejność etapów ustawiona tak, żeby sondy przepinać jak najmniej razy. Krok 2 (multimetr) wykonany 30.11.2026 — wyniki: [`wynik-pomiaru-wzbudzajacego.md`](wynik-pomiaru-wzbudzajacego.md). Numery kroków (4, 5a, 5b, 5c, 6a, 6b) są tymi, do których odwołują się `otwarte.md` i `wymagania.md`.
 
-1. Amplituda i faza uzwojenia wzbudzającego względem obrotu — kiedy kondensator jest naładowany (założenie Z14, O-001)
-2. Rzeczywisty moment iskry z fabrycznego CDI — **fabryczna krzywa wyprzedzenia**
-3. Zbocze pick-upu względem iskry (O-005)
+Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w spięte złącza.
 
-Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w złącza. Nic nie jest rozłączane.
+## Co zamyka ta sesja
 
-**Kolejność sesji (od 30.11.2026, najmniej przepinania sond):** krok 1 → krok 3 → krok 6 → krok 4 → 5a → 5b → 5c. Krok 2 wykonany 30.11.2026.
+| Temat | Etap | Co odblokowuje |
+|---|---|---|
+| Amplituda i okno ładowania uzwojenia wzbudzającego (O-001, Z14); który półokres niesie energię — masa jednego końca czy mostek | 3, 4 | Arkusz 3.1 |
+| Najwyższe napięcie kondensatora fabrycznego CDI w funkcji obrotów → próg ogranicznika ładowania (ECU-IGN-034, O-003) | 4 | Arkusz 3.1 |
+| Kształt i polaryzacja impulsu na cewce; narastanie napięcia na tyrystorze (Z23) | 3, 4 | Arkusz 3.2 |
+| Fabryczna krzywa wyprzedzenia (Z4) | 4 | Mapa startowa |
+| Amplituda pick-upu w funkcji obrotów, odniesienie pick-upu w CDI | 3, 4 | Arkusz 4.1 |
+| Cofnięcie wału, iskra wsteczna (O-009, ECU-IGN-019); obroty na kopnięcie (Z3) | 5 | Firmware C.1.12 |
+| Tętnienia akumulatora; bilans ładowania z oświetleniem (O-022, Z33) | 6 | Wymaganie odporności na tętnienia, budżet mocy |
+| Napięcie jałowe uzwojenia ładującego (O-022, SYS-ENV-009 — korekta 35 V) | 7 | Arkusz 1.1 (TVS) |
+| Dioda w cewce przekaźnika rozrusznika, czas puszczania (Z25, O-029) | 8 | Kanał rozrusznika |
 
-## Sprzęt
+## Czego ta sesja nie zamknie
+
+Nie blokują rysowania schematów — każda ma rozwiązanie zapasowe zapisane w dokumentacji:
+
+- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, po zbudowaniu prototypu toru VR.
+- **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, pierwszy prototyp z dławikiem (decyzja Pawła 30.11.2026).
+- **Czas od zbocza do iskry, przerzut kondensatora, energia iskry** (Z27, Z31, O-011) — na prototypie.
+- **Drgania i udary** (O-047) — zestaw STEVAL i jazda, osobny dokument [`pomiar-drgan.md`](pomiar-drgan.md).
+- **Temperatura w miejscu montażu** (Z20) — rejestrator latem.
+
+---
+
+## Przygotowanie
 
 | Element | Uwagi |
 |---|---|
 | Rigol DHO804 | 4 kanały |
 | 3× sonda FNIRSI P4100 (100:1, 2 kV) | CH1, CH2, CH3 |
-| 1× standardowa sonda Rigol (przełącznik ×10) | CH4 — **tylko pick-up i akumulator** (300 V CAT II) |
+| 1× sonda Rigol z zestawu (przełącznik ×1/×10) | CH4 — **tylko pick-up i akumulator** (300 V CAT II przy ×10) |
 | Igły do wkłuwania w złącza od tyłu, izolowane | Albo cienkie szpilki w koszulce termokurczliwej |
-| Opaski zaciskowe | Do unieruchomienia przewodów sond |
-| Multimetr | Krok 2, kontakt igieł, krok 5c |
-| Zapasowa świeca + przewód do masy | Krok 6b |
+| Opaski zaciskowe, taśma izolacyjna | Przewody sond; odsłonięte styki regulatora w etapie 7 |
+| Multimetr | Kontakt igieł, etap 8 |
+| **Pendrive FAT32** | Zapisy prosto na pendrive; przeniesienie kopnięcia z 30.11.2026 z pamięci wewnętrznej |
+| **Zapasowa świeca + przewód z krokodylkami** | Etap 5, krok 6b |
+| Kartka na notatki | Karta na końcu dokumentu |
 
 ## Bezpieczeństwo
 
-- **Na uzwojeniu wzbudzającym i na cewce są setki woltów.** Nie dotykać igieł, sond ani przewodów, gdy silnik pracuje. Podłączać i odłączać wyłącznie przy zgaszonym silniku.
-- **Wszystkie krokodylki masy w jednym punkcie masy silnika.** Jeśli zasilacz Rigola ma bolec uziemienia, motocykl zostaje uziemiony przez ten punkt — dlatego **żadna ładowarka ani inne urządzenie z sieci nie może być podłączone do motocykla w trakcie pomiaru.**
-- Oscyloskop jest uziemiony (zasilacz z bolcem + przewód uziemiający na zacisku obudowy) — **tak ma zostać**, nie odłączać uziemienia, żeby „odpłynąć” oscyloskop.
-- Przed wpięciem pierwszego krokodylka: multimetr na napięcie (AC i DC) między masą silnika a zaciskiem uziemienia oscyloskopu — **ma być ~0 V**. Inny wynik oznacza, że motocykl ma jakieś połączenie z siecią; nie podłączać, najpierw znaleźć przyczynę.
-- Kanały CH1–CH3 ustawione na **100X przed** podłączeniem.
-- Przewody sond z dala od przewodu WN świecy i od wydechu, unieruchomione opaskami.
-- Wysokie obroty: krótko, na rozgrzanym silniku, na luzie, według własnej oceny.
 - **Dwusuw w zamkniętym garażu — tlenek węgla.** Brama otwarta przez cały czas pracy silnika.
+- **Na uzwojeniu wzbudzającym, na cewce, na uzwojeniu ładującym bez regulatora i na cewce przekaźnika przy puszczeniu są dziesiątki do setek woltów.** Nie dotykać igieł, sond ani przewodów, gdy silnik pracuje. Podłączać i przepinać wyłącznie przy zgaszonym silniku.
+- **Wszystkie krokodylki masy na jednej śrubie skrzyni korbowej** (ta sama co w kroku 2). Oscyloskop uziemiony przez zasilacz z bolcem — tak ma zostać, nie „odpływać” oscyloskopu. **Żadna ładowarka ani inne urządzenie z sieci podłączone do motocykla.**
+- Przed pierwszym krokodylkiem: multimetr AC i DC między masą silnika a zaciskiem uziemienia oscyloskopu — **~0 V**. Inny wynik — nie podłączać, najpierw znaleźć przyczynę.
+- **CH4 (sonda Rigol) nigdy na uzwojenia ani cewki.** Przełącznik na korpusie zawsze ×10.
+- Przewody sond z dala od przewodu świecy i wydechu, przypięte opaskami.
+- Wysokie obroty: krótko, na rozgrzanym silniku, na luzie, według własnej oceny.
+- **Wciśnięty kill: fabryczne CDI zwiera do masy uzwojenie wzbudzające i pick-up** (30.11.2026) — przy nim nie ma czego mierzyć. Kill wciskasz tylko do gaszenia i w etapie 8.
 
 ---
 
-## Krok 1 — Sprawdzenie sond (przed wyjściem do motocykla)
+## Etap 0 — Ustawienia wspólne (raz, przy stole)
 
-1. Każdą P4100 podłączyć do wyjścia kalibracyjnego Rigola, kanał na 100X, wyregulować kompensację trymerem do prostokąta bez przerostów i zaokrągleń.
-2. Każdą P4100 przyłożyć do zacisków akumulatora: odczyt **12–13 V**. Inny wynik = zła nastawa 100X albo uszkodzona sonda. **Nie przechodzić dalej bez tego.**
-3. Sonda CH4: przełącznik na korpusie **×10**, kanał 10X, kompensacja, akumulator 12–13 V.
-4. Poziom wyzwalania da się ustawić tylko w zakresie ekranu kanału — jeśli CH3 nie pozwala na 50 V, kanał nie ma 100X albo skali 100 V/dz.
+| Ustawienie | Wartość | Dlaczego |
+|---|---|---|
+| Pamięć | **100 k** | CSV 4 kanałów ma kilka MB; rozdzielczość z zapasem (przy 2 ms/dz próbka co 0,2 µs, a 1° przy 7000 obr/min to 24 µs) |
+| Tryb poziomy | **automatyczny ROLL wyłączony** (menu poziome) | W trybie ROLL zapis z pamięci daje pusty plik (1.12.2026) |
+| Akwizycja | **zwykła (Normal)**; **Peak Detect** tam, gdzie tabela tak mówi (podstawy ≥ 50 ms/dz) | Przy 50 ms/dz próbka co 5 µs — impuls na cewce (kilkadziesiąt µs) mógłby zniknąć między próbkami |
+| Ograniczenie pasma | 20 MHz na wszystkich kanałach | Zakłócenia od iskry |
+| Sprzężenie wyzwalania | **DC** zawsze | Próg bezwzględny. Przy zakłóceniach — **HF Reject**, nie AC |
+| Pomiary na ekranie | **Częstotliwość CH3** | **Obroty = częstotliwość × 60** (iskra co obrót): 25 Hz = 1500, 50 Hz = 3000, 83 Hz = 5000, 117 Hz = 7000, 150 Hz = 9000 obr/min |
+| Zapis przebiegu | Save Wave: źródło **pamięć (Memory)**, format **CSV**, na pendrive | Bez pendrive'a — pamięć wewnętrzna; przy braku miejsca format BIN |
+| Zapis obrazu | Save Image: PNG, **ta sama nazwa** co CSV | — |
+
+**Każdy zapis:** obraz zatrzymany (Single kończy sam; w trybie Normal — Stop) → sprawdzić, że żaden kanał nie jest ucięty u góry ani u dołu (jeśli jest — zwiększyć V/dz i powtórzyć) → Save Wave → Save Image → wpis na karcie notatek (nazwa, częstotliwość CH3, uwagi).
+
+**Poziom wyzwalania da się ustawić tylko w zakresie ekranu wybranego kanału** — jeśli nie da się ustawić żądanej wartości, kanał ma złą nastawę sondy albo za małą skalę.
+
+## Etap 1 — Krok 1: sprawdzenie sond (przy stole)
+
+| Kanał | Sonda | Nastawa | Sprawdzenie |
+|---|---|---|---|
+| CH1, CH2, CH3 | P4100 | menu kanału: sonda **100X** | Wyjście kalibracyjne Rigola → kompensacja trymerem do prostokąta bez przerostów i zaokrągleń; potem zaciski akumulatora: **12–13 V** |
+| CH4 | Rigol | przełącznik na sondzie **×10**, menu kanału: **10X** | Jw. |
+
+Inny odczyt niż 12–13 V — zła nastawa albo uszkodzona sonda. **Nie przechodzić dalej bez tego.**
+
+## Etap 2 — Krok 3: podłączenie (silnik zgaszony)
+
+| Kanał | Sonda | Punkt | Skala | Sprzężenie, offset |
+|---|---|---|---|---|
+| CH1 | P4100, 100X | **czerwono-biały** — uzwojenie wzbudzające | 50 V/dz | DC, 0 |
+| CH2 | P4100, 100X | **czarno-czerwony** — uzwojenie wzbudzające | 50 V/dz | DC, 0 |
+| CH3 | P4100, 100X | zacisk uzwojenia pierwotnego cewki (przewód od sterownika) | 100 V/dz | DC, 0 |
+| CH4 | Rigol, ×10 | **czerwony** — pick-up (zielony jest masą pick-upu w fabrycznym CDI — 1.12.2026) | 5 V/dz | DC, 0 |
+| MATH | — | **CH1 − CH2** (napięcie na uzwojeniu wzbudzającym) | 50 V/dz | — |
+
+Igły wkłuwane od tyłu w **spięte** złącza. Krokodylki wszystkich czterech sond na śrubie masy.
+
+**Kontakt igieł** (silnik zgaszony, multimetr Ω, po metalu igieł):
+
+| Pomiar | Ma wyjść |
+|---|---|
+| igła CH1 ↔ igła CH2 | kilka–kilkanaście Ω (przez uzwojenie wzbudzające) |
+| igła CH4 ↔ zielony przewód pick-upu | ~90 Ω |
+| igła CH3 ↔ masa | ułamek oma (przez uzwojenie pierwotne cewki) |
+
+OL — igła siedzi w uszczelce, nie na styku; wkłuć głębiej.
+
+## Etap 3 — Rozpoznanie (silnik na wolnych obrotach, ok. 2 minuty)
+
+Cel: ustalić polaryzację impulsu na cewce (od niej zależy wyzwalanie w etapie 4) i sprawdzić, czy wszystko widać.
+
+| Ustawienie | Wartość |
+|---|---|
+| Kanały | jak w etapie 2 |
+| Wyzwalanie | **Auto**, źródło CH3, DC, zbocze narastające, +50 V |
+| Podstawa czasu | 10 ms/dz, punkt wyzwolenia na środku |
+| Akwizycja | zwykła |
+
+1. Odpalić (kopnięcie albo rozrusznik), wolne obroty.
+2. Odczytać i zapisać na karcie:
+   - **CH3:** impuls idzie najpierw **w górę czy w dół**, ile woltów szczytu;
+   - **CH1 i CH2:** czy wychylają się oba, czy jeden stoi przy zerze (to mówi, jak fabryczne CDI łączy uzwojenie z masą);
+   - **CH4:** amplituda pick-upu.
+3. Stop → zapis **`3_rozpoznanie`**.
+4. **Ustawić wyzwalanie na etap 4:** impuls w górę → zbocze narastające, **+50 V**; impuls w dół → zbocze opadające, **−50 V**. **Próby odpalania 1.12.2026: impuls ujemny** — spodziewane zbocze opadające, −50 V.
+5. Zgasić killem.
+
+## Etap 4 — Krok 4: iskra, uzwojenie wzbudzające, pick-up
+
+**Kanały jak w etapie 2**, poza skalą CH4 z tabeli. **Wyzwalanie: źródło CH3, DC, zbocze i poziom z etapu 3.** Punkt wyzwolenia na środku. Od 5000 obr/min sprawdzać, czy CH1, CH2 i MATH nie są ucięte — wtedy 100 V/dz.
+
+| Nazwa | Stan | Czas/dz | CH4 | Akwizycja | Tryb |
+|---|---|---|---|---|---|
+| `4_1_kopniecie` | silnik zgaszony; uzbroić, kopnąć | 50 ms | 2 V/dz | **Peak Detect** | **Single** |
+| `4_2_kopniecie` | jw., drugie podejście (jeśli odpalił — zgasić killem) | 50 ms | 2 V/dz | Peak Detect | Single |
+| `4_1b_rozrusznik` | silnik zgaszony; uzbroić, rozruch przyciskiem start | 50 ms | 2 V/dz | Peak Detect | Single |
+| `4_3_jalowy` | wolne obroty, rozgrzany | 10 ms | 5 V/dz | zwykła | Normal → Stop |
+| `4_3b_jalowy_zielony` | zgasić, CH4 na **zielony** przewód pick-upu, odpalić, wolne obroty; po zapisie zgasić i CH4 z powrotem na czerwony | 10 ms | 5 V/dz | zwykła | Normal → Stop |
+| `4_4_3000` | ~3000 obr/min (50 Hz) | 5 ms | 10 V/dz | zwykła | Normal → Stop |
+| `4_5_5000` | ~5000 obr/min (83 Hz) | 5 ms | 20 V/dz | zwykła | Normal → Stop |
+| `4_6_7000` | ~7000 obr/min (117 Hz), krótko | 2 ms | 20–50 V/dz | zwykła | Normal → Stop |
+| `4_7_max` | najwyższe bezpieczne na luzie, krótko; **zapisać częstotliwość** | 2 ms | 20–50 V/dz | zwykła | Normal → Stop |
+
+Podstawy czasu obejmują **co najmniej dwa pełne obroty**. Kopnięcie na ciepłym silniku jest pełnowartościowe — liczy się prędkość obrotu, nie temperatura. Pick-up VR rośnie z obrotami do kilkudziesięciu–~100 V; skala CH4 ma utrzymać przebieg w ekranie i na co najmniej 2 działkach.
+
+## Etap 5 — Krok 6: cofnięcie wału i obroty na kopnięcie
+
+**Kanały jak w etapie 2, CH4 na czerwonym, 1 V/dz.**
+
+| Ustawienie | Wartość |
+|---|---|
+| Wyzwalanie | źródło **CH4**, DC, zbocze „oba” (Either) albo narastające, **0,3 V** (przy zakłóceniach 0,5–1 V albo HF Reject) |
+| Tryb | **Single** |
+| Akwizycja | **Peak Detect** |
+| Punkt wyzwolenia | 10–20 % szerokości ekranu od lewej |
+
+Jeśli CH4 nic nie łapie: tryb Roll (200 ms/dz), sprawdzić, czy pick-up w ogóle widać; w ostateczności wyzwalać z CH1 albo CH2 (zbocze „oba”, 10 V).
+
+| Nazwa | Co robisz | Czas/dz |
+|---|---|---|
+| `6a_1` … `6a_5` | **Kill puszczony.** Wolne, niepełne kopnięcie: wał przechodzi przez wypust, nie pokonuje sprężania i **cofa się przez wypust**. Zwykła technika i buty | 100 ms |
+| `6b_1` … `6b_3` | **Zapasowa świeca:** fajka zdjęta ze świecy w silniku i założona na zapasową; korpus zapasowej świecy **pewnie połączony z masą silnika** przewodem z krokodylkami (bez masy wysokie napięcie szuka drogi przez izolację cewki albo CDI); świeca z dala od gaźnika i paliwa. Świeca w głowicy zostaje — sprężanie prawdziwe, silnik nie odpali. Jedno pełne, energiczne kopnięcie na zapis | 200 ms |
+
+Po `6b`: **fajka z powrotem na świecę w silniku.**
+
+## Etap 6 — Krok 5a: akumulator i bilans ładowania
+
+Silnik zgaszony: **końcówka CH4 z pick-upu na plus akumulatora**, krokodylek zostaje na śrubie masy.
+
+| Kanał | Punkt | Skala | Sprzężenie, offset |
+|---|---|---|---|
+| CH1, CH2, CH3, MATH | bez zmian (wzbudzające, cewka) | jak w etapie 4 | — |
+| CH4 | **plus akumulatora** | **1 V/dz** | DC, **offset −13 V** (przebieg na środku ekranu). Jeśli offset −13 V nie wchodzi: sprzężenie AC, 200 mV/dz (tętnienia), a średnie napięcie odczytać multimetrem na akumulatorze i wpisać na kartę |
+
+Wyzwalanie: CH3 jak w etapie 4. Tryb Normal → Stop. Akwizycja zwykła. Podstawa czasu **5 ms/dz**. Dodatkowe pomiary na ekranie: **średnia CH4** i **wartość międzyszczytowa CH4** — zapisać na karcie przy każdym punkcie.
+
+| Nazwa | Obroty | Światła |
+|---|---|---|
+| `5a_jalowy_off`, `5a_jalowy_on` | wolne | wył. / mijania |
+| `5a_3000_off`, `5a_3000_on` | ~3000 (50 Hz) | wył. / mijania |
+| `5a_5000_off`, `5a_5000_on` | ~5000 (83 Hz) | wył. / mijania |
+| `5a_7000_off`, `5a_7000_on` | ~7000 (117 Hz) | wył. / mijania |
+
+Jeśli są długie światła — jeden dodatkowy zapis `5a_5000_drogowe`.
+
+## Etap 7 — Krok 5b: uzwojenie ładujące bez regulatora
+
+Silnik zgaszony: **rozpiąć złącze regulatora od statora.** CH1 i CH2 przełożyć z uzwojenia wzbudzającego na uzwojenie ładujące, **po stronie statora**. Odsłonięte styki zabezpieczyć taśmą — **napięcie może przekroczyć 100 V.**
+
+| Kanał | Punkt | Skala | Sprzężenie, offset |
+|---|---|---|---|
+| CH1 | **żółty** — uzwojenie ładujące | 50 V/dz | DC, 0 |
+| CH2 | **biały** — uzwojenie ładujące | 50 V/dz | DC, 0 |
+| CH3 | bez zmian (cewka — obroty) | jak w etapie 4 | — |
+| CH4 | bez zmian (akumulator) | 1 V/dz | DC, −13 V |
+| MATH | CH1 − CH2 | 50 V/dz | — |
+
+Wyzwalanie: CH3 jak w etapie 4. Tryb Normal → Stop. Akwizycja zwykła. **Krótko — motocykl pracuje na samym akumulatorze.**
+
+| Nazwa | Obroty | Czas/dz |
+|---|---|---|
+| `5b_jalowy` | wolne | 10 ms |
+| `5b_5000` | ~5000 (83 Hz) | 5 ms |
+| `5b_max` | najwyższe bezpieczne, krótko | 2 ms |
+
+Zgasić. **Złącze regulatora z powrotem.**
+
+## Etap 8 — Krok 5c: dioda w cewce przekaźnika rozrusznika
+
+Silnik zgaszony.
+
+1. Multimetr na napięcie DC: z dwóch przewodów przycisku start (**szaro-czarny, biało-pomarańczowy**) ten, który przy puszczonym przycisku ma **~12 V** względem masy, to dolny koniec cewki przekaźnika.
+2. Sondę CH3 przełożyć z cewki zapłonowej na ten przewód.
+
+| Ustawienie | Wartość |
+|---|---|
+| CH3 | **50 V/dz**, DC, offset 0 |
+| Wyzwalanie | źródło CH3, DC, zbocze **narastające**, **+6 V** (z diodą napięcie nie przekroczy ~13 V, więc wyższy próg by go nie złapał) |
+| Tryb | **Single** |
+| Podstawa czasu | **1 ms/dz**, punkt wyzwolenia na 20 % od lewej |
+| Akwizycja | zwykła |
+
+3. **Kill wciśnięty** — zwiera tylko obwody CDI, obwodu przekaźnika nie dotyka; rozrusznik zakręci, silnik nie odpali.
+4. Uzbroić Single, nacisnąć start na ~0,5 s i puścić. Zapis **`5c_1`**, powtórzyć **`5c_2`**. **Przy puszczeniu napięcie może przekroczyć kilkaset woltów.**
+
+Z diodą równoległą napięcie zatrzymuje się ~0,7 V ponad akumulatorem; bez diody — wysoka szpilka. Ten sam zapis daje czas puszczania przekaźnika.
+
+## Etap 9 — Koniec
+
+1. Silnik zgaszony, sondy zdjęte, igły wyjęte.
+2. Sprawdzić: złącze statora, pick-upu i regulatora spięte; fajka na świecy w silniku; przewód cewki na miejscu.
+3. Pendrive: wszystkie CSV i PNG z tej sesji **oraz kopnięcie z 30.11.2026 z pamięci wewnętrznej**. Spakować w jeden zip i przesłać razem ze zdjęciem karty notatek i zdjęciem miejsc wpięcia sond.
+
+## Karta notatek
+
+| Zapis | Częstotliwość CH3 [Hz] | Uwagi (polaryzacja, ucięcie, odpalił / nie, średnia i międzyszczytowa CH4 w 5a) |
+|---|---|---|
+| `3_rozpoznanie` | | CH3 w górę / w dół, … V; CH1 / CH2 — który się wychyla; CH4 … V |
+| `4_1` … `4_7` | | |
+| `6a_1` … `6a_5` | — | iskra przy cofnięciu: tak / nie |
+| `6b_1` … `6b_3` | — | |
+| `5a_…` | | średnia … V, międzyszczytowa … V |
+| `5b_…` | | |
+| `5c_1`, `5c_2` | — | |
+| Kopnięcie z 30.11.2026 | — | nazwa pliku; odpalił / nie |
+
+---
 
 ## Krok 2 — Identyfikacja przewodów (silnik zgaszony)
 
@@ -62,69 +266,6 @@ Ostatni wiersz rozstrzyga, czy uzwojenie wzbudzające i pick-up są pływające,
 
 Złącza z powrotem połączyć.
 
-## Ustawienia wspólne (wersja 30.11.2026, po pierwszej sesji)
-
-| Ustawienie | Wartość | Dlaczego |
-|---|---|---|
-| Pamięć | **100 k** | CSV 4 kanałów ma kilka MB (przy 1 M ~50 MB); rozdzielczość z zapasem — przy 2 ms/dz próbka co 0,2 µs, a 1° przy 7000 obr/min to 24 µs |
-| Akwizycja | **Peak Detect** przy 50 ms/dz i dłuższych (punkty `4_1`, `4_2`, `4_1b`, `6a`, `6b`); zwykła przy 10 ms/dz i krótszych | Przy 100 k i 50 ms/dz próbka co 5 µs — impuls na cewce (kilkadziesiąt µs) może zniknąć między próbkami |
-| Sprzężenie wyzwalania | **DC** | Próg bezwzględny; przy zakłóceniach od iskry — **HF Reject**, nie AC |
-| Ograniczenie pasma | 20 MHz na wszystkich kanałach, jeśli dostępne | Zakłócenia od iskry |
-| Pomiar | częstotliwość CH3 | **Obroty = częstotliwość × 60** (dwusuw, iskra co obrót): 25 Hz = 1500, 50 Hz = 3000, 83 Hz = 5000, 117 Hz = 7000 obr/min |
-| Zapis | Save Wave: źródło **pamięć** (Memory), CSV; Save Image: PNG, ta sama nazwa | Bez pendrive'a — **pamięć wewnętrzna oscyloskopu**, przeniesienie później (pendrive albo Web Control po LAN); przy braku miejsca format BIN |
-
-**Przy wciśniętym kill fabryczne CDI zwiera do masy uzwojenie wzbudzające i pick-up (sesja 30.11.2026, CH4 na zielonym) — z wciśniętym kill nie ma czego mierzyć.** Wszystkie zapisy przy puszczonym kill.
-
-## Krok 3 — Podłączenie (silnik zgaszony)
-
-| Kanał | Sonda | Punkt | Skala | Sprzężenie |
-|---|---|---|---|---|
-| CH1 | P4100, 100X | **czerwono-biały** (wzbudzające) | 50 V/dz | DC, offset 0 |
-| CH2 | P4100, 100X | **czarno-czerwony** (wzbudzające) | 50 V/dz | DC, offset 0 |
-| CH3 | P4100, 100X | zacisk uzwojenia pierwotnego cewki (przewód od sterownika) | 100 V/dz | DC, offset 0 |
-| CH4 | **standardowa, przełącznik ×10**, kanał 10X | **zielony** (pick-up) — patrz uwaga niżej | wg punktu | DC, offset 0 |
-| MATH | — | CH1 − CH2 | 50 V/dz | — |
-
-**CH4 nigdy na uzwojenia ani cewki** — sonda 300 V CAT II, tylko pick-up i akumulator. Pick-up VR rośnie z obrotami do kilkudziesięciu–~100 V: skala CH4 wg tabeli kroku 4; przed każdym zapisem sprawdzić, że szczyty nie są ucięte i przebieg zajmuje ≥ 2 działki.
-
-**Kontakt igieł** (silnik zgaszony, multimetr Ω po metalu igieł): CH1 ↔ CH2 — kilka–kilkanaście Ω; CH4 ↔ drugi przewód pick-upu — ~90 Ω; CH3 ↔ masa — ułamek oma. OL = igła w uszczelce.
-
-**Otwarte:** czy fabryczne CDI łączy któryś koniec pick-upu ze swoją masą — zapis `4_3b` na drugim przewodzie to rozstrzyga.
-
-## Krok 4 — Punkty pomiarowe
-
-**Wyzwalanie:** CH3, tryb Normal, poziom **+50 V**, zbocze „oba” albo narastające. **Polaryzacja impulsu na cewce nieznana** — w CDI tyrystor zwiera naładowany kondensator do masy, więc zacisk cewki zwykle najpierw spada; jeśli nic się nie łapie: zbocze opadające, **−50 V**. Szybka diagnoza: silnik na wolnych obrotach, tryb Auto, 10 ms/dz — w którą stronę idzie impuls. Punkt wyzwolenia na środku.
-
-| Nazwa | Stan | Czas/dz | CH4 | Tryb |
-|---|---|---|---|---|
-| `4_1_kopniecie` | kopnięcie | 50 ms | 2 V/dz | Single, Peak Detect |
-| `4_2_kopniecie` | drugie kopnięcie | 50 ms | 2 V/dz | Single, Peak Detect |
-| `4_1b_rozrusznik` | rozruch przyciskiem start | 50 ms | 2 V/dz | Single, Peak Detect |
-| `4_3_jalowy` | wolne obroty, rozgrzany | 10 ms | 5 V/dz | Normal → Stop |
-| `4_3b_jalowy_czerwony` | zgasić, CH4 na **czerwony** przewód pick-upu, wolne obroty; potem z powrotem na zielony | 10 ms | 5 V/dz | Normal → Stop |
-| `4_4_3000` | ~3000 obr/min (50 Hz) | 5 ms | 10 V/dz | Normal → Stop |
-| `4_5_5000` | ~5000 obr/min (83 Hz) | 5 ms | 20 V/dz | Normal → Stop |
-| `4_6_7000` | ~7000 obr/min (117 Hz), krótko | 2 ms | 20–50 V/dz | Normal → Stop |
-| `4_7_max` | najwyższe bezpieczne na luzie, krótko; zapisać częstotliwość | 2 ms | 20–50 V/dz | Normal → Stop |
-
-Podstawy czasu dobrane tak, żeby na ekranie były **co najmniej dwa pełne obroty** (pierwotne 2 ms/dz przy 5000 i 1 ms/dz przy maksymalnych dawały mniej). Kopnięcie na ciepłym silniku jest pełnowartościowe — liczy się prędkość obrotu, nie temperatura. Jeśli wysokie napięcie wychodzi poza ekran — zwiększyć V/dz i powtórzyć zapis.
-
-## Krok 5 — Instalacja ładowania (dodane 18.10.2026, obwiednia napięciowa)
-
-**5a. Napięcie i tętnienia na akumulatorze.** Silnik zgaszony: końcówka CH4 z pick-upu na **plus akumulatora**, krokodylek zostaje na śrubie masy. CH4: DC, 1 V/dz, offset −13 V. Wyzwalanie z CH3 jak w kroku 4. Zapisy `5a_<jalowy|3000|5000|7000>_<off|on>` (światła), Normal → Stop, 5 ms/dz — razem 8.
-
-**5b. Napięcie jałowe uzwojenia ładującego — najgorszy przypadek awarii regulatora.** Silnik zgaszony: **odpiąć złącze regulatora od statora**. CH1 na **żółty**, CH2 na **biały** (strona statora), MATH = CH1 − CH2; odsłonięte styki zabezpieczyć. **Napięcie może przekroczyć 100 V.** Zapisy `5b_jalowy`, `5b_5000`, `5b_max`, krótko — motocykl na samym akumulatorze. Potem złącze regulatora z powrotem.
-
-**5c. Dioda w cewce przekaźnika rozrusznika (dodane 30.11.2026, Z25).** Silnik zgaszony. Multimetr DC: z dwóch przewodów przycisku start (szaro-czarny, biało-pomarańczowy) ten, który przy puszczonym przycisku ma ~12 V względem masy, to dolny koniec cewki. CH3 na niego, 50 V/dz. Wyzwalanie: CH3, zbocze narastające, **+6 V** (z diodą napięcie nie przekroczy ~13 V), Single, 1 ms/dz. **Kill wciśnięty** (zwiera tylko obwody CDI, obwodu przekaźnika nie dotyka — rozrusznik zakręci, silnik nie odpali), krótkie naciśnięcie startu i puszczenie — zapis `5c_1`, `5c_2`. **Napięcie może przekroczyć kilkaset woltów.** Wynik: z diodą równoległą napięcie zatrzymuje się ~0,7 V ponad akumulatorem; bez diody — wysoka szpilka. Ten sam zapis daje czas puszczania przekaźnika.
-
-## Krok 6 — Obrót wsteczny i liczba obrotów na kopnięcie (dodane 1.11.2026, O-009, ECU-IGN-019)
-
-**Wyzwalanie:** CH4 (pick-up), DC, zbocze „oba” albo narastające, poziom 0,3 V (przy zakłóceniach 0,5–1 V albo HF Reject), tryb Single, Peak Detect. CH4 1 V/dz. Punkt wyzwolenia na 10–20 % szerokości ekranu od lewej. Jeśli CH4 nic nie łapie — sprawdzić w trybie Roll (200 ms/dz), czy pick-up jest widoczny, a w ostateczności wyzwalać z CH1 albo CH2 (zbocze „oba”, 10 V).
-
-**6a. Cofnięcie wału.** Kill puszczony. 100 ms/dz. **Wolne, niepełne kopnięcie**: wał przechodzi przez wypust, nie pokonuje sprężania i **cofa się przez wypust**. Zapisy `6a_1` … `6a_5`. Interesuje mnie: kształt pick-upu przy cofnięciu wobec obrotu do przodu (CH4), **znak i faza napięcia wzbudzającego (MATH) w chwili każdego zbocza pick-upu — przy obrocie w przód i przy cofnięciu** (kandydat na wykrywanie kierunku, firmware C.1.12), czy uzwojenie wzbudzające ładuje wtedy kondensator (MATH) i **czy fabryczne CDI daje iskrę przy cofnięciu** (CH3). Zwykła technika kopania, buty — jak przy normalnym odpalaniu.
-
-**6b. Obroty na kopnięcie.** **Kill nie nadaje się** — fabryczne CDI zwiera wtedy pick-up i wzbudzające (30.11.2026). Zamiast tego **zapasowa świeca**: fajka zdjęta ze świecy w silniku i założona na zapasową, korpus zapasowej świecy **pewnie połączony z masą silnika** przewodem albo krokodylkiem (bez masy wysokie napięcie szuka drogi przez izolację cewki albo CDI), świeca z dala od gaźnika i paliwa. Świeca w głowicy zostaje — sprężanie prawdziwe, silnik nie odpali. 200 ms/dz, jedno pełne, energiczne kopnięcie — zliczę przejścia wypustu. Zapisy `6b_1` … `6b_3`. Kopnięcie, przy którym silnik nie odpalił, z kroku 4 też się liczy.
-
 ## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026; O-005, O-006, ECU-IGN-037) — po zbudowaniu prototypu toru VR
 
 **Sprzęt dodatkowy:** enkoder optyczny ≥ 1000 imp/obr sprzęgnięty z wałem, indeks enkodera ustawiony w GMP czujnikiem zegarowym; prototyp toru wejściowego VR z MAX9926.
@@ -140,13 +281,15 @@ Podstawy czasu dobrane tak, żeby na ekranie były **co najmniej dwa pełne obro
 | Amplituda wzbudzającego w funkcji obrotów, szczególnie przy kopnięciu | MATH | Napięcie kondensatora, dobór elementów bloku CDI, Z14 |
 | Okno kątowe ładowania kondensatora względem pick-upu | MATH vs CH4 | Czy nasza mapa wyprzedzenia mieści się w oknie, w którym kondensator jest naładowany |
 | Kąt iskry względem pick-upu w funkcji obrotów | CH3 vs CH4 | **Fabryczna krzywa wyprzedzenia** — punkt startowy naszej mapy |
-| Kształt i biegunowość sygnału pick-upu | CH4 | Weryfikacja ustawień MAX9926, O-005 |
+| Kształt, biegunowość i **amplituda pick-upu w funkcji obrotów**; czy CDI łączy któryś koniec z masą | CH4, `4_3` wobec `4_3b` | Sieć wejściowa MAX9926 na arkuszu 4.1 (zakres i ochrona), O-005 |
+| Odniesienie uzwojenia wzbudzającego w fabrycznym CDI | CH1 i CH2 osobno | Który półokres ładuje kondensator — masa jednego końca czy mostek na arkuszu 3.1 |
 | Kształt impulsu na pierwotnym cewki | CH3 | Napięcie i czas impulsu — wymagania dla tyrystora |
 | **Najwyższe napięcie kondensatora fabrycznego CDI w funkcji obrotów** | CH3, szczyt impulsu | **Próg ogranicznika ładowania** (ECU-IGN-034) |
 | Ograniczenie prądu ładowania: szczyt napięcia uzwojenia / jego rezystancja | MATH + krok 2 | Narastanie napięcia na tyrystorze (Z23) |
 | Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze, pierwszy prototyp z dławikiem (decyzja Pawła 30.11.2026) | Narastanie prądu tyrystora (Z22); dławik albo mostek |
 | Cewka przekaźnika rozrusznika | Krok 2 (rezystancja), krok 5c (dioda, czas puszczania) | Prąd kanału i klucza masy, energia wyłączenia, Zener (ECU-PWR-013, Z25) |
 | Napięcie i tętnienia akumulatora | Krok 5a | Wymaganie odporności na tętnienia (×2 zmierzonych) |
+| Bilans ładowania z oświetleniem | Krok 5a, średnia CH4 przy światłach | Z33 — średnia wyraźnie powyżej napięcia spoczynkowego akumulatora przy obrotach jazdy oznacza dodatni bilans; **prądu nie mierzymy** (brak cęgów DC), więc mocy uzwojenia nie wyznaczę — tylko wystarczalność dla obecnego obciążenia |
 | Napięcie jałowe uzwojenia ładującego | Krok 5b | Korekta wartości 35 V w SYS-ENV-009, dobór TVS |
 | Pick-up przy cofnięciu wobec obrotu do przodu | Krok 6a, CH4 | Czy kierunek da się rozpoznać z sygnału (ECU-IGN-019, O-009) |
 | Iskra i ładowanie kondensatora przy cofnięciu | Krok 6a, CH3 i MATH | Czy fabryczne CDI chroni się przed iskrą wsteczną fizyką uzwojenia |
@@ -154,4 +297,4 @@ Podstawy czasu dobrane tak, żeby na ekranie były **co najmniej dwa pełne obro
 | **Elektryczna długość wypustu** | Krok 7 | Estymata prędkości (C.1.4), ECU-IGN-037 |
 | Liczba obrotów wału na kopnięcie | Krok 6b | Koszt potwierdzenia kierunku (do jednego obrotu na kopnięcie), kryterium A14 |
 
-**Prześlij:** pliki CSV, zrzuty ekranu, tabelę z kroku 2 i zdjęcie miejsca wpięcia sond.
+**Prześlij:** zip z plikami CSV i PNG, zdjęcie karty notatek i zdjęcie miejsc wpięcia sond.

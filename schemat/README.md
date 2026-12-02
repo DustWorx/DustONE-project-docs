@@ -41,7 +41,7 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 
 | Sekcja | Arkusz | Zawartość | Stan |
 |---|---|---|---|
-| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. E — sprawdzony przez Pawła 29.11.2026** (rew. E: tylko etykieta VBAT_PROT bez arkusza 1.3) (`scripts/ochrona_wejscia.py`) |
+| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. E — sprawdzony przez Pawła 29.11.2026** (rew. E: tylko etykieta VBAT_PROT bez arkusza 1.3) (`scripts/ochrona_wejscia.py`). **Do rew. F:** TVS SMCJ33CA → SMCJ24CA po korekcie SYS-ENV-009 (decyzja Pawła 2.12.2026) |
 | | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. B — sprawdzony przez Pawła 29.11.2026** |
 | | 1.3 | Domena podtrzymywana: ogniwo CR2032 w gnieździe, dioda, VBAT procesora (decyzja Pawła 29.11.2026, `scripts/podtrzymanie.py`) | **rew. A — sprawdzony przez Pawła 29.11.2026** |
 | 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | **rew. A — sprawdzony przez Pawła 29.11.2026** (szyna 3,3 V ≤ 5 µF, SWD Cortex 10-pin — decyzje Pawła 29.11.2026) |
