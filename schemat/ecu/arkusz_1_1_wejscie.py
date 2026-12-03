@@ -1,8 +1,8 @@
 """Arkusz 1.1 — Zasilanie: wejście 12 V, ochrona przed przepięciami i odwrotną polaryzacją.
 
-Dobór wartości: scripts/ochrona_wejscia.py (impulsy ISO 7637-2, zrzut 35 V / 400 ms,
-−14 V, rozruch od 7 V). Decyzja Pawła 28.11.2026: PTC + dioda Schottky'ego.
-Źródła: Littelfuse SMCJ (TVS), Diodes SMCJ33CAQ (AEC-Q101), Nexperia PMEG100T20ELP-Q
+Dobór wartości: scripts/ochrona_wejscia.py (impulsy ISO 7637-2, SYS-ENV-009 ≤ 50 V przez
+≤ 2 półokresy — rew. F 2.12.2026, 18 V ciągle, −14 V, rozruch od 7 V). Decyzja Pawła 28.11.2026: PTC + dioda Schottky'ego.
+Źródła: Diodes SMCJ22CAQ-13-F (TVS, AEC-Q101; DigiKey 9738877), Littelfuse SMCJ-HR, Nexperia PMEG100T20ELP-Q
 (19.07.2024), Bourns MF-SM, Panasonic ERJ-P (09.06.2015), TDK CGA6P3X7S1H106,
 Infineon BTS7008-2EPA Rev. 1.20 (2020-12-14), TI TPS65381A-Q1 SLVSDJ1A.
 """
@@ -14,23 +14,24 @@ NR, TYTUL = '1.1', 'Zasilanie — wejście 12 V i ochrona'
 SKRYPT = 'scripts/ochrona_wejscia.py'
 
 
-REW, DATA = 'E', '2026-11-29'
-STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
+REW, DATA = 'F', '2026-12-02'
+STATUS = 'SPRAWDZONY przez Pawła 2.12.2026'
 
 
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
-    a.element('D1101', 'TVS dwukier. 33 V 1500 W', 'SMCJ33CA (AEC-Q101: Diodes SMCJ33CAQ) — numer w O-063', 'SMC',
-              f'Littelfuse SMCJ: VRWM 33 V, VBR 36,7–40,6 V, VC 53,3 V / 28,2 A; nie przewodzi przy 35 V (αT 0,1 %/K); '
-              f'aplikacja BTS7008-2EPA: TVS 33 V; {SKRYPT}: impuls 2a ≤ 14 A / 6 mJ, impuls 1 202 mJ (dop. ok. 1,7 J)')
+    a.element('D1101', 'TVS dwukier. 22 V 1500 W', 'SMCJ22CA (AEC-Q101: Diodes SMCJ22CAQ-13-F) — dostępność w O-063', 'SMC',
+              f'Diodes SMCJ22CAQ: VRWM 22 V, VBR 24,4–27,0 V, VC 35,5 V / 42,2 A, AEC-Q101; nie przewodzi przy 18 V (VBR ≥ 22,8 V przy −40 °C, αT 0,1 %/K); '
+              f'{SKRYPT}: SYS-ENV-009 (50 V, Ri 0,5 Ω) — wejście ≤ 33,8 V (PROFET VBAT(LD) 35 V), 34 A, 33 % energii; impuls 2a 31 A / 14 mJ, impuls 1 179 mJ; '
+              f'niżej niż TVS 33 V z aplikacji BTS7008-2EPA — decyzja Pawła 2.12.2026 (SMCJ33CA trzymałby 41–49 V)')
     a.element('C1101', '1 µF 50 V X7R', 'do doboru (O-063)', '1206',
               f'BTS7008-2EPA Rev. 1.20 tab. 24: kondensator przy złączu (CVS2); {SKRYPT}: z kondensatorami PROFET tłumi impulsy 3a/3b')
     a.element('D1102', 'Schottky 100 V 2 A', 'PMEG100T20ELP-Q — numer w O-063', 'CFP5',
-              f'Nexperia PMEG100T20ELP-Q tab. 5, 7: VR 100 V, VF ≤ 0,80 V / 2 A (−40…25 °C), IFSM 70 A; {SKRYPT}: wstecznie 56 V, szczyt 25 A')
+              f'Nexperia PMEG100T20ELP-Q tab. 5, 7: VR 100 V, VF ≤ 0,80 V / 2 A (−40…25 °C), IFSM 70 A; {SKRYPT}: wstecznie 40 V (impuls 1), szczyt 13 A (impuls 2a)')
     a.element('F1101', 'PTC 0,5 A 60 V', 'MF-SM050/60-2 — numer w O-063', 'SMD 7,3×5,4',
               'Bourns MF-SM: 60 V, Imax 40 A, Ihold 0,5 A, Rmin 0,35 Ω, R1max 1,4 Ω, −40…+85 °C; PTC zamiast bezpiecznika — decyzja Pawła 28.11.2026')
     a.element('R1101', '1,0 Ω 5 % 0,66 W', 'ERJ-P08 (antyprzepięciowy) — numer w O-063', '1206',
-              f'{SKRYPT}: z C1102–C1107 tłumi impuls 2a (VBATP ≤ 27 V); energia impulsu ok. 8 mJ — kryterium doboru; Panasonic ERJ-P08: 0,66 W, AEC-Q200, 1 Ω tylko ±5 %')
+              f'{SKRYPT}: z C1102–C1107 tłumi impuls 2a (VBATP ≤ 23 V); energia impulsu ok. 2,4 mJ — kryterium doboru; Panasonic ERJ-P08: 0,66 W, AEC-Q200, 1 Ω tylko ±5 %')
     for i in range(2, 8):
         a.element(f'C110{i}', '10 µF 50 V X7S', 'CGA6P3X7S1H106 (miękkie wyprowadzenia)' if i == 2 else 'jw.', '1210',
                   f'TDK CGA6P3X7S1H106, AEC-Q200: IR ≥ 50 MΩ → upływ ≤ 0,26 µA przy 13 V; {SKRYPT}: 6 szt., ok. 60 % pojemności przy 14 V' if i == 2 else 'jw.')
@@ -40,7 +41,7 @@ def rysuj():
     a.zewnetrzna((22, Y), 'VBAT_IN', '8 złącze: B+', 'left')
     a.kreska([(22, Y), (39, Y)], 'VBAT_IN')
     # TVS i kondensator przy złączu
-    for x, ref, rodzaj, opis, st in [(26, 'D1101', 'TVS', 'SMCJ33CA', 'left'), (31, 'C1101', 'C', '1 µF', 'right')]:
+    for x, ref, rodzaj, opis, st in [(26, 'D1101', 'TVS', 'SMCJ22CA', 'left'), (31, 'C1101', 'C', '1 µF', 'right')]:
         a.kropka((x, Y), 'VBAT_IN')
         a.dwojnik(rodzaj, ref, (x, Y - 4), (x, Y), 'GND', 'VBAT_IN', opis, strona=st)
         a.masa((x, Y - 4))
@@ -68,10 +69,11 @@ def rysuj():
         'Gałąź mocy (PROFET-y) zasilana z VBAT_IN przed diodą; gałąź logiki za D1102, F1101 i R1101 (VBAT_PROT).',
         'C1102…C1107: kondensatory z miękkimi wyprowadzeniami; pęknięcie zwiera VBAT_PROT — F1101 ogranicza skutki.',
         'F1101 pracuje do +85 °C: wymaga obudowy aluminiowej (wewnątrz ≤ 68 °C, produkt.md 9.2).',
-        f'Wyniki ({SKRYPT}): impuls 2a → VBATP ≤ 27 V (próg resetu PMIC 34,7 V); impuls 1 → wstecznie na D1102 56 V; '
-        '35 V / 400 ms → VBATP 34,5 V (PMIC może się zresetować — praca niewymagana); rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V.',
+        f'Wyniki ({SKRYPT}): impuls 2a → VBATP ≤ 23 V (próg resetu PMIC 34,7 V); impuls 1 → wstecznie na D1102 40 V; '
+        'SYS-ENV-009 (50 V przez 2 półokresy, Ri 0,5 Ω) → wejście ≤ 33,8 V, VBATP ≤ 33,0 V (PMIC może się zresetować — praca niewymagana); '
+        'rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V.',
         'Ryzyko przyjęte (Paweł 28.11.2026): przy niskiej temperaturze rozruch kopniakiem przy 7 V niegwarantowany (−40 °C: 5,60 V).',
-        'Przy 35 V PROFET-y pracują na granicy karty (VBAT(LD) 35 V) — do weryfikacji po pomiarze napięcia jałowego uzwojenia ładującego (O-022).',
+        'Rew. F (2.12.2026): TVS SMCJ33CA → SMCJ22CA po pomiarze uzwojenia ładującego (45–49 V przy 9600 obr/min). Rezystancja źródła 0,5 Ω — założenie Z39, do potwierdzenia pomiarem mocy statora (O-071).',
     ]
     U = a.uzasadnij_siec
     U('VBAT_IN', 'Wejście akumulatora za złączem: TVS ogranicza impulsy, gałąź mocy bez spadku na diodzie (produkt.md 4.4).')

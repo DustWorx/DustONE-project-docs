@@ -49,7 +49,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 | 2.1 | Zasilanie | Logika ECU wyłącznie z akumulatora 12 V; **energia zapłonu w MVP-A z uzwojenia wzbudzającego statora** (decyzja 2.9) | Pierwotnie decyzja wykluczała obsługę napięcia przemiennego ze statora. Zmieniona 18.10.2026: ECU nadal nie zasila się ze statora, ale prowadzi i prostuje napięcie uzwojenia wzbudzającego do kondensatora zapłonowego |
 | 2.2 | Standalone | Bez fabrycznej wiązki sygnałowej | Uniwersalność między markami |
 | 2.3 | Architektura PCB | Jedna uniwersalna płytka, tryb pracy wybierany programowo | Jeden BOM, jedna płytka zamiast wariantów |
-| 2.4 | Wejście triggera | **Dwie ścieżki wybierane zworką:** (a) VR → MAX9926 → MCU, (b) Hall → ochrona + konfigurowalny rezystor podciągający → wejście cyfrowe MCU | MAX9926 obsługuje wyłącznie czujniki VR; Hall daje gotowy sygnał cyfrowy i nie wymaga kondycjonowania. Zworka ustawiana raz przy instalacji, wewnątrz obudowy — tej samej, która musi być otwieralna dla złącza SWD. Zasilanie czujnika Halla z linii +5 V ref, bez dodatkowych pinów |
+| 2.4 | Wejście triggera | **Dwie ścieżki wybierane zworką lutowaną / rezystorem 0 Ω** (decyzja Pawła 2.12.2026 — odporność na wibracje; obsadzenie wariantowe 3.3). **VR: oba kanały MAX9926 z przeciwną polaryzacją** — kanał 1 widzi płat krawędzi natarcia, kanał 2 płat krawędzi spływu (decyzja Pawła 2.12.2026, arkusz 4.1: jeden kanał reaguje tylko na płat dodatni). **Ścieżki:** (a) VR → MAX9926 → MCU, (b) Hall → ochrona + konfigurowalny rezystor podciągający → wejście cyfrowe MCU | MAX9926 obsługuje wyłącznie czujniki VR; Hall daje gotowy sygnał cyfrowy i nie wymaga kondycjonowania. Zworka ustawiana raz przy instalacji, wewnątrz obudowy — tej samej, która musi być otwieralna dla złącza SWD. Zasilanie czujnika Halla z linii +5 V ref, bez dodatkowych pinów |
 | 2.5 | Synchronizacja fazy (4T) | Domyślnie batch, tylko z wału korbowego; opcjonalne wejście czujnika fazy | Nie wszystkie jednocylindrowe 4T mają dostępny czujnik fazy |
 | 2.7 | Motocykl referencyjny | Beta 300 RR (2015), 1-cyl. 2T, gaźnik, **bez TPS** | Dostępny fizycznie. Motocykl nie ma czujnika przepustnicy i nie będzie on dokładany |
 | 2.8 | Narzędzie PCB | Claude dostarcza schemat, netlistę i wytyczne; Paweł przerysowuje w Fusion 360 Electronics | Dokumentacja transferowalna |
@@ -76,22 +76,22 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | Funkcja | Układ | Pełny numer | Kwalifikacja / zakres | Uwagi |
 |---|---|---|---|---|
 | Mikrokontroler | **STM32G474VET3** | STM32G474VET3 | −40…+125 °C | Wybrany za HRTIM. **Sufiks T3, nie T6** — T6 ma tylko −40…+85 °C, a analiza termiczna daje do 84 °C wewnątrz obudowy. **LQFP100, nie LQFP64** — bilans wykazał 55 potrzebnych sygnałów wobec ~50 użytkowych w LQFP64; LQFP100 daje ~82 piny, zapas ~27. 512 KB Flash, 128 KB RAM, 170 MHz, HRTIM, FDCAN, USB |
-| Tor zapłonu | **AC-CDI — blok dyskretny** | tyrystor **ST TN3050H-12GY-TR** (arkusz 3.2, 9.11.2026); pozostałe do doboru | tyrystor AEC-Q101; reszta ⚠️ do kwalifikacji | Prostownik WN, kondensator zapłonowy, tyrystor, rezystor rozładowujący, ochrona przepięciowa; **sprzętowy ogranicznik ładowania kondensatora** — próg WN zasilany z obwodu WN załącza klucz zwierający uzwojenie wzbudzające, działa bez firmware i bez zasilania ECU (ECU-IGN-034, decyzja Pawła 9.11.2026); **obwód tłumiący RC na tyrystorze i rezystor bramka–katoda** (ECU-IGN-035); **bramka tyrystora sprzężona pojemnościowo** (ECU-IGN-005), **bramka AND w torze impulsu**: impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach (ECU-SAF-001, -016; decyzja Pawła 1.11.2026 — zastępuje tranzystor zwierający bramkę do katody), **dzielnik napięcia uzwojenia wzbudzającego** do ADC (ECU-SAF-021); **dwa łańcuchy rezystorów na kondensatorze**: rozładowujący (ECU-IGN-026) i pomiarowy do ADC, próbkowany sprzętowo przed iskrą (ECU-IGN-028, -029; decyzja Pawła 1.11.2026). **Ładowanie kondensatora półokresem, jak fabrycznie: jeden koniec uzwojenia wzbudzającego do masy ECU, jedna dioda WN** (decyzja Pawła 2.12.2026 — działa też z uzwojeniem uziemionym w statorze; konfigurację uzwojenia każdego modelu sprawdzić pomiarem jak krok 2). **Ogranicznik ładowania 300 V ±10 %** (ECU-IGN-034). **Miejsce na dławik szeregowy kilku µH w obwodzie rozładowania; pierwszy prototyp z dławikiem, mostek po pomiarze indukcyjności** (Z22, decyzja Pawła 30.11.2026). Dobór i arkusze kwalifikacji w O-001 — elementy istotne dla bezpieczeństwa. **VBG08H-E usunięty 15.10.2026** |
+| Tor zapłonu | **AC-CDI — blok dyskretny** | tyrystor **ST TN3050H-12GY-TR** (arkusz 3.2, 9.11.2026); pozostałe do doboru | tyrystor AEC-Q101; reszta ⚠️ do kwalifikacji | Prostownik WN, kondensator zapłonowy, tyrystor, rezystor rozładowujący, ochrona przepięciowa; **sprzętowy ogranicznik ładowania kondensatora** — próg WN zasilany z obwodu WN załącza klucz zwierający uzwojenie wzbudzające, działa bez firmware i bez zasilania ECU (ECU-IGN-034, decyzja Pawła 9.11.2026); **obwód tłumiący RC na tyrystorze i rezystor bramka–katoda** (ECU-IGN-035); **bramka tyrystora sprzężona pojemnościowo** (ECU-IGN-005), **bramka AND w torze impulsu**: impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach (ECU-SAF-001, -016; decyzja Pawła 1.11.2026 — zastępuje tranzystor zwierający bramkę do katody), **dzielnik napięcia uzwojenia wzbudzającego** do ADC (ECU-SAF-021); **dwa łańcuchy rezystorów na kondensatorze**: rozładowujący (ECU-IGN-026) i pomiarowy do ADC, próbkowany sprzętowo przed iskrą (ECU-IGN-028, -029; decyzja Pawła 1.11.2026). **Ładowanie kondensatora półokresem, jak fabrycznie: jeden koniec uzwojenia wzbudzającego do masy ECU, jedna dioda WN** (decyzja Pawła 2.12.2026 — działa też z uzwojeniem uziemionym w statorze; konfigurację uzwojenia każdego modelu sprawdzić pomiarem jak krok 2). **Ogranicznik ładowania 300 V ±10 %** (ECU-IGN-034). **Arkusz 3.1 (3.12.2026, decyzje Pawła po O-072):** dwa osobne klucze na uzwojeniu — tyrystor ogranicznika Q3102 (TN3050H, wyzwalany łańcuchem 2 × TPSMB130A-VR z kondensatora) i MOSFET kill Q3103 (IPBE65R145CFD7A); dioda ładująca BYG23M, dioda półokresu ujemnego S3M, kondensator 1 µF 630 V PP + miejsce na drugi (Z45), łańcuch rozładowujący 3 × 390 kΩ równolegle do kondensatora, R_GK 150 Ω, RC 47 Ω / 4,7 nF 1 kV; masa zapłonu GND_ZAP z jednym punktem połączenia (NT3101). Elementy — rozdz. 3.2a. **Bez dławika i bez miejsca na niego w obwodzie rozładowania** (decyzja Pawła 3.12.2026, zastępuje decyzję z 30.11.2026): narastanie prądu tyrystora ogranicza uzwojenie pierwotne cewki, jak w fabrycznym CDI — pomiar oscyloskopem na prototypie (Z22). Dobór i arkusze kwalifikacji w O-001 — elementy istotne dla bezpieczeństwa. **VBG08H-E usunięty 15.10.2026** |
 | Tor zapłonu **[B/C]** | **DC-TCI — IGBT zapłonowy + zabezpieczenia dyskretne** | **ST STGB25N40LZAG** (D²PAK); zamienniki w tym samym footprincie: onsemi FGB3040G2-F085, ISL9V3040S3ST | AEC-Q101 (ST) | **Decyzja Pawła 11.11.2026 (O-065).** Miękkie wyłączenie, ograniczenie prądu i sprzętowy limit czasu ładowania na płytce — arkusz i zasady w rozdz. 3.4. Obsadzany tylko w B/C (rozdz. 3.3) |
 | Driver wtryskiwaczy | **TLE9104SH** | TLE9104SHXUMA1 | ✅ Aktywny, AEC-Q100/101 | Historia doboru: L9960 (błąd — mostek H do silników DC) → TLE8104E (funkcjonalnie dobry, **status NRND**) → TLE9104SH. Dane wtryskiwaczy KTM TPI/TBI: 11,7 Ω nom., prąd ~1,23 A przy 14,4 V = wysokoimpedancyjne, **peak-and-hold niepotrzebne, wystarcza tryb nasycony**. 4 kanały low-side (2 na wtryskiwacze, 2 zapas), 3 A/kanał, SPI z diagnostyką. Pin EN jest punktem sprzętowego bramkowania od kill switcha |
 | Transceiver CAN ×2 | **TJA1043** | ⚠️ do ustalenia | ✅ Aktywny, AEC-Q100 (strona NXP) | TJA1051T/3 odrzucony — nie ma wybudzania przez magistralę. **Od 18.10.2026 steruje zasilaniem: wyjście INH włącza obie przetwornice, w uśpieniu (Sleep) czuwa sam z pinu BAT, 18 µA typ. / 30 µA maks.** Reguły schematu: rozdz. 6.2. Ten sam układ w ECU i HMI. **NXP wskazuje TJA1443A jako następcę** — zgodność do sprawdzenia przy doborze pełnego numeru (Faza 4) |
 | Akcelerometr (dawniej IMU) | **ST AIS2IH** | AIS2IHTR | ✅ **AEC-Q100** (karta DS12421 rev. 4, str. 1); **−40…+115 °C** — warunkowo wobec SYS-ENV-003b (założenie Z17); aktywny, dostępność deklarowana przez ST do 01/2033 | **Decyzja Pawła 25.10.2026: sam akcelerometr, bez żyroskopu** — żyroskopy MEMS są wrażliwe na drgania (przesunięcie zera → dryf kąta), a wywrotka to kąt grawitacji w spoczynku. Zakres **±16 g** (czarna skrzynka), odporność na udar 10 000 g (0,2 ms, bez zasilania), filtr pasma ODR/2…ODR/20 jako antyaliasing, samotest, dryf zera ±0,2 mg/°C, SPI, LGA-12 2×2 mm. Zasilany z szyny 3,3 V — w uśpieniu bez zasilania. **Czego nie robi:** nie liczy kąta (robi to MCU); nie mierzy powyżej ±16 g (wypadek ponad zakres = nasycenie); nie jest elementem bezpieczeństwa funkcjonalnego (ST: zastosowania motoryzacyjne bez funkcji bezpieczeństwa). **Zapasowy:** Murata SCA3300-D01-1 (−40…+125 °C, ±6 g, bez deklaracji AEC-Q). Odrzucone: BMI090L, IAM-20381HT (Grade 2, 105 °C), ADXL317 (I²S, 5 mA), SMA130 (85 °C), AIS3624DQ (wycofany), FXLS8964/67 (105 °C) |
 | Pamięć logów i obrazów | **W25Q128JV** (16 MB, SPI NOR) — **zamiast W25Q64 od 26.11.2026** (decyzja Pawła, O-067) | ⚠️ rodzina, nie numer | wersje AEC-Q100: Grade 2 (…AQ, −40…+105 °C) i Grade 1 (…SQ, −40…+125 °C) — wybór przy numerze | Czarna skrzynka, rekordy, obrazy aplikacji *nowy* i *poprzedni* (`firmware.md` H.1, F.5); przydziały ~24 % (SYS-RES-002). Ta sama rodzina, obudowa i zestaw komend co W25Q64JV, adresowanie 3-bajtowe. Wlutowana, bez slotu. Pełny numer, klasa i dostępność u 2 dystrybutorów — przy doborze (O-063, polityka rozdz. 3) |
 | Wyjścia pomocnicze | BTS7008-2EPA **×4** (od 16.11.2026, O-055) | ⚠️ do ustalenia | AEC-Q100 | PROFET+2, **8 kanałów**, diagnostyka, ochrona zwarciowa i odwrotnej polaryzacji. **7,5 A/kanał to wartość nominalna w określonych warunkach, nie dopuszczalny prąd roboczy dowolnego obciążenia** |
-| Kondycjoner VR/Hall | **MAX9926** | MAX9926UAEE/V+ | ✅ Production, −40…+125 °C, automotive | Adaptacyjny próg 33% poprzedniego szczytu, detekcja przejścia przez zero, czułość od 20 mV, odporność na pominięty ząb. **Pobór 4,7 mA typ./10 mA max, brak trybu shutdown** — w uśpieniu odcinany razem z VDD5 PMIC (od 1.11.2026; wcześniej przełącznikiem obciążenia). Wersja dwukanałowa; jednokanałowy MAX9924 jest mniejszy i tańszy. Dostępność wg polityki zaopatrzenia — spełniona (Mouser, Farnell, DigiKey; 25.11.2026); TME nie potwierdzone. Zamienniki odrzucone: TI LM1815 (bez kwalifikacji automotive), onsemi NCV1124 (bez progu adaptacyjnego i przełączania w zerze — inna kalibracja zbocza, słabsza odporność na zakłócenia) — O-033 |
+| Kondycjoner VR/Hall | **MAX9926** | MAX9926UAEE/V+ | ✅ Production, −40…+125 °C, automotive | **Od 2.12.2026 oba kanały na jeden pick-up z przeciwną polaryzacją** (krawędź natarcia i spływu, arkusz 4.1, tryb A2); wejścia 2 × 10 kΩ na przewód, stałe obciążenie VDD5 1 kΩ pochłania prąd diod ESD (`scripts/wejscie_vr.py`). Adaptacyjny próg 33% poprzedniego szczytu, detekcja przejścia przez zero, czułość od 20 mV, odporność na pominięty ząb. **Pobór 4,7 mA typ./10 mA max, brak trybu shutdown** — w uśpieniu odcinany razem z VDD5 PMIC (od 1.11.2026; wcześniej przełącznikiem obciążenia). Wersja dwukanałowa; jednokanałowy MAX9924 jest mniejszy i tańszy. Dostępność wg polityki zaopatrzenia — spełniona (Mouser, Farnell, DigiKey; 25.11.2026); TME nie potwierdzone. Zamienniki odrzucone: TI LM1815 (bez kwalifikacji automotive), onsemi NCV1124 (bez progu adaptacyjnego i przełączania w zerze — inna kalibracja zbocza, słabsza odporność na zakłócenia) — O-033 |
 | Ciśnienie atmosferyczne | **Infineon KP464** | KP464XTMA1 / KP464EXTMA1 — do ustalenia przy zakupie | ✅ **AEC-Q103-002** (karta rev. 1.20, str. 1) — standard AEC dla czujników MEMS; **−40…+125 °C** | **Montowany od początku na PCB MVP-A** (decyzja Pawła 25.10.2026). W MVP-A tylko logowanie ciśnienia i wysokości; korekta dawki w B/C. Zakres 40–115 kPa, ±1,0 kPa (0…85 °C), ±1,5 kPa na krańcach; SPI 16-bit; zasilanie 3,0–5,25 V, 3,5 mA aktywnie, 10 µA w power-down; start 5–10 ms; diagnostyka toru sygnału, komórki i EEPROM. **Uwagi z karty:** czuły na światło > 1 lx (obudowa nieprzezroczysta, membrana nieprzepuszczająca światła); pin VPROG wyłącznie do programowania EEPROM — podłączenie wg angielskiej karty. **Wymaga otworu ciśnieniowego z membraną IP67 w obudowie.** ⚠️ Dostępność: Farnell — 52 tyg. i MOQ 3400 szt. dla KP464E; dostępność w małych ilościach do sprawdzenia (TME → Mouser → Farnell → DigiKey) w Fazie 4. BMP390 odrzucony (bez kwalifikacji, 85 °C) |
 | Pozycja biegu | MLX90316 | ⚠️ do ustalenia | ⚠️ do potwierdzenia | Triaxis, bezstykowy, kąt magnesu 0–360°, wyjście analogowe. **Wykonalność mechaniczna na Becie niepotwierdzona (O-031)** |
-| **PMIC — zasilanie, nadzór szyn, watchdog** | **TI TPS65381A-Q1** | TPS65381AQDAPRQ1 | ✅ ACTIVE, AEC-Q100 Grade 1, TA −40…+125 °C | **Decyzja Pawła 1.11.2026 (O-018)**, arkusz w rozdz. 4.5. Przetwornica wstępna 6 V → **VDD5** 5,0 V ±2 % (TJA1043 VCC, MAX9926, komparator, bramka AND), **VDD3/5** 3,3 V (procesor, pamięć, AIS2IH, TJA1043 VIO, próg tranzystorowy), **VSOUT1** 5 V ±3 % dla czujników w wiązce (ochrona przed zwarciem do masy i akumulatora, domyślnie wyłączone). Nadzór UV/OV wszystkich szyn z osobnym źródłem odniesienia, watchdog, **ENDRV** → bramka AND zapłonu, blokada PROFET rozrusznika, **(B/C) EN TLE9104 i PROFET pompy**, **NRES** → reset procesora. **Wejście IGN z INH TJA1043** przez ≥ 10 kΩ. STANDBY ≤ 75 µA. Zastępuje: przetwornice 5,0 V i 3,3 V, TPS3430-Q1, przełącznik obciążenia 5 V |
+| **PMIC — zasilanie, nadzór szyn, watchdog** | **TI TPS65381A-Q1** | TPS65381AQDAPRQ1 | ✅ ACTIVE, AEC-Q100 Grade 1, TA −40…+125 °C | **Decyzja Pawła 1.11.2026 (O-018)**, arkusz w rozdz. 4.5. Przetwornica wstępna 6 V → **VDD5** 5,0 V ±2 % (TJA1043 VCC, MAX9926, komparatory kill obu ścieżek, bramki AND), **VDD3/5** 3,3 V (procesor, pamięć, AIS2IH, TJA1043 VIO, podciągnięcia wyjść ścieżek kill), **VSOUT1** 5 V ±3 % dla czujników w wiązce (ochrona przed zwarciem do masy i akumulatora, domyślnie wyłączone). Nadzór UV/OV wszystkich szyn z osobnym źródłem odniesienia, watchdog, **ENDRV** → bramka AND zapłonu, blokada PROFET rozrusznika, **(B/C) EN TLE9104 i PROFET pompy**, **NRES** → reset procesora. **Wejście IGN z INH TJA1043** przez ≥ 10 kΩ. STANDBY ≤ 75 µA. Zastępuje: przetwornice 5,0 V i 3,3 V, TPS3430-Q1, przełącznik obciążenia 5 V |
 | **Czujniki temperatury wnętrza ECU** | 2× termistor NTC, AEC-Q200 | do doboru (Faza 4) | AEC-Q200 | Przy bloku CDI i w sekcji mocy (PROFET-y, PMIC). Razem z czujnikiem w MCU realizują ochronę termiczną ECU-SAF-020 (T1/T2/T3) i dane do logu z jazdy (A8, Z17). Dzielnik z szyny wyłączanej w uśpieniu — 0 µA w bilansie 6.1 (decyzja Pawła 25.10.2026) |
-| **Komparator kill switcha** | do doboru | — | — | Daje **zezwolenie dla impulsu bramki tyrystora** (bramka AND, od 1.11.2026), bramkuje wejścia EN driverów i **wejście PROFET kanału rozrusznika** (ECU-SAF-019). **Klucz masy rozrusznika i zwarcie uzwojenia wzbudzającego steruje osobny próg tranzystorowy** (1.11.2026, B.1.3) sygnałem kill switcha, niezależnie od firmware (od 25.10.2026). Jeden próg między poziomem RUN a STOP układu trzypoziomowego — odcina i przy naciśnięciu, i przy przerwie w przewodzie. Zasilany z **VDD5 PMIC** — w uśpieniu wyłączony razem z PMIC (od 1.11.2026). **Komparator wewnętrzny procesora świadomie odrzucony**: jest konfigurowany przez firmware, a to dokładnie ta zależność, którą zakwestionował audyt |
-| **Próg tranzystorowy kill switcha** | dyskretny, do doboru | — | elementy do kwalifikacji (próg zależy od Vbe i rezystorów — pola 4, 6 arkusza) | **Drugi, niezależny od komparatora układ czytający przewód kill switcha** (decyzja Pawła 1.11.2026). Steruje kluczem zwierającym uzwojenie wzbudzające (**ten sam klucz załącza też ogranicznik ładowania kondensatora — suma logiczna**, 9.11.2026), blokadą klucza masy rozrusznika i **(B/C) wejściem RESN TLE9104**. Utknięcie jednego z progów w RUN nie znosi wszystkich blokad. Zasilanie z innej szyny niż komparator — propozycja VDD3/5 (3,3 V), do potwierdzenia przy schemacie. Wyjście odczytywane przez procesor (ECU-SAF-021) |
+| **Komparator ścieżki 2 kill switcha** | **TI LM2903B-Q1** (arkusz 3.2, 3.12.2026) | LM2903BQDRQ1 (SOIC-8) | ✅ ACTIVE (ti.com, 3.12.2026), AEC-Q100 Grade 1, TA −40…+125 °C (SLCS141M) | Okno kill ścieżki 2: dwa komparatory (progi 15 % i 62 % VDD5 z osobnych dzielników 0,1 %, histereza zewnętrzna) → **KILL_OK2**: zezwolenie bramki AND impulsu tyrystora (od 1.11.2026), EN driverów, **wejście PROFET kanału rozrusznika** (ECU-SAF-019); odczyt zwrotny PD15. Wejścia −0,3…36 V niezależnie od zasilania — przetarcie przewodu kill do akumulatora (S ≤ 17,5 V) daje STOP; zakres wspólny do V+ − 2 V (S ≤ 2,39 V); VOS ±4 mV; wyjście z otwartym kolektorem; 0,2 mA/komparator. Zasilany z **VDD5 PMIC** — w uśpieniu wyłączony razem z PMIC. **Czego nie robi:** brak POR — poniżej 2 V zasilania stan wyjść nieokreślony (pokrywa ENDRV niski do końca sekwencji PMIC, AND); brak wewnętrznej histerezy; nie pracuje w uśpieniu. **Komparator wewnętrzny procesora świadomie odrzucony**: jest konfigurowany przez firmware, a to dokładnie ta zależność, którą zakwestionował audyt. Dostępność — O-063 |
+| **Komparator ścieżki 1 kill switcha** | **TI TLV1822-Q1** (decyzja Pawła 3.12.2026, zamiast progu tranzystorowego) | TLV1822QDRQ1 (SOIC-8) | ✅ ACTIVE (ti.com, 3.12.2026), AEC-Q100 Grade 1, TA −40…+125 °C (SNOSDC9D) | **Drugi, niezależny od ścieżki 2 układ czytający przewód kill switcha** (decyzja Pawła 1.11.2026): własny dzielnik wejściowy, własne dzielniki progów, układ innej technologii (CMOS, wejścia rail-to-rail) niż LM2903B (bipolarny). Wyjście **KILL_EN1** steruje kluczem zwierającym uzwojenie wzbudzające (**ten sam klucz załącza też ogranicznik ładowania — suma logiczna**, 9.11.2026), blokadą klucza masy rozrusznika i **(B/C) wejściem RESN TLE9104**; odczyt zwrotny PE6 (ECU-SAF-021). Utknięcie jednej ścieżki w RUN nie znosi wszystkich blokad. Zasilanie 2,4–40 V, 5 µA/kanał; **POR — poniżej minimum zasilania wyjścia w stanie wysokiej impedancji → tranzystor komparatora dolnego załącza STOP**; VOS ±4 mV; wyjście z otwartym drenem. Zasilany z **VDD5** jak ścieżka 2: okno musi być ratiometryczne względem podciągnięcia przewodu kill z VDD5 (wcześniejsza propozycja VDD3/5 dawałaby progi nieratiometryczne). **Czego nie robi:** wejścia nie znoszą napięcia ponad V+ + 0,3 V bez prądu klamry — przetarcie do akumulatora: prąd ≤ 0,22 mA (≤ 1 mA z karty), wynik nieokreślony, odcina ścieżka 2 (B.1.3); brak wewnętrznej histerezy; nie pracuje w uśpieniu. **Próg tranzystorowy odrzucony 3.12.2026:** rozrzut VBE w −40…+125 °C nie mieścił górnego progu w wymaganym przedziale (`scripts/kill_okno.py`). Dostępność — O-063 |
 | **Podciągnięcie drabinki kill switcha** | rezystor | — | — | **Z VDD5 (szyna wewnętrzna), nigdy z VSOUT1** (reguła 1.11.2026): kill switch nie może zależeć od zasilania czujników w wiązce. Wariant Hall czujnika wału (zworka, rozdz. 2.4) potrzebuje zasilania — źródło do rozstrzygnięcia przy wariancie Hall: VSOUT1 (zwarcie w wiązce innego czujnika gasi silnik) albo VDD5 (brak ochrony przed zwarciem do akumulatora) |
-| **Klucz masy cewki przekaźnika rozrusznika** | do doboru | — | — | Zamknięty tylko przy **fizycznie wciśniętym przycisku START** i RUN z progu tranzystorowego (ECU-SAF-022, poprawka 1.11.2026). Sygnał przycisku idzie w trzy miejsca: wejście WAKE transceivera, wejście procesora, ten klucz **Obciążenie (O-029, 11.11.2026): cewka fabrycznego przekaźnika rozrusznika, 2–5 A przez ≤ 5 s** (typowo 3–6 Ω; Beta do pomiaru, Z25) — nie ~0,3 A, jak zakładano. **Gaszenie: dioda + Zener ~24 V na płytce między dwoma pinami cewki** (decyzja Pawła) — chroni oba klucze niezależnie od tego, który otworzy się pierwszy, i skraca czas puszczania przekaźnika (styki ~100 A, mniejsze ryzyko sklejenia) |
+| **Klucz masy cewki przekaźnika rozrusznika** | do doboru | — | — | Zamknięty tylko przy **fizycznie wciśniętym przycisku START** i RUN z komparatora ścieżki 1 (ECU-SAF-022, poprawka 1.11.2026). Sygnał przycisku idzie w trzy miejsca: wejście WAKE transceivera, wejście procesora, ten klucz **Obciążenie (O-029, 11.11.2026): cewka fabrycznego przekaźnika rozrusznika, 2–5 A przez ≤ 5 s** (typowo 3–6 Ω; Beta do pomiaru, Z25) — nie ~0,3 A, jak zakładano. **Gaszenie: dioda + Zener ~24 V na płytce między dwoma pinami cewki** (decyzja Pawła) — chroni oba klucze niezależnie od tego, który otworzy się pierwszy, i skraca czas puszczania przekaźnika (styki ~100 A, mniejsze ryzyko sklejenia) |
 | **Kwarc LSE** | 32,768 kHz | **Micro Crystal CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA** (arkusz 2.1, 29.11.2026; napęd LSEDRV = 10) | AEC-Q200 | Zegar RTC — znaczniki czasu w logach, motogodziny (decyzja Pawła 3.11.2026). LSI ma rozrzut rzędu procent, a errata ES0430 (2.2.4) opisuje jego niestabilność przy taktowaniu RTC. Piny PC14/PC15; PC13 nie może się przełączać (errata 2.2.8) |
 | Rezonator HSE | 8 MHz | **Abracon ABM8AIG-8.000MHZ-8-V1R-T** (CL 8 pF, gm_crit 0,51 mA/V ≤ 1,5; arkusz 2.1, 29.11.2026) | AEC-Q200, −40…+125 °C | Przy 10 000 obr/min błąd kwarcu ±50 ppm to ~0,3 µs ≈ **0,002° kąta wału** — kilkaset razy mniej niż tolerancje mechaniczne koła (0,5–1°). TCXO niepotrzebny |
 | ~~Watchdog zewnętrzny TPS3430-Q1~~ | — | — | — | **Usunięty 1.11.2026** razem z przetwornicami i przełącznikiem obciążenia — watchdog i nadzór szyn w PMIC. TPS3430 nie nadzorował napięcia i odcinał wyjścia tylko przez reset procesora (`firmware.md` B.1.3) |
@@ -101,7 +101,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | **Złącze zapłonu** | do wyboru, 3–4 piny | — | IP67, odstępy WN (ECU-IGN-027) | **Decyzja Pawła 3.11.2026:** wysokie napięcie i impulsy prądu zapłonu fizycznie oddzielone od sygnałów. Wyjście na cewkę (CDI w A, TCI w B/C), uzwojenie wzbudzające (A, 1–2 piny), masa mocy zapłonu |
 | **Przełącznik zasilania HMI** | do doboru | — | — | **Domyślnie załączony** (decyzja Pawła 3.11.2026, ECU-PWR-011): HMI zasilane także w uśpieniu, więc jego przyciski budzą system; pracujące ECU może odłączyć HMI (restart, zwarcie w kablu). Ochrona zwarciowa. Pobór w uśpieniu ≤ 5 µA (przydział, rozdz. 6.1) |
 | Złącze USB | USB-C | — | — | Uszczelnione lub standardowe z zaślepką IP67. Wymaga rezystorów 5,1 kΩ na liniach CC (tryb urządzenia) |
-| Ochrona wejścia | TVS SMCJ33CA, dioda Schottky'ego 100 V, PTC 0,5 A 60 V, rezystor 1 Ω + 6 × 10 µF | dobrane 28.11.2026 (arkusz schematu 1.1); numery w O-063 | — | Patrz rozdz. 4.4 |
+| Ochrona wejścia | TVS SMCJ22CA (od rew. F 2.12.2026; wcześniej SMCJ33CA), dioda Schottky'ego 100 V, PTC 0,5 A 60 V, rezystor 1 Ω + 6 × 10 µF | dobrane 28.11.2026 (arkusz schematu 1.1); numery w O-063 | — | Patrz rozdz. 4.4 |
 
 **8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2 (aux 1 / aux 2 mogłyby w przyszłości zasilać moduły zewnętrzne na CAN — decyzja 2.10, poza zakresem projektu). W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny.
 
@@ -112,7 +112,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 **Ograniczenia przyjęte w przydziale:**
 - USB zajmuje PA11/PA12, więc **FDCAN1 na PD0/PD1** (trzecia opcja, PB8/PB9, koliduje z BOOT0);
 - **zapłon i oba wtryskiwacze na różnych jednostkach czasowych HRTIM** (E, F, A) — niezależny licznik i okres dla każdej funkcji;
-- sygnał wału na zdarzeniu zewnętrznym HRTIM z filtrem cyfrowym (EEV6–10);
+- sygnał wału na zdarzeniach zewnętrznych HRTIM z filtrem cyfrowym (EEV6–10): kanał 1 MAX9926 → EEV10 (PC6), kanał 2 → EEV6 (PB5, od 2.12.2026) — obie krawędzie wypustu w jednej bazie czasu;
 - **PMIC na osobnej SPI3** (decyzja Pawła 3.11.2026) — usterka magistrali czujników nie zablokuje obsługi watchdoga;
 - **PB8-BOOT0 i NRST nieużywane jako GPIO; PC13 wolny i statyczny** (errata 2.2.8 — przełączanie zaburza kwarc LSE); PB4 (NJTRST) użyty jako GPIO — debug wyłącznie przez SWD (errata 2.2.1);
 - piny PROFET (IN, DEN, DSEL, IS) przyjęte dla BTS7008-2EPA — **do potwierdzenia z kartą** przy arkuszu kwalifikacji (O-063).
@@ -128,7 +128,8 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PA13 | 76 | SWD — programowanie bootloadera (ECU-BTL-006) | SYS_JTMS-SWDIO |
 | PA11 | 72 | USB-C | USB_DM |
 | PA12 | 73 | USB-C | USB_DP |
-| PC6 | 65 | Sygnał wału z MAX9926 / Halla — start timera zapłonu (ECU-IGN-023); EEV z filtrem cyfrowym | HRTIM1_EEV10 |
+| PC6 | 65 | Sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall — start timera zapłonu (ECU-IGN-023); EEV z filtrem cyfrowym | HRTIM1_EEV10 |
+| PB5 | 92 | Sygnał wału — kanał 2 MAX9926 (płat krawędzi spływu, odwrócona polaryzacja; decyzja Pawła 2.12.2026, arkusz 4.1); EEV z filtrem cyfrowym | HRTIM1_EEV6 |
 | PC8 | 67 | Impuls bramki tyrystora (A) / sterowanie drivera TCI (B/C) — przez bramkę AND; timer E | HRTIM1_CHE1 |
 | PB7 | 94 | Przechwycenie rzeczywistego wyzwolenia (ECU-IGN-024) | HRTIM1_EEV3 |
 | PC7 | 66 | TLE9104 IN1 — wtryskiwacz 1 (B/C); timer F | HRTIM1_CHF2 |
@@ -167,7 +168,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PD14 | 61 | Szyna VDD5 (ECU-PWR-008a) | ADC3_IN11, ADC4_IN11 |
 | PC2 | 17 | Zasilanie czujników VSOUT1 (ECU-PWR-008b) | ADC1_IN8, ADC2_IN8 |
 | PE0 | 97 | AIS2IH — przerwanie danych | GPIO |
-| PD15 | 62 | Odczyt zwrotny komparatora kill (ECU-SAF-021/024) | GPIO |
+| PD15 | 62 | Odczyt zwrotny ścieżki 2 kill (KILL_CMP_FB, ECU-SAF-021/024) | GPIO |
 | PD7 | 89 | CS AIS2IH | GPIO |
 | PD5 | 87 | CS W25Q128 | GPIO |
 | PF2 | 19 | CS KP464 | GPIO |
@@ -182,24 +183,27 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PA10 | 71 | PROFET 4 — DEN (16.11.2026) | GPIO |
 | PB0 | 32 | PROFET — DSEL (wspólny) | GPIO |
 | PF9 | 10 | PROFET — wentylator | GPIO |
-| PD10 | 57 | PROFET — przekaźnik rozrusznika (× komparator × ENDRV) | GPIO |
+| PD10 | 57 | PROFET — przekaźnik rozrusznika (× komparator ścieżki 2 × ENDRV) | GPIO |
 | PD12 | 59 | PROFET — światła postojowe | GPIO |
 | PE10 | 41 | PROFET — pompa (B/C, × ENDRV) | GPIO |
 | PC3 | 18 | PROFET — aux 1 | GPIO |
 | PC5 | 31 | PROFET — aux 2 | GPIO |
-| PB5 | 92 | PROFET — światła mijania (16.11.2026) | GPIO |
+| PA1 | 21 | PROFET — światła mijania (16.11.2026; z PB5 na PA1 2.12.2026) | GPIO |
+| PA9 | 70 | Dioda serwisowa STAN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
+| PA15 | 78 | Dioda serwisowa BŁĄD, aktywna stanem niskim (2.12.2026, rozdz. 3.5) | GPIO |
+| PB10 | 47 | Dioda serwisowa ZAPŁON, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
+| PB4 | 91 | Zezwolenie ładowania kondensatora CDI (EXC_LAD_EN): stan niski = zwarcie uzwojenia wzbudzającego kluczem kill (decyzja Pawła 3.12.2026, arkusz 3.1); w resecie podciągnięcie (NJTRST + 10 kΩ) = ładowanie dozwolone | GPIO |
 | PB9 | 96 | PROFET — światła drogowe (16.11.2026) | GPIO |
 | PA2 | 22 | Wyjście PWM jasności lampy LED (26.11.2026, ECU-AUX-005) | TIM5_CH3 / TIM15_CH1 |
 | PA3 | 25 | Odczyt zwrotny linii PWM lampy (26.11.2026) | ADC1_IN4 |
 | PE3 | 2 | Przycisk START | GPIO |
-| PE6 | 5 | Odczyt zwrotny progu tranzystorowego | GPIO |
+| PE6 | 5 | Odczyt zwrotny ścieżki 1 kill (THRESH_FB) | GPIO |
 | PE2 | 1 | TJA1043 EN | GPIO |
 | PC9 | 68 | TJA1043 ERR_N (pull-up wewn.) | GPIO |
 | PD3 | 85 | TJA1043 STB_N (bez rezystora — Z16) | GPIO |
-| PD11 | 58 | TLE9104 EN — żądanie MCU (× komparator × ENDRV) | GPIO |
-| PB4 | 91 | Prędkość koła — przełączany podciągacz | GPIO |
+| PD11 | 58 | TLE9104 EN — żądanie MCU (× komparator ścieżki 2 × ENDRV) | GPIO |
 
-**Wolne (5, po 29.11.2026):** PA1, PA15, PA9, PB10, PC13 (PB3 zajęty przez SWO — arkusz 2.1). **Nazwy sieci pinów — arkusz schematu 2.2** (29.11.2026); kontrola schematu porównuje porty i numery z danymi ST. Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
+**Wolne (1, od 3.12.2026):** PC13 — statyczny (PB3 zajęty przez SWO — arkusz 2.1). PB4 zwolniony 3.12.2026 (podciągnięcie kontaktronu stałe) i tego samego dnia przydzielony do EXC_LAD_EN (arkusz 3.1). Zmiany ręczne 2.12.2026 (arkusz 2.2 rew. B), poza wynikiem `scripts/piny_mcu.py`: PA9, PA15, PB10 — diody serwisowe (rozdz. 3.5); PB5 — kanał 2 MAX9926 (krawędź spływu, arkusz 4.1); PROFET świateł mijania z PB5 na PA1. **Nazwy sieci pinów — arkusz schematu 2.2** (29.11.2026); kontrola schematu porównuje porty i numery z danymi ST. Numery wyprowadzeń z bazy CubeMX (`STM32_open_pin_data`).
 
 
 **Do zrobienia przy schemacie:** odtworzenie przydziału w projekcie CubeMX (konfiguracja zegarów, DMA, wyzwalaczy ADC z HRTIM) i potwierdzenie rewizji krzemu (Z, Y albo X) przy zakupie — od niej zależy lista obowiązujących obejść (`firmware.md` I).
@@ -228,18 +232,34 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 
 **Rezystor bramka–katoda:** rzędu 100–220 Ω — zakłócenie musiałoby wymusić ~1–2 mA, żeby przekroczyć VGD 0,2 V; strata impulsu bramki ≤ 13 mA. Wartość przy schemacie.
 
+### 3.2a Blok AC-CDI — elementy arkusza 3.1 (3.12.2026)
+
+Pola arkusza kwalifikacji (zasada #18) dla elementów istotnych dla bezpieczeństwa albo ustalających próg; dostępność u ≥ 2 dostawców — O-063. Obliczenia: `scripts/blok_cdi.py`.
+
+| Element | Numer, kwalifikacja | Parametry wobec projektu (karta) | Stan bez sterowania, zanik szyn | Czego NIE robi |
+|---|---|---|---|---|
+| **Q3103 — klucz kill** | Infineon **IPBE65R145CFD7A**, D²PAK-7, AEC-Q101 (karta Rev 2.1), Tj −40…+150 °C | 650 V > 380 V (zapas procesora) i > 355 V (ogranicznik); RDS(on) ≤ 145 mΩ przy VGS 10 V; VGS(th) 3,5–4,5 V; VGS ±20 V; IDSS ≤ 30 µA przy 650 V; dv/dt 120 V/ns; EAS 85 mJ; dioda ciała VSD 1,1 V typ. przy 8,5 A; strata w STOP 0,45 W przy 2,5 A | bramka: 100 kΩ + 10 nF do źródła → wyłączony; zasilanie bramki z VBAT_PROT tylko przy VDD5 → uśpienie i zanik VDD5 = rozwarty; zanik VDD3_3 = KILL_EN1 niski = zwarty | (1) nie pracuje bez VDD5 i VBAT — zanik zasilania pokrywa bramka AND; (2) przy VBAT 7 V VGS 6,9 V — przewodzenie 2,5 A tylko z wykresów 7 i 9 karty (do potwierdzenia, O-063); (3) nie ogranicza napięcia kondensatora sam z siebie — robi to procesor (ECU-IGN-041, próg 380 V) |
+| **Q3102 — klucz ogranicznika** | ST **TN3050H-12GY-TR** (rozdz. 3.2) | 1000 V/µs ≥ 2 × 230 V/µs; IH ≤ 100 mA — przewodzi do końca półokresu; strata ≈ 0,66 W w pracy regulacyjnej (Z46) | zasilanie bramki z kondensatora przez TVS — bez ECU | nie wyłącza się bramką; nie chroni przed rozwarciem własnej bramki (zapas — procesor przez Q3103, ECU-IGN-041) |
+| **D3103, D3104 — próg ogranicznika** | Littelfuse **TPSMB130A-VR**, SMB, AEC-Q101 | VBR 144–159 V przy 1 mA (każdy), αT ≤ 0,108 %/K, VC 209 V przy 2,9 A → próg 289–323 V w 25 °C, **270–355 V w −40…+125 °C** | bierne | nie trzymają ±10 % w całym zakresie temperatur — okno 270–355 V w temperaturze przyjęte (decyzja Pawła 3.12.2026) |
+| **D3101 — dioda ładująca** | Vishay **BYG23MHM3_A/H**, SMA, AEC-Q101 | 1000 V, 1,5 A, IFSM 30 A, trr 75 ns, lawinowa ER 20 mJ; strata ≤ 0,18 W | bierna | nie ogranicza prądu ładowania (robi to uzwojenie) |
+| **D3102 — półokres ujemny** | Vishay **S3MHE3_A/I**, SMC, AEC-Q101 | 1000 V, 3 A, VF ≤ 1,15 V przy 2,5 A; z diodą ciała Q3103 ≤ 0,72 W | bierna | — |
+| **C3101 — kondensator zapłonowy** | **1 µF 630 V PP**, KEMET R76 (AEC-Q200) — numer i wymiar w O-063 | 630 V > 450 V (Z31); narastanie przy rozładowaniu ≈ 56 V/µs → z karty ≥ 112 V/µs | rozładowanie przez R3104–R3106 (≤ 5 s do 60 V, także przy rozpiętym złączu cewki) | pojemność fabryczna nieznana — C3102 nieobsadzony do strojenia (Z45) |
+| **D3106 — ograniczenie VGS** | Nexperia **BZX84-C15** w wersji -Q (AEC-Q101) | 14,2–15,8 V; ≤ 2 mA przy VBAT 35 V | bierna | — |
+
+**Okna i stany:** RUN — Q3103 wyłączony (KILL_EN1 wysoki i EXC_LAD_EN wysoki), uzwojenie ładuje kondensator, Q3102 zwiera nadwyżkę ponad próg. STOP albo zdjęte zezwolenie — Q3103 zwiera uzwojenie w ≤ 0,1 ms. **Bez dławika** — decyzja Pawła 3.12.2026; indukcyjność cewki mierzona oscyloskopem na prototypie (Z22).
+
 ### 3.3 Obsadzenie wariantowe wspólnej PCB (11.11.2026, odtworzone 25.11.2026, O-064)
 
 Jedna płytka dla A/B/C (rozdz. 1); różnią się obsadzeniem i obudową.
 
 | Blok | A (gaźnik, AC-CDI) | B (TPI) | C (TBI) | Uwagi |
 |---|---|---|---|---|
-| Blok AC-CDI: tyrystor TN3050H, kondensator, ogranicznik ładowania, klucz zwierający uzwojenie wzbudzające | ✔ | — | — | rozdz. 3.2 |
+| Blok AC-CDI: tyrystor TN3050H, kondensator, ogranicznik ładowania (własny tyrystor), klucz kill MOSFET (arkusz 3.1, 3.12.2026) | ✔ | — | — | rozdz. 3.2 |
 | **Stopień TCI:** IGBT STGB25N40LZAG (D²PAK) + miękkie wyłączenie, ograniczenie prądu, sprzętowy limit czasu ładowania | — | ✔ | ✔ | rozdz. 3.4 (O-065); miejsce pod kontakt termiczny z obudową B/C |
 | Kanał HRTIM zapłonu i piny złącza zapłonu | ✔ | ✔ | ✔ | wspólne, obsadzenie stopnia wariantowe (O-065 pkt 7) |
 | Rezystor kodujący wariant (PB2, ECU-SAF-033) | wartość A | wartość B | wartość C | obsadzany razem ze stopniem zapłonu; wartości przy schemacie (okna rozłączne w najgorszym przypadku) |
-| Wejście wału (zworka, 2.4) | VR → MAX9926 | Hall (prawdopodobnie — informacja Pawła) | Hall | potwierdzenie przy etapie B/C |
-| Driver wtrysku TLE9104SH | — | ✔ | ✔ | EN = komparator × ENDRV, RESN = próg tranzystorowy (decyzja Pawła 1.11.2026) |
+| Wejście wału (zworka lutowana, 2.4; arkusz 4.1) | VR → MAX9926, oba kanały; R4106 obsadzony, ścieżka Halla nieobsadzona | Hall (prawdopodobnie — informacja Pawła): R4110–R4113, Q4110, D4110/D4111, C4110/C4111; R4106 nieobsadzony; R4110 i D4110 tylko dla otwartego kolektora | Hall — jak B | potwierdzenie przy etapie B/C |
+| Driver wtrysku TLE9104SH | — | ✔ | ✔ | EN = komparator ścieżki 2 × ENDRV, RESN = komparator ścieżki 1 (decyzja Pawła 1.11.2026) |
 | Kanał PROFET pompy paliwa (× ENDRV) | aux | ✔ | ✔ | — |
 | TPS (PA4) | — | ✔ | ✔ | ECU-SEN-003 |
 | Ciśnienie (PE8) | — | rezerwa | rezerwa | O-060 |
@@ -251,7 +271,7 @@ Jedna płytka dla A/B/C (rozdz. 1); różnią się obsadzeniem i obudową.
 |---|---|---|---|
 | NTC cieczy i powietrza — podciągnięcia | 2 × 2,5 | ✔ | ✔ |
 | Czujnik biegu MLX90316 | ≤ 12 | ✔ | ✔ |
-| Podciągnięcie czujnika koła | 2 | ✔ | ✔ |
+| Podciągnięcie czujnika koła (stałe, 3.12.2026: R4310, D4310) | 2 | ✔ | ✔ |
 | TPS | ≤ 10 | — | ✔ |
 | Ciśnienie (rezerwa O-060) | ≤ 10 | — | ✔ |
 | Czujnik Halla wału | ≤ 8 | — | ✔ |
@@ -284,6 +304,35 @@ W B/C zapas 3 mA — każdy dodatkowy odbiornik na VSOUT1 w B/C wymaga osobnego 
 - **Ograniczenie prądu** — rezystor pomiarowy w emiterze i pętla na bramce; prąd także do diagnostyki przez ADC.
 - **Energia w IGBT przy miękkim wyłączeniu** = ½·L·I² · U_LVC / (U_LVC − U_akum) — akumulator dokłada energię przez cały czas rozładowania. Dla L 2–5 mH, I 6–8 A, U_LVC − U_akum 15–20 V: **60–310 mJ w 0,6–2,7 ms, średnio 90–140 W**. Górny kraniec przekracza ESCIS 180 mJ (150 °C); ESCIS dotyczy jednak krótkiego impulsu przy ~400 V, więc właściwe sprawdzenie to **przejściowa impedancja termiczna z karty przy schemacie**, z L i I z pomiaru (Z29). Jeśli nie przejdzie — niższy prąd ładowania albo krótszy limit czasu.
 
+### 3.5 Diody serwisowe na płytce ECU (ECU-DIA-006, decyzja Pawła 2.12.2026; test diod, polaryzacje pinów i zasilanie niebieskich z 5 V zatwierdzone 3.12.2026)
+
+Diody widać tylko przy otwartej obudowie — służą do uruchamiania, testów na stanowisku i serwisu, **nie są sygnalizacją dla kierowcy**. Rozmieszczenie: 11 diod w jednym rzędzie przy krawędzi płytki obok złącza SWD J2101, opis na sitodruku; dioda WN w strefie WN przy kondensatorze zapłonowym (odstępy ECU-IGN-027), na sitodruku „ZGASZONA ≠ BRAK NAPIĘCIA”. Schemat — arkusz 9.1; bilans — `scripts/diody_serwisowe.py`; numery katalogowe — Faza 4 (O-063).
+
+| Dioda | Kolor | Co pokazuje | Świeci | Zgaszona | Sterowanie |
+|---|---|---|---|---|---|
+| 3V3 | zielona | szyna VDD3/5 3,3 V (procesor, pamięć, czujniki na płytce) | ECU włączone | uśpienie; PMIC nie wystartował (brak 12 V, brak wybudzenia, usterka PMIC) | z szyny |
+| 5V | zielona | szyna VDD5 (TJA1043, MAX9926, komparator kill, bramka AND) | ECU włączone | uśpienie; VDD5 wyłączona przez PMIC — przy świecącej 3V3 brak sygnału wału i zezwolenia ścieżki 2, silnik nie odpali | z szyny |
+| VSEN | zielona | zasilanie czujników w wiązce VSOUT1 | po załączeniu przez firmware (`firmware.md` A.4 krok 7) | przed załączeniem; zwarcie w wiązce czujników (ograniczenie prądu PMIC). Wał i kill od VSOUT1 nie zależą | z szyny |
+| USB | niebieska | napięcie VBUS z kabla | kabel w gnieździe i zasilany port — także przy uśpionym ECU | kabel, port, gniazdo albo zabezpieczenie VBUS. **Nie pokazuje**, że aplikacja się połączyła | z VBUS |
+| CAN | niebieska | ruch na magistrali (RXD TJA1043, wydłużony impuls) | mignięcie na każdą ramkę, także nadaną przez ECU; przy pracy z HMI migocze stale | cisza na magistrali. **Świeci ciągle** dłużej niż chwilę po włączeniu: magistrala zablokowana w stanie dominującym albo TJA1043 poza trybem Normal | bufor |
+| ENDRV | żółta | PMIC zezwala na zapłon, rozrusznik, (B/C) wtrysk i pompę | po starcie firmware: wyjście z DIAGNOSTIC (≤ 512 ms), bit ENABLE_DRV, poprawna obsługa watchdoga | od resetu do końca startu; zła obsługa watchdoga (WD_FAIL_CNT > 4); przepięcie szyn — zapłon i rozrusznik zablokowane sprzętowo | bufor |
+| KILL1 | żółta | ścieżka 1 kill (TLV1822-Q1) w oknie RUN | kill puszczony, przewód sprawny | kill wciśnięty; przewód zwarty do masy (pod oknem); przerwa przewodu albo brak rezystora przy przycisku (nad oknem). Zgaszona = uzwojenie wzbudzające zwarte i rozrusznik zablokowany. **Pokazuje decyzję ścieżki 1, nie stan klucza** — klucz Q3103 zwiera też procesor (EXC_LAD_EN); ogranicznik ma od 3.12.2026 własny klucz | bufor |
+| KILL2 | żółta | ścieżka 2 kill (komparator → bramka AND, PROFET rozrusznika) w oknie RUN | jw. | jw.; zgaszona = impuls bramki tyrystora i rozrusznik zablokowane. **KILL1 i KILL2 zmieniają się razem** — rozbieżność = usterka jednej ścieżki | bufor |
+| STAN | zielona | stan firmware — wzory w `firmware.md` E.1 | wg wzoru | procesor nie pracuje | PA9 |
+| BŁĄD | czerwona | aktywna usterka K1–K4 | ciągle: K4; mruga: K1–K3 | brak aktywnych usterek z sygnalizacją | PA15 |
+| ZAPŁON | pomarańczowa | polecenie wyzwalania tyrystora z procesora | ciągle: synchronizacja i wyzwalanie; mruga: sygnał wału jest, iskry wstrzymane | brak sygnału z czujnika wału | PB10 |
+| WN | czerwona | napięcie kondensatora zapłonowego | wał się kręci; jasność rośnie z napięciem, słabo widoczna poniżej ~50–100 V | **nie oznacza braku napięcia**. Świeci > 5 s po zatrzymaniu wału = nie działa łańcuch rozładowujący (wykrywa też ECU-IGN-029). Gaśnie przy kręcącym się wale i wciśniętym kill — świeci dalej = nie działa ścieżka 1 albo klucz | z kondensatora |
+
+**Jak czytać razem:** iskra jest możliwa tylko wtedy, gdy jednocześnie świecą ZAPŁON, ENDRV, KILL1, KILL2 i WN. ZAPŁON pokazuje polecenie procesora, nie iskrę.
+
+**Reguły projektowe:**
+- **Uśpienie:** diody zasilane z szyn PMIC (wyłączonych w uśpieniu), z VBUS albo z kondensatora zapłonowego — bilans uśpienia (rozdz. 6.1) bez zmian.
+- **Bufory na sygnałach bezpieczeństwa (KILL1, KILL2, ENDRV):** tranzystor MOSFET, bramka przez rezystor szeregowy dobrany z analizy pojedynczej usterki bufora (zwarcie bramka–dren, bramka–źródło) tak, żeby przesunięcie progów okna kill mieściło się w ich tolerancji — wstępnie ≥ 1 MΩ, wartość na arkuszach 4.3 i 9.1. Dioda ani bufor nie leżą w torze sygnału.
+- **Dioda WN wyłącznie informacyjna:** nie jest dowodem rozładowania; nie wchodzi w łańcuch rozładowujący (ECU-IGN-026) ani pomiarowy (ECU-IGN-028). Łańcuch ≥ 3 rezystorów, łącznie ~1,5 MΩ (~0,2 mA przy 300 V), napięcie robocze sumy ≥ 900 V, ≤ 50 % mocy znamionowej przy 900 V (0,54 W łącznie); dioda antyrównoległa na diodzie LED (przerzut ujemny po iskrze).
+- **Kolory:** zielone, żółte, pomarańczowa, czerwone — AlInGaP (~2,0 V przy 1 mA); niebieskie (~2,8 V) tylko z 5 V. Prąd ~1 mA, diody o wysokiej sprawności.
+- **Piny procesora:** PA9 i PB10 aktywne stanem wysokim, PA15 stanem niskim — po resecie wszystkie zgaszone (PA15 = JTDI z podciągnięciem). PA9 z rezystorem do masy: stan wysoki PA9 (UCPD1_DBCC1) w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN), a PA10 (DBCC2) na PB4 (WHEEL_PU_SW) — uwaga w karcie DS12288; firmware ustawia UCPD1_DBDIS jako pierwszą czynność (`firmware.md` A.4).
+- **Bilans:** 10 mA z szyn PMIC (VDD3/5 4 mA, VDD5 5 mA, VSOUT1 1 mA) → ~6 mA i ~0,07 W po stronie 12 V (przetwornica wstępna 85 %); mieści się w pozycji „ECU — logika i czujniki” rozdz. 9.1. Dioda USB zasilana z kabla.
+
 ## 4. Zasilanie
 
 ### 4.1 Topologia (od 1.11.2026 — PMIC TPS65381A-Q1)
@@ -296,8 +345,8 @@ W B/C zapas 3 mA — każdy dodatkowy odbiornik na VSOUT1 w B/C wymaga osobnego 
                                                                                 │
                                                                                 │   ogniwo CR2032 (w gnieździe, nieładowane) ─► dioda ─► R ─► VBAT MCU (RTC, rejestry podtrzymywane) — od 29.11.2026, osobno od 12 V
                                                                                 └─► TPS65381A-Q1: przetwornica wstępna 6 V
-                                                                                      ├─► VDD5 5,0 V ─► TJA1043 VCC, MAX9926, komparator, bramka AND
-                                                                                      ├─► VDD3/5 3,3 V ─► MCU, pamięć, AIS2IH, TJA1043 VIO, próg tranzystorowy
+                                                                                      ├─► VDD5 5,0 V ─► TJA1043 VCC, MAX9926, komparatory kill obu ścieżek, bramki AND
+                                                                                      ├─► VDD3/5 3,3 V ─► MCU, pamięć, AIS2IH, TJA1043 VIO, podciągnięcia wyjść ścieżek kill
                                                                                       │                    └─► filtr LC ─► VDDA/VREF+
                                                                                       ├─► VSOUT1 5 V ─► czujniki w wiązce (ochrona zwarć, domyślnie wyłączone)
                                                                                       ├─► ENDRV ─► bramka AND zapłonu, blokada PROFET rozrusznika
@@ -349,7 +398,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 **Warstwa 1 — zasilanie:** **TVS dwukierunkowy** na wejściu B+ (zmiana 18.10.2026 — jednokierunkowy nie przetrwa odwrotnej polaryzacji; dobór wg rozdz. 13.1); ochrona odwrotnej polaryzacji **diodą Schottky'ego na gałęzi logiki** (decyzja 18.10.2026: ~120 mA × ~0,4 V ≈ 50 mW strat, **0 µA w uśpieniu**; sterownik diody idealnej odrzucony — pobiera prąd spoczynkowy albo wymaga wyłączania przez INH; zapas napięcia dla przetwornicy 5 V przy 7 V na złączu do potwierdzenia przy jej doborze); filtr LC blokujący szum w obu kierunkach; **PTC 500 mA–1 A tylko na gałęzi logiki, nie na całym B+** — gałąź mocy ciągnie kilka amperów, a PTC o takim prądzie ma zauważalną rezystancję szeregową i wolną reakcję, a te obwody są już chronione indywidualnie przez PROFET-y.
 
-**Wykonanie warstwy 1 (28.11.2026, arkusz schematu 1.1, `scripts/ochrona_wejscia.py`):** TVS dwukierunkowy **33 V / 1500 W** (SMCJ33CA, VBR 36,7–40,6 V — nie przewodzi przy 35 V; Infineon w aplikacji BTS7008-2EPA też stosuje TVS 33 V); dioda Schottky'ego **100 V** (impuls 1 daje na niej wstecznie 56 V); **PTC 0,5 A / 60 V** (Bourns MF-SM050/60-2; PTC zamiast bezpiecznika — decyzja Pawła 28.11.2026); **zamiast filtra LC rezystor 1,0 Ω + 6 × 10 µF ceramiczne** — filtr LC z kondensatorami ceramicznymi dzwoni przy impulsach. Wyniki: impuls 2a → VBATP ≤ 27 V (próg resetu PMIC 34,7 V), 35 V / 400 ms → VBATP 34,5 V, rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V. **Ryzyka przyjęte:** rozruch przy 7 V w niskiej temperaturze niegwarantowany (−40 °C: 5,60 V); przy 35 V PROFET-y na granicy karty (`otwarte.md` 9, O-022).
+**Wykonanie warstwy 1 (28.11.2026, arkusz schematu 1.1, `scripts/ochrona_wejscia.py`):** TVS dwukierunkowy **33 V / 1500 W** (SMCJ33CA, VBR 36,7–40,6 V — nie przewodzi przy 35 V; Infineon w aplikacji BTS7008-2EPA też stosuje TVS 33 V); dioda Schottky'ego **100 V** (impuls 1 daje na niej wstecznie 56 V); **PTC 0,5 A / 60 V** (Bourns MF-SM050/60-2; PTC zamiast bezpiecznika — decyzja Pawła 28.11.2026); **zamiast filtra LC rezystor 1,0 Ω + 6 × 10 µF ceramiczne** — filtr LC z kondensatorami ceramicznymi dzwoni przy impulsach. Wyniki: impuls 2a → VBATP ≤ 27 V (próg resetu PMIC 34,7 V), 35 V / 400 ms → VBATP 34,5 V, rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V. **Ryzyka przyjęte:** rozruch przy 7 V w niskiej temperaturze niegwarantowany (−40 °C: 5,60 V); przy 35 V PROFET-y na granicy karty (`otwarte.md` 9, O-022). **Rew. F (2.12.2026, decyzja Pawła):** po pomiarze uzwojenia ładującego (45–49 V przy 9600 obr/min) TVS **SMCJ22CA** (Diodes SMCJ22CAQ, AEC-Q101: VBR 24,4–27,0 V, VC 35,5 V / 42,2 A) — SYS-ENV-009 (50 V przez 2 półokresy, Ri 0,5 Ω — Z39): wejście ≤ 33,8 V, VBATP ≤ 33,0 V, TVS 34 A / 33 % energii; impuls 2a → VBATP ≤ 23 V; impuls 1 → wstecznie na diodzie 40 V. Granica PROFET-ów 35 V zachowana z zapasem 1,2 V.
 
 **Warstwa 2 — linie wychodzące z obudowy:** czujniki — TVS niskopojemnościowy + filtr RC na każdej linii; CAN — dedykowany dwukanałowy TVS; USB — TVS o bardzo niskiej pojemności, żeby nie zniekształcić pary różnicowej; **trigger — TVS + filtr, linia najbardziej narażona, biegnie przy cewce zapłonowej**.
 
@@ -420,7 +469,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 **Co rozwiązuje w O-018:**
 - **Punkt 2:** ENDRV jako trzecie wejście bramki AND i blokada rozrusznika — usterka watchdoga albo szyny odcina zapłon bez udziału procesora.
 - **Punkt 3:** niezależny nadzór podnapięcia i przepięcia wszystkich szyn.
-- **Punkt 4:** MAX9926, komparator i bramka AND na VDD5; czujniki w wiązce na VSOUT1, z ochroną przed zwarciem do masy i do akumulatora.
+- **Punkt 4:** MAX9926, komparatory kill i bramki AND na VDD5; czujniki w wiązce na VSOUT1, z ochroną przed zwarciem do masy i do akumulatora.
 
 **Bilans uśpienia po zamianie (rozdz. 6.1):** 58 − 10 (dwie przetwornice) + 75 = **≤ 123 µA**; z przełącznikiem zasilania HMI (3.11.2026) **≤ 128 µA**. *Poprawka 4.11.2026: suma bazowa wynosiła 58, nie 63 — błąd dodawania z 18.10.2026, sprawdzony skryptem.* Z zasilaniem domeny podtrzymywanej (4.11.2026) **≤ 140,5 µA**, zapas 9,5 µA. *29.11.2026: domena z ogniwa CR2032 — bez stabilizatora, domeny i superkondensatora w bilansie 12 V: ≤ 131,0 µA (rozdz. 6.1).*
 
@@ -525,7 +574,7 @@ Rozważona i odrzucona obsługa kill switcha przez HMI i CAN:
 
 **Czujnik fazy wałka rozrządu (4T):** nie znaleziono potwierdzenia, że jednocylindrowe enduro 4T go mają — dokumentacja diagnostyczna wymienia tylko czujnik wału korbowego, co jest zgodne z praktyką dla jednocylindrowców. **Pin zarezerwowany mimo to** — koszt jednego pinu wobec przeprojektowania płytki, gdyby okazał się potrzebny.
 
-**Czujnik prędkości koła — potwierdzone 25.11.2026 (Paweł, O-032):** fabryczny **kontaktron**, 2 przewody; fabryczny licznik podciąga linię do 3,3 V, przejście magnesu zwiera ją do 0 V. Dodatkowy pin niepotrzebny. **Czujnik podłączony wyłącznie do ECU** (decyzja Pawła) — fabryczny licznik odłączony od czujnika, prędkość i przebieg pokazuje HMI; równoległe połączenie wprowadziłoby 5 V z ECU na wejście 3,3 V licznika. Podciągnięcie z VSOUT1 przełączane programowo (PB4), ~2 mA — w budżecie VSOUT1 (3.3) i wystarczające jako prąd styku kontaktronu. **Koło przednie 21" (Paweł):** opona 90/90-21 — średnica ~695 mm, **obwód ~2180 mm** — wartość domyślna w konfiguracji, do kalibracji pomiarem toczenia. Jeden magnes = jeden impuls na obrót: przy 1 km/h obrót koła trwa ~8 s. **Drgania styku:** filtr RC na wejściu, stała ~100 µs, i blokada 5 ms po przyjętym zboczu — przy 200 km/h impulsy co ~39 ms, więc blokada nie gubi impulsów.
+**Czujnik prędkości koła — potwierdzone 25.11.2026 (Paweł, O-032):** fabryczny **kontaktron**, 2 przewody; fabryczny licznik podciąga linię do 3,3 V, przejście magnesu zwiera ją do 0 V. Dodatkowy pin niepotrzebny. **Czujnik podłączony wyłącznie do ECU** (decyzja Pawła) — fabryczny licznik odłączony od czujnika, prędkość i przebieg pokazuje HMI; równoległe połączenie wprowadziłoby 5 V z ECU na wejście 3,3 V licznika. Podciągnięcie z VSOUT1 **stałe** (decyzja Pawła 3.12.2026 — przełączanie przez PB4 nic nie dawało, VSOUT1 i tak jest wyłączone w uśpieniu; arkusz 4.3: 2,2 kΩ + dioda blokująca), ~2 mA — w budżecie VSOUT1 (3.3) i wystarczające jako prąd styku kontaktronu. **Koło przednie 21" (Paweł):** opona 90/90-21 — średnica ~695 mm, **obwód ~2180 mm** — wartość domyślna w konfiguracji, do kalibracji pomiarem toczenia. Jeden magnes = jeden impuls na obrót: przy 1 km/h obrót koła trwa ~8 s. **Drgania styku:** filtr RC na wejściu, stała ~100 µs, i blokada 5 ms po przyjętym zboczu — przy 200 km/h impulsy co ~39 ms, więc blokada nie gubi impulsów.
 
 ---
 
@@ -554,7 +603,7 @@ Rozważona i odrzucona obsługa kill switcha przez HMI i CAN:
 |---|---|---|---|---|---|---|---|
 | PC0 | Napięcie kondensatora zapłonowego (A) | obwód WN | bezwzględne, VREFINT | łańcuch WN ≈ 1:300 (0–900 V → 0–3,0 V) | 1 %, rezystory WN szeregowo w granicach ich napięcia | bez filtra — próbka wyzwalana HRTIM przy ustalonym napięciu (ECU-IGN-028) | rezystor szeregowy + zewnętrzne diody ograniczające do VDDA/GND |
 | PC4 | Napięcie uzwojenia wzbudzającego (A) | obwód WN, przemienne | bezwzględne, przesunięcie do VDDA/2 | ≈ 1:600 + przesunięcie (±900 V → 0,15–3,15 V) | 1 % | RC, fg ≈ 5 kHz | jw. |
-| PE7 | Drabinka kill switcha | VDD5 | stosunek do VDD5 (PD14, ten sam cykl) | wg B.2.5.1 | wg B.2.5.1 | wg B.2.5.1 | wiązka (reguła wyżej) |
+| PE7 | Drabinka kill switcha | VDD5 | stosunek do VDD5 (PD14, ten sam cykl) | **0,175** (47 k / 10 k; 18 V → 3,16 V) | 1 % | RC 82 µs + filtr 0,1 ms przed oknami | dzielnik sam ogranicza (O-073), arkusz 4.3 |
 | PD14 | Szyna VDD5 | VDD5 | bezwzględne, VREFINT | 0,5 (5,45 V → 2,73 V) | 0,5 % | RC, fg ≈ 100 Hz | płytka |
 | PC2 | VSOUT1 | VSOUT1 | bezwzględne, VREFINT | **≤ 0,18** (18 V przy zwarciu → ≤ 3,24 V) | 0,5 % | RC, fg ≈ 100 Hz | dzielnik sam ogranicza |
 | PE15 | Akumulator | B+ za przełącznikiem — bez poboru w uśpieniu (rozdz. 6.1) | bezwzględne, VREFINT | ≤ 0,08 (40 V → 3,2 V) | **0,1 %, ≤ 25 ppm/K** | RC, fg ≈ 10 Hz | TVS wejścia (rozdz. 4.4) |
@@ -705,16 +754,16 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 | Wyjście | Stan bezpieczny | Wymuszenie sprzętowe | Uśpienie / brak zasilania logiki | Reset procesora przy pracującym silniku | Wymaganie |
 |---|---|---|---|---|---|
-| **Wyzwalanie tyrystora** (zapłon) | brak iskry | bramka AND: impuls z HRTIM × zezwolenie z **komparatora** × **ENDRV (PMIC)**, rezystory ściągające na obu wejściach; sprzężenie pojemnościowe (najwyżej 1 iskra); rezystor bramka–katoda | brak impulsu. Kondensator naładowany kopnięciem rozładowuje się do ≤ 60 V w ≤ 5 s | wyjście HRTIM niesterowane (rezystor ściągający na wejściu impulsu) → brak impulsów → silnik gaśnie; przy resecie z watchdoga dodatkowo ENDRV niski — blokada niezależna od procesora; ponowne uruchomienie w ruchu po starcie procesora | ECU-IGN-005, -026, ECU-SAF-001, -007, -016 |
-| **Zwarcie uzwojenia wzbudzającego** (ścieżka 1 kill switcha) | zwarte w STOP | klucz sterowany **progiem tranzystorowym** (nie komparatorem — 1.11.2026) | **rozwarte** — ścieżka wymaga zasilania. Zanik zasilania pokrywa ścieżka 2 (bramka AND) | próg zasilany dalej — działa według kill switcha | ECU-SAF-001, -021 |
-| **Rozrusznik** | wyłączony | PROFET: procesor × komparator × ENDRV; klucz masy: **przycisk START × próg tranzystorowy** (1.11.2026); oba z rezystorami ściągającymi | wyłączony | wyłączony | ECU-SAF-007, -019, -022 |
+| **Wyzwalanie tyrystora** (zapłon) | brak iskry | bramka AND: impuls z HRTIM × zezwolenie z **komparatora ścieżki 2** × **ENDRV (PMIC)**, rezystory ściągające na obu wejściach; sprzężenie pojemnościowe (najwyżej 1 iskra); rezystor bramka–katoda | brak impulsu. Kondensator naładowany kopnięciem rozładowuje się do ≤ 60 V w ≤ 5 s | wyjście HRTIM niesterowane (rezystor ściągający na wejściu impulsu) → brak impulsów → silnik gaśnie; przy resecie z watchdoga dodatkowo ENDRV niski — blokada niezależna od procesora; ponowne uruchomienie w ruchu po starcie procesora | ECU-IGN-005, -026, ECU-SAF-001, -007, -016 |
+| **Zwarcie uzwojenia wzbudzającego** (ścieżka 1 kill switcha) | zwarte w STOP | klucz **MOSFET Q3103** (arkusz 3.1, osobny od ogranicznika od 3.12.2026) sterowany **komparatorem ścieżki 1** i zezwoleniem procesora (EXC_LAD_EN — procesor może tylko zewrzeć) | **rozwarte** — bramka zasilana z VBAT tylko przy VDD5. Zanik zasilania pokrywa ścieżka 2 (bramka AND) | komparator zasilany dalej — działa według kill switcha | ECU-SAF-001, -021 |
+| **Rozrusznik** | wyłączony | PROFET: procesor × komparator ścieżki 2 × ENDRV; klucz masy: **przycisk START × komparator ścieżki 1** (1.11.2026); oba z rezystorami ściągającymi | wyłączony | wyłączony | ECU-SAF-007, -019, -022 |
 | **Wentylator** | wyłączony | rezystor ściągający na wejściu PROFET | wyłączony | wyłączony; silnik gaśnie, więc nie ma źródła ciepła. Strategie programowe — stałe załączenie przy usterce czujnika (DTC-SEN-01), obciążenie przy przepięciu (ECU-PWR-009) — działają tylko przy sprawnym firmware | ECU-SAF-007 |
 | **Światła** (postojowe, mijania, drogowe) | wyłączone | rezystor ściągający na każdym wejściu | wyłączone | **wyłączone** — ryzyko zaakceptowane (`otwarte.md` rozdz. 9, decyzja Pawła 1.11.2026) | ECU-SAF-007 |
 | **Aux ×2** | wyłączone | rezystor ściągający | wyłączone | wyłączone | ECU-SAF-007 |
 | **Wyjście PWM jasności lampy LED** | tranzystor wyłączony | rezystor ściągający na bramce | wyłączone; lampa bez zasilania (kanał mijania wyłączony) | wyłączone; lampa gaśnie razem z kanałem mijania | ECU-AUX-005 |
-| **Zasilanie czujników VSOUT1** (PMIC) | wyłączone | domyślnie wyłączone (bit VSOUT1_EN) | wyłączone | bez zmian; kondycjoner wału i komparator są na VDD5 i od niego nie zależą | ECU-PWR-010 |
+| **Zasilanie czujników VSOUT1** (PMIC) | wyłączone | domyślnie wyłączone (bit VSOUT1_EN) | wyłączone | bez zmian; kondycjoner wału i komparatory kill są na VDD5 i od niego nie zależą | ECU-PWR-010 |
 | Pompa paliwa **[B/C]** | wyłączona | rezystor ściągający; wejście PROFET × **ENDRV** (1.11.2026) | wyłączona | wyłączona | ECU-SAF-007, ECU-INJ-006 |
-| Wtryskiwacze **[B/C]** | zamknięte | **EN TLE9104: komparator × ENDRV; RESN: próg tranzystorowy** (1.11.2026); rezystory ściągające | wyłączone | wyłączone | ECU-SAF-016 |
+| Wtryskiwacze **[B/C]** | zamknięte | **EN TLE9104: komparator ścieżki 2 × ENDRV; RESN: komparator ścieżki 1** (1.11.2026); rezystory ściągające | wyłączone | wyłączone | ECU-SAF-016 |
 
 **Scenariusze negatywne bramki AND:**
 
@@ -723,7 +772,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | Kill switch zwolniony (STOP → RUN) w chwili, gdy wyjście HRTIM jest w stanie wysokim | Bramka AND przepuszcza zbocze → **jedna iskra w przypadkowym kącie** | Firmware trzyma wyjście HRTIM w stanie niskim przez cały czas STOP i zezwala na zapłon dopiero po synchronizacji (spec. FW B.2.3). Impuls bramki trwa mikrosekundy, więc poza błędem firmware okno nie występuje |
 | Wejście impulsu bramki AND pływa podczas resetu procesora | Zakłócenia mogłyby dać zbocza przy zezwoleniu w RUN | Rezystor ściągający na wejściu impulsu; dodatkowo przy resecie z watchdoga ENDRV blokuje bramkę |
 | Bramka AND traci zasilanie | Wyjście niskie → brak impulsu | Bezpieczne z natury |
-| Komparator albo próg tranzystorowy zawieszony w stanie RUN | Połowa blokad nieaktywna | Drugi układ progowy nadal odcina zapłon i rozrusznik (1.11.2026); test przy każdym STOP wykrywa usterkę (ECU-SAF-021, DTC-SAF-06) |
+| Komparator ścieżki 2 albo komparator ścieżki 1 zawieszony w stanie RUN | Połowa blokad nieaktywna | Drugi układ progowy nadal odcina zapłon i rozrusznik (1.11.2026); test przy każdym STOP wykrywa usterkę (ECU-SAF-021, DTC-SAF-06) |
 
 ⚠️ **Watchdog nie jest ochroną toru zapłonu (O-012).** Przy oknie 100 ms i 10 000 obr/min to 16,7 obrotu wału. Dla błędu kąta pojedynczego impulsu dopuszczalny czas reakcji wynosi zero — chroni wyłącznie zapobieganie i ograniczenie tego, co stopień wyjściowy jest w stanie zrobić.
 
@@ -851,7 +900,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 
 | Pozycja | Prąd | Moc |
 |---|---|---|
-| ECU — logika i czujniki | ~120 mA | ~1,3 W |
+| ECU — logika i czujniki (w tym diody serwisowe ~6 mA, rozdz. 3.5) | ~120 mA | ~1,3 W |
 | HMI — procesor, koprocesor, podświetlenie, LED przycisków | ~210 mA | ~2,3 W (STM32G474 od 26.11.2026) |
 | **System sterujący razem** | **~330 mA** | **~3,9 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
@@ -869,7 +918,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 
 | Źródło | Straty |
 |---|---|
-| **Blok AC-CDI** (prostownik, tyrystor, rezystor rozładowujący) | **≤ 1,5 W — szacunek**, do potwierdzenia pomiarem uzwojenia wzbudzającego |
+| **Blok AC-CDI** (prostownik, tyrystor, rezystor rozładowujący, ogranicznik, półokres ujemny) | **≈ 1,8 W w pracy przy prądzie zwarcia uzwojenia 2,5 A** (`scripts/blok_cdi.py`, 3.12.2026; dawniej szacunek ≤ 1,5 W) — prąd do pomiaru na prototypie (Z46); w STOP dodatkowo 0,45 W w Q3103 |
 | PROFET ×4 (16.11.2026) | 0,36 W — szacunek ×4/3 |
 | PMIC TPS65381A-Q1 (przetwornica 6 V + regulatory liniowe, od 1.11.2026) | **~0,5 W — szacunek** z obciążeń wg Z18 |
 | Logika (MCU, czujniki, CAN) | w PMIC |
@@ -960,7 +1009,7 @@ Elementy fabrycznej instalacji, które **muszą pozostać**, mimo że ECU jest s
 | **Akumulator** | ECU zasilane wyłącznie z akumulatora; dodatkowo bufor wygładzający tętnienia |
 | **Czujnik prędkości koła** | Wykorzystywany przez ECU |
 | **Cewka zapłonowa** | **Fabryczna RC01 IG5128 (cewka CDI), zachowana.** Uzwojenie pierwotne dostaje impuls z kondensatora w ECU |
-| **Przycisk kill switcha** | **Fabryczny, zwierny (NO), dwuprzewodowy, odizolowany od kierownicy** — z **rezystorem R_par zalanym przy przycisku** (równolegle do styku). Bez R_par ECU czyta stan jak przerwę i nie pozwala uruchomić silnika (`firmware.md` B.2.5.1, decyzja Pawła 2.12.2026) |
+| **Przycisk kill switcha** | **Fabryczny, zwierny (NO), dwuprzewodowy, odizolowany od kierownicy** — z **rezystorem R_par 470 Ω 1 % ≥ 0,25 W zalanym przy przycisku** (równolegle do styku; wartość — decyzja Pawła 3.12.2026). Bez R_par ECU czyta stan jak przerwę i nie pozwala uruchomić silnika (`firmware.md` B.2.5.1, decyzja Pawła 2.12.2026) |
 
 **Elementy usuwane:** fabryczny sterownik zapłonu, fabryczna wiązka sygnałowa, licznik, pompka olejowa w silnikach TPI/TBI (przejście na premiks).
 
@@ -1010,7 +1059,7 @@ Wartości normowe za: Analog Devices, LT Journal v26n4 (ISO 16750-2, ISO 7637-2,
 
 **Konsekwencje dla ochrony wejścia (rozdz. 4.4):**
 - **TVS dwukierunkowy** — jednokierunkowy przy odwróconym akumulatorze przewodzi jak dioda i ginie albo przepala bezpiecznik
-- Napięcie pracy TVS powyżej 18 V ciągłej pracy; napięcie ograniczania i energia dobrane pod zrzut ≤ 50 V / ≤ 2 półokresy oraz impulsy 1 i 2a — obliczenie energii jako dowód (SYS-ENV-010). **Od 2.12.2026 kierunek SMCJ24CA zamiast SMCJ33CA** — przy źródle 45–49 V SMCJ33CA trzyma wejście na 41–49 V, ponad 40 V VBATP PMIC i ponad 35 V przepięcia ograniczonego PROFET-ów (arkusz 1.1 rew. F)
+- Napięcie pracy TVS powyżej 18 V ciągłej pracy; napięcie ograniczania i energia dobrane pod zrzut ≤ 50 V / ≤ 2 półokresy oraz impulsy 1 i 2a — obliczenie energii jako dowód (SYS-ENV-010). **Od 2.12.2026 SMCJ22CA zamiast SMCJ33CA** (decyzja Pawła; wcześniej rozważany SMCJ24CA dawał wejście 36,4 V) — przy źródle 45–49 V SMCJ33CA trzyma wejście na 41–49 V, ponad 40 V VBATP PMIC i ponad 35 V przepięcia ograniczonego PROFET-ów (arkusz 1.1 rew. F)
 - **Wszystko na wejściu, przed TVS i za nim, ≥ 40 V**: PMIC (VBATP maks. bezwzględne 40 V, IGN −7…40 V), dioda, kondensatory wejściowe. TJA1043 ma 58 V
 - Odrzucony duży kondensator podtrzymujący na zapad 4,5 V: 7–23 mF, upływ elektrolitu do ~1 mA przy limicie uśpienia 150 µA, prąd udarowy, starzenie w +85 °C — przy zysku jednego naciśnięcia przycisku
 

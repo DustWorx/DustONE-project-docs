@@ -1,0 +1,326 @@
+"""Arkusz 3.1 — Blok AC-CDI: uzwojenie wzbudzające, ładowanie, kondensator, tyrystor TN3050H, ogranicznik, klucz kill.
+
+Decyzje Pawła 3.12.2026 (O-072): dwa osobne klucze na uzwojeniu wzbudzającym — tyrystor ogranicznika (TN3050H wyzwalany
+łańcuchem TVS z kondensatora, bez firmware i bez zasilania ECU) i MOSFET ścieżki 1 kill (bramka z VBAT tylko przy włączonym
+PMIC; procesor może tylko dodatkowo zwierać); kondensator 1 µF + miejsce na drugi; prąd zwarcia uzwojenia — pomiar na
+prototypie (projekt na 2,5 A, Z46); dioda na ujemny półokres i osobna masa cewki — dodatki przyjęte.
+Ładowanie półokresem jak fabrycznie: czarno-czerwony do masy zapłonu, jedna dioda WN (decyzja 2.12.2026).
+Obliczenia: scripts/blok_cdi.py. Źródła w tabeli elementów.
+"""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
+from arkusz import Arkusz
+import schemdraw.elements as elm
+
+NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
+REW, DATA = 'B', '2026-12-03'
+STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (połączenia; wartości — O-057; rew. B: symbol GND_ZAP, oznaczenie punktu mas)'
+BC = 'scripts/blok_cdi.py'
+TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
+NX = 'Nexperia BC847B-Q / BC807-40-Q (AEC-Q101)'
+
+
+def masa_zap(a, xy):
+    """Masa zapłonu (wyspa WN) — osobna sieć GND_ZAP, łączona z GND jednym punktem (NT3101)."""
+    a.d.add(elm.Ground().at(xy))
+    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND_ZAP', fontsize=6, color='#b45309')
+    a._punkt(xy, 'GND_ZAP')
+
+
+def masa_plytki(a, xy):
+    """Masa płytki (GND) — na tym arkuszu podpisana, żeby odróżnić ją od GND_ZAP."""
+    a.masa(xy)
+    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND', fontsize=6)
+
+
+def tyrystor(a, ref, anoda, siec_a, siec_k, siec_g, opis, brama_w_prawo=True, opis_xy=None):
+    e = elm.SCR().down().scale(1.5).at(anoda)
+    e = e.flip() if brama_w_prawo else e
+    a.d.add(e); a.d.draw(show=False)
+    A = {k: (round(v.x, 3), round(v.y, 3)) for k, v in e.absanchors.items() if k in ('start', 'end', 'gate')}
+    ox, oy = opis_xy if opis_xy else (-0.7, -1.4)
+    a.ax.text(anoda[0] + ox, anoda[1] + oy, f'{ref}\n{opis}', fontsize=7.5, ha='right' if ox < 0 else 'left', va='center')
+    a.pin(ref, 'A', siec_a, A['start']); a.pin(ref, 'K', siec_k, A['end']); a.pin(ref, 'G', siec_g, A['gate'])
+    return A['start'], A['end'], A['gate']
+
+
+def mosfet(a, ref, dren, siec_d, siec_s, siec_g, opis):
+    """N-MOSFET pionowo: dren u góry, źródło na dole, bramka z lewej (D²PAK-7: 1 G, 2 źródło sterujące, 3–7 źródło, tab D)."""
+    e = elm.NFet(bulk=True).scale(1.8).anchor('drain').at(dren).theta(0).reverse()
+    a.d.add(e); a.d.draw(show=False)
+    A = {k: (round(v.x, 3), round(v.y, 3)) for k, v in e.absanchors.items() if k in ('drain', 'source', 'gate')}
+    for lit, (px, py), dx, dy in (('D', A['drain'], 0.2, -0.35), ('S', A['source'], 0.2, 0.05), ('G', A['gate'], 0.1, 0.25)):
+        a.ax.text(px + dx, py + dy, lit, fontsize=7, color='#1d4ed8', fontweight='bold', ha='left', va='bottom')
+    a.ax.text(A['drain'][0] + 0.9, (A['drain'][1] + A['source'][1]) / 2, f'{ref}\n{opis}', fontsize=7.5, va='center')
+    a.pin(ref, 'D', siec_d, A['drain']); a.pin(ref, 'S', siec_s, A['source']); a.pin(ref, 'KS', siec_s)
+    a.pin(ref, 'G', siec_g, A['gate'])
+    return A['drain'], A['source'], A['gate']
+
+
+def rysuj():
+    a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
+    E = a.element
+    # ---------------- tabela elementów ----------------
+    E('J3101', 'złącze zapłonu, 4 styki', 'typ — wybór Pawła (O-063)', '—',
+      'Osobne złącze zapłonu (3.11.2026): znamionowe ≥ 1 kV, styki WN ≥ 4,5 mm od pozostałych albo pusty styk (ECU-IGN-027). '
+      '1 — uzwojenie wzbudzające, czerwono-biały; 2 — czarno-czerwony, do masy zapłonu (decyzja 2.12.2026); 3 — cewka; '
+      '4 — masa zapłonu przy punkcie mocowania cewki, para skręcona z 3 (produkt.md 4.4.1)')
+    E('D3101', 'BYG23MHM3_A/H', 'Vishay BYG23M (AEC-Q101) — dostępność O-063', 'SMA',
+      'Dioda ładująca: 1000 V ≥ napięcie projektowe 900 V (ECU-IGN-027); 1,5 A, IFSM 30 A wobec ≤ 2,5 A ładowania (Z46); trr 75 ns — '
+      'przy zwarciu uzwojenia kluczem blokuje szybko, bez rozładowania kondensatora; lawinowa (ER 20 mJ); strata ≤ 0,18 W (' + BC + ')')
+    E('D3102', 'S3MHE3_A/I', 'Vishay S3M (AEC-Q101) — dostępność O-063', 'SMC',
+      'Półokres ujemny uzwojenia (dodatek przyjęty 3.12.2026): bez niej uzwojenie w ujemnym półokresie rozwarte — kilowolty na D3101 i tyrystorach (Z37). '
+      '1000 V, 3 A, VF ≤ 1,15 V przy 2,5 A; dzieli prąd z diodą ciała Q3103 — razem ≤ 0,72 W przy 2,5 A (' + BC + ')')
+    E('C3101', '1 µF 630 V PP', 'KEMET R76 (AEC-Q200) — numer i wymiar w O-063', 'THT',
+      'Kondensator zapłonowy (decyzja Pawła 3.12.2026): 1 µF + miejsce na C3102, strojenie na prototypie do napięcia i energii fabrycznej '
+      '(ECU-IGN-025, Z45). 630 V > 355 V (najwyższy próg ogranicznika) i > 380 V (zapas firmware); narastanie przy rozładowaniu ≈ 56 V/µs — '
+      'wymagane z karty ≥ 112 V/µs; polipropylen impulsowy')
+    E('C3102', 'DNP (0,47–1 µF 630 V PP)', 'jak C3101', 'THT',
+      'Miejsce na korektę pojemności (Z45); łańcuch R3104–R3106 policzony dla C3101 + C3102 ≤ 2,2 µF', status='—')
+    for r in ('R3104', 'R3105', 'R3106'):
+        E(r, '390 kΩ 1 % 0,25 W, ≥ 200 V', 'rezystor WN, AEC-Q200 — do doboru (O-063)', '1206',
+          'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w 4,6 s przy 2,2 µF; 118 V i 36 mW na rezystor; '
+          'rozładowuje kondensator także przy rozpiętym złączu cewki (' + BC + ')')
+    E('Q3101', 'TN3050H-12GY-TR', TN, 'D²PAK',
+      'Tyrystor zapłonowy: VDRM 1200 V, odporność 1000 V/µs, 200 A/µs; impuls bramki z arkusza 3.2 (IGN_GATE)')
+    E('R3102', '150 Ω 1 % 0,25 W', 'do doboru (O-063)', '1206',
+      'R_GK przy tyrystorze (ECU-IGN-035; produkt.md 3.2: 100–220 Ω): zakłócenie musi wymusić ≥ 1,3 mA, żeby przekroczyć VGD 0,2 V; '
+      'prąd przy VGT w budżecie impulsu (scripts/bramka_tyrystora.py)')
+    E('R3103', '47 Ω 0,5 W, impulsowy', 'do doboru (O-063)', '2010',
+      'Obwód RC na tyrystorze (ECU-IGN-035): ogranicza narastanie zakłóceń z przewodu cewki; strata ≈ 0,1 W przy 10 000 obr/min')
+    E('C3103', '4,7 nF 1 kV C0G', 'do doboru (O-063)', '1812',
+      'Obwód RC na tyrystorze (ECU-IGN-035); 1 kV ≥ napięcie projektowe 900 V; C0G — bez spadku pojemności z napięciem')
+    E('Q3102', 'TN3050H-12GY-TR', TN, 'D²PAK',
+      'Klucz ogranicznika ładowania (decyzja Pawła 3.12.2026 — osobny od kill, O-072): zwiera uzwojenie do końca półokresu, gdy kondensator '
+      'przekroczy próg; zasilanie bramki z kondensatora — bez firmware i bez zasilania ECU (ECU-IGN-034). 1000 V/µs ≥ 2 × 230 V/µs zmierzonych '
+      'na uzwojeniu; strata ≈ 0,66 W przy pracy regulacyjnej (Z46); ta sama część co Q3101')
+    for r in ('D3103', 'D3104'):
+        E(r, 'TPSMB130A-VR', 'Littelfuse TPSMB-VR (AEC-Q101) — dostępność O-063', 'SMB',
+          'Próg ogranicznika (ECU-IGN-034): 2 × VBR 144–159 V przy 1 mA, αT ≤ 0,108 %/K, VC 209 V przy 2,9 A → próg 289–323 V w 25 °C, '
+          '270–355 V w −40…+125 °C (' + BC + '; okno przyjęte przez Pawła 3.12.2026)')
+    E('R3107', '22 Ω 1 % 0,25 W', 'do doboru (O-063)', '1206',
+      'Ogranicza szczyt prądu bramki z łańcucha TVS; I × R ≤ 3 V wliczone w próg (' + BC + ')')
+    E('R3108', '150 Ω 1 % 0,25 W', 'do doboru (O-063)', '1206',
+      'R_GK tyrystora ogranicznika: odporność na zakłócenia; prąd VGT / R_GK (4–11 mA) wliczony w próg')
+    E('D3105', 'BAS16-Q', 'Nexperia BAS16-Q (AEC-Q101)', 'SOT23',
+      'Ogranicza ujemne napięcie bramki Q3102 (VRGM 5 V) przy szybkim spadku napięcia kondensatora (iskra) przez pojemność TVS')
+    E('Q3103', 'IPBE65R145CFD7A', 'Infineon CoolMOS CFD7A Rev 2.1 (AEC-Q101) — dostępność O-063', 'D²PAK-7',
+      'Klucz ścieżki 1 kill (decyzja Pawła 3.12.2026, O-072): 650 V > 380 V (zapas firmware) i > 355 V (ogranicznik); RDS(on) ≤ 145 mΩ przy VGS 10 V; '
+      'VGS(th) 3,5–4,5 V; dv/dt 120 V/ns; IDSS ≤ 30 µA przy 650 V. Dioda ciała przewodzi półokres ujemny razem z D3102. Strata w STOP 0,45 W (Z46). '
+      'VGS przy VBAT 7 V = 6,9 V — przewodzenie 2,5 A do potwierdzenia z wykresów 7 i 9 karty (O-063)')
+    E('R3111', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka–źródło: MOSFET wyłączony bez sterowania (uśpienie, brak VDD5)')
+    E('C3110', '10 nF 25 V X7R', 'do doboru (O-063)', '0603',
+      'Bramka–źródło: ładunek Millera ~12 nC przy zboczu uzwojenia (230 V/µs) podnosi bramkę o ≤ 1,0 V < VGS(th) min. 3,5 V niezależnie od tranzystora (' + BC + ')')
+    E('D3106', 'BZX84-C15-Q', 'Nexperia BZX84-Q (AEC-Q101) — numer w O-063', 'SOT23',
+      'Ograniczenie VGS do 15,8 V (VGS maks. 20 V) przy VBAT do 35 V; prąd ≤ 2 mA przez R3112')
+    E('R3112', '10 kΩ 1 %', 'do doboru (O-063)', '0603',
+      'Podciągnięcie bramki do VG_KILL: STOP → MOSFET załączony po ≤ 0,1 ms; w RUN 0,7–3,5 mA przez tranzystory ściągające (' + BC + ')')
+    E('Q3104', 'BC807-40-Q', NX, 'SOT23',
+      'Zasilanie bramki z VBAT_PROT tylko przy obecnym VDD5 (PMIC włączony): w uśpieniu zero poboru, MOSFET wyłączony — ogranicznik pracuje sam. VCEO 45 V')
+    E('R3113', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3104: wyłączony bez sterowania')
+    E('R3114', '22 kΩ 1 %', 'do doboru (O-063)', '0603', 'Prąd bazy Q3104 0,5 mA przy 12 V (≤ 1,6 mA i 54 mW przy 35 V)')
+    E('Q3105', 'BC847B-Q', NX, 'SOT23', 'Załącza Q3104, gdy jest VDD5')
+    E('R3115', '47 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza Q3105 z VDD5: 90 µA')
+    E('R3116', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3105')
+    E('Q3106', 'BC847B-Q', NX, 'SOT23',
+      'Ściąganie bramki — ścieżka 1 kill: przewodzi przy KILL_EN1 = RUN. Szeregowo z Q3107 — oba muszą przewodzić, żeby uzwojenie mogło ładować kondensator')
+    E('R3117', '47 kΩ 1 %', 'do doboru (O-063)', '0603',
+      'Baza Q3106 z KILL_EN1: 36 µA → kolektor do 7 mA wobec ≤ 3,5 mA; obciążenie KILL_EN1 ≈ 43 µA (' + BC + ')')
+    E('R3118', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3106')
+    E('Q3107', 'BC847B-Q', NX, 'SOT23',
+      'Ściąganie bramki — zezwolenie procesora (EXC_LAD_EN): procesor może tylko zewrzeć uzwojenie, nigdy znieść zwarcia z kill (decyzja Pawła 3.12.2026)')
+    E('R3119', '47 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza Q3107 z PB4')
+    E('R3120', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3107')
+    E('R3121', '10 kΩ 1 %', 'do doboru (O-063)', '0603',
+      'Podciągnięcie EXC_LAD_EN: w resecie procesora (PB4 = NJTRST z podciąganiem) ładowanie dozwolone — kopnięcie nie czeka na start firmware')
+    E('NT3101', 'zwora sieci', '—', 'miedź',
+      'Jedyny punkt połączenia masy zapłonu (GND_ZAP) z masą płytki — przy złączach (produkt.md 4.4.1)')
+
+    # ---------------- tor mocy ----------------
+    J = a.ic('J3101', 'Złącze\nzapłonu', (73.5, 18.0), (4, 20), [
+        ('1', 'WZB', 'L'), ('3', 'CEWKA', 'L'), ('4', 'MASA C.', 'L'), ('2', 'WZB−', 'L')], odstep={'L': 5, 'R': 2, 'T': 2, 'B': 2})
+    a.pin('J3101', '1', 'EXC_HOT', J['1']); a.pin('J3101', '3', 'COIL_OUT', J['3'])
+    a.pin('J3101', '4', 'GND_ZAP', J['4']); a.pin('J3101', '2', 'GND_ZAP', J['2'])
+    YH, YC, Y4, YG = J['1'][1], J['3'][1], J['4'][1], J['2'][1]
+    a.kreska([(14.0, YH), J['1']], 'EXC_HOT')
+    a.zewnetrzna((14.0, YH), 'EXC_HOT', '3.3', 'left')
+    a.kreska([(16.0, YG), J['2']], 'GND_ZAP')
+    a.kreska([J['4'], (70.5, Y4), (70.5, YG)], 'GND_ZAP'); a.kropka((70.5, YG), 'GND_ZAP')
+    # klucz kill — MOSFET
+    xm = 16.0
+    a.kropka((xm, YH), 'EXC_HOT')
+    d, s_, g = mosfet(a, 'Q3103', (xm, YH - 4.5), 'EXC_HOT', 'GND_ZAP', 'KILL_G', 'IPBE65R145CFD7A\n650 V, kill ścieżki 1')
+    a.kreska([(xm, YH), d], 'EXC_HOT'); a.kreska([s_, (xm, YG)], 'GND_ZAP')
+    # dioda półokresu ujemnego
+    xd = 24.0
+    a.kropka((xd, YH), 'EXC_HOT'); a.kropka((xd, YG), 'GND_ZAP')
+    a.dwojnik('Dsi', 'D3102', (xd, YG), (xd, YH), 'GND_ZAP', 'EXC_HOT', 'S3M\n1000 V 3 A', piny=('A', 'K'))
+    # tyrystor ogranicznika
+    xl = 28.5
+    a.kropka((xl, YH), 'EXC_HOT'); a.kropka((xl, YG), 'GND_ZAP')
+    an, ka, ga = tyrystor(a, 'Q3102', (xl, YC - 0.5), 'EXC_HOT', 'GND_ZAP', 'LIM_G', 'TN3050H\nogranicznik', brama_w_prawo=True)
+    a.kreska([(xl, YH), an], 'EXC_HOT'); a.kreska([ka, (xl, YG)], 'GND_ZAP')
+    yg = ga[1]
+    # dioda ładująca
+    xc = 38.0
+    a.kropka((xc, YH), 'EXC_HOT')
+    a.dwojnik('Dsi', 'D3101', (xc, YH), (xc, YC), 'EXC_HOT', 'CAP_HV', 'BYG23M\n1000 V', strona='left', piny=('A', 'K'))
+    # łańcuch TVS → bramka ogranicznika
+    xt = 45.0
+    a.kreska([(xc, YC), (60.0, YC)], 'CAP_HV')
+    a.kropka((xt, YC), 'CAP_HV')
+    a.kreska([(xt, YC), (xt, yg)], 'CAP_HV')
+    a.dwojnik('TVS', 'D3103', (xt - 3.5, yg), (xt, yg), 'LIM_T1', 'CAP_HV', 'TPSMB130A', strona='left', piny=('A', 'K'))
+    a.dwojnik('TVS', 'D3104', (xt - 7.0, yg), (xt - 3.5, yg), 'LIM_T2', 'LIM_T1', 'TPSMB130A', strona='left', piny=('A', 'K'))
+    a.dwojnik('R', 'R3107', (xt - 7.0, yg), (xt - 10.0, yg), 'LIM_T2', 'LIM_G', '22 Ω')
+    a.kreska([(xt - 10.0, yg), ga], 'LIM_G')
+    xr, xb = 33.0, 31.0
+    a.kropka((xr, yg), 'LIM_G'); a.kropka((xb, yg), 'LIM_G')
+    a.dwojnik('R', 'R3108', (xr, yg), (xr, YG), 'LIM_G', 'GND_ZAP', '150 Ω', strona='left')
+    a.dwojnik('Dsi', 'D3105', (xb, YG), (xb, yg), 'GND_ZAP', 'LIM_G', 'BAS16', piny=('A', 'K'))
+    a.kropka((xr, YG), 'GND_ZAP'); a.kropka((xb, YG), 'GND_ZAP')
+    # tyrystor zapłonowy z RC (bez dławika — decyzja Pawła 3.12.2026, Z22)
+    xs, ya = 52.0, YC - 3.0
+    a.kropka((xs, YC), 'CAP_HV')
+    a.kreska([(xs, YC), (xs, ya)], 'CAP_HV')
+    an1, ka1, ga1 = tyrystor(a, 'Q3101', (xs, ya), 'CAP_HV', 'GND_ZAP', 'IGN_GATE', 'TN3050H\nzapłon', brama_w_prawo=True, opis_xy=(-0.7, -3.6))
+    a.kreska([ka1, (xs, YG)], 'GND_ZAP'); a.kropka((xs, YG), 'GND_ZAP')
+    xrc = 47.5
+    a.kropka((xs, ya), 'CAP_HV')
+    a.kreska([(xs, ya), (xrc, ya)], 'CAP_HV')
+    a.dwojnik('R', 'R3103', (xrc, ya), (xrc, ya - 3.2), 'CAP_HV', 'SNUB', '47 Ω')
+    a.dwojnik('C', 'C3103', (xrc, ya - 3.2), (xrc, YG), 'SNUB', 'GND_ZAP', '4,7 nF 1 kV')
+    a.kropka((xrc, YG), 'GND_ZAP')
+    xgk = 55.0
+    a.kreska([ga1, (xgk + 2.0, ga1[1])], 'IGN_GATE'); a.kropka((xgk, ga1[1]), 'IGN_GATE')
+    a.dwojnik('R', 'R3102', (xgk, ga1[1]), (xgk, YG), 'IGN_GATE', 'GND_ZAP', '150 Ω', strona='left')
+    a.kropka((xgk, YG), 'GND_ZAP')
+    a.zewnetrzna((xgk + 2.0, ga1[1]), 'IGN_GATE', '3.2', 'right')
+    # kondensator, łańcuch rozładowujący
+    x1, x2 = 60.0, 64.0
+    a.dwojnik('C', 'C3101', (x1, YC), (x2, YC), 'CAP_HV', 'COIL_OUT', '1 µF 630 V')
+    a.kreska([(x2, YC), J['3']], 'COIL_OUT')
+    a.kropka((58.0, YC), 'CAP_HV'); a.kropka((59.0, YC), 'CAP_HV')
+    a.kreska([(59.0, YC), (59.0, YC - 2.5)], 'CAP_HV')
+    a.dwojnik('C', 'C3102', (59.0, YC - 2.5), (65.0, YC - 2.5), 'CAP_HV', 'COIL_OUT', 'DNP', strona='left')
+    a.kreska([(65.0, YC - 2.5), (65.0, YC)], 'COIL_OUT'); a.kropka((65.0, YC), 'COIL_OUT')
+    yr = YC + 2.5
+    a.kreska([(58.0, YC), (58.0, yr)], 'CAP_HV')
+    a.dwojnik('R', 'R3104', (58.0, yr), (61.3, yr), 'CAP_HV', 'RDIS_1', '390 kΩ')
+    a.dwojnik('R', 'R3105', (61.3, yr), (64.6, yr), 'RDIS_1', 'RDIS_2', '390 kΩ')
+    a.dwojnik('R', 'R3106', (64.6, yr), (68.0, yr), 'RDIS_2', 'COIL_OUT', '390 kΩ')
+    a.kreska([(68.0, yr), (68.0, YC)], 'COIL_OUT'); a.kropka((68.0, YC), 'COIL_OUT')
+    a.kreska([(58.0, yr), (55.5, yr)], 'CAP_HV'); a.kropka((58.0, yr), 'CAP_HV')
+    a.zewnetrzna((55.5, yr), 'CAP_HV', '3.3 · 9.1', 'left')
+    # punkt połączenia mas
+    xn = 66.0
+    from matplotlib.patches import Rectangle, Circle
+    y1, y2 = YG - 2.4, YG - 4.0
+    a.kropka((xn, YG), 'GND_ZAP')
+    a.kreska([(xn, YG), (xn, y1)], 'GND_ZAP')
+    a.ax.plot([xn, xn], [y1, y2], color='k', lw=4.5, solid_capstyle='butt')
+    for yy in (y1, y2):
+        a.ax.add_patch(Circle((xn, yy), 0.28, color='k'))
+    a.pin('NT3101', '1', 'GND_ZAP', (xn, y1)); a.pin('NT3101', '2', 'GND', (xn, y2))
+    a.kreska([(xn, y2), (xn, y2 - 1.2)], 'GND')
+    a.masa((xn, y2 - 1.2))
+    a.ax.text(xn - 0.5, y1 + 0.9, 'GND_ZAP', fontsize=7, ha='right', color='#b45309', fontweight='bold')
+    a.ax.text(xn - 0.5, y2 - 0.9, 'GND', fontsize=7, ha='right', fontweight='bold')
+    a.ax.text(xn - 0.6, (y1 + y2) / 2, 'NT3101', fontsize=7.5, ha='right', va='center', fontweight='bold')
+    a.ax.add_patch(Rectangle((xn - 5.4, y2 - 2.6), 12.0, 5.8, fill=False, ls='--', lw=0.9, ec='#b45309'))
+    a.ax.text(xn + 0.7, (y1 + y2) / 2, 'JEDYNE połączenie\nGND_ZAP z GND —\nzwora miedzi\nprzy złączach\n(produkt.md 4.4.1)',
+              fontsize=6.5, va='center', color='#b45309')
+
+    # ---------------- sterowanie bramki MOSFET-u kill ----------------
+    # VDD5 → Q3105 → Q3104: VG_KILL = VBAT_PROT tylko przy włączonym PMIC
+    a.zasilanie((13.5, 15.8), 'VDD5')
+    a.dwojnik('R', 'R3115', (13.5, 15.8), (17.5, 15.8), 'VDD5', 'VG_EN', '47 kΩ')
+    a.kropka((17.5, 15.8), 'VG_EN')
+    a.dwojnik('R', 'R3116', (17.5, 15.8), (17.5, 13.3), 'VG_EN', 'GND', '100 kΩ', strona='left')
+    masa_plytki(a, (17.5, 13.3))
+    c5, e5 = a.bjt_npn('Q3105', (19.25, 15.8), 'VG_EN', 'VG_N', 'GND', 'BC847B-Q')
+    a.kreska([(17.5, 15.8), (19.25, 15.8)], 'VG_EN')
+    a.kreska([e5, (e5[0], e5[1] - 0.8)], 'GND'); masa_plytki(a, (e5[0], e5[1] - 0.8))
+    xbn = c5[0] + 5.6
+    a.kreska([c5, (c5[0] + 2.8, c5[1])], 'VG_N')
+    a.dwojnik('R', 'R3114', (c5[0] + 2.8, c5[1]), (xbn, c5[1]), 'VG_N', 'VG_B', '22 kΩ')
+    a.kropka((xbn, c5[1]), 'VG_B')
+    yv = 18.6
+    a.zasilanie((xbn, yv), 'VBAT_PROT')
+    a.dwojnik('R', 'R3113', (xbn, yv), (xbn, c5[1]), 'VBAT_PROT', 'VG_B', '10 kΩ', strona='left')
+    bq = (xbn + 1.75, c5[1])
+    em, col = a.bjt_pnp('Q3104', bq, 'VG_B', 'VG_KILL', 'VBAT_PROT', 'BC807-40-Q')
+    a.kreska([(xbn, c5[1]), bq], 'VG_B')
+    a.kreska([em, (em[0], yv), (xbn, yv)], 'VBAT_PROT'); a.kropka((xbn, yv), 'VBAT_PROT')
+    yk = 12.3
+    a.dwojnik('R', 'R3112', col, (col[0], yk), 'VG_KILL', 'KILL_G', '10 kΩ')
+    # ściąganie bramki: Q3106 (KILL_EN1) szeregowo z Q3107 (EXC_LAD_EN)
+    xq = col[0] - 3.0
+    c6, e6 = a.bjt_npn('Q3106', (xq - 0.75, yk - 0.7), 'KILL_B', 'KILL_G', 'KILL_MID', 'BC847B-Q')
+    c7, e7 = a.bjt_npn('Q3107', (xq - 0.75, 7.3), 'LAD_B', 'KILL_MID', 'GND_ZAP', 'BC847B-Q')
+    a.kreska([e6, c7], 'KILL_MID')
+    a.kreska([e7, (e7[0], e7[1] - 1.0)], 'GND_ZAP'); masa_zap(a, (e7[0], e7[1] - 1.0))
+    xr8 = xq - 2.5
+    a.kreska([(xr8, yk - 0.7), (xq - 0.75, yk - 0.7)], 'KILL_B'); a.kropka((xr8, yk - 0.7), 'KILL_B')
+    a.dwojnik('R', 'R3117', (xr8 - 3.0, yk - 0.7), (xr8, yk - 0.7), 'KILL_EN1', 'KILL_B', '47 kΩ')
+    a.zewnetrzna((xr8 - 4.5, yk - 0.7), 'KILL_EN1', '3.2', 'left')
+    a.kreska([(xr8 - 4.5, yk - 0.7), (xr8 - 3.0, yk - 0.7)], 'KILL_EN1')
+    a.dwojnik('R', 'R3118', (xr8, yk - 0.7), (xr8, 9.6), 'KILL_B', 'KILL_MID', '100 kΩ', strona='left')
+    a.kreska([(xr8, 9.6), (e6[0], 9.6)], 'KILL_MID'); a.kropka((e6[0], 9.6), 'KILL_MID')
+    a.kreska([(xr8, 7.3), (xq - 0.75, 7.3)], 'LAD_B'); a.kropka((xr8, 7.3), 'LAD_B')
+    a.dwojnik('R', 'R3119', (xr8 - 3.0, 7.3), (xr8, 7.3), 'EXC_LAD_EN', 'LAD_B', '47 kΩ')
+    a.dwojnik('R', 'R3120', (xr8, 7.3), (xr8, 4.5), 'LAD_B', 'GND_ZAP', '100 kΩ', strona='left')
+    masa_zap(a, (xr8, 4.5))
+    xpu = xr8 - 4.6
+    a.kreska([(xr8 - 6.2, 7.3), (xr8 - 3.0, 7.3)], 'EXC_LAD_EN'); a.kropka((xpu, 7.3), 'EXC_LAD_EN')
+    a.zewnetrzna((xr8 - 6.2, 7.3), 'EXC_LAD_EN', '2.2 PB4 (91)', 'left')
+    a.dwojnik('R', 'R3121', (xpu, 7.3), (xpu, 9.6), 'EXC_LAD_EN', 'VDD3_3', '10 kΩ', strona='left')
+    a.zasilanie((xpu, 9.6), 'VDD3_3')
+    # węzeł bramki: R3111, C3110, D3106 do źródła (masa zapłonu)
+    a.kreska([c6, (col[0], yk)], 'KILL_G')
+    a.kropka((col[0], yk), 'KILL_G')
+    xz = [col[0] + 2.5, col[0] + 5.0, col[0] + 7.5]
+    a.kreska([(col[0], yk), (xz[2] + 2.5, yk)], 'KILL_G')
+    for x, ref, rodz, opis in ((xz[0], 'R3111', 'R', '100 kΩ'), (xz[1], 'C3110', 'C', '10 nF'), (xz[2], 'D3106', 'Z', '15 V')):
+        a.kropka((x, yk), 'KILL_G')
+        if rodz == 'Z':
+            a.d.add(elm.Zener().endpoints((x, yk - 3.0), (x, yk)).label(f'{ref}\n{opis}', loc='bottom', fontsize=7.5))
+            a.pin(ref, 'A', 'GND_ZAP', (x, yk - 3.0)); a.pin(ref, 'K', 'KILL_G', (x, yk))
+        else:
+            a.dwojnik(rodz, ref, (x, yk), (x, yk - 3.0), 'KILL_G', 'GND_ZAP', opis, strona='left')
+    a.kreska([(xz[0], yk - 3.0), (xz[1], yk - 3.0), (xz[2], yk - 3.0)], 'GND_ZAP')
+    a.kropka((xz[1], yk - 3.0), 'GND_ZAP')
+    masa_zap(a, (xz[1], yk - 3.0))
+    # połączenie węzła z bramką MOSFET-u (dołem i lewą krawędzią — omija szynę GND_ZAP)
+    xe = xz[2] + 2.5
+    a.kreska([(xe, yk), (xe, 2.0), (1.5, 2.0), (1.5, g[1]), g], 'KILL_G')
+    a.tekst((xe - 13.0, 2.35), 'KILL_G — do bramki Q3103 (omija szynę GND_ZAP)', fontsize=6.5, color='#1d4ed8')
+
+    a.uwagi += [
+        'Dwa klucze na uzwojeniu wzbudzającym (decyzja Pawła 3.12.2026, O-072): Q3102 — ogranicznik ładowania, zasilany z kondensatora przez D3103/D3104 '
+        '(działa bez firmware i bez zasilania ECU, ECU-IGN-034); Q3103 — ścieżka 1 kill. Usterka jednego klucza zostawia kill (ścieżka 2 + drugi klucz) i ograniczenie napięcia.',
+        'Q3103 zwiera uzwojenie, gdy KILL_EN1 = STOP albo procesor zdejmie EXC_LAD_EN (szeregowe Q3106 i Q3107 — każdy z osobna wyłącza ściąganie bramki). '
+        'Procesor nie może znieść zwarcia od kill. Bramka zasilana z VBAT_PROT tylko przy VDD5 (PMIC włączony): uśpienie i brak VDD5 → klucz rozwarty, kondensator chroni ogranicznik.',
+        'D3102 i dioda ciała Q3103 przewodzą każdy półokres ujemny uzwojenia (≤ 0,72 W przy 2,5 A, Z46). Strata bloku w pracy ≈ 1,8 W — kontakt termiczny z obudową (produkt.md 9).',
+        'Strefa WN (produkt.md 4.4.1): wszystko na GND_ZAP, odstępy ≥ 4,5 mm (ECU-IGN-027), pod strefą brak ścieżek logiki; sygnały KILL_EN1, EXC_LAD_EN, IGN_GATE '
+        'przekraczają granicę przy NT3101. J3101.3 i J3101.4 — para skręcona do punktu mocowania cewki.',
+        'Bez dławika i bez miejsca na niego (decyzja Pawła 3.12.2026): narastanie prądu tyrystora ogranicza uzwojenie pierwotne cewki, jak w fabrycznym CDI — '
+        'pomiar oscyloskopem na prototypie (Z22, wymagane ≥ 1,8 µH przy 355 V). Procesor zwiera uzwojenie (EXC_LAD_EN niski) przy napięciu kondensatora > 380 V i na czas odcięcia obrotów (ECU-IGN-041, decyzja Pawła 3.12.2026). C3102 nieobsadzony do strojenia na prototypie (Z45).',
+    ]
+    for siec, t in [('EXC_HOT', 'Uzwojenie wzbudzające, czerwono-biały — ładowanie dodatnim półokresem, jak fabrycznie.'),
+                    ('GND_ZAP', 'Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów, źródło Q3103; z GND tylko przez NT3101.'),
+                    ('CAP_HV', 'Kondensator zapłonowy — wprost anoda tyrystora (bez dławika, 3.12.2026); pomiar (3.3) i dioda WN (9.1).'),
+                    ('COIL_OUT', 'Druga okładka kondensatora → uzwojenie pierwotne cewki; przy iskrze −U kondensatora.'),
+                    ('SNUB', 'Środek obwodu RC.'),
+                    ('LIM_T1', 'Między TVS.'), ('LIM_T2', 'TVS → R3107.'), ('LIM_G', 'Bramka tyrystora ogranicznika.'),
+                    ('IGN_GATE', 'Impuls bramki z arkusza 3.2 (sprzężenie pojemnościowe, ECU-IGN-005).'),
+                    ('KILL_G', 'Bramka Q3103: wysoka (VG_KILL) = zwarcie uzwojenia; ściągana do GND_ZAP tylko przy RUN i zezwoleniu procesora.'),
+                    ('VG_KILL', 'VBAT_PROT za Q3104 — tylko przy VDD5.'), ('VG_B', 'Baza Q3104.'), ('VG_N', 'Kolektor Q3105.'),
+                    ('VG_EN', 'Baza Q3105 z VDD5.'), ('KILL_B', 'Baza Q3106.'), ('KILL_MID', 'Między Q3106 a Q3107.'), ('LAD_B', 'Baza Q3107.'),
+                    ('KILL_EN1', 'Wyjście ścieżki 1 kill (arkusz 3.2): wysoki = RUN.'),
+                    ('EXC_LAD_EN', 'PB4: wysoki = ładowanie dozwolone, niski = procesor zwiera uzwojenie (zapas ogranicznika, odcięcie obrotów).'),
+                    ('RDIS_1', 'Łańcuch rozładowujący.'), ('RDIS_2', 'Łańcuch rozładowujący.'),
+                    ('VBAT_PROT', 'Akumulator za ochroną wejścia (arkusz 1.1).'), ('VDD5', 'Szyna 5 V PMIC.'), ('VDD3_3', 'Szyna 3,3 V PMIC.'),
+                    ('GND', 'Masa płytki.')]:
+        a.uzasadnij_siec(siec, t)
+    return a

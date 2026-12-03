@@ -102,6 +102,9 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 **Wybudzanie sygnałem obrotów wału — świadomie odrzucone** (`produkt.md` rozdz. 6.3). **Konsekwencja:** jeśli ECU śpi, kopnięcie samo go nie obudzi — najpierw przycisk.
 
 **Wymagania FW przy starcie (każdy start jest startem od zera):**
+
+**Pierwsza czynność (od 2.12.2026):** UCPD1_DBDIS = 1 (PWR_CR3) przed konfiguracją GPIO — wyłącza wewnętrzne 5,1 kΩ do masy na PB4 i PB6, włączane stanem wysokim PA10 i PA9 (funkcja dead battery UCPD, uwaga w karcie DS12288); potem test diod serwisowych 0,5 s (E.1). **PB4 (EXC_LAD_EN, od 3.12.2026):** w resecie wejście NJTRST z podciąganiem + 10 kΩ na płytce = ładowanie kondensatora dozwolone; firmware przełącza PB4 na wyjście w stanie wysokim bez przejścia przez stan niski (najpierw ODR = 1, potem MODER) — kopnięcie nie traci impulsów ładujących.
+
 1. Transceiver w **Listen-only** → odczyt **Pwon** z ERR_N (zasilanie BAT zanikło — akumulator był odłączony; zegar i dane nie są ciągłe). Odczekanie ok. 8 µs po każdej zmianie trybu (jednostka do potwierdzenia w oryginale karty)
 2. Transceiver w **Normal** → odczyt **źródła wybudzenia** z ERR_N przed czwartym zboczem nadawania (lokalne: przycisk lub USB; brak: magistrala). Flaga jest też ustawiana przy pierwszym zasileniu — interpretacja razem z Pwon
 3. Zapis przyczyny wybudzenia do logu — diagnoza rozładowań akumulatora
@@ -202,8 +205,8 @@ Uzasadnienie: w enduro silnik pełni również funkcję hamulca silnikowego i st
 | **PROFET rozrusznika** | **zwarcie wyjścia** | Bez drugiego klucza rozrusznik kręci bez przerwy, bramkowanie wejścia nie pomaga | **Klucz masy cewki przekaźnika sterowany przyciskiem START (ECU-SAF-022, poprawka 1.11.2026)** — rozrusznik tylko przy wciśniętym przycisku, jak fabrycznie |
 | **Przekaźnik rozrusznika** (fabryczny) | **sklejone styki** | Rozrusznik kręci bez polecenia; ECU i kill go nie zatrzymają; na biegu przy puszczonym sprzęgle pcha motocykl | Wykrycie i blokada zapłonu (DTC-OUT-05, ECU-SAF-030); **ryzyko zaakceptowane — decyzja Pawła 11.11.2026** (drugi przekaźnik w szeregu odrzucony) |
 | **Klucz masy rozrusznika** | **zwarcie** | Rozrusznik tylko na polecenie firmware przy RUN | Bezpieczne — drugi klucz (PROFET) zostaje |
-| **Komparator kill switcha** | **utknięty w RUN** | Bramka AND i PROFET rozrusznika bez blokady STOP | Próg tranzystorowy nadal zwiera wzbudzające i blokuje klucz masy rozrusznika; wykrywa test przy STOP (ECU-SAF-021) |
-| **Próg tranzystorowy kill switcha** | **utknięty w RUN** | Zwarcie wzbudzającego i blokada klucza masy nieaktywne | Komparator nadal blokuje bramkę AND i PROFET; wykrywa ECU-SAF-021 |
+| **Komparator ścieżki 2 kill switcha** | **utknięty w RUN** | Bramka AND i PROFET rozrusznika bez blokady STOP | Komparator ścieżki 1 nadal zwiera wzbudzające i blokuje klucz masy rozrusznika; wykrywa test przy STOP (ECU-SAF-021) |
+| **Komparator ścieżki 1 kill switcha** | **utknięty w RUN** | Zwarcie wzbudzającego i blokada klucza masy nieaktywne | Komparator ścieżki 2 nadal blokuje bramkę AND i PROFET; wykrywa ECU-SAF-021 |
 | PROFET wentylatora / świateł | zwarcie | Odbiornik działa stale, rozładowanie na postoju | Kod usterki, akceptowalne |
 
 **Decyzje Pawła 25.10.2026:** test obu ścieżek kill switcha przy każdym zgaszeniu, ze startem dozwolonym przy jednej sprawnej ścieżce; drugi klucz rozrusznika. **1.11.2026:** klucz masy rozrusznika sterowany przyciskiem START (poprzednia wersja, sterowana kill switchem, była zamknięta przez całą jazdę); dwa osobne układy progowe kill switcha (B.1.3). **Analiza wymaga niezależnego przeglądu ludzkiego (O-057)** — jest wynikiem pracy wspieranej modelem.
@@ -217,18 +220,18 @@ Dla każdego mechanizmu opisanego jako działający bez firmware: co pokrywa, cz
 | Układ progowy | Steruje | Bez zasilania |
 |---|---|---|
 | **Komparator** | bramka AND toru zapłonu, blokada wejścia PROFET rozrusznika, (B/C) EN TLE9104 | wszystkie zezwolenia nieaktywne → iskra i rozrusznik zablokowane |
-| **Próg tranzystorowy** | klucz zwierający uzwojenie wzbudzające, blokada klucza masy rozrusznika, (B/C) RESN TLE9104 | zwarcie wzbudzającego rozwarte (pokrywa bramka AND), klucz masy rozwarty |
+| **Komparator ścieżki 1** | klucz zwierający uzwojenie wzbudzające (MOSFET Q3103, osobny od ogranicznika — 3.12.2026), blokada klucza masy rozrusznika, (B/C) RESN TLE9104 | zwarcie wzbudzającego rozwarte (pokrywa bramka AND), klucz masy rozwarty |
 
-Rozrusznik = **(polecenie procesora × komparator RUN)** po stronie plusa **i (przycisk START wciśnięty × próg tranzystorowy RUN)** po stronie masy.
+Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie plusa **i (przycisk START wciśnięty × komparator ścieżki 1 RUN)** po stronie masy.
 
-**Od 2.12.2026 (wariant NO, B.2.5.1)** każdy z dwóch układów — komparator i próg tranzystorowy — jest **oknem**: „RUN” oznacza napięcie między dolnym a górnym progiem; poniżej (STOP, zwarcie do masy) i powyżej (przerwa) — odcięcie.
+**Od 2.12.2026 (wariant NO, B.2.5.1)** każdy z dwóch układów — komparator ścieżki 2 i komparator ścieżki 1 — jest **oknem**: „RUN” oznacza napięcie między dolnym a górnym progiem; poniżej (STOP, zwarcie do masy) i powyżej (przerwa) — odcięcie.
 
 **ENDRV z PMIC** (1.11.2026) jest dodatkowym, niezależnym od procesora warunkiem dla: bramki AND zapłonu, PROFET rozrusznika, (B/C) EN TLE9104 i PROFET pompy.
 
 | # | Mechanizm | Pokrywa | Jawnie nie pokrywa | Zasób współdzielony | Ocena |
 |---|---|---|---|---|---|
-| 1 | Ścieżka 1 kill: zwarcie wzbudzającego (próg tranzystorowy) | STOP i przerwę przewodu przy dowolnym stanie firmware; odcina energię kolejnych iskier | już naładowany kondensator (jeszcze jedna iskra — pokrywa ścieżka 2); próg bez zasilania | przewód i przycisk kill (O-015) | niezależna od firmware i od komparatora |
-| 2 | Ścieżka 2 kill: bramka AND (komparator) | STOP, przerwę przewodu, brak zasilania komparatora lub bramki | uszkodzenie bramki przepuszczające impuls mimo braku zezwolenia; komparator utknięty w RUN (pokrywa ścieżka 1) | przewód i przycisk kill | niezależna od firmware i od progu tranzystorowego |
+| 1 | Ścieżka 1 kill: zwarcie wzbudzającego (komparator ścieżki 1, TLV1822-Q1; klucz Q3103 osobny od ogranicznika od 3.12.2026) | STOP i przerwę przewodu przy dowolnym stanie firmware; odcina energię kolejnych iskier | już naładowany kondensator (jeszcze jedna iskra — pokrywa ścieżka 2); utrata VDD5 (wyjście RUN przez podciągnięcie do VDD3_3 — pokrywa ścieżka 2: bramka AND i impuls bramki też z VDD5); przetarcie przewodu kill do akumulatora (wejścia TLV1822 poza zakresem — pokrywa ścieżka 2) | przewód i przycisk kill (O-015); VDD5 (okno ratiometryczne z podciągnięciem kill — wspólne z ścieżką 2 z konieczności) | niezależna od firmware i od komparatora ścieżki 2 |
+| 2 | Ścieżka 2 kill: bramka AND (komparator ścieżki 2, LM2903B-Q1) | STOP, przerwę przewodu, brak zasilania komparatora ścieżki 2 lub bramki | uszkodzenie bramki przepuszczające impuls mimo braku zezwolenia; komparator ścieżki 2 utknięty w RUN (pokrywa ścieżka 1) | przewód i przycisk kill | niezależna od firmware i od komparatora ścieżki 1 |
 | 3 | Rozrusznik: dwa klucze z różnych źródeł polecenia | pojedyncze zwarcie dowolnego klucza; polecenie firmware bez przycisku; usterkę jednego progu | zwarcie obu kluczy; przycisk START zwarty (np. woda) **i** jednocześnie polecenie firmware | przekaźnik; przycisk START (także budzenie) | niezależne parami |
 | 4 | Bramka impulsowa tyrystora (ECU-IGN-005) | wyjście HRTIM zawieszone w stanie wysokim lub niskim, zamrożony zegar — najwyżej 1 iskra | wyjście, które się przełącza: każde zbocze = iskra (błędny kod, programowe wymuszenie, zakłócenie na linii) | brak — elementy bierne | niezależna, **tylko dla stanów zawieszonych** |
 | 5 | Start timera zboczem natarcia (ECU-IGN-023) | błąd prognozy przy poprawnym firmware | **błędne firmware:** HRTIM ma programowe wymuszenie wyjścia (rejestr SETxR, bit SST — „Software Set trigger”, zapis 1 wymusza stan aktywny); źródło zdarzenia i opóźnienie zapisuje firmware | procesor, firmware, konfiguracja HRTIM | **nie jest niezależny od firmware** — brzmienie poprawione 1.11.2026; **MPU** (ECU-SAF-023): zapis tylko z modułu zapłonu; sprzętowe okno kątowe do oceny z O-009 |
@@ -300,6 +303,7 @@ Uzasadnienie modelu narastającego: stała wartość jest zawsze błędna w jedn
 | **DTC-IGN-09** | **Brak odczytu napięcia kondensatora przy pracującym silniku** | łańcuch pomiarowy (ECU-IGN-028): odczyt poniżej `[DO USTALENIA]` V przy obecnym napięciu wzbudzającego i ważnych obrotach | 10 obrotów | **K1** | Kod usterki „POMIAR CDI”; silnik pracuje dalej, jeśli iskra jest. Przerwa łańcucha pomiarowego albo usterka ładowania (wtedy silnik gaśnie z braku iskry) |
 | **DTC-IGN-10** | **Kondensator CDI nie rozładowuje się** | po zatrzymaniu wału, przy stojącym wale: > 60 V po 5 s (ECU-IGN-029) | — | **K1** | Ostrzeżenie „CDI — RYZYKO PORAŻENIA PRZY SERWISIE”; na silnik bez wpływu. Sprawdzenie przerywane przy ruchu wału |
 | **DTC-IGN-11** | **Sygnał obrotów niewiarygodny w rozruchu** (od 25.11.2026, O-009) | kryteria C.1.7 w ROZRUCHU albo GOTOWOŚCI | — | **K0** | Powrót do stanu synchronizacji BRAK, iskra zablokowana do ponownej synchronizacji; licznik w logu (C.1.12) |
+| **DTC-IGN-12** | **Napięcie kondensatora powyżej 380 V — ogranicznik ładowania niesprawny** (od 3.12.2026, ECU-IGN-041) | watchdog analogowy ADC na CAP_V_SENSE; firmware zwiera uzwojenie (EXC_LAD_EN niski) do następnej zaplanowanej iskry | natychmiast | **K1** | Ostrzeżenie „ogranicznik zapłonu”, zapis w logu; praca dalej z ograniczaniem przez firmware; test przy zgaszeniu nie dotyczy |
 | **DTC-IGN-06** | **Wyzwolenie tyrystora niezgodne ze zleceniem** — usterka wykonania (firmware, timer, zakłócenie) | przechwycony moment wyzwolenia różni się od zleconego o więcej niż odpowiednik granicy ECU-IGN-022 | **1 zdarzenie** | **K3** | Tryb zastępczy: iskra na krawędzi spływu (GMP) + ograniczenie obrotów; ostrzeżenie (ECU-IGN-024) |
 | **DTC-IGN-07** | **Błąd prognozy kąta powyżej granicy** przy wyzwoleniu zgodnym ze zleceniem — gwałtowna zmiana prędkości wału | kąt rzeczywisty wyliczony wstecz z następnego obrotu poza +1° / −2° względem zadanego | **3 w 100 obrotach** | **K3** | Jak DTC-IGN-06. Każde pojedyncze przekroczenie zapisywane w logu (K0) |
 | DTC-INJ-01 | Wtryskiwacz zablokowany otwarty | diagnostyka SPI TLE9104SH — zwarcie do masy | natychmiast | **K4** | Odcięcie + zatrzask |
@@ -334,7 +338,8 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 | Tyrystor | Rozładowanie kondensatora przez uzwojenie pierwotne = iskra. Wyłącza się sam po spadku prądu poniżej prądu podtrzymania | — |
 | **Bramka tyrystora sprzężona pojemnościowo** (kondensator szeregowy + dioda rozładowująca + rezystor bramka–katoda) | Zbocze z HRTIM daje jeden krótki impuls prądu bramki; **zawieszone wyjście w stanie wysokim daje najwyżej jedną iskrę** | **ECU-IGN-005** |
 | **Bramka AND w torze impulsu:** impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach | Druga ścieżka odcięcia (obok zwarcia uzwojenia wzbudzającego). **Komparator jest zezwoleniem, nie wetem:** zanik jego zasilania blokuje iskrę sprzętowo. Zastępuje tranzystor zwierający bramkę do katody (decyzja Pawła 1.11.2026) | ECU-SAF-001, -016 |
-| **Klucz zwierający uzwojenie wzbudzające**, sterowany **progiem tranzystorowym** kill switcha (nie komparatorem — 1.11.2026) **oraz ogranicznikiem ładowania** (suma logiczna, 9.11.2026); odporność na narastanie napięcia **≥ 500 V/µs** (2× zmierzonych 230 V/µs, 2.12.2026) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
+| **Klucz kill zwierający uzwojenie wzbudzające — MOSFET Q3103** (arkusz 3.1), sterowany **komparatorem ścieżki 1** (KILL_EN1) **i zezwoleniem procesora EXC_LAD_EN (PB4)**: tranzystory ściągające bramkę połączone szeregowo — STOP albo zdjęte zezwolenie zwiera uzwojenie; procesor nie może znieść zwarcia od kill. Bramka z VBAT_PROT tylko przy VDD5 (decyzje Pawła 3.12.2026, O-072) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
+| **Klucz ogranicznika ładowania — tyrystor Q3102** (arkusz 3.1), osobny od klucza kill od 3.12.2026; odporność na narastanie napięcia **≥ 500 V/µs** (TN3050H: 1000 V/µs; 2× zmierzonych 230 V/µs) | Patrz „Ogranicznik ładowania” niżej | ECU-IGN-034 |
 | **Ogranicznik ładowania kondensatora** (próg WN zasilany z obwodu WN → klucz zwierający uzwojenie wzbudzające) | Zatrzymuje ładowanie, gdy napięcie kondensatora przekroczy próg; **bez firmware i bez zasilania ECU**. Szczegóły niżej | **ECU-IGN-034** |
 | **Obwód tłumiący RC na tyrystorze + rezystor bramka–katoda** | Odporność na zakłócenia z przewodu cewki | **ECU-IGN-035** |
 | Dzielnik napięcia uzwojenia wzbudzającego → ADC | Test obu ścieżek kill switcha przy zgaszeniu; diagnostyka utraty wzbudzającego | ECU-SAF-021, DTC-IGN-08 |
@@ -351,12 +356,14 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 **Pominięta iskra przeładowuje kondensator — poprawka 9.11.2026 (O-003).** Dawny zapis („kondensator pozostaje naładowany”) był błędny: uzwojenie wzbudzające ładuje kondensator dalej w każdym półokresie, a napięcie dąży do szczytu uzwojenia, który rośnie z obrotami. Bez rozładowania przekracza 1000 V i niszczy tyrystor (opis projektanta AC-CDI, transmic.fr). Dotyczy **każdej** pominiętej iskry: ogranicznik obrotów, K4 przy toczeniu, ENDRV, komparator, zawieszony procesor, przerwa w obwodzie cewki, a także **uśpione ECU przy wale obracanym na biegu**. Kill switch tego problemu nie ma — zwiera uzwojenie.
 
-**Ogranicznik ładowania (ECU-IGN-034, decyzja Pawła 9.11.2026):** próg wysokonapięciowy (łańcuch diod Zenera) na kondensatorze załącza **ten sam klucz, który zwiera uzwojenie wzbudzające przy kill** — suma logiczna z progiem tranzystorowym. Prąd sterujący pobiera z obwodu WN, więc **działa bez firmware i bez zasilania ECU**. Klucz w stanie zwarcia prawie nie grzeje. Odrzucony sam ogranicznik przepięć (TVS/warystor): przy długim odcięciu musiałby stale rozpraszać moc uzwojenia — szacunek z energii iskry ½·C·U² × liczba iskier: rzędu 10 W przy 10 000 obr/min.
-- **Pokrywa:** wszystkie przyczyny pominiętej iskry wymienione wyżej. **Nie pokrywa:** rozwarcia klucza zwierającego (traci się wtedy też ścieżka 1 kill — wykrywa test przy zgaszeniu, ECU-SAF-021); zakłóceń szybszych niż reakcja klucza — zostaje ochrona przepięciowa na kondensatorze.
+**Ogranicznik ładowania (ECU-IGN-034, decyzja Pawła 9.11.2026):** próg wysokonapięciowy na kondensatorze (od 3.12.2026 łańcuch TVS 2 × TPSMB130A-VR, arkusz 3.1) załącza **własny klucz — tyrystor Q3102**. Do 3.12.2026 był to klucz wspólny z kill; rozdzielony po O-072 (decyzja Pawła). Prąd sterujący pobiera z obwodu WN, więc **działa bez firmware i bez zasilania ECU**. Klucz w stanie zwarcia prawie nie grzeje. Odrzucony sam ogranicznik przepięć (TVS/warystor): przy długim odcięciu musiałby stale rozpraszać moc uzwojenia — szacunek z energii iskry ½·C·U² × liczba iskier: rzędu 10 W przy 10 000 obr/min.
+- **Pokrywa:** wszystkie przyczyny pominiętej iskry wymienione wyżej. **Nie pokrywa:** rozwarcia własnego klucza Q3102 albo łańcucha TVS — od 3.12.2026 ścieżka 1 kill zostaje sprawna (osobny klucz Q3103), a zapasem dla napięcia jest zwarcie uzwojenia przez procesor (EXC_LAD_EN przy napięciu kondensatora > 380 V, ECU-IGN-041 — decyzja Pawła 3.12.2026); zakłóceń szybszych niż reakcja klucza — zostaje ochrona przepięciowa na kondensatorze.
 - **Próg: 300 V ±10 % (270–330 V) — decyzja Pawła 2.12.2026** po pomiarze: kondensator fabrycznego CDI 246–251 V od wolnych obrotów do 9600 obr/min (szczyty 259 V), kopnięcie do 249 V; **≤ 60 % VDRM tyrystora (720 V)** i poniżej napięcia znamionowego kondensatora. Reakcja w obrębie półokresu.
 - **Rola w normalnej pracy (pomiar 2.12.2026, Z37):** uzwojenie bez obciążenia daje przy pracy kilka kV, a jeden impuls ładujący przy 9500 obr/min doładowuje kondensator do ~190 V — **od ~1500 obr/min ogranicznik działa w każdym obrocie** jako regulator napięcia kondensatora (fabryczne CDI robi to samo przy ~250 V). Próg wyznacza napięcie robocze i energię iskry.
-- **Zasób współdzielony:** klucz zwierający ze ścieżką 1 kill switcha. Nie zależy od zasilania ECU, zegara ani procesora.
+- **Zasób współdzielony:** od 3.12.2026 żaden z kill (osobny klucz). Zależy tylko od kondensatora, uzwojenia i własnego tyrystora; nie zależy od zasilania ECU, zegara ani procesora.
 - **Zadziałanie bez usterki:** w pracy — zamierzone (regulacja, wyżej). Niepożądane przy rozruchu: za niski próg obciąłby energię iskry przy kopnięciu (narusza ECU-IGN-025). **Test negatywny:** kopnięcie i rozruch rozrusznikiem — ogranicznik nie działa (kondensator do ~250 V). Poprzedni test negatywny („w pełnym zakresie obrotów nie działa ani razu”) wycofany 2.12.2026 — sprzeczny z pomiarem (Z37).
+
+**Zwieranie uzwojenia przez firmware (ECU-IGN-041, decyzja Pawła 3.12.2026).** PB4 (EXC_LAD_EN) niski zwiera uzwojenie kluczem kill Q3103: (1) przy napięciu kondensatora > 380 V — watchdog analogowy ADC na CAP_V_SENSE, obsługa w przerwaniu o najwyższym priorytecie po przerwaniu wału, reakcja ≤ 10 µs → DTC-IGN-12; (2) na czas odcięcia zapłonu ogranicznikiem obrotów — zezwolenie wraca przed następną zaplanowaną iskrą (kondensator trzyma ładunek; łańcuchy WN zabierają ~2 % na obrót przy 1000 obr/min). Firmware nie może znieść zwarcia od kill — tranzystory ściągające bramkę są szeregowe. **Test negatywny (T-IGN-041):** w normalnej pracy i przy kopnięciu firmware nie zwiera uzwojenia ani razu.
 
 **Samoczynne załączenie tyrystora przy przełączaniu odcięć — wykluczone (O-003).** Napięcie anody rośnie najwyżej z szybkością prąd uzwojenia / pojemność kondensatora, a prąd ogranicza od góry szczyt napięcia / rezystancja uzwojenia (pomiar, kroki 2 i 4; Z23). Szacunkowo pojedyncze V/µs wobec ≥ 1000 V/µs tyrystora. Realne zagrożenie to **zakłócenie z wiązki na przewodzie cewki**, które kondensator sprzęga wprost na anodę — stąd obwód RC i rezystor bramka–katoda (ECU-IGN-035). Pojedyncza iskra w złym kącie może dać odbicie kopniaka, więc chroni zapobieganie, nie wykrywanie.
 
@@ -428,7 +435,7 @@ Klasa K4 dla DTC-PWR-08b nie narusza zamkniętej listy zdarzeń odcinających z 
 **Wnioski dla schematu:**
 - **Sterowanie bramki tyrystora wymiarowane przy VDD5 = 4,50 V**, nie 5,0 V — impuls ≥ 2 × IGT maks. w −40 °C musi być spełniony przy dolnej granicy pracy (`produkt.md` 3.2).
 - **Komparator kill switcha:** w arkuszu kwalifikacji (pole 7) — praca od 4,5 V i stan wyjścia przy zasilaniu poniżej minimum. Między 4,5 V a jego minimum zezwolenie bramki AND nie jest gwarantowane — ochrona przez DTC-PWR-08b i drugą ścieżkę kill.
-- **Próg tranzystorowy kill switcha** (zwarcie uzwojenia wzbudzającego): najniższe napięcie zasilania, przy którym klucz jeszcze zwiera — do sprawdzenia przy schemacie; ścieżka musi działać w całym zakresie VDD5 z tej tabeli.
+- **Komparator ścieżki 1 kill switcha** (zwarcie uzwojenia wzbudzającego): TLV1822-Q1 pracuje od 2,4 V, poniżej — POR (wyjścia w stanie wysokiej impedancji → STOP, arkusz 3.2); najniższe napięcie, przy którym sam klucz jeszcze zwiera — arkusz 3.1.
 - **Szacunek ~5,2 V** na akumulatorze dla progu VDD5 — do potwierdzenia pomiarem na prototypie (T-PWR-008a, przemiatanie napięcia akumulatora).
 
 ##### Nadzór odniesienia ADC (O-025, decyzje Pawła 9.11.2026)
@@ -491,7 +498,7 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 | DTC-SAF-05 | **Potwierdzona wywrotka** | kąt przechyłu **> 65°** z AIS2IH, **ważny tylko przy 0,8–1,2 g** (ECU-SAF-005) | **3 s nieprzerwanie; kąt nieważny zeruje licznik** | **K4** | Odcięcie + zatrzask |
 | **DTC-SAF-06** | **Jedna ścieżka odcięcia kill switcha nie zadziałała** | przy przejściu w STOP: napięcie uzwojenia wzbudzającego nie zanikło **albo** linia wyzwalania tyrystora nie jest zablokowana (odczyt zwrotny) | 1 zdarzenie | **K1** | Ostrzeżenie „KILL SWITCH — USTERKA JEDNEJ ŚCIEŻKI”; kolejny start dozwolony — druga ścieżka działa (ECU-SAF-021) |
 | **DTC-SAF-07** | **Kill aktywny przy próbie rozruchu** (od 2.12.2026, wariant NO — zastępuje „poziom poniżej RUN, bez odcięcia” z 1.11.2026) | ADC poniżej dolnego progu w chwili naciśnięcia START — wciśnięty kill albo zwarcie przewodu do masy, przerwa R_pull, zwarcie R_par | 50 ms | **K1** | Odcięcie już działa sprzętowo (dolny próg). Komunikat „KILL AKTYWNY — PUŚĆ PRZYCISK. JEŚLI NIE WCIŚNIĘTY: ZWARCIE PRZEWODU” na HMI; zapis w logu |
-| **DTC-SAF-08** | **Kill switch: niezgodność odczytu ADC z wyjściami układów progowych** | stan z ADC inny niż stan komparatora albo progu tranzystorowego (odczyt zwrotny) | 50 ms | **K1** | Ostrzeżenie i zapis w logu; ścieżki sprzętowe działają niezależnie |
+| **DTC-SAF-08** | **Kill switch: niezgodność odczytu ADC z wyjściami układów progowych** | stan z ADC inny niż stan komparatora ścieżki 2 albo komparatora ścieżki 1 (odczyt zwrotny) | 50 ms | **K1** | Ostrzeżenie i zapis w logu; ścieżki sprzętowe działają niezależnie |
 | DTC-SYS-02 | Błędna suma kontrolna firmware | autotest pełny przy starcie | — | — | **Brak startu**, komunikat, wejście w tryb bootloadera |
 | DTC-SYS-03a | **Błędna suma kontrolna map sterowania** (zapłon, wtrysk, korekty, progi wentylatora, próg ogranicznika) | autotest pełny przy starcie | — | — | **Blokada startu silnika** + komunikat „MAPY USZKODZONE — WGRAJ PONOWNIE" |
 | DTC-SYS-03b | **Błędna suma kontrolna konfiguracji użytkownika** (obwód koła, jednostki, akumulator, profil map; wygląd HMI — DTC-HMI-04) | autotest pełny przy starcie | — | **K1** | Podstawienie wartości domyślnych + ostrzeżenie. **Silnik pracuje normalnie** |
@@ -554,7 +561,7 @@ Problem (bez zmian): ECU-SAF-002 wymaga odróżnienia przerwy w przewodzie od na
 | **Przerwa lub rozłączona wtyczka** | brak | **górne (pełne podciągnięcie)** | odcina (górny próg) |
 | **Zwarcie przewodu sygnałowego do masy** | zwarcie | **0 V** | **odcina — nieodróżnialne od STOP** |
 
-**Bramkowanie sprzętowe: okno w każdej ścieżce.** Odcięcie poniżej dolnego progu (między 0 V a poziomem RUN) **albo** powyżej górnego (między RUN a pełnym podciągnięciem). Obie niezależne ścieżki z B.1.3 (komparator i próg tranzystorowy) realizują okno — dwa progi na ścieżkę. Mikrokontroler czyta ten sam punkt przetwornikiem wyłącznie na potrzeby logu i komunikatu. **Funkcja bezpieczeństwa nie zależy od tego odczytu.**
+**Bramkowanie sprzętowe: okno w każdej ścieżce.** Odcięcie poniżej dolnego progu (między 0 V a poziomem RUN) **albo** powyżej górnego (między RUN a pełnym podciągnięciem). Obie niezależne ścieżki z B.1.3 (komparator ścieżki 1 TLV1822-Q1 i komparator ścieżki 2 LM2903B-Q1) realizują okno — dwa progi na ścieżkę. Mikrokontroler czyta ten sam punkt przetwornikiem wyłącznie na potrzeby logu i komunikatu. **Funkcja bezpieczeństwa nie zależy od tego odczytu.**
 
 **Unieruchomienie przy przetarciu przewodu — decyzja Pawła 2.12.2026.** Przy styku zwiernym zwarcie przewodu sygnałowego do masy daje to samo 0 V co wciśnięty kill, więc musi odciąć. Przetarty przewód dotykający ramy gasi silnik i nie pozwala go uruchomić do naprawy. **Zastępuje decyzję z 1.11.2026** (ostrzeżenie bez odcięcia). Naprawa w terenie: izolacja przewodu albo wtyczka zastępcza z samym R_par — silnik pracuje bez kill switcha, świadomie. Komunikat przy próbie rozruchu pozwala odróżnić zwarcie od trzymanego przycisku (DTC-SAF-07, ECU-SAF-025).
 
@@ -585,7 +592,9 @@ Problem (bez zmian): ECU-SAF-002 wymaga odróżnienia przerwy w przewodzie od na
 
 **Reguły dla schematu (O-015):** filtr RC na wejściu ze stałą czasową ≤ 1 ms (budżet 10 ms z ECU-SAF-001); histereza obu progów; dolny próg nisko względem poziomu RUN, górny między RUN a pełnym podciągnięciem, oba z zapasem na tolerancje; dzielnik do wejścia ADC (5 V → zakres 3,3 V); rezystor szeregowy i ograniczenie napięcia na wejściu na wypadek zwarcia do +12 V; podciągnięcie z VDD5, nigdy z VSOUT1; R_par zalany przy przycisku.
 
-**Do domknięcia w Fazie 4:** wartości R_pull i R_par oraz obu progów wraz z analizą najgorszego przypadku (tolerancje rezystorów, rezystancja przejścia styku, mostek wodny, spadki na złączach i wiązce) oraz dobór komparatorów okna i progu tranzystorowego. **Progi odcięcia są propozycją do zatwierdzenia przez Pawła** razem z testami negatywnymi (woda na styku, przesunięcie mas przy rozruchu — brak odcięcia przy RUN). **Komparatorów świadomie nie wskazuję teraz** — zgodnie z zasadą przyjętą 20.09.2026 propozycja komponentu powstaje dopiero po sprawdzeniu karty katalogowej i dostępności.
+**Wartości zatwierdzone przez Pawła 3.12.2026** (`scripts/kill_okno.py`, arkusz 4.3): R_pull 470 Ω z VDD5 przez diodę blokującą BAS16-Q (przetarcie do akumulatora nie zasila wstecznie VDD5), R_par 470 Ω 1 %; filtr 1 kΩ / 100 nF (0,1 ms); dzielnik ADC 0,175 (sam ogranicza, O-073); okno: **dolny próg 15 % VDD5, górny 62 % VDD5**. Poziomy w najgorszym przypadku (VDD5 4,75–5,20 V, −40…+125 °C, tolerancje, styk ≤ 1 Ω, wiązka ≤ 0,5 Ω; **przeliczone 3.12.2026 z rzeczywistym obciążeniem KILL_IN z arkusza 3.2** — dzielniki ścieżek 200 kΩ zamiast założonych 100 kΩ, progi bez zmian): STOP ≤ 0,01 V, RUN 1,83–2,34 V, RUN z mostkiem 1 kΩ ≥ 1,48 V, przerwa ≥ 3,88 V; zapasy ≥ 0,55 V; fałszywe odcięcie dopiero przy mostku < 189 Ω. **Realizacja na arkuszu 3.2 (3.12.2026, `scripts/kill_progi.py`):** obie ścieżki — dzielnik wejściowy ×0,5 i osobne dzielniki progów z VDD5 (0,1 %), histereza ok. 46/48 mV; progi z histerezą, tolerancjami i VOS: dolny 0,70–0,83 V, górny 2,90–3,26 V na KILL_IN — w wymaganych przedziałach 0,21–1,28 V i 2,54–3,68 V. Ścieżka 1 — **TLV1822-Q1** (decyzja Pawła 3.12.2026; próg tranzystorowy nie mieścił górnego progu), ścieżka 2 — **LM2903B-Q1** (wejścia do 36 V niezależnie od zasilania).
+
+**Pierwotnie do domknięcia w Fazie 4:** wartości R_pull i R_par oraz obu progów wraz z analizą najgorszego przypadku (tolerancje rezystorów, rezystancja przejścia styku, mostek wodny, spadki na złączach i wiązce) oraz dobór komparatorów okna obu ścieżek (**wykonane 3.12.2026 — arkusz 3.2**). **Progi odcięcia są propozycją do zatwierdzenia przez Pawła** razem z testami negatywnymi (woda na styku, przesunięcie mas przy rozruchu — brak odcięcia przy RUN). **Komparatorów świadomie nie wskazuję teraz** — zgodnie z zasadą przyjętą 20.09.2026 propozycja komponentu powstaje dopiero po sprawdzeniu karty katalogowej i dostępności.
 
 **Rozważone i odrzucone: wykorzystanie komparatora wbudowanego w STM32G474.** Układ ma sprzętowe komparatory z bezpośrednim połączeniem do HRTIM, więc kusi, żeby nie dokładać elementu. Odrzucone, bo komparator wewnętrzny jest konfigurowany przez firmware, a błąd firmware może go przekonfigurować lub wyłączyć — to dokładnie ta zależność, którą audyt zakwestionował w pozycji F-004. Zewnętrzny komparator działa od chwili podania zasilania i firmware nie ma do niego dostępu.
 
@@ -1113,11 +1122,25 @@ Stan modelu kąta jest **niezależny od stanu silnika** (A.1) i decyduje, czy is
 
 **Rejestr pierwszych iskier (T-IGN-019):** ≥ 200 rozruchów z 36 położeń wału co 10°, w tym ≥ 50 z cofnięciem wału; kopnięcia normalne, słabe i z odbiciem, rozrusznik. Zapis: położenie startu, liczba przejść wypustu do pierwszej iskry, kąt pierwszej iskry.
 
+#### C.1.12 Tor sprzętowy krawędzi wypustu (arkusz 4.1, decyzja Pawła 2.12.2026)
+
+**Jeden kanał MAX9926 widzi tylko płat dodatni** (Z40): uzbraja się progiem adaptacyjnym (1/3 poprzedniego szczytu) i przełącza przy przejściu przez zero w dół (karta Rev 5 s. 13–14). Pick-up Bety daje na wypust płat ujemny na krawędzi natarcia (−15…−39 V) i dodatni na krawędzi spływu (+6…+18 V, 36–40° później; pomiar 2.12.2026, przy obciążeniu fabrycznym CDI). Jeden kanał dałby więc jedną krawędź.
+
+| Kanał | Wejścia | Płat | Sieć → pin | Zdarzenie HRTIM |
+|---|---|---|---|---|
+| 1 | IN1+ = VR_A, IN1− = VR_B | krawędź natarcia | CRANK_SIG → PC6 | EEV10 (filtr cyfrowy) — start timera iskry (ECU-IGN-023) |
+| 2 | IN2+ = VR_B, IN2− = VR_A | krawędź spływu | CRANK_SIG2 → PB5 | EEV6 (filtr cyfrowy) — koniec pomiaru wypustu, odniesienie rozruchu |
+
+- **Obie krawędzie w jednej bazie czasu HRTIM** — jednostka czasowa przechwytuje oba zdarzenia (rejestry capture wyzwalane dowolnym EEV).
+- **Rola kanałów jest parametrem kalibracji** (ECU-IGN-012): odwrotnie podłączony pick-up zamienia kanały — firmware wybiera, które zdarzenie startuje timer iskry. Błąd polaryzacji w wiązce nie wymaga zmiany sprzętu.
+- **Które zbocze COUT jest odniesieniem** (uzbrojenie progiem czy przejście przez zero) — po kroku 7 z enkoderem (O-005). Z pomiaru 2.12.2026: przejście przez zero między płatami 21–26° po szczycie płata natarcia, a koniec płata spływu ma ogon −0,4…−1,7 V, więc przejście przez zero po płacie spływu istnieje.
+- Ścieżka Halla [B/C] daje obie krawędzie jednym sygnałem na CRANK_SIG; CRANK_SIG2 nieużywany.
+
 #### C.1.11 Pozycja otwarta — amplituda sygnału VR
 
 Szczelina 0,18 mm jest wyraźnie mniejsza niż typowe 0,3–1,0 mm, co daje mocny sygnał przy rozruchu, ale **przy 10 000 obr/min amplituda może przekroczyć 100 V**, czyli górną granicę przyjętą w ECU-SEN-001.
 
-Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy projektowaniu obwodu wejściowego MAX9926 w Fazie 4 — rezystor szeregowy ograniczający prąd wejściowy i klamra. Nie blokuje C.1, bo nie zmienia algorytmu.
+Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy projektowaniu obwodu wejściowego MAX9926 w Fazie 4 — rezystor szeregowy ograniczający prąd wejściowy i klamra. Nie blokuje C.1, bo nie zmienia algorytmu. **Rozwiązane na arkuszu 4.1 (2.12.2026):** 2 × 10 kΩ na przewód, diody ESD układu jako klamra (karta Rev 5 s. 14), wejście przeżywa 200 V; prąd wstrzykiwany do VDD5 ≤ 4,9 mA przy 200 V pochłania stałe obciążenie VDD5 1 kΩ (5 mA) — bez niego szyna mogłaby dojść do progu przepięcia PMIC i zdjąć ENDRV (`scripts/wejscie_vr.py`).
 
 ---
 ### C.2 Pozostały zakres punktu C
@@ -1215,6 +1238,29 @@ Zakres: wymiarowość map, interpolacja, parametry konfiguracyjne, profile per m
 **Koszt:** wyzwanie–odpowiedź (funkcja skrótu) i obsługa trybu ~4–10 KB pamięci programu — w budżecie (`scripts/budzet_wykonalnosci.py`); przekazywanie CAN przez USB do ~3700 ramek/s mieści się w łączu USB i w obciążeniu procesora.
 
 ## E. Diagnostyka
+
+### E.1 Diody serwisowe sterowane przez procesor (ECU-DIA-006, 2.12.2026)
+
+Diody sprzętowe i rozmieszczenie — `produkt.md` 3.5. **Każdy wzór zmienia stan co ≤ 1 s** — dioda STAN zamrożona (ciągle świecąca albo ciągle zgaszona przy świecącej 3V3) dłużej niż 2 s oznacza zawieszony program; watchdog PMIC w tym czasie gasi ENDRV i resetuje procesor.
+
+| Dioda | Wzór | Znaczenie |
+|---|---|---|
+| STAN, BŁĄD, ZAPŁON | wszystkie świecą 0,5 s po starcie | test diod (A.4), bez wstrzymywania startu |
+| STAN (PA9) | zgaszona | procesor nie pracuje: brak 3,3 V, reset, program nie wystartował |
+| | 5 Hz | bootloader: aktualizacja albo brak poprawnego programu (DTC-SYS-02) |
+| | 1 Hz, wypełnienie 50 % | GOTOWOŚĆ, ZATRZYMYWANIE — silnik stoi |
+| | świeci, gaśnie na 100 ms co 1 s | ROZRUCH, PRACA |
+| | 2 krótkie mignięcia co 1 s | AWARIA |
+| BŁĄD (PA15) | zgaszona | brak aktywnych usterek K1–K4; K0 i usterki historyczne tylko w logu |
+| | 1 Hz | aktywna co najmniej jedna usterka K1–K3 |
+| | świeci | aktywna K4 (zatrzask) — pierwszeństwo przed K1–K3 |
+| ZAPŁON (PB10) | zgaszona | brak zboczy z czujnika wału (wał stoi albo przerwa toru VR) |
+| | 4 Hz | zbocza są, impulsy bramki wstrzymane: brak synchronizacji, obroty wsteczne, kill odczytany z drabinki, zatrzask K4 |
+| | świeci | synchronizacja i impulsy bramki wysyłane; pojedyncze iskry pominięte przez ogranicznik obrotów nie zmieniają wzoru |
+
+**ZAPŁON pokazuje polecenie procesora, nie iskrę** — iskrę blokują jeszcze sprzętowo ENDRV, KILL1 i KILL2 (diody sprzętowe).
+
+### E.2 Pozostały zakres
 
 *Do opracowania*
 

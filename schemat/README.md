@@ -40,19 +40,21 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 ## Arkusze ECU
 
 | Sekcja | Arkusz | Zawartość | Stan |
+**Zakres przeglądu Pawła (od 3.12.2026, jego deklaracja):** połączenia i logika schematu. Wartości rezystorów i kondensatorów dobiera i potwierdza z kartami Claude; ich niezależna weryfikacja przez drugiego inżyniera — O-057, przed PCB.
+
 |---|---|---|---|
-| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. E — sprawdzony przez Pawła 29.11.2026** (rew. E: tylko etykieta VBAT_PROT bez arkusza 1.3) (`scripts/ochrona_wejscia.py`). **Do rew. F:** TVS SMCJ33CA → SMCJ24CA po korekcie SYS-ENV-009 (decyzja Pawła 2.12.2026) |
+| 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. F — sprawdzony przez Pawła 2.12.2026** (TVS SMCJ33CA → SMCJ22CA po korekcie SYS-ENV-009) (`scripts/ochrona_wejscia.py`) |
 | | 1.2 | PMIC TPS65381A-Q1: VDD6, VDD5, 3,3 V, VSOUT1, nadzór, IGN | **rew. B — sprawdzony przez Pawła 29.11.2026** |
 | | 1.3 | Domena podtrzymywana: ogniwo CR2032 w gnieździe, dioda, VBAT procesora (decyzja Pawła 29.11.2026, `scripts/podtrzymanie.py`) | **rew. A — sprawdzony przez Pawła 29.11.2026** |
 | 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | **rew. A — sprawdzony przez Pawła 29.11.2026** (szyna 3,3 V ≤ 5 µF, SWD Cortex 10-pin — decyzje Pawła 29.11.2026) |
-| | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | **rew. A — sprawdzony przez Pawła 30.11.2026** (77 pinów I/O, 5 wolnych; nazwy sieci obowiązują na arkuszach docelowych; numery arkuszy 3.2 i 4.3 dla THRESH_FB, KILL_CMP_FB, KILL_LADDER, START_IN przyjęte z góry — kontrola 9 wychwyci zmianę) |
-| 3 Zapłon | 3.1 | AC-CDI: tor energii, kondensator, tyrystor TN3050H | — (po pomiarach O-001) |
-| | 3.2 | Bramka tyrystora, bramka AND, ENDRV, komparator kill, ograniczenie wyzwalania (ECU-IGN-005) | — |
+| | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | **rew. D — sprawdzony przez Pawła 3.12.2026** (PB4 → EXC_LAD_EN, arkusz 3.1) |
+| 3 Zapłon | 3.1 | AC-CDI: ładowanie (BYG23M, S3M), kondensator 1 µF + miejsce, tyrystor TN3050H z RC, ogranicznik (TN3050H + 2 × TPSMB130A-VR), klucz kill MOSFET IPBE65R145CFD7A z zezwoleniem procesora, masa zapłonu (NT3101) | **rew. B — sprawdzony przez Pawła 3.12.2026** (połączenia; rew. B: symbol GND_ZAP, oznaczenie punktu mas NT3101; decyzje O-072; `scripts/blok_cdi.py`) |
+| | 3.2 | Okna kill obu ścieżek (TLV1822-Q1, LM2903B-Q1), bramki AND (KILL_OK2 × ENDRV × impuls), impuls bramki tyrystora (ECU-IGN-005) | **rew. B — sprawdzony przez Pawła 3.12.2026** (połączenia; rew. B: odsprzęganie przy nóżkach, uwaga o VDD3_3; `scripts/kill_progi.py`, `scripts/bramka_tyrystora.py`) |
 | | 3.3 | Pomiary: napięcie kondensatora, uzwojenie wzbudzające | — |
 | | 3.4 | [B/C] TCI: IGBT STGB25N40LZAG, obsadzenie wariantowe | — |
-| 4 Wejścia | 4.1 | VR: MAX9926 | — |
+| 4 Wejścia | 4.1 | VR: MAX9926 (oba kanały, przeciwna polaryzacja), Hall [B/C], wybór zworką lutowaną | **rew. A — sprawdzony przez Pawła 3.12.2026** (`scripts/wejscie_vr.py`) |
 | | 4.2 | Analogowe: NTC, czujnik biegu, napięcia, rezystor wariantu | — |
-| | 4.3 | Cyfrowe: kill switch, START, przełączniki | — |
+| | 4.3 | Cyfrowe: kill switch (NO, R_pull 470 Ω, dzielnik ADC), START i koło przez przesuwniki BSS138AK-Q, faza wałka [4T] | **rew. A — sprawdzony przez Pawła 3.12.2026** (połączenia; `scripts/kill_okno.py`) |
 | 5 Wyjścia | 5.1 | PROFET ×4: światła, wentylator, aux | — |
 | | 5.2 | Rozrusznik: klucz masy sterowany przyciskiem | — |
 | | 5.3 | Wyjście PWM lampy LED i odczyt linii | — |
@@ -62,5 +64,6 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 | | 6.2 | USB: ESD, VBUS, tranzystor WAKE | — |
 | 7 Pamięć, czujniki | 7.1 | W25Q128JV, AIS2IH | — |
 | 8 Złącze | 8.1 | Złącze główne 33–34 obwody | — |
+| 9 Serwis | 9.1 | Diody serwisowe (12): szyny 3V3/5V/VSEN, USB, CAN, ENDRV, KILL1, KILL2, STAN/BŁĄD/ZAPŁON, WN (ECU-DIA-006, `produkt.md` 3.5) | — |
 
 HMI — osobny zestaw arkuszy po ECU.

@@ -116,6 +116,29 @@ class Arkusz:
         self.pin(ref, piny[0], siec_a, a); self.pin(ref, piny[1], siec_b, b)
         return e
 
+    def bjt_npn(self, ref, baza, siec_b, siec_c, siec_e, opis):
+        """Tranzystor NPN z bazą w punkcie `baza`; kolektor u góry, emiter na dole (od arkusza 4.1).
+        Wyprowadzenia funkcyjne B, C, E (numery obudowy w tabeli elementów). Zwraca (xy_c, xy_e)."""
+        e = elm.BjtNpn(circle=True).anchor('base').at(baza).right()
+        self.d.add(e)
+        self.d.draw(show=False)
+        c = (round(e.absanchors['collector'].x, 3), round(e.absanchors['collector'].y, 3))
+        em = (round(e.absanchors['emitter'].x, 3), round(e.absanchors['emitter'].y, 3))
+        self.ax.text(c[0] + 0.6, (c[1] + em[1]) / 2, f'{ref}\n{opis}', va='center', fontsize=7.5)
+        self.pin(ref, 'B', siec_b, baza); self.pin(ref, 'C', siec_c, c); self.pin(ref, 'E', siec_e, em)
+        return c, em
+
+    def bjt_pnp(self, ref, baza, siec_b, siec_c, siec_e, opis):
+        """Tranzystor PNP z bazą w punkcie `baza`; emiter u góry, kolektor na dole (od arkusza 3.2). Zwraca (xy_e, xy_c)."""
+        e = elm.BjtPnp(circle=True).anchor('base').at(baza).right()
+        self.d.add(e)
+        self.d.draw(show=False)
+        c = (round(e.absanchors['collector'].x, 3), round(e.absanchors['collector'].y, 3))
+        em = (round(e.absanchors['emitter'].x, 3), round(e.absanchors['emitter'].y, 3))
+        self.ax.text(em[0] + 0.6, (c[1] + em[1]) / 2, f'{ref}\n{opis}', va='center', fontsize=7.5)
+        self.pin(ref, 'B', siec_b, baza); self.pin(ref, 'C', siec_c, c); self.pin(ref, 'E', siec_e, em)
+        return em, c
+
     def tvs_podwojny(self, ref, a1, b1, a2, b2, siec1, siec2, opis):
         """Dwukanałowy TVS: dwa symbole, piny funkcyjne L1, L2, GND (numery wg wybranej części)."""
         for a, b, s, p in ((a1, b1, siec1, 'L1'), (a2, b2, siec2, 'L2')):

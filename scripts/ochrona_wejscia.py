@@ -6,7 +6,8 @@ Układ (produkt.md 4.1, 4.4, 13.1):
                 węzeł A ─ dioda Schottky'ego ─ PTC ─ R_S ─ węzeł C: C_BULK, PMIC VBATP,
                 TJA1043 BAT (gałąź logiki)
 
-Sprawdza wymagania SYS-ENV-008 (−14 V), SYS-ENV-009 (35 V / 400 ms), SYS-ENV-010
+Sprawdza wymagania SYS-ENV-008 (−14 V), SYS-ENV-009 (≤ 50 V przez ≤ 2 półokresy uzwojenia
+ładującego — pomiar i decyzja Pawła 2.12.2026), SYS-ENV-002 (18 V ciągle bez przewodzenia TVS), SYS-ENV-010
 (ISO 7637-2: impulsy 1, 2a, 3a, 3b) i rozruch od 7 V (ECU-IGN-021, SYS-ENV-002).
 Kod wyjścia 1, gdy któreś kryterium nie jest spełnione.
 
@@ -15,9 +16,12 @@ rezystancja dynamiczna od VBR do VC przy Ipp (pesymistyczny dla napięcia ograni
 """
 import math, sys
 
-# --- TVS: SMCJ33CA (Littelfuse SMCJ, Diodes SMCJ33CAQ AEC-Q101) -------------------
-VBR_MIN, VBR_MAX = 36.7, 40.6      # V przy IT = 1 mA (karta)
-VC_IPP, IPP = 53.3, 28.2           # V przy Ipp, A — impuls 10/1000 µs (karta)
+# --- TVS: SMCJ22CA (AEC-Q101: Diodes SMCJ22CAQ-13-F) — od rew. F, decyzja Pawła 2.12.2026 ---------
+# Poprzednio SMCJ33CA (VBR 36,7–40,6 V, VC 53,3 V / 28,2 A): przy źródle 45–49 V trzymał wejście
+# na 41–49 V — ponad 40 V VBATP PMIC i ponad 35 V przepięcia ograniczonego PROFET-ów. Rozważony
+# SMCJ24CA (VBR 26,7–29,5 V, VC 38,9 V / 38,6 A): wejście 36,4 V w przypadku projektowym — ponad 35 V.
+VBR_MIN, VBR_MAX = 24.4, 27.0      # V przy IT = 1 mA (Diodes SMCJ22CAQ: VRWM 22 V, VBR 24,4–27,0 V)
+VC_IPP, IPP = 35.5, 42.2           # V przy Ipp, A — impuls 10/1000 µs (Diodes SMCJ22CAQ-13-F, DigiKey: 35,5 V / 42,2 A)
 P_10_1000 = 1500.0                 # W, 10/1000 µs (karta)
 ALFA_VBR = 0.001                   # 1/K — αT typ. 0,1 %/K: VBR(TJ) = VBR(25 °C)·(1 + αT·(TJ − 25)) (Littelfuse, strona serii SMBJ/SMCJ)
 E_10_1000 = P_10_1000 * 1e-3 / math.log(2)   # J — energia impulsu 10/1000 µs (całka wykładnicza)
@@ -62,8 +66,9 @@ def i_load(vc):
     return max(I_LOGIKA_MIN, P_LOGIKA / max(vc, 4.5)) if vc > 4.5 else I_LOGIKA_MIN
 
 
-def symuluj(zrodlo, ri, t_end, dt, vbr, rptc, vf0=VF0_25, va0=UA, vc0=None):
-    """zrodlo(t) -> V; ri — rezystancja źródła. Zwraca przebiegi i maksima."""
+def symuluj(zrodlo, ri, t_end, dt, vbr, rptc, vf0=VF0_25, va0=UA, vc0=None, prostownik=False):
+    """zrodlo(t) -> V; ri — rezystancja źródła; prostownik — prąd źródła tylko dodatni
+    (uzwojenie ładujące przez mostek regulatora). Zwraca przebiegi i maksima."""
     rdyn = (VC_IPP - vbr) / IPP
     rser = rptc + R_S + RD
     va = va0
@@ -74,6 +79,8 @@ def symuluj(zrodlo, ri, t_end, dt, vbr, rptc, vf0=VF0_25, va0=UA, vc0=None):
     while t < t_end:
         vs = zrodlo(t)
         i_s = (vs - va) / ri
+        if prostownik:
+            i_s = max(0.0, i_s)
         it = i_tvs(va, vbr, rdyn)
         ip = PROFET_N * max(0.0, va - PROFET_VCL) / PROFET_RGND
         idd = max(0.0, (va - vc - vf0) / rser)
@@ -151,17 +158,37 @@ def main():
     ocen('energia TVS', w['e_tvs'] < 0.5 * e_dop(tau), f'{w["e_tvs"]*1e3:.0f} mJ < 50 % dopuszczalnej')
     ocen('dioda — napięcie wsteczne', w['vr_d_max'] < 0.8 * VRRM, f'{w["vr_d_max"]:.1f} V < 80 % z {VRRM:.0f} V')
 
-    print('\nZrzut ograniczony 35 V / 400 ms (Ri 0,5 Ω) — przetrwać:')
-    for t_c, opis in ((25, '+25 °C'), (-40, '−40 °C')):
-        vbr = VBR_MIN * (1 + ALFA_VBR * (t_c - 25))
-        rdyn = (VC_IPP - VBR_MIN) / IPP
-        i = max(0.0, (35.0 - vbr) / (0.5 + rdyn))
-        v = 35.0 - 0.5 * i
-        e = v * i * 0.4
-        print(f'  {opis}: VBR min {vbr:.1f} V, prąd TVS {i:.2f} A, energia {e:.2f} J (model liniowy — pesymistyczny przy kolanie)')
-    vc_ld = 35.0 - VF0_25
-    ocen('VBATP przy 35 V', vc_ld < PMIC_ABS, f'{vc_ld:.1f} V < {PMIC_ABS} V (PMIC może przejść w RESET — praca niewymagana)')
-    ocen('PROFET przy 35 V', 35.0 <= 35.0, '35 V = VBAT(LD) karty BTS7008-2EPA (Ri 2 Ω) — na granicy, bez zapasu')
+    print('\nSYS-ENV-009: utrata akumulatora przy pracy (poluzowany zacisk), sprawny regulator — przetrwać:')
+    print('  Źródło: uzwojenie ładujące przez prostownik pełnookresowy, 2 półokresy sinusoidy, bez akumulatora.')
+    print('  Amplitudy z pomiaru 2.12.2026 (5b): 28,3 V / 5290, 37,1 V / 7315 obr/min; 50 V — górna granica przy 9600.')
+    print('  4 okresy na obrót. Przypadek projektowy: Ri 0,5 Ω (Z39 — prąd zwarcia źródła ≤ 100 A szczytowo);')
+    print('  Ri 0,25 Ω — tylko informacyjnie (prąd zwarcia 200 A, nierealny dla statora ~100 W).')
+    przypadki = [(28.3, 5290), (37.1, 7315), (50.0, 9600)]
+    naj = dict(va_max=0.0, vc_max=0.0, i_tvs_max=0.0, ep=0.0)
+    for ri in (0.5, 0.25):
+        projekt = ri == 0.5
+        for amp, obr in przypadki:
+            f = 4 * obr / 60.0
+            th = 0.5 / f                                  # czas półokresu
+            zr = (lambda A, F: (lambda t: abs(A * math.sin(2 * math.pi * F * t)) if t < 1.0 / F else 0.0))(amp, f)
+            for opis_t, vbr in (('VBR maks. +70 °C', VBR_MAX * (1 + ALFA_VBR * 45)), ('VBR min. −40 °C', VBR_MIN * (1 + ALFA_VBR * -65))):
+                w = symuluj(zr, ri, 1.5 / f, 20e-9, vbr, R_PTC_MIN, prostownik=True)
+                tau = th / 2                              # zastępcza stała dla półsinusa (skalowanie Wunsch–Bell)
+                print(f'  {"" if projekt else "[info] "}{amp:4.1f} V, {obr} obr/min (półokres {th*1e3:.2f} ms), Ri {ri} Ω, {opis_t}: '
+                      f'A maks. {w["va_max"]:.1f} V, VBATP maks. {w["vc_max"]:.1f} V, TVS {w["i_tvs_max"]:.1f} A / '
+                      f'{w["e_tvs"]*1e3:.0f} mJ na 2 półokresy (dop. ~{e_dop(tau)*1e3:.0f} mJ na półokres)')
+                if projekt:
+                    naj['va_max'] = max(naj['va_max'], w['va_max']); naj['vc_max'] = max(naj['vc_max'], w['vc_max'])
+                    naj['i_tvs_max'] = max(naj['i_tvs_max'], w['i_tvs_max'])
+                    naj['ep'] = max(naj['ep'], (w['e_tvs'] / 2) / e_dop(tau))
+    ocen('VBATP przy zdarzeniu (Ri 0,5 Ω)', naj['vc_max'] < PMIC_ABS, f'{naj["vc_max"]:.1f} V < {PMIC_ABS} V (PMIC może przejść w RESET — praca niewymagana)')
+    ocen('PROFET — napięcie VS (Ri 0,5 Ω)', naj['va_max'] <= 35.0, f'{naj["va_max"]:.1f} V ≤ VBAT(LD) 35 V karty BTS7008-2EPA')
+    ocen('energia TVS na półokres (Ri 0,5 Ω)', naj['ep'] < 0.5, f'{naj["ep"]*100:.0f} % dopuszczalnej (< 50 %)')
+    ocen('prąd TVS (Ri 0,5 Ω)', naj['i_tvs_max'] < IPP, f'{naj["i_tvs_max"]:.1f} A < Ipp {IPP} A')
+
+    print('\nSYS-ENV-002: 18 V ciągle — TVS nie może przewodzić:')
+    vbr_zimno = VBR_MIN * (1 + ALFA_VBR * (-65))
+    ocen('TVS przy 18 V', 18.0 < vbr_zimno - 2.0, f'VBR min. przy −40 °C {vbr_zimno:.1f} V > 18 V + 2 V zapasu')
 
     print('\nOdwrotna polaryzacja −14 V / 60 s:')
     ocen('TVS nie przewodzi', 14.0 < VBR_MIN * (1 + ALFA_VBR * (-65)), '14 V < VBR przy −40 °C')

@@ -23,7 +23,7 @@ Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w spięte zł
 Nie blokują rysowania schematów — każda ma rozwiązanie zapasowe zapisane w dokumentacji:
 
 - **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, po zbudowaniu prototypu toru VR.
-- **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, pierwszy prototyp z dławikiem (decyzja Pawła 30.11.2026).
+- **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, oscyloskopem z okresu drgań przy znanym kondensatorze; płytka bez dławika (decyzja Pawła 3.12.2026).
 - **Czas od zbocza do iskry, przerzut kondensatora, energia iskry** (Z27, Z31, O-011) — na prototypie.
 - **Drgania i udary** (O-047) — zestaw STEVAL i jazda, osobny dokument [`pomiar-drgan.md`](pomiar-drgan.md).
 - **Temperatura w miejscu montażu** (Z20) — rejestrator latem.
@@ -258,7 +258,7 @@ Na złączach między silnikiem a sterownikiem zapłonu zapisz **kolory** i zmie
 | Pick-up (osobna wtyczka) | …… Ω | …… |
 | Każdy z przewodów powyżej względem masy silnika | …… (zwarty / izolowany) | — |
 | **Przycisk kill:** przewód kill względem masy — przycisk puszczony / wciśnięty (dodane 1.11.2026, O-015) | …… / …… Ω | …… |
-| **Uzwojenie pierwotne cewki zapłonowej** — rezystancja; **indukcyjność miernikiem LCR, jeśli dostępny** (dodane 9.11.2026, O-003, Z22). **30.11.2026: brak LCR — indukcyjność z okresu oscylacji rozładowania na prototypie z dławikiem (Z22)** | …… Ω / …… µH | …… |
+| **Uzwojenie pierwotne cewki zapłonowej** — rezystancja; **indukcyjność miernikiem LCR, jeśli dostępny** (dodane 9.11.2026, O-003, Z22). **30.11.2026: brak LCR — indukcyjność z okresu oscylacji rozładowania na prototypie (Z22; od 3.12.2026 płytka bez dławika)** | …… Ω / …… µH | …… |
 | **Cewka przekaźnika rozrusznika** — rezystancja; indukcyjność miernikiem LCR, jeśli dostępny (dodane 11.11.2026, O-029, Z25). **Korekta 30.11.2026:** pomiar „w obie strony” nie wykrywa diody równoległej — cewka kilku Ω bocznikuje ją przy prądzie stałym; diodę sprawdza krok 5c | …… Ω, …… mH | …… |
 | **Przycisk start** — liczba przewodów, stan przy puszczonym i wciśniętym, czy przekaźnik jest przełączany po stronie masy (dodane 30.11.2026) | …… | …… |
 
@@ -286,7 +286,7 @@ Złącza z powrotem połączyć.
 | Kształt impulsu na pierwotnym cewki | CH3 | Napięcie i czas impulsu — wymagania dla tyrystora |
 | **Najwyższe napięcie kondensatora fabrycznego CDI w funkcji obrotów** | CH3, szczyt impulsu | **Próg ogranicznika ładowania** (ECU-IGN-034) |
 | Ograniczenie prądu ładowania: szczyt napięcia uzwojenia / jego rezystancja | MATH + krok 2 | Narastanie napięcia na tyrystorze (Z23) |
-| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze, pierwszy prototyp z dławikiem (decyzja Pawła 30.11.2026) | Narastanie prądu tyrystora (Z22); dławik albo mostek |
+| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze (płytka bez dławika — decyzja Pawła 3.12.2026) | Narastanie prądu tyrystora (Z22): wymagane ≥ 1,8 µH przy 355 V |
 | Cewka przekaźnika rozrusznika | Krok 2 (rezystancja), krok 5c (dioda, czas puszczania) | Prąd kanału i klucza masy, energia wyłączenia, Zener (ECU-PWR-013, Z25) |
 | Napięcie i tętnienia akumulatora | Krok 5a | Wymaganie odporności na tętnienia (×2 zmierzonych) |
 | Bilans ładowania z oświetleniem | Krok 5a, średnia CH4 przy światłach | Z33 — średnia wyraźnie powyżej napięcia spoczynkowego akumulatora przy obrotach jazdy oznacza dodatni bilans; **prądu nie mierzymy** (brak cęgów DC), więc mocy uzwojenia nie wyznaczę — tylko wystarczalność dla obecnego obciążenia |

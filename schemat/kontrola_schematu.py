@@ -18,7 +18,7 @@ import os, re
 from collections import defaultdict
 
 TU = os.path.dirname(os.path.abspath(__file__))
-SZYNY = {'GND', 'VDD3_3', 'VDD5', 'VBAT_PROT', 'NC'}
+SZYNY = {'GND', 'VDD3_3', 'VDD5', 'VSOUT1', 'VBAT_PROT', 'NC'}
 # Łączna pojemność nominalna na szynie (wszystkie arkusze) — karta TPS65381A-Q1 SLVSDJ1A rozdz. 4.5
 POJEMNOSC = {'VDD5': (1e-6, 5e-6), 'VDD3_3': (1e-6, 5e-6), 'VSOUT1': (0.5e-6, 10e-6),
              'VBAT_PROT': (10e-6, 100e-6)}   # VBATP: zasobnik 10–100 µF — TI SLVA611A tab. 1 pin 29

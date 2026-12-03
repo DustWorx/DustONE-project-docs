@@ -10,14 +10,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'A', '2026-11-29'
-STATUS = 'SPRAWDZONY przez Pawła 30.11.2026'
+REW, DATA = 'D', '2026-12-03'
+STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (rew. D: PB4 → EXC_LAD_EN, arkusz 3.1)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
     # --- port A ---
     '20': ('PA0', 'PROFET3_DEN', '5.1', 'PROFET 3 — DEN'),
-    '21': ('PA1', None, None, 'wolny'),
+    '21': ('PA1', 'PROFET_LOWBEAM', '5.1', 'PROFET — światła mijania (z PB5, rew. B)'),
     '22': ('PA2', 'LAMP_PWM', '5.3', 'PWM jasności lampy LED (TIM5_CH3)'),
     '25': ('PA3', 'LAMP_FB', '5.3', 'odczyt linii PWM lampy (ADC1_IN4)'),
     '26': ('PA4', 'TPS_IN', '4.2 [B/C]', 'TPS (ADC2_IN17)'),
@@ -25,21 +25,21 @@ PINY = {
     '28': ('PA6', 'MEM_MISO', '7.1', 'W25Q128 SPI1_MISO'),
     '29': ('PA7', 'MEM_MOSI', '7.1', 'W25Q128 SPI1_MOSI'),
     '69': ('PA8', 'INJ2_IN', '5.5 [B/C]', 'TLE9104 IN2 — wtryskiwacz 2 (HRTIM1_CHA1)'),
-    '70': ('PA9', None, None, 'wolny'),
+    '70': ('PA9', 'LED_STAN', '9.1', 'dioda serwisowa STAN, aktywna stanem wysokim (rew. B)'),
     '71': ('PA10', 'PROFET4_DEN', '5.1', 'PROFET 4 — DEN'),
     '72': ('PA11', 'USB_DM', '6.2', 'USB D−'),
     '73': ('PA12', 'USB_DP', '6.2', 'USB D+'),
-    '78': ('PA15', None, None, 'wolny'),
+    '78': ('PA15', 'LED_BLAD', '9.1', 'dioda serwisowa BŁĄD, aktywna stanem niskim — po resecie JTDI z podciągnięciem = zgaszona (rew. B)'),
     # --- port B ---
     '32': ('PB0', 'PROFET_DSEL', '5.1', 'PROFET — DSEL wspólny'),
     '33': ('PB1', 'HMI_PWR_OFF', '5.4', 'odłączenie zasilania HMI (ECU-PWR-011)'),
     '34': ('PB2', 'VARIANT_CODE', '4.2', 'kod wariantu A/B/C (ADC2_IN12)'),
-    '91': ('PB4', 'WHEEL_PU_SW', '4.3', 'przełączany podciągacz czujnika koła'),
-    '92': ('PB5', 'PROFET_LOWBEAM', '5.1', 'PROFET — światła mijania'),
+    '91': ('PB4', 'EXC_LAD_EN', '3.1', 'zezwolenie ładowania kondensatora CDI; niski = zwarcie uzwojenia (rew. D, 3.12.2026)'),
+    '92': ('PB5', 'CRANK_SIG2', '4.1', 'sygnał wału — kanał 2 MAX9926, płat krawędzi spływu (HRTIM1_EEV6, rew. B)'),
     '93': ('PB6', 'PROFET2_DEN', '5.1', 'PROFET 2 — DEN'),
     '94': ('PB7', 'IGN_FIRE_CAP', '3.2', 'przechwycenie rzeczywistego wyzwolenia (HRTIM1_EEV3)'),
     '96': ('PB9', 'PROFET_HIBEAM', '5.1', 'PROFET — światła drogowe'),
-    '47': ('PB10', None, None, 'wolny'),
+    '47': ('PB10', 'LED_ZAPLON', '9.1', 'dioda serwisowa ZAPŁON, aktywna stanem wysokim (rew. B)'),
     '50': ('PB11', 'PROFET1_DEN', '5.1', 'PROFET 1 — DEN'),
     '51': ('PB12', 'PROFET4_IS', '5.1', 'PROFET 4 — prąd IS (ADC1_IN11)'),
     '52': ('PB13', 'IBAT_SENSE', '4.2', 'prąd akumulatora — rezerwa (ADC3_IN5)'),
@@ -52,7 +52,7 @@ PINY = {
     '18': ('PC3', 'PROFET_AUX1', '5.1', 'PROFET — aux 1'),
     '30': ('PC4', 'EXC_V_SENSE', '3.3', 'napięcie uzwojenia wzbudzającego (ADC2_IN5)'),
     '31': ('PC5', 'PROFET_AUX2', '5.1', 'PROFET — aux 2'),
-    '65': ('PC6', 'CRANK_SIG', '4.1', 'sygnał wału MAX9926/Hall (HRTIM1_EEV10)'),
+    '65': ('PC6', 'CRANK_SIG', '4.1', 'sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall (HRTIM1_EEV10)'),
     '66': ('PC7', 'INJ1_IN', '5.5 [B/C]', 'TLE9104 IN1 — wtryskiwacz 1 (HRTIM1_CHF2)'),
     '67': ('PC8', 'IGN_GATE_CMD', '3.2', 'impuls bramki przez bramkę AND (HRTIM1_CHE1)'),
     '68': ('PC9', 'CAN_ERR_N', '6.1', 'TJA1043 ERR_N (podciąganie wewn.)'),
@@ -84,7 +84,7 @@ PINY = {
     '2': ('PE3', 'START_IN', '4.3', 'przycisk START (z WAKE_SW przez 4.3)'),
     '3': ('PE4', 'PMIC_WDI', '1.2', 'ERROR/WDI PMIC'),
     '4': ('PE5', 'ENDRV', '1.2 · 3.2 · 5.2', 'odczyt zwrotny ENDRV'),
-    '5': ('PE6', 'THRESH_FB', '3.2', 'odczyt zwrotny progu tranzystorowego kill'),
+    '5': ('PE6', 'THRESH_FB', '3.2', 'odczyt zwrotny ścieżki 1 kill (TLV1822-Q1)'),
     '38': ('PE7', 'KILL_LADDER', '4.3', 'drabinka kill switcha (ADC3_IN4)'),
     '39': ('PE8', 'PRESS_IN', '4.2 [B/C]', 'czujnik ciśnienia — rezerwa (ADC3_IN6)'),
     '40': ('PE9', 'NTC_CDI', '4.2', 'NTC przy bloku CDI (ADC3_IN2)'),
@@ -134,8 +134,9 @@ def rysuj():
 
     a.uwagi += [
         'Nazwy sieci z tego arkusza obowiązują na arkuszach docelowych (podanych przy etykiecie); zmiana nazwy wymaga zmiany na obu arkuszach.',
-        'Wolne piny (PA1, PA9, PA15, PB10, PC13) bez połączenia; firmware ustawia je jako wejścia analogowe (najmniejszy pobór). PC13 statyczny (errata 2.2.8).',
-        'Arkusze 3.x, 4.x, 5.x, 6.2, 7.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
+        'Wolne piny PB4 i PC13 bez połączenia, wejścia analogowe (najmniejszy pobór); PC13 statyczny (errata 2.2.8); PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
+        'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (wolny od rew. C) — uwaga w karcie DS12288. PA9 z rezystorem do masy na arkuszu 9.1; firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
+        'Arkusze 3.x, 4.x, 5.x, 6.2, 7.1, 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
         '[B/C] — sygnał wariantów B/C; w wariancie A pin pozostaje skonfigurowany jako wejście analogowe, obsadzenie elementów wg produkt.md 3.3.',
         'Część systemowa U2101 (zasilanie, zegary, reset, BOOT0, SWD, VBAT) — arkusz 2.1.',
     ]
