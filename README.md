@@ -26,7 +26,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 |---|---|
 | Wymagania z identyfikatorem | 222 |
 | Pokrycie w tabeli traceability | 222 / 222 |
-| Wymagania bez ustalonej wartości — **blokują G0** | **1** |
+| Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 8 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 77 |

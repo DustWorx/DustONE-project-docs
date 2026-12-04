@@ -887,7 +887,7 @@ Sesja live tuningu kończy się natychmiast, a mapy wracają do wartości zapisa
 
 **Wartości do wystrojenia w Fazie 8, nieblokujące bramki G0** (mają zapisaną wartość wstępną, metodę i kryterium): próg i czas potwierdzenia wywrotki, próg ROZRUCH → PRACA.
 
-**Decyzje podtrzymane:** brak blokady rozrusznika na biegu (L2) — ostrzeżenie w instrukcji użytkownika zamiast blokady.
+**Decyzje podtrzymane:** brak blokady rozrusznika na biegu (L2) — ostrzeżenie w instrukcji użytkownika zamiast blokady (instrukcja — Faza 11, `proces.md`).
 
 ---
 
@@ -1112,13 +1112,18 @@ Stan modelu kąta jest **niezależny od stanu silnika** (A.1) i decyduje, czy is
 - **Restart w ruchu** (silnik zgasł, koło napędza wał): SYNCHRONIZACJA trwa, dopóki zbocza przychodzą w oknach — iskra z mapy od razu (C.1.8).
 - **Odbicie wału przy kopnięciu (kickback):** ruch wsteczny wykryty mechanizmem kierunku → BRAK. Do wyboru mechanizmu pozostaje ochrona kryterium długości wypustu (C.1.7) i pomiar napięcia kondensatora (iskra tylko przy naładowanym).
 
-**Mechanizm potwierdzenia kierunku — po pomiarze (krok 6a), `[DO USTALENIA]` w ECU-IGN-019.** Krok 6a rejestruje jednocześnie pick-up (CH4) i uzwojenie wzbudzające (MATH), więc jedna sesja rozstrzyga między trzema kandydatami:
+**Mechanizm potwierdzenia kierunku (decyzja Pawła 4.12.2026, ECU-IGN-019) — położenie impulsu ładującego uzwojenia wzbudzającego względem ujemnego impulsu czujnika, jak w fabrycznym CDI.** Pomiar 2.12.2026 (krok 6a, tylne koło na biegu, 200–600 obr/min): kolejność impulsów czujnika jest w obu kierunkach ta sama (najpierw ujemny, potem dodatni), więc sam czujnik kierunku nie rozróżnia. W przód duży impuls ładujący (145–207 V) wypada **15–30° przed** ujemnym impulsem, następny ~65° po nim; w tył — **0–15° po** ujemnym impulsie (wewnątrz wypustu 30°), poprzedni ~80° przed. Fabryczne CDI w tył nie dało ani jednej iskry.
 
-| Kandydat | Zasada | Sprzęt |
-|---|---|---|
-| **Faza uzwojenia wzbudzającego** | Przy ruchu wstecznym znak napięcia wzbudzającego w chwili zbocza pick-upu się odwraca — o ile geometria magnesów to daje | jest: pomiar wzbudzającego PC4 (ECU-SAF-021) |
-| Dwa przejścia z wiarygodnym czasem | Dwie krawędzie natarcia odległe o pełen obrót z okresem zgodnym z przyspieszaniem | bez zmian |
-| Asymetria sygnału VR | Różny kształt impulsów przy ruchu w przód i w tył | zależy od koła; może wymagać zmiany progu MAX9926 |
+| Element | Wartość (zatwierdzona 4.12.2026) |
+|---|---|
+| Impuls ładujący | napięcie uzwojenia wzbudzającego **> 30 V**; znacznik czasu przejścia przez próg |
+| PRZÓD (→ SYNCHRONIZACJA) | w chwili zbocza spływu: ostatni impuls ładujący przed ujemnym impulsem czujnika w odstępie **≤ 1,5 × (t_spływu − t_natarcia)** (≤ 45° przy stałej prędkości) **i** brak impulsu ładującego między zboczem natarcia a spływu |
+| TYŁ (→ BRAK, ruch wsteczny) | impuls ładujący między zboczem natarcia a spływu |
+| Brak impulsu albo odstęp > 1,5 × | POMIAR trwa, bez iskry; ocena przy następnym przejściu |
+
+**Scenariusze bez usterki, w których kryterium nie potwierdzi kierunku (przyjęte):** wciśnięty kill albo uzwojenie zwarte przez firmware (EXC_LAD_EN) — brak impulsów, brak iskry, zgodnie z intencją; bardzo słabe kopnięcie z impulsem < 30 V — iskra dopiero przy następnym przejściu (kopnięcie 6b: pierwszy obrót 740–880 obr/min, impulsy ≥ 76 V przy pustym kondensatorze). **Kryterium jest stosunkiem czasów**, więc nie zależy od obrotów; zmiana prędkości w wypuście (sprężanie) wydłuża mianownik i poszerza okno — bezpieczny kierunek (fałszywy PRZÓD wymagałby impulsu przed natarciem przy jeździe wstecz, którego geometria magnesów nie daje). **Test negatywny w T-IGN-019.**
+
+**Wymaganie dla arkusza 3.3:** procesor musi znać czas przejścia napięcia uzwojenia przez 30 V z rozdzielczością ≤ 20 µs (0,1° przy 900 obr/min) — komparator albo ciągłe próbkowanie ADC z watchdogiem analogowym na sygnale uzwojenia (PC4).
 
 **Rejestr pierwszych iskier (T-IGN-019):** ≥ 200 rozruchów z 36 położeń wału co 10°, w tym ≥ 50 z cofnięciem wału; kopnięcia normalne, słabe i z odbiciem, rozrusznik. Zapis: położenie startu, liczba przejść wypustu do pierwszej iskry, kąt pierwszej iskry.
 

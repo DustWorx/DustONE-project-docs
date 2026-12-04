@@ -26,9 +26,9 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 
 | Faza | Zakres | Status |
 |---|---|---|
-| 0 | Wymagania (ECU + HMI + aplikacja) | ⬜ **otwarta** — bramka G0 zablokowana: ECU-IGN-019 (pomiar, krok 6); obwiednia środowiskowa (O-046) i budżet wykonalności (O-067) zamknięte 26.11.2026 |
+| 0 | Wymagania (ECU + HMI + aplikacja) | ⬜ **otwarta** — **od 4.12.2026 brak wymagań bez wartości blokujących G0** (ECU-IGN-019 ustalone — mechanizm kierunku, decyzja Pawła). **G0 pozostaje otwarta — reguła nadrzędna stosowana dosłownie (decyzja Pawła 4.12.2026):** zamknie się dopiero po zamknięciu wszystkich pozycji P0 i bezpieczeństwa z listy „Co blokuje bramkę G0” (`otwarte.md`), także ich mechanizmu i dowodu; obwiednia środowiskowa (O-046) i budżet wykonalności (O-067) zamknięte 26.11.2026 |
 | 1 | Architektura systemu | ⚠️ warunkowo — brak diagramu elektrycznego |
-| 2-ECU | Projekt szczegółowy sprzętu ECU | ⚠️ warunkowo — elementy wokół PMIC (przyjęty 1.11.2026), komparator i próg tranzystorowy, potwierdzenie BOM |
+| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 4.12.2026) — schemat: 10 z 22 arkuszy sprawdzonych przez Pawła (1.1–1.3, 2.1, 2.2, 3.1, 3.2, 4.1, 4.3, 6.1; `schemat/README.md`); zostaje 12 arkuszy i potwierdzenie BOM (O-063) |
 | 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków, pełny numer pamięci |
 | **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (stan 26.11.2026) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, F, H, I.1–I.2, J (częściowo), K (27.11.2026). Otwarte: C.2 (mapy i korekty), E, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
 | 2-Desktop | Aplikacja desktop i protokoły komunikacji | 🔶 **w toku** (stan 27.11.2026) — przypadki użycia i wymagania aplikacji (O-052), znaczenie komend USB i CAN (O-043, `firmware.md` K). Zostaje: lista ramek DBC i zmiennych A2L, format pakietu aktualizacji, projekt aplikacji |
@@ -39,10 +39,9 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 | 7 | Aplikacja desktop — implementacja finalna | ⬜ |
 | 8 | Integracja i pierwsze testy na motocyklu | ⬜ |
 | 9 | Walidacja terenowa | ⬜ |
-| 10 | Iteracja (rev B) | ⬜ |
-| 11 | Przygotowanie do produkcji małoseryjnej i dokumentacja użytkownika | ⬜ |
-| 12 | Pilotaż, mała seria | ⬜ |
-| 13 | Sprzedaż i wsparcie | ⬜ |
+| 11 | **Dokumentacja i instrukcja użytkownika** — na samym końcu, po walidacji (decyzja Pawła 4.12.2026); m.in. ostrzeżenie o braku blokady rozrusznika na biegu (`firmware.md` L2) | ⬜ |
+
+**Jedna rewizja płytek (decyzja Pawła 4.12.2026; Fazy 10, 12 i 13 usunięte z procesu, Faza 11 — tylko dokumentacja i instrukcja).** Numer 10 pozostaje dla rewizji B poza planem. Wszystkie płytki projektujemy tak, żeby pierwsza rewizja była ostateczna — stąd pełny przegląd przed zamówieniem (O-051) i niezależny przegląd na bramce G2 (O-057). **Rewizja B tylko jako ostateczność**, gdy w Fazie 6, 8 albo 9 wyjdzie błąd płytki — wtedy poprawka błędów, nie nowa faza rozwoju.
 
 **Rozgraniczenie Fazy 3 i 5:** Faza 3 dowodzi, że **logika sterowania jest poprawna** — to można zrobić na płytce dev. Faza 5 dokłada wszystko, czego na płytce dev sprawdzić się nie da: drivery mocy, zarządzanie zasilaniem, bootloader. Kod z Fazy 3 nie jest wyrzucany, jest rozszerzany.
 
@@ -57,6 +56,8 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 Nadrzędne wobec bramek poszczególnych faz.
 
 > **Reguła nadrzędna: jedna otwarta pozycja P0 albo jedna otwarta pozycja bezpieczeństwa oznacza NO-GO.**
+>
+> **Stosowana dosłownie (decyzja Pawła 4.12.2026):** pozycja jest otwarta, dopóki nie ma wszystkich trzech statusów (decyzja, mechanizm, dowód) — także wtedy, gdy jej mechanizm i dowód powstają w późniejszych fazach. Warunki bramek G1–G5 nie wymagają zamkniętej G0, więc prace kolejnych faz idą dalej.
 
 | Bramka | Warunek GO |
 |---|---|
@@ -139,6 +140,7 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 | Zamrażarka ≤ −18 °C | Strona zimna cykli SYS-ENV-014 (poniżej −18 °C bez próby — ryzyko przyjęte 26.11.2026) | do zapewnienia (Paweł) |
 | Rejestrator temperatury i wilgotności do 100 % RH, wiadro wody z lodem z termometrem | SYS-ENV-015, SYS-ENV-016 | do kupienia (Paweł) |
 | Myjka ciśnieniowa z podgrzewaniem ≥ 8 MPa / 80 °C (wypożyczenie) albo laboratorium | IPX9K HMI (SYS-ENV-005) | do zapewnienia (Paweł) |
+| **Płytka testowa MAX9926** (decyzja Pawła 4.12.2026 — zamiast zestawu ewaluacyjnego): MAX9926UAEE/V+ na przejściówce QSOP-16 → DIP, elementy wejścia i trybu A2 jak na arkuszu 4.1, zasilanie 5 V z Nucleo; wejścia równolegle do fabrycznego CDI na pick-upie Bety, oscylogram pick-upu, COUT1 i COUT2 | Z40 (reakcja tylko na płat dodatni) i Z41 (piny 15/16) **przed zamówieniem PCB** | do zbudowania (Paweł) |
 | **Moduł RVT35HHBFWN00 + przejściówka do płytki Nucleo z STM32G474RE** (tej samej co dla ECU) | Makieta HMI: ekran wzorcowy HMI-UI-015 przed projektem płytki HMI (T-UI-015), termika SYS-ENV-003a | do kupienia (Paweł) |
 | Termopary z rejestratorem, luksomierz | A8, A9 | do kupienia |
 
