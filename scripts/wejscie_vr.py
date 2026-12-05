@@ -3,6 +3,7 @@
 
 Źródło danych układu: MAX9924–MAX9927 karta 19-4283 Rev 5 (Analog Devices):
   RIN 65/100/135 kΩ (s. 3), wzmocnienie wewnętrzne 1 V/V, próg minimalny 4/15/30 mV (s. 3),
+  próg adaptacyjny = 1/3 szczytu poprzedniego cyklu, powrót do progu minimalnego po 45/85/140 ms bez przekroczenia (s. 3, 13),
   zalecany rezystor szeregowy 10 kΩ na każde wejście i kondensator między wejściami (s. 14),
   wejścia −0,3 V…VCC+0,3 V, prąd wejść ±40 mA (s. 2), VCC 4,5–5,5 V.
 Karta nie podaje topologii wewnętrznej — liczone dla dwóch interpretacji RIN:
@@ -52,7 +53,7 @@ for interp, skala in [('(1) R = RIN', 1.0), ('(2) R = RIN/2', 0.5)]:
         g1, g2, vab = wzmocnienia(rin * skala)
         gmin = min(gmin, abs(g1), abs(g2))
         print(f'{interp:14s} RIN {rin/1e3:5.0f} kΩ: wzmocnienie kanał 1 {g1:+.3f}, kanał 2 {g2:+.3f} (napięcie między pinami {vab:.3f} Vd)')
-print(f'Najmniejsze wzmocnienie {gmin:.3f} -> najmniejsza wykrywana amplituda {VTH_MAX/gmin*1e3:.0f} mV (ECU-SEN-001: 50 mV)')
+print(f'Najmniejsze wzmocnienie {gmin:.3f} -> najmniejsza wykrywana amplituda {VTH_MAX/gmin*1e3:.0f} mV (ECU-SEN-001: 0,1 V)')
 
 # Prąd wstrzykiwany przez diody ESD do VDD5 przy dużym sygnale: pętla czujnik – R_EXT – dioda do VCC – VDD5 – masa – dioda – R_EXT
 for vd in (15, 39, 100, 200):
@@ -87,3 +88,18 @@ for t, opis in [(-40, 'zimno'), (25, ''), (125, 'gorąco')]:
 for v in (35, -35):
     i = (abs(v) - 0.8) / R1
     print(f'Hall linia {v:+d} V: prąd {i*1e3:.2f} mA, moc w 22 kΩ {v*v/R1*1e3:.0f} mW')
+
+# ---- Powrót progu adaptacyjnego do minimum (karta s. 3, 13; rys. s. 8 dla MAX9924 podaje 65 ms — niespójność karty)
+# Gdy przez T_WD nic nie przekroczy progu, próg wraca do minimum 4/15/30 mV. Przy N płatach dodatnich na obrót
+# na kanał okres między płatami = 60 / (N × obr/min).
+T_WD = (0.045, 0.085, 0.140)   # min., typ., maks. [s]
+VTH_MIN = (0.004, 0.015, 0.030)
+print('\nPowrót progu do minimum (watchdog 45/85/140 ms):')
+for n, opis in ((1, 'Beta — jeden płat na obrót na kanał'),):
+    rpm_zawsze = 60 / (n * T_WD[0])   # powyżej: okres < 45 ms, próg zawsze adaptacyjny
+    rpm_nigdy = 60 / (n * T_WD[2])    # poniżej: okres > 140 ms, próg zawsze wraca do minimum
+    print(f'  {opis}: próg adaptacyjny pewny powyżej {rpm_zawsze:.0f} obr/min, '
+          f'zawsze minimalny poniżej {rpm_nigdy:.0f} obr/min (pomiędzy — zależnie od egzemplarza)')
+gmax = 0.771  # największe wzmocnienie (interpretacja 1, RIN 135 kΩ)
+print(f'  Przy progu minimalnym zakłócenie różnicowe na przewodzie ≥ {VTH_MIN[0]/gmax*1e3:.0f}–{VTH_MAX/gmin*1e3:.0f} mV '
+      f'(egzemplarz, interpretacja RIN) przełącza komparator — kopnięcie z iskrą do sprawdzenia na płytce testowej (Z48)')

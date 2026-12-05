@@ -45,7 +45,7 @@ print(f'   Najniższy próg {progi[-40][0]:.0f} V > szczyt fabryczny 259 V i kop
 R_DIS = 3 * 390e3
 C_MAX = 2 * 1e-6 * 1.10                          # C3101 + C3102 (obsadzony 1 µF), +10 %
 C_NOM = 1e-6
-R_POM = 3.0e6                                    # łańcuch pomiarowy (arkusz 3.3) — dodatkowo, nie liczony do wymagania
+R_POM = 5 * 1.00e6                               # łańcuch pomiarowy kondensatora (arkusz 3.3) — dodatkowo, nie liczony do wymagania
 V0 = LIM_MAX
 t60 = R_DIS * 1.01 * C_MAX * math.log(V0 / 60)
 print(f'\n2. Rozładowanie: R_dis = 3 × 390 kΩ = {R_DIS/1e6:.2f} MΩ, C ≤ {C_MAX*1e6:.1f} µF: '
@@ -76,25 +76,35 @@ for n, p in (('MOSFET kill — STOP, półokres dodatni', p_mos), ('półokres u
 p_praca = p_neg + p_lim + p_chg + p_snub + p_dis
 print(f'   Razem w normalnej pracy (bez kill): {p_praca:.1f} W (dotychczasowy szacunek bloku ≤ 1,5 W — produkt.md 9)')
 
-# ---------------- 4. sterowanie bramki MOSFET-u kill ----------------
-print('\n4. Bramka MOSFET-u kill (IPBE65R145CFD7A)')
-R_G, VZ = 10e3, (14.2, 15.8)                     # BZX84-C15
+# ---------------- 4. sterowanie bramki MOSFET-u kill (rew. C, 4.12.2026) ----------------
+print('\n4. Bramka MOSFET-u kill (IPBE65R145CFD7A) — rew. C: R3112 3,3 kΩ, C3110 4,7 nF, bazy 22 kΩ')
+R_G, VZ = 3.3e3, (14.2, 15.8)                    # BZX84-C15
+C_GS, C_ISS_EF, QGD = 4.7e-9, 3.6e-9, 12e-9      # C_ISS_EF = Qg 36 nC / 10 V
 for vbat in (7.0, 12.0, 18.0, 35.0):
     vg = min(vbat - 0.1, VZ[1])
     i_run = (vbat - 0.1 - 0.2) / R_G
-    print(f'   VBAT {vbat:4.0f} V: VGS w STOP {vg:4.1f} V (VGS(th) maks. 4,5 V, VGS maks. 20 V); prąd ściągania w RUN {i_run*1e3:.2f} mA')
-kill_hi = 2.84
-ib = (kill_hi - 0.8) / 47e3 - 0.7 / 100e3
-print(f'   Baza tranzystora ściągającego z KILL_EN1 przez 47 kΩ: {ib*1e6:.0f} µA → kolektor do {ib*200*1e3:.1f} mA (hFE ≥ 200) '
+    p_z = max(0.0, (vbat - 0.1 - VZ[1]) / R_G) * VZ[1]
+    print(f'   VBAT {vbat:4.0f} V: VGS w STOP {vg:4.1f} V; prąd ściągania w RUN {i_run*1e3:5.2f} mA; Zener w STOP {p_z*1e3:3.0f} mW (BZX84 250 mW)')
+kill_hi = 3.234 - 0.25e-3 * 2.2e3                # VDD3_3 min − spadek na podciągnięciu przy obciążeniu 0,25 mA
+ib = (kill_hi - 0.8) / 22e3 - 0.7 / 100e3
+print(f'   Baza Q3106 z KILL_EN1 (≥ {kill_hi:.2f} V) przez 22 kΩ: {ib*1e6:.0f} µA → kolektor do {ib*200*1e3:.1f} mA (hFE ≥ 200) '
       f'wobec {(35-0.3)/R_G*1e3:.1f} mA przy 35 V')
-C_GS, QGD = 10e-9, 12e-9
-print(f'   Ładunek Millera przy zboczu uzwojenia (~{QGD*1e9:.0f} nC) na C_GS 10 nF + Ciss 1,7 nF: '
-      f'{QGD/(C_GS+1.7e-9):.2f} V bez udziału tranzystora — poniżej VGS(th) min. 3,5 V')
-tau_on = R_G * (C_GS + 3.6e-9)
-print(f'   Załączenie (STOP): τ = {tau_on*1e6:.0f} µs → VGS > 4,5 V po {tau_on*math.log(12/(12-4.5))*1e6:.0f} µs przy VBAT 12 V '
-      f'(budżet kill 10 ms)')
-dI_kill = 47e3
-print(f'   Obciążenie KILL_EN1 bazą 47 kΩ: ≈ {(kill_hi-0.8)/dI_kill*1e6:.0f} µA')
+print(f'   Ładunek Millera ~{QGD*1e9:.0f} nC na C_GS + Ciss: {QGD/(C_GS+1.7e-9):.2f} V bez udziału tranzystora — poniżej VGS(th) min. 3,5 V')
+tau_on = R_G * (C_GS + C_ISS_EF)
+T_ON = {v: tau_on * math.log((v - 0.1) / (v - 0.1 - 5.0)) for v in (7.0, 12.0)}
+print(f'   Załączenie: τ = {tau_on*1e6:.0f} µs → VGS 5 V po {T_ON[12.0]*1e6:.0f} µs przy 12 V, {T_ON[7.0]*1e6:.0f} µs przy 7 V (kill: budżet 10 ms)')
+print(f'   Obciążenie KILL_EN1 bazą 22 kΩ: ≈ {(kill_hi-0.8)/22e3*1e6:.0f} µA (w kill_progi.py do 0,25 mA)')
+
+# ---------------- 6. zapas firmware ECU-IGN-041 — szczyt napięcia przy rozwartym ogranicznikiem ----------------
+print('\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V')
+V_FW, BLAD = 380.0, 0.038                        # próg i błąd pomiaru (dzielnik, odniesienie, próbkowanie) — pomiary_wn.py
+NARAST = 2.5                                     # V/µs — narastanie ładowania przy I_zw 2,5 A i 1 µF (Z46)
+T_FILTR, T_SKAN, T_PRZERW = 4.7e-6, 5e-6, 2e-6   # filtr RC dzielnika (arkusz 3.3), okres próbkowania ADC1, obsługa przerwania
+for v in (12.0, 7.0):
+    t = T_FILTR + T_SKAN + T_PRZERW + T_ON[v]
+    szczyt = V_FW * (1 + BLAD) + NARAST * t * 1e6
+    print(f'   VBAT {v:4.0f} V: opóźnienie {t*1e6:4.1f} µs → szczyt ≤ {szczyt:.0f} V (kondensator 630 V, MOSFET 650 V, VDRM 1200 V)')
+print('   Dawna wartość „≤ 410 V” w ECU-IGN-041 pomijała czas załączenia MOSFET-u (przy R3112 10 kΩ i C3110 10 nF szczyt byłby ~600 V)')
 
 # ---------------- 5. obwód rozładowania tyrystora (Z22) ----------------
 T_IMP = 20e-6                                    # zmierzony czas impulsu na cewce (wynik-pomiaru-wzbudzajacego.md)

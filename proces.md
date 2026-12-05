@@ -140,7 +140,7 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 | Zamrażarka ≤ −18 °C | Strona zimna cykli SYS-ENV-014 (poniżej −18 °C bez próby — ryzyko przyjęte 26.11.2026) | do zapewnienia (Paweł) |
 | Rejestrator temperatury i wilgotności do 100 % RH, wiadro wody z lodem z termometrem | SYS-ENV-015, SYS-ENV-016 | do kupienia (Paweł) |
 | Myjka ciśnieniowa z podgrzewaniem ≥ 8 MPa / 80 °C (wypożyczenie) albo laboratorium | IPX9K HMI (SYS-ENV-005) | do zapewnienia (Paweł) |
-| **Płytka testowa MAX9926** (decyzja Pawła 4.12.2026 — zamiast zestawu ewaluacyjnego): MAX9926UAEE/V+ na przejściówce QSOP-16 → DIP, elementy wejścia i trybu A2 jak na arkuszu 4.1, zasilanie 5 V z Nucleo; wejścia równolegle do fabrycznego CDI na pick-upie Bety, oscylogram pick-upu, COUT1 i COUT2 | Z40 (reakcja tylko na płat dodatni) i Z41 (piny 15/16) **przed zamówieniem PCB** | do zbudowania (Paweł) |
+| **Płytka testowa MAX9926** (decyzja Pawła 4.12.2026 — zamiast zestawu ewaluacyjnego): MAX9926UAEE/V+ na przejściówce QSOP-16 → DIP, elementy wejścia i trybu A2 jak na arkuszu 4.1, zasilanie 5 V z Nucleo; wejścia równolegle do fabrycznego CDI na pick-upie Bety, oscylogram pick-upu, COUT1 i COUT2; **kopnięcia z iskrą fabrycznego CDI — fałszywe zbocza COUT w chwili iskry przy progu minimalnym** (decyzja Pawła 4.12.2026) | Z40 (reakcja tylko na płat dodatni), Z41 (piny 15/16) i Z48 (zakłócenia od iskry) **przed zamówieniem PCB** | do zbudowania (Paweł) |
 | **Moduł RVT35HHBFWN00 + przejściówka do płytki Nucleo z STM32G474RE** (tej samej co dla ECU) | Makieta HMI: ekran wzorcowy HMI-UI-015 przed projektem płytki HMI (T-UI-015), termika SYS-ENV-003a | do kupienia (Paweł) |
 | Termopary z rejestratorem, luksomierz | A8, A9 | do kupienia |
 

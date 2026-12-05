@@ -31,8 +31,8 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 77 |
 | Identyfikatory testów | 224 |
-| Pozycje otwarte | 72 |
-| Założenia (3 obalone, 8 potwierdzonych, 35 niepotwierdzonych) | 46 |
+| Pozycje otwarte | 73 |
+| Założenia (3 obalone, 9 potwierdzonych, 38 niepotwierdzonych) | 50 |
 
 ---
 
@@ -40,7 +40,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 **Tor zapłonu MVP-A: AC-CDI** (decyzja 18.10.2026). Beta 300 RR 2015 ma osobne uzwojenie wzbudzające w statorze; zachowujemy fabryczną cewkę, a energię iskry bierzemy z tego uzwojenia. Driver VBG08H-E wypadł z projektu.
 
-Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie); decyzje z pomiarów podjęte 2.12.2026. Stan schematu: arkusze 1.1–1.3, 2.1, 2.2 (rew. D), 3.1 (rew. B), 3.2 (rew. B), 4.1, 4.3, 6.1 sprawdzone przez Pawła (połączenia; wartości — O-057). Następny krok: 3.3 (pomiary WN), O-073 przed arkuszem 4.2, potem 9.1 (diody serwisowe).
+Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie); decyzje z pomiarów podjęte 2.12.2026. Stan schematu: arkusze 1.1–1.3, 2.1, 2.2 (rew. D), 3.1 (rew. C), 3.2 (rew. B), 3.3 (rew. A; rew. B — tylko opisy), 4.1 (rew. A; rew. B — tylko opisy), 4.2, 4.3, 6.1 sprawdzone przez Pawła (połączenia; wartości — O-057). Następny krok: arkusz 4.4 (pomiary wewnętrzne), potem 3.4, 5.1–5.5, 6.2, 7.1, 8.1, 9.1.
 
 ---
 
@@ -76,7 +76,7 @@ Pięć plików. Każdy odpowiada na jedno pytanie.
 |---|---|---|
 | **MVP-A** — gaźnik | **Beta 300 RR 2015**, 1-cyl. 2T, **bez TPS** | Zapłon (mapa jednowymiarowa), ogranicznik obrotów, wskaźnik biegu, prędkość i przebieg, motogodziny, wyjścia mocy, diagnostyka |
 | B — TPI | Wtrysk do kanałów przepłukujących (2 wtryskiwacze) | Dodatkowo wtrysk paliwa |
-| C — TBI | Wtrysk w gardzieli przepustnicy (1 wtryskiwacz) | Dodatkowo wtrysk paliwa |
+| C — TBI | Wtrysk w korpusie przepustnicy (2 wtryskiwacze: przed i za przepustnicą) | Dodatkowo wtrysk paliwa |
 
 **Projektowany jest wyłącznie MVP-A.** Warianty B i C mają zarezerwowane zdolności sprzętowe, ale nie mają własnych specyfikacji.
 
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Dwadzieścia osiem założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Trzydzieści osiem założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

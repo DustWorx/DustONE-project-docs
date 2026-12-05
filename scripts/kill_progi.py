@@ -26,7 +26,9 @@ def wezly(vdd, v_a, v_en, rl1, rl2, rh1, rh2):
 
 
 wyn = {'dolny_w_gore': [], 'dolny_w_dol': [], 'gorny_w_gore': [], 'gorny_w_dol': []}
-for vdd, v33 in itertools.product(VDD5, VDD33):
+I_OBC = (0.0, 0.25e-3)   # obciążenie wyjścia ścieżki (KILL_EN1: baza Q3106 przez 22 kΩ, bufor diody 9.1, klucz 5.2) na podciągnięciu 2,2 kΩ
+for vdd, v33_0, i_obc in itertools.product(VDD5, VDD33, I_OBC):
+    v33 = v33_0 - i_obc * 2.2e3
     for sa, sb, sc, sd, s1, s2 in itertools.product((-1, 1), repeat=6):
         rr = (RL1 * (1 + sa * TOL), RL2 * (1 + sb * TOL), RH1 * (1 + sc * TOL), RH2 * (1 + sd * TOL))
         k = (RD2 * (1 + s2 * TOL)) / (RD1 * (1 + s1 * TOL) + RD2 * (1 + s2 * TOL))   # S = k × KILL_IN

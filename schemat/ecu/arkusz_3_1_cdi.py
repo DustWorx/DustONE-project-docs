@@ -13,8 +13,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'B', '2026-12-03'
-STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (połączenia; wartości — O-057; rew. B: symbol GND_ZAP, oznaczenie punktu mas)'
+REW, DATA = 'C', '2026-12-04'
+STATUS = 'SPRAWDZONY przez Pawła 5.12.2026 (rew. C; połączenia; wartości — O-057)'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / BC807-40-Q (AEC-Q101)'
@@ -78,7 +78,7 @@ def rysuj():
     E('C3102', 'DNP (0,47–1 µF 630 V PP)', 'jak C3101', 'THT',
       'Miejsce na korektę pojemności (Z45); łańcuch R3104–R3106 policzony dla C3101 + C3102 ≤ 2,2 µF', status='—')
     for r in ('R3104', 'R3105', 'R3106'):
-        E(r, '390 kΩ 1 % 0,25 W, ≥ 200 V', 'rezystor WN, AEC-Q200 — do doboru (O-063)', '1206',
+        E(r, '390 kΩ 1 % 0,33 W, 800 V', 'KOA HV73V2BTTD3903F (HV73V2B, AEC-Q200, 800 V) — dostępność O-063', '1206',
           'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w 4,6 s przy 2,2 µF; 118 V i 36 mW na rezystor; '
           'rozładowuje kondensator także przy rozpiętym złączu cewki (' + BC + ')')
     E('Q3101', 'TN3050H-12GY-TR', TN, 'D²PAK',
@@ -109,12 +109,14 @@ def rysuj():
       'VGS(th) 3,5–4,5 V; dv/dt 120 V/ns; IDSS ≤ 30 µA przy 650 V. Dioda ciała przewodzi półokres ujemny razem z D3102. Strata w STOP 0,45 W (Z46). '
       'VGS przy VBAT 7 V = 6,9 V — przewodzenie 2,5 A do potwierdzenia z wykresów 7 i 9 karty (O-063)')
     E('R3111', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka–źródło: MOSFET wyłączony bez sterowania (uśpienie, brak VDD5)')
-    E('C3110', '10 nF 25 V X7R', 'do doboru (O-063)', '0603',
-      'Bramka–źródło: ładunek Millera ~12 nC przy zboczu uzwojenia (230 V/µs) podnosi bramkę o ≤ 1,0 V < VGS(th) min. 3,5 V niezależnie od tranzystora (' + BC + ')')
+    E('C3110', '4,7 nF 25 V X7R', 'do doboru (O-063)', '0603',
+      'Bramka–źródło: ładunek Millera ~12 nC przy zboczu uzwojenia (230 V/µs) podnosi bramkę o ≤ 1,9 V < VGS(th) min. 3,5 V niezależnie od tranzystora; '
+      'rew. C: 4,7 nF zamiast 10 nF — szybsze załączenie dla zapasu firmware ECU-IGN-041 (' + BC + ')')
     E('D3106', 'BZX84-C15-Q', 'Nexperia BZX84-Q (AEC-Q101) — numer w O-063', 'SOT23',
-      'Ograniczenie VGS do 15,8 V (VGS maks. 20 V) przy VBAT do 35 V; prąd ≤ 2 mA przez R3112')
-    E('R3112', '10 kΩ 1 %', 'do doboru (O-063)', '0603',
-      'Podciągnięcie bramki do VG_KILL: STOP → MOSFET załączony po ≤ 0,1 ms; w RUN 0,7–3,5 mA przez tranzystory ściągające (' + BC + ')')
+      'Ograniczenie VGS do 15,8 V (VGS maks. 20 V) przy VBAT do 35 V; ≤ 5,8 mA i ≤ 91 mW przez R3112')
+    E('R3112', '3,3 kΩ 1 % 0,25 W', 'do doboru (O-063)', '0603',
+      'Podciągnięcie bramki do VG_KILL (rew. C: 3,3 kΩ zamiast 10 kΩ): VGS 5 V po 15 µs przy VBAT 12 V — szczyt napięcia kondensatora w trybie zapasu firmware ≤ 456 V '
+      '(ECU-IGN-041); w RUN 2,0–10,5 mA przez tranzystory ściągające, 43 mW przy 12 V (' + BC + ')')
     E('Q3104', 'BC807-40-Q', NX, 'SOT23',
       'Zasilanie bramki z VBAT_PROT tylko przy obecnym VDD5 (PMIC włączony): w uśpieniu zero poboru, MOSFET wyłączony — ogranicznik pracuje sam. VCEO 45 V')
     E('R3113', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3104: wyłączony bez sterowania')
@@ -124,12 +126,12 @@ def rysuj():
     E('R3116', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3105')
     E('Q3106', 'BC847B-Q', NX, 'SOT23',
       'Ściąganie bramki — ścieżka 1 kill: przewodzi przy KILL_EN1 = RUN. Szeregowo z Q3107 — oba muszą przewodzić, żeby uzwojenie mogło ładować kondensator')
-    E('R3117', '47 kΩ 1 %', 'do doboru (O-063)', '0603',
-      'Baza Q3106 z KILL_EN1: 36 µA → kolektor do 7 mA wobec ≤ 3,5 mA; obciążenie KILL_EN1 ≈ 43 µA (' + BC + ')')
+    E('R3117', '22 kΩ 1 %', 'do doboru (O-063)', '0603',
+      'Baza Q3106 z KILL_EN1 (≥ 2,68 V): 79 µA → kolektor do 15,7 mA wobec ≤ 10,5 mA; obciążenie KILL_EN1 ≈ 86 µA (kill_progi.py do 0,25 mA, ' + BC + ')')
     E('R3118', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3106')
     E('Q3107', 'BC847B-Q', NX, 'SOT23',
       'Ściąganie bramki — zezwolenie procesora (EXC_LAD_EN): procesor może tylko zewrzeć uzwojenie, nigdy znieść zwarcia z kill (decyzja Pawła 3.12.2026)')
-    E('R3119', '47 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza Q3107 z PB4')
+    E('R3119', '22 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza Q3107 z PB4: ≥ 100 µA → kolektor do 20 mA')
     E('R3120', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3107')
     E('R3121', '10 kΩ 1 %', 'do doboru (O-063)', '0603',
       'Podciągnięcie EXC_LAD_EN: w resecie procesora (PB4 = NJTRST z podciąganiem) ładowanie dozwolone — kopnięcie nie czeka na start firmware')
@@ -253,7 +255,7 @@ def rysuj():
     a.kreska([(xbn, c5[1]), bq], 'VG_B')
     a.kreska([em, (em[0], yv), (xbn, yv)], 'VBAT_PROT'); a.kropka((xbn, yv), 'VBAT_PROT')
     yk = 12.3
-    a.dwojnik('R', 'R3112', col, (col[0], yk), 'VG_KILL', 'KILL_G', '10 kΩ')
+    a.dwojnik('R', 'R3112', col, (col[0], yk), 'VG_KILL', 'KILL_G', '3,3 kΩ')
     # ściąganie bramki: Q3106 (KILL_EN1) szeregowo z Q3107 (EXC_LAD_EN)
     xq = col[0] - 3.0
     c6, e6 = a.bjt_npn('Q3106', (xq - 0.75, yk - 0.7), 'KILL_B', 'KILL_G', 'KILL_MID', 'BC847B-Q')
@@ -262,13 +264,13 @@ def rysuj():
     a.kreska([e7, (e7[0], e7[1] - 1.0)], 'GND_ZAP'); masa_zap(a, (e7[0], e7[1] - 1.0))
     xr8 = xq - 2.5
     a.kreska([(xr8, yk - 0.7), (xq - 0.75, yk - 0.7)], 'KILL_B'); a.kropka((xr8, yk - 0.7), 'KILL_B')
-    a.dwojnik('R', 'R3117', (xr8 - 3.0, yk - 0.7), (xr8, yk - 0.7), 'KILL_EN1', 'KILL_B', '47 kΩ')
+    a.dwojnik('R', 'R3117', (xr8 - 3.0, yk - 0.7), (xr8, yk - 0.7), 'KILL_EN1', 'KILL_B', '22 kΩ')
     a.zewnetrzna((xr8 - 4.5, yk - 0.7), 'KILL_EN1', '3.2', 'left')
     a.kreska([(xr8 - 4.5, yk - 0.7), (xr8 - 3.0, yk - 0.7)], 'KILL_EN1')
     a.dwojnik('R', 'R3118', (xr8, yk - 0.7), (xr8, 9.6), 'KILL_B', 'KILL_MID', '100 kΩ', strona='left')
     a.kreska([(xr8, 9.6), (e6[0], 9.6)], 'KILL_MID'); a.kropka((e6[0], 9.6), 'KILL_MID')
     a.kreska([(xr8, 7.3), (xq - 0.75, 7.3)], 'LAD_B'); a.kropka((xr8, 7.3), 'LAD_B')
-    a.dwojnik('R', 'R3119', (xr8 - 3.0, 7.3), (xr8, 7.3), 'EXC_LAD_EN', 'LAD_B', '47 kΩ')
+    a.dwojnik('R', 'R3119', (xr8 - 3.0, 7.3), (xr8, 7.3), 'EXC_LAD_EN', 'LAD_B', '22 kΩ')
     a.dwojnik('R', 'R3120', (xr8, 7.3), (xr8, 4.5), 'LAD_B', 'GND_ZAP', '100 kΩ', strona='left')
     masa_zap(a, (xr8, 4.5))
     xpu = xr8 - 4.6
@@ -281,7 +283,7 @@ def rysuj():
     a.kropka((col[0], yk), 'KILL_G')
     xz = [col[0] + 2.5, col[0] + 5.0, col[0] + 7.5]
     a.kreska([(col[0], yk), (xz[2] + 2.5, yk)], 'KILL_G')
-    for x, ref, rodz, opis in ((xz[0], 'R3111', 'R', '100 kΩ'), (xz[1], 'C3110', 'C', '10 nF'), (xz[2], 'D3106', 'Z', '15 V')):
+    for x, ref, rodz, opis in ((xz[0], 'R3111', 'R', '100 kΩ'), (xz[1], 'C3110', 'C', '4,7 nF'), (xz[2], 'D3106', 'Z', '15 V')):
         a.kropka((x, yk), 'KILL_G')
         if rodz == 'Z':
             a.d.add(elm.Zener().endpoints((x, yk - 3.0), (x, yk)).label(f'{ref}\n{opis}', loc='bottom', fontsize=7.5))

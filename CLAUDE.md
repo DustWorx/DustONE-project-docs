@@ -5,7 +5,7 @@ Plik czytany na starcie każdej sesji Claude (Claude Code, czat, sesje w chmurze
 ## Projekt
 
 - ECU + HMI + aplikacja Windows dla motocykli enduro i adventure. **Wyłącznie motorsport**, bez homologacji drogowej. Właściciel i decydent: Paweł (DustWorx). Claude: inżynier produktu i architekt; Paweł buduje sprzęt i wykonuje pomiary.
-- **MVP-A:** Beta 300 RR 2015 — gaźnik, zapłon AC-CDI z fabryczną cewką, bez czujnika przepustnicy. Warianty **B/C** (TPI/TBI, zapłon DC-TCI) później, ale **jedna płytka dla A/B/C** — każda decyzja sprzętowa uwzględnia B/C.
+- **MVP-A:** Beta 300 RR 2015 — gaźnik, zapłon AC-CDI z fabryczną cewką, bez czujnika przepustnicy. Warianty **B/C** (TPI/TBI, zapłon DC-TCI; motocykle odniesienia **KTM 300 EXC TPI** i **KTM 300 EXC TBI**) później, ale **jedna płytka dla A/B/C** — każda decyzja sprzętowa uwzględnia B/C.
 - Repozytorium: gałąź `Actual-documentation` jest jedynym wiążącym stanem; `Old-docs` to archiwum sprzed konsolidacji (bez rozwoju).
 
 ## Dokumenty — jedno źródło prawdy

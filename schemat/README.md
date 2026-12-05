@@ -48,12 +48,13 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 | | 1.3 | Domena podtrzymywana: ogniwo CR2032 w gnieździe, dioda, VBAT procesora (decyzja Pawła 29.11.2026, `scripts/podtrzymanie.py`) | **rew. A — sprawdzony przez Pawła 29.11.2026** |
 | 2 Procesor | 2.1 | STM32G474VET3: zasilanie, odsprzęganie, VREF+, zegary, SWD, BOOT0, NRST | **rew. A — sprawdzony przez Pawła 29.11.2026** (szyna 3,3 V ≤ 5 µF, SWD Cortex 10-pin — decyzje Pawła 29.11.2026) |
 | | 2.2 | STM32G474VET3: przydział pinów (etykiety sieci) | **rew. D — sprawdzony przez Pawła 3.12.2026** (PB4 → EXC_LAD_EN, arkusz 3.1) |
-| 3 Zapłon | 3.1 | AC-CDI: ładowanie (BYG23M, S3M), kondensator 1 µF + miejsce, tyrystor TN3050H z RC, ogranicznik (TN3050H + 2 × TPSMB130A-VR), klucz kill MOSFET IPBE65R145CFD7A z zezwoleniem procesora, masa zapłonu (NT3101) | **rew. B — sprawdzony przez Pawła 3.12.2026** (połączenia; rew. B: symbol GND_ZAP, oznaczenie punktu mas NT3101; decyzje O-072; `scripts/blok_cdi.py`) |
+| 3 Zapłon | 3.1 | AC-CDI: ładowanie (BYG23M, S3M), kondensator 1 µF + miejsce, tyrystor TN3050H z RC, ogranicznik (TN3050H + 2 × TPSMB130A-VR), klucz kill MOSFET IPBE65R145CFD7A z zezwoleniem procesora, masa zapłonu (NT3101) | **rew. C — sprawdzony przez Pawła 5.12.2026** (połączenia; wartości — O-057; `scripts/blok_cdi.py`) |
 | | 3.2 | Okna kill obu ścieżek (TLV1822-Q1, LM2903B-Q1), bramki AND (KILL_OK2 × ENDRV × impuls), impuls bramki tyrystora (ECU-IGN-005) | **rew. B — sprawdzony przez Pawła 3.12.2026** (połączenia; rew. B: odsprzęganie przy nóżkach, uwaga o VDD3_3; `scripts/kill_progi.py`, `scripts/bramka_tyrystora.py`) |
-| | 3.3 | Pomiary: napięcie kondensatora, uzwojenie wzbudzające | — |
+| | 3.3 | Pomiary WN: dzielniki 1 : 501 samoograniczające (KOA HV73V2B), filtr τ 4,7 µs → PC0 (kondensator) i PC4 (uzwojenie, kierunek obrotu) | **rew. A sprawdzony przez Pawła 4.12.2026; rew. B 5.12.2026 — tylko opisy** (wartości B/C: faza alternatora) (`scripts/pomiary_wn.py`) |
 | | 3.4 | [B/C] TCI: IGBT STGB25N40LZAG, obsadzenie wariantowe | — |
-| 4 Wejścia | 4.1 | VR: MAX9926 (oba kanały, przeciwna polaryzacja), Hall [B/C], wybór zworką lutowaną | **rew. A — sprawdzony przez Pawła 3.12.2026** (`scripts/wejscie_vr.py`) |
-| | 4.2 | Analogowe: NTC, czujnik biegu, napięcia, rezystor wariantu | — |
+| 4 Wejścia | 4.1 | VR: MAX9926 (oba kanały, przeciwna polaryzacja) — A, B i C; Hall jako opcja; wybór zworką lutowaną | **rew. A sprawdzony przez Pawła 3.12.2026; rew. B 4.12.2026 — tylko opisy** (Hall jako opcja, B/C z czujnikiem VR) (`scripts/wejscie_vr.py`) |
+| | 4.2 | Wejścia analogowe z wiązki: NTC cieczy i powietrza, bieg (MLX90316), TPS [B/C], ciśnienie [B/C], prąd akumulatora [opcja] — dzielniki 47 k / 10 k (O-073) | **rew. A — sprawdzony przez Pawła 5.12.2026** (`scripts/wejscia_adc.py`, `scripts/wejscia_ntc.py`) |
+| | 4.4 | Pomiary wewnętrzne: VSOUT1, VDD5, akumulator (klucz BSS84AK), NTC na płytce, rezystor kodu wariantu (podział dawnego 4.2 — decyzja Pawła 5.12.2026) | — |
 | | 4.3 | Cyfrowe: kill switch (NO, R_pull 470 Ω, dzielnik ADC), START i koło przez przesuwniki BSS138AK-Q, faza wałka [4T] | **rew. A — sprawdzony przez Pawła 3.12.2026** (połączenia; `scripts/kill_okno.py`) |
 | 5 Wyjścia | 5.1 | PROFET ×4: światła, wentylator, aux | — |
 | | 5.2 | Rozrusznik: klucz masy sterowany przyciskiem | — |
