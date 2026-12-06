@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.1', 'Procesor — zasilanie, zegary, reset, SWD'
-REW, DATA = 'A', '2026-11-29'
-STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
+REW, DATA = 'B', '2026-12-06'
+STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. B: opis etykiety PMIC_NRES → 3.4)'
 DS = 'ST DS12712 Rev 1'
 AN = 'ST AN5093 Rev 2'
 TI = 'TPS65381A-Q1 SLVSDJ1A'
@@ -127,7 +127,7 @@ def rysuj():
     a.masa((53, yn - 2.2))
     a.kropka((58, yn), 'PMIC_NRES')
     a.kreska([(58, yn), (58, yn + 2.5)], 'PMIC_NRES')
-    a.zewnetrzna((58, yn + 2.5), 'PMIC_NRES', '1.2 (NRES PMIC)', 'right')
+    a.zewnetrzna((58, yn + 2.5), 'PMIC_NRES', '1.2 (NRES PMIC) · 3.4', 'right')
     a.pin('U2101', '95', 'MCU_BOOT0', P['95']); a.kreska([P['95'], (55, y('95'))], 'MCU_BOOT0')
     a.dwojnik('R', 'R2101', (55, y('95')), (59, y('95')), 'MCU_BOOT0', 'GND', '10 kΩ', strona='right')
     a.masa((59, y('95')))

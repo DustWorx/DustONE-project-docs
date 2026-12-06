@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'D', '2026-12-03'
-STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (rew. D: PB4 → EXC_LAD_EN, arkusz 3.1)'
+REW, DATA = 'F', '2026-12-06'
+STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. F: opisy — 4.4; role PB4, PB7, PC0, PC8 w B/C)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -33,11 +33,11 @@ PINY = {
     # --- port B ---
     '32': ('PB0', 'PROFET_DSEL', '5.1', 'PROFET — DSEL wspólny'),
     '33': ('PB1', 'HMI_PWR_OFF', '5.4', 'odłączenie zasilania HMI (ECU-PWR-011)'),
-    '34': ('PB2', 'VARIANT_CODE', '4.2', 'kod wariantu A/B/C (ADC2_IN12)'),
-    '91': ('PB4', 'EXC_LAD_EN', '3.1', 'zezwolenie ładowania kondensatora CDI; niski = zwarcie uzwojenia (rew. D, 3.12.2026)'),
+    '34': ('PB2', 'VARIANT_CODE', '4.4', 'kod wariantu A/B/C (ADC2_IN12)'),
+    '91': ('PB4', 'EXC_LAD_EN', '3.1 · 3.4', 'A: zezwolenie ładowania kondensatora CDI, niski = zwarcie uzwojenia; B/C: zezwolenie silnego wyłączenia (iskry) TCI'),
     '92': ('PB5', 'CRANK_SIG2', '4.1', 'sygnał wału — kanał 2 MAX9926, płat krawędzi spływu (HRTIM1_EEV6, rew. B)'),
     '93': ('PB6', 'PROFET2_DEN', '5.1', 'PROFET 2 — DEN'),
-    '94': ('PB7', 'IGN_FIRE_CAP', '3.2', 'przechwycenie rzeczywistego wyzwolenia (HRTIM1_EEV3)'),
+    '94': ('PB7', 'IGN_FIRE_CAP', '3.2 · 3.4', 'przechwycenie rzeczywistego wyzwolenia (HRTIM1_EEV3); B/C: rzeczywiste sterowanie bramki TCI'),
     '96': ('PB9', 'PROFET_HIBEAM', '5.1', 'PROFET — światła drogowe'),
     '47': ('PB10', 'LED_ZAPLON', '9.1', 'dioda serwisowa ZAPŁON, aktywna stanem wysokim (rew. B)'),
     '50': ('PB11', 'PROFET1_DEN', '5.1', 'PROFET 1 — DEN'),
@@ -46,15 +46,15 @@ PINY = {
     '53': ('PB14', 'SPI2_MISO', '7.1 · 5.5', 'SPI2_MISO: AIS2IH, KP464, TLE9104'),
     '54': ('PB15', 'SPI2_MOSI', '7.1 · 5.5', 'SPI2_MOSI'),
     # --- port C ---
-    '15': ('PC0', 'CAP_V_SENSE', '3.3', 'napięcie kondensatora zapłonowego (ADC1_IN6)'),
+    '15': ('PC0', 'CAP_V_SENSE', '3.3 · 3.5', 'A: napięcie kondensatora zapłonowego; B/C: prąd cewki (ADC1_IN6)'),
     '16': ('PC1', 'CLT_NTC', '4.2', 'temperatura cieczy (ADC1_IN7)'),
-    '17': ('PC2', 'VSOUT1_SENSE', '4.2', 'VSOUT1 (ADC1_IN8)'),
+    '17': ('PC2', 'VSOUT1_SENSE', '4.4', 'VSOUT1 (ADC1_IN8)'),
     '18': ('PC3', 'PROFET_AUX1', '5.1', 'PROFET — aux 1'),
     '30': ('PC4', 'EXC_V_SENSE', '3.3', 'napięcie uzwojenia wzbudzającego (ADC2_IN5)'),
     '31': ('PC5', 'PROFET_AUX2', '5.1', 'PROFET — aux 2'),
     '65': ('PC6', 'CRANK_SIG', '4.1', 'sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall (HRTIM1_EEV10)'),
     '66': ('PC7', 'INJ1_IN', '5.5 [B/C]', 'TLE9104 IN1 — wtryskiwacz 1 (HRTIM1_CHF2)'),
-    '67': ('PC8', 'IGN_GATE_CMD', '3.2', 'impuls bramki przez bramkę AND (HRTIM1_CHE1)'),
+    '67': ('PC8', 'IGN_GATE_CMD', '3.2 · 3.4', 'A: impuls bramki przez bramkę AND; B/C: ładowanie cewki TCI (HRTIM1_CHE1)'),
     '68': ('PC9', 'CAN_ERR_N', '6.1', 'TJA1043 ERR_N (podciąganie wewn.)'),
     '79': ('PC10', 'PMIC_SCLK', '1.2', 'SPI3_SCK'),
     '80': ('PC11', 'PMIC_SDO', '1.2', 'SPI3_MISO'),
@@ -75,7 +75,7 @@ PINY = {
     '58': ('PD11', 'TLE9104_EN_REQ', '5.5 [B/C]', 'TLE9104 EN — żądanie MCU'),
     '59': ('PD12', 'PROFET_POSLIGHT', '5.1', 'PROFET — światła postojowe'),
     '60': ('PD13', 'PROFET2_IS', '5.1', 'PROFET 2 — prąd IS (ADC3_IN10)'),
-    '61': ('PD14', 'VDD5_SENSE', '4.2', 'szyna VDD5 (ADC3_IN11)'),
+    '61': ('PD14', 'VDD5_SENSE', '4.4', 'szyna VDD5 (ADC3_IN11)'),
     '62': ('PD15', 'KILL_CMP_FB', '3.2', 'odczyt zwrotny komparatora kill'),
     # --- port E ---
     '97': ('PE0', 'ACC_INT', '7.1', 'AIS2IH — przerwanie'),
@@ -87,13 +87,13 @@ PINY = {
     '5': ('PE6', 'THRESH_FB', '3.2', 'odczyt zwrotny ścieżki 1 kill (TLV1822-Q1)'),
     '38': ('PE7', 'KILL_LADDER', '4.3', 'drabinka kill switcha (ADC3_IN4)'),
     '39': ('PE8', 'PRESS_IN', '4.2 [B/C]', 'czujnik ciśnienia — rezerwa (ADC3_IN6)'),
-    '40': ('PE9', 'NTC_CDI', '4.2', 'NTC przy bloku CDI (ADC3_IN2)'),
+    '40': ('PE9', 'NTC_CDI', '4.4', 'NTC przy bloku CDI (ADC3_IN2)'),
     '41': ('PE10', 'PROFET_PUMP', '5.1 [B/C]', 'PROFET — pompa (× ENDRV)'),
-    '42': ('PE11', 'NTC_PWR', '4.2', 'NTC w sekcji mocy (ADC3_IN15)'),
+    '42': ('PE11', 'NTC_PWR', '4.4', 'NTC w sekcji mocy (ADC3_IN15)'),
     '43': ('PE12', 'IAT_NTC', '4.2', 'temperatura powietrza (ADC3_IN16)'),
     '44': ('PE13', 'PROFET1_IS', '5.1', 'PROFET 1 — prąd IS (ADC3_IN3)'),
     '45': ('PE14', 'PROFET3_IS', '5.1', 'PROFET 3 — prąd IS (ADC4_IN1)'),
-    '46': ('PE15', 'VBAT_SENSE', '4.2', 'napięcie akumulatora (ADC4_IN2)'),
+    '46': ('PE15', 'VBAT_SENSE', '4.4', 'napięcie akumulatora (ADC4_IN2)'),
     # --- port F ---
     '19': ('PF2', 'KP464_CS', '7.1 [B/C]', 'CS KP464'),
     '10': ('PF9', 'PROFET_FAN', '5.1', 'PROFET — wentylator'),

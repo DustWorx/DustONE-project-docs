@@ -383,6 +383,18 @@ Dawne domknięcie (rejestr okresu HRTIM jako sufit czasu ładowania cewki) **prz
 
 ---
 
+#### B.2.3a Stopień TCI [B/C]: sterowanie i diagnostyka (arkusze 3.4, 3.5; 6.12.2026)
+
+Sprzęt (`produkt.md` 3.4): ładowanie cewki = IGN_GATE_CMD (PC8, HRTIM) × EN_IGN × KILL_EN1 × sprzętowy limit 8,7–11,4 ms; zamierzona iskra = silne ściągnięcie bramki, zezwalane przez PB4. Każde inne zdjęcie sterowania wygasza cewkę przez LVC, bez iskry.
+
+- **PB4 (TCI_HARD_EN):** niski od resetu do końca inicjalizacji i synchronizacji; potem wysoki na stałe w PRACY i ROZRUCHU. Niski = każde zakończenie ładowania bez iskry — tak firmware wyłącza zapłon bez iskry „resztkowej”. W resecie PB4 = NJTRST z podciąganiem ~40 kΩ, R3416 4,7 kΩ trzyma 0,35 V (R3121 w B/C nieobsadzony).
+- **Pierwsze ładowanie ≥ 12 ms** po ustawieniu PB4 i po każdym powrocie zezwolenia (kill, ENDRV) — sprzętowe opóźnienie ponownego uzbrojenia 8,7–11,4 ms (zatwierdzone 6.12.2026); wcześniejsze zakończenie ładowania wygasi cewkę bez iskry. Przy rozruchu bez znaczenia (obrót 100–200 ms).
+- **Dwell ≤ 8,0 ms** w każdym punkcie kalibracji (limit sprzętowy od 8,7 ms); **cel prądu ≤ 6 A** (ograniczenie sprzętowe od 7,1 A przy 85 °C — praca w ograniczeniu = ~100 W w IGBT).
+- **Prąd cewki na PC0** (61,8 mV/A, 13 mA/LSB): próbka z HRTIM na końcu ładowania (prąd przed iskrą — log, adaptacja dwell od napięcia); ciągła konwersja z watchdogiem analogowym.
+- **Odczyt TCI_GON na PB7** (HRTIM EEV3, R3417 — zatwierdzone 6.12.2026): zbocze opadające TCI_GON bez zbocza HRTIM = zadziałał limit, kill albo ENDRV — rozróżnienie po stanie KILL_EN1 / ENDRV.
+- **Kompensacja opóźnienia iskry:** od zbocza HRTIM do przerwania prądu ~1 µs (Q3401, Q3505, czas magazynowania Q3503) + td(off) IGBT 4,6 µs — stała w budżecie kąta (C.1.9).
+- **DTC — propozycje, progi i reakcje do zatwierdzenia przy etapie B/C:** (1) prąd > 5 A w ≤ 0,3 ms od początku ładowania — zwarcie COIL_OUT do plusa albo zwarcie uzwojenia; bez reakcji firmware każde ładowanie to ~120 W w IGBT; (2) prąd < 1 A na końcu ładowania — przerwa cewki, IGBT albo bocznika; (3) zbocze TCI_GON od limitu — błąd HRTIM / zegara. Każdy wymaga testu negatywnego (rozruch przy 7 V, pełne obroty) przed zapisaniem progu.
+
 #### B.2.4 Grupa 3 — komunikacja i zasilanie (decyzja 2026-09-20)
 
 | DTC | Usterka | Wykrycie | Potwierdzenie | Klasa | Reakcja |
@@ -1213,7 +1225,7 @@ Pobór postojowych po zgaśnięciu (do 30 min czuwania): LED ~0,2–0,4 A → �
 
 **Mapy sprawdzane względem granic dwa razy:** przy zapisie (odrzucenie z przyczyną) i przy użyciu (obcięcie + zdarzenie). **Obwiednia wyprzedzenia od obrotów — odrzucona** (decyzja Pawła 25.11.2026): pomyłka w mapie mieszcząca się poniżej α_max nie jest wykrywana — ryzyko zaakceptowane (`otwarte.md` rozdz. 9).
 
-**Wariant obsadzenia czytany z płytki (ECU-SAF-033):** rezystor kodujący wariant A/B/C, obsadzany razem ze stopniem zapłonu, czytany przez ADC (PB2) przy każdym starcie. Konfiguracja sprzętowa z profilu granic niezgodna z płytką → **blokada startu** (DTC-SYS-18). Powód: wariant B/C ustawiony na płytce A wysłałby do sterowania bramki tyrystora przebieg ładowania cewki TCI — tyrystor odpaliłby na jego początku, czyli w za wczesnym kącie.
+**Wariant obsadzenia czytany z płytki (ECU-SAF-033):** rezystor kodujący wariant A/B/C, obsadzany razem ze stopniem zapłonu, czytany przez ADC (PB2) przy każdym starcie. **Okna (arkusz 4.4, `scripts/pomiary_wewn.py`):** A 850–1250, B 1850–2250, C 2900–3300 kodów (12 bitów, stosunek do VREF+); najgorszy przypadek wartości: A 987–1056, B 2003–2093, C 3040–3109; każda inna wartość — w tym 0 i 4095 (brak rezystora) — blokada startu. Konfiguracja sprzętowa z profilu granic niezgodna z płytką → **blokada startu** (DTC-SYS-18). Powód: wariant B/C ustawiony na płytce A wysłałby do sterowania bramki tyrystora przebieg ładowania cewki TCI — tyrystor odpaliłby na jego początku, czyli w za wczesnym kącie.
 
 ### D.2 Tryb kalibracji i tryb stanowiskowy — fizyczne zezwolenie (O-021)
 

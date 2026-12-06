@@ -27,7 +27,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania z identyfikatorem | 222 |
 | Pokrycie w tabeli traceability | 222 / 222 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
-| Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 8 |
+| Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 77 |
 | Identyfikatory testów | 224 |
@@ -40,7 +40,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 **Tor zapłonu MVP-A: AC-CDI** (decyzja 18.10.2026). Beta 300 RR 2015 ma osobne uzwojenie wzbudzające w statorze; zachowujemy fabryczną cewkę, a energię iskry bierzemy z tego uzwojenia. Driver VBG08H-E wypadł z projektu.
 
-Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie); decyzje z pomiarów podjęte 2.12.2026. Stan schematu: arkusze 1.1–1.3, 2.1, 2.2 (rew. D), 3.1 (rew. C), 3.2 (rew. B), 3.3 (rew. A; rew. B — tylko opisy), 4.1 (rew. A; rew. B — tylko opisy), 4.2, 4.3, 6.1 sprawdzone przez Pawła (połączenia; wartości — O-057). Następny krok: arkusz 4.4 (pomiary wewnętrzne), potem 3.4, 5.1–5.5, 6.2, 7.1, 8.1, 9.1.
+Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie); decyzje z pomiarów podjęte 2.12.2026. Stan schematu: arkusze 1.1–1.3, 2.1 (rew. B), 2.2 (rew. F), 3.1 (rew. D), 3.2 (rew. C), 3.3 (rew. B), 3.4, 3.5 (TCI [B/C]), 4.1 (rew. B), 4.2, 4.3, 4.4, 6.1 sprawdzone przez Pawła (połączenia; wartości — O-057). Następny krok: 5.1–5.5, 6.2, 7.1, 8.1, 9.1.
 
 ---
 

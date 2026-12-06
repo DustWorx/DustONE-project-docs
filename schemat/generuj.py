@@ -4,10 +4,10 @@ import os, sys
 from matplotlib.backends.backend_pdf import PdfPages
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU); sys.path.insert(0, os.path.join(TU, 'ecu')); sys.path.insert(0, os.path.join(TU, 'lib'))
-import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_2_2_mcu_piny, arkusz_3_1_cdi, arkusz_3_2_bramka, arkusz_3_3_pomiary_wn, arkusz_4_1_vr, arkusz_4_2_analogowe, arkusz_4_3_cyfrowe, arkusz_6_1_can
+import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_2_2_mcu_piny, arkusz_3_1_cdi, arkusz_3_2_bramka, arkusz_3_3_pomiary_wn, arkusz_3_4_tci, arkusz_3_5_tci_moc, arkusz_4_1_vr, arkusz_4_2_analogowe, arkusz_4_3_cyfrowe, arkusz_4_4_pomiary, arkusz_6_1_can
 
 WYDANIE = '2026-11-29'
-ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_2_2_mcu_piny, arkusz_3_1_cdi, arkusz_3_2_bramka, arkusz_3_3_pomiary_wn, arkusz_4_1_vr, arkusz_4_2_analogowe, arkusz_4_3_cyfrowe, arkusz_6_1_can]
+ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_2_2_mcu_piny, arkusz_3_1_cdi, arkusz_3_2_bramka, arkusz_3_3_pomiary_wn, arkusz_3_4_tci, arkusz_3_5_tci_moc, arkusz_4_1_vr, arkusz_4_2_analogowe, arkusz_4_3_cyfrowe, arkusz_4_4_pomiary, arkusz_6_1_can]
 
 def main():
     out = os.path.join(TU, 'wynik'); os.makedirs(out, exist_ok=True)

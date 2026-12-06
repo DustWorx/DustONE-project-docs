@@ -13,8 +13,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'C', '2026-12-04'
-STATUS = 'SPRAWDZONY przez Pawła 5.12.2026 (rew. C; połączenia; wartości — O-057)'
+REW, DATA = 'D', '2026-12-06'
+STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. D: opisy B/C; połączenia; wartości — O-057)'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / BC807-40-Q (AEC-Q101)'
@@ -275,7 +275,7 @@ def rysuj():
     masa_zap(a, (xr8, 4.5))
     xpu = xr8 - 4.6
     a.kreska([(xr8 - 6.2, 7.3), (xr8 - 3.0, 7.3)], 'EXC_LAD_EN'); a.kropka((xpu, 7.3), 'EXC_LAD_EN')
-    a.zewnetrzna((xr8 - 6.2, 7.3), 'EXC_LAD_EN', '2.2 PB4 (91)', 'left')
+    a.zewnetrzna((xr8 - 6.2, 7.3), 'EXC_LAD_EN', '2.2 PB4 (91) · 3.4', 'left')
     a.dwojnik('R', 'R3121', (xpu, 7.3), (xpu, 9.6), 'EXC_LAD_EN', 'VDD3_3', '10 kΩ', strona='left')
     a.zasilanie((xpu, 9.6), 'VDD3_3')
     # węzeł bramki: R3111, C3110, D3106 do źródła (masa zapłonu)
@@ -299,6 +299,8 @@ def rysuj():
     a.tekst((xe - 13.0, 2.35), 'KILL_G — do bramki Q3103 (omija szynę GND_ZAP)', fontsize=6.5, color='#1d4ed8')
 
     a.uwagi += [
+        'B/C (od 6.12.2026): blok AC-CDI nieobsadzony; COIL_OUT (J3101.3) = kolektor IGBT Q3501 (arkusz 3.5); EXC_LAD_EN (PB4) = zezwolenie silnego '
+        'wyłączenia TCI (arkusz 3.4, przez R3415) — R3121 w B/C nieobsadzony.',
         'Dwa klucze na uzwojeniu wzbudzającym (decyzja Pawła 3.12.2026, O-072): Q3102 — ogranicznik ładowania, zasilany z kondensatora przez D3103/D3104 '
         '(działa bez firmware i bez zasilania ECU, ECU-IGN-034); Q3103 — ścieżka 1 kill. Usterka jednego klucza zostawia kill (ścieżka 2 + drugi klucz) i ograniczenie napięcia.',
         'Q3103 zwiera uzwojenie, gdy KILL_EN1 = STOP albo procesor zdejmie EXC_LAD_EN (szeregowe Q3106 i Q3107 — każdy z osobna wyłącza ściąganie bramki). '

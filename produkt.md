@@ -133,7 +133,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PC6 | 65 | Sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall — start timera zapłonu (ECU-IGN-023); EEV z filtrem cyfrowym | HRTIM1_EEV10 |
 | PB5 | 92 | Sygnał wału — kanał 2 MAX9926 (płat krawędzi spływu, odwrócona polaryzacja; decyzja Pawła 2.12.2026, arkusz 4.1); EEV z filtrem cyfrowym | HRTIM1_EEV6 |
 | PC8 | 67 | Impuls bramki tyrystora (A) / sterowanie drivera TCI (B/C) — przez bramkę AND; timer E | HRTIM1_CHE1 |
-| PB7 | 94 | Przechwycenie rzeczywistego wyzwolenia (ECU-IGN-024) | HRTIM1_EEV3 |
+| PB7 | 94 | Przechwycenie rzeczywistego wyzwolenia (ECU-IGN-024); B/C: rzeczywiste sterowanie bramki TCI (TCI_GON przez R3417, zatwierdzone 6.12.2026, arkusz 3.4) | HRTIM1_EEV3 |
 | PC7 | 66 | TLE9104 IN1 — wtryskiwacz 1 (B/C); timer F | HRTIM1_CHF2 |
 | PA8 | 69 | TLE9104 IN2 — wtryskiwacz 2 (B/C); timer A | HRTIM1_CHA1 |
 | PD4 | 86 | Faza wałka — rezerwa 4T | TIM2_CH2 |
@@ -150,7 +150,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PC12 | 81 | PMIC | SPI3_MOSI |
 | PC10 | 79 | PMIC — osobna magistrala (decyzja 3.11.2026) | SPI3_SCK |
 | PE12 | 43 | Temperatura powietrza | ADC3_IN16, ADC4_IN16 |
-| PC0 | 15 | Napięcie kondensatora zapłonowego, próbka z HRTIM (ECU-IGN-028) | ADC1_IN6, ADC2_IN6 |
+| PC0 | 15 | A: napięcie kondensatora zapłonowego, próbka z HRTIM (ECU-IGN-028); B/C: prąd cewki z bocznika R3501 (arkusz 3.5, decyzja Pawła 6.12.2026) | ADC1_IN6, ADC2_IN6 |
 | PC1 | 16 | Temperatura cieczy | ADC1_IN7, ADC2_IN7 |
 | PC4 | 30 | Napięcie uzwojenia wzbudzającego (ECU-SAF-021) | ADC2_IN5 |
 | PD8 | 55 | Pozycja biegu MLX90316 | ADC4_IN12, ADC5_IN12 |
@@ -194,7 +194,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PA9 | 70 | Dioda serwisowa STAN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
 | PA15 | 78 | Dioda serwisowa BŁĄD, aktywna stanem niskim (2.12.2026, rozdz. 3.5) | GPIO |
 | PB10 | 47 | Dioda serwisowa ZAPŁON, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
-| PB4 | 91 | Zezwolenie ładowania kondensatora CDI (EXC_LAD_EN): stan niski = zwarcie uzwojenia wzbudzającego kluczem kill (decyzja Pawła 3.12.2026, arkusz 3.1); w resecie podciągnięcie (NJTRST + 10 kΩ) = ładowanie dozwolone | GPIO |
+| PB4 | 91 | **A:** zezwolenie ładowania kondensatora CDI (EXC_LAD_EN): stan niski = zwarcie uzwojenia wzbudzającego kluczem kill (decyzja Pawła 3.12.2026, arkusz 3.1); w resecie podciągnięcie (NJTRST + 10 kΩ) = ładowanie dozwolone. **B/C:** zezwolenie silnego wyłączenia (zamierzonej iskry) TCI przez R3415 0 Ω, ściągnięcie 4,7 kΩ (arkusz 3.4, decyzja Pawła 6.12.2026); R3121 nieobsadzony | GPIO |
 | PB9 | 96 | PROFET — światła drogowe (16.11.2026) | GPIO |
 | PA2 | 22 | Wyjście PWM jasności lampy LED (26.11.2026, ECU-AUX-005) | TIM5_CH3 / TIM15_CH1 |
 | PA3 | 25 | Odczyt zwrotny linii PWM lampy (26.11.2026) | ADC1_IN4 |
@@ -258,9 +258,10 @@ Jedna płytka dla A/B/C (rozdz. 1); różnią się obsadzeniem i obudową.
 | Blok | A (gaźnik, AC-CDI) | B (TPI) | C (TBI) | Uwagi |
 |---|---|---|---|---|
 | Blok AC-CDI: tyrystor TN3050H, kondensator, ogranicznik ładowania (własny tyrystor), klucz kill MOSFET (arkusz 3.1, 3.12.2026) | ✔ | — | — | rozdz. 3.2 |
-| **Stopień TCI:** IGBT STGB25N40LZAG (D²PAK) + miękkie wyłączenie, ograniczenie prądu, sprzętowy limit czasu ładowania | — | ✔ | ✔ | rozdz. 3.4 (O-065); miejsce pod kontakt termiczny z obudową B/C |
+| **Stopień TCI:** IGBT STGB25N40LZAG (D²PAK) + miękkie wyłączenie, ograniczenie prądu, sprzętowy limit czasu ładowania — **arkusze 3.4, 3.5** (wszystkie elementy) | — | ✔ | ✔ | rozdz. 3.4 (O-065); miejsce pod kontakt termiczny z obudową B/C |
+| Współdzielone piny i węzły zapłonu (6.12.2026): **R3415** 0 Ω PB4 → TCI; **R3121** podciągnięcie EXC_LAD_EN (3.1); **R3510** bocznik → PC0; **R3301–R3305** łańcuch WN PC0 (3.3); **R3417** TCI_GON → PB7; **R3251** impuls tyrystora → PB7 (3.2); U3242, C3242–C3245, Q3241, Q3242, D3241, R3244–R3250 — impuls bramki tyrystora (3.2) | R3121, R3301–R3305, R3251 i impuls tyrystora ✔; R3415, R3510, R3417 — | R3415, R3510, R3417 ✔; R3121, R3301–R3305, R3251 i impuls tyrystora — | jak B | R3306/R3307, C3301 (3.3), R3252 (3.2), U3241 z R3241–R3243 i C3241 (3.2) obsadzone we wszystkich wariantach |
 | Kanał HRTIM zapłonu i piny złącza zapłonu | ✔ | ✔ | ✔ | wspólne, obsadzenie stopnia wariantowe (O-065 pkt 7) |
-| Rezystor kodujący wariant (PB2, ECU-SAF-033) | wartość A | wartość B | wartość C | obsadzany razem ze stopniem zapłonu; wartości przy schemacie (okna rozłączne w najgorszym przypadku) |
+| Rezystor kodujący wariant (PB2, ECU-SAF-033) — R4413 | 3,32 kΩ | 10,0 kΩ | 30,1 kΩ | obsadzany razem ze stopniem zapłonu; okna rozłączne w najgorszym przypadku (`scripts/pomiary_wewn.py`, arkusz 4.4) |
 | Wejście wału (zworka lutowana, 2.4; arkusz 4.1) | VR → MAX9926, oba kanały; R4106 obsadzony, ścieżka Halla nieobsadzona | jak A — czujnik indukcyjny (decyzja Pawła 4.12.2026, Z21) | jak A | ścieżka Halla (R4110–R4113, Q4110, D4110/D4111, C4110/C4111; R4106 nieobsadzony, R4110 i D4110 tylko dla otwartego kolektora) — opcja dla motocykli spoza odniesienia, ECU-SEN-002 |
 | Pomiar PC4 (arkusz 3.3) — wejście: pin uzwojenia wzbudzającego w złączu zapłonu | uzwojenie wzbudzające; R3316/R3317 20,0 kΩ (1 : 501); D3102 obsadzona (arkusz 3.1) | **faza alternatora** — kierunek obrotu (O-074); R3316/R3317 **150 kΩ ERA-3AEB154V** (1 : 67,7); **D3102 nieobsadzona** (zwierałaby półokres fazy) | jak B | te same pola lutownicze; R3311–R3315 (5 × 1,00 MΩ) i C3311 bez zmian; `scripts/pomiary_wn.py` pkt 5 (decyzja Pawła 5.12.2026) |
 | Wejścia NTC z wiązki (arkusz 4.2) — R_PU | PC1 ciecz 4,7 kΩ (TDK B57301K0103A001); PE12 powietrze 2,7 kΩ, czujnika brak (decyzja Pawła 5.12.2026) | PC1 ciecz **1,5 kΩ**, PE12 powietrze 2,7 kΩ — czujniki KTM (Z50) | jak B | 0,1 %; te same pola lutownicze; `scripts/wejscia_ntc.py` |
@@ -308,6 +309,41 @@ W B/C zapas 11 mA (3 mA z opcją Halla) — każdy dodatkowy odbiornik na VSOUT1
 - **Sprzętowy limit czasu ładowania** — układ czasowy niezależny od zegara procesora, startowany narastającym zboczem sterowania bramki; po przekroczeniu — miękkie wyłączenie (ECU-IGN-032). Wartość z charakterystyki cewki przy etapie B/C.
 - **Ograniczenie prądu** — rezystor pomiarowy w emiterze i pętla na bramce; prąd także do diagnostyki przez ADC.
 - **Energia w IGBT przy miękkim wyłączeniu** = ½·L·I² · U_LVC / (U_LVC − U_akum) — akumulator dokłada energię przez cały czas rozładowania. Dla L 2–5 mH, I 6–8 A, U_LVC − U_akum 15–20 V: **60–310 mJ w 0,6–2,7 ms, średnio 90–140 W**. Górny kraniec przekracza ESCIS 180 mJ (150 °C); ESCIS dotyczy jednak krótkiego impulsu przy ~400 V, więc właściwe sprawdzenie to **przejściowa impedancja termiczna z karty przy schemacie**, z L i I z pomiaru (Z29). Jeśli nie przejdzie — niższy prąd ładowania albo krótszy limit czasu.
+
+**Wykonanie na schemacie (6.12.2026, arkusze 3.4 i 3.5, `scripts/tci.py`; sprawdzone przez Pawła 6.12.2026 — połączenia; wartości O-057).** Decyzje Pawła 6.12.2026: LVC na stałe; PB4 = zezwolenie silnego wyłączenia, PC0 = prąd cewki; limit czasu RC + TLV1822-Q1 10 ms (8,4–11,6 ms); ograniczenie prądu 7–11 A tranzystorem BC847B-Q na 68 mΩ; opóźnienie ponownego uzbrojenia 8,7–11,4 ms; sterowanie bramki z VDD6; odczyt TCI_GON na PB7; **LVC odniesione do akumulatora z ograniczeniem mocy** (zastępuje Zener 27 V do masy — ten przy zrzucie obciążenia sam załączał IGBT i prąd cewki rósł wbrew ograniczeniu; wartości niżej zatwierdzone 6.12.2026). Zamiast „rozbrajania LVC” (zasada wyżej) bramkę przy zamierzonej iskrze ściąga silny klucz Q3505 — prąd LVC (≤ 92 mA przy 435 V) nie podnosi jej ponad 0,4 V; przy usterce bramkę trzyma tylko RGE IGBT i LVC.
+
+| Stan | Sterowanie klucza bramki TCI_GON | Silne ściągnięcie TCI_HG | Bramka | Wynik |
+|---|---|---|---|---|
+| Ładowanie | EN_IGN × KILL_EN1 × IGN_GATE_CMD × limit | niski (Q3401) | VDD6 → BC807-40-Q → 220 Ω → BAT54-Q: VGE ≥ 4,4 V przy 7 A i VDD6 5,4 V | prąd rośnie; powyżej 7,1–10,7 A (85…−40 °C) ogranicza Q3502; przy VCE > 19–26 V (przepięcie instalacji) próg spada — ograniczenie mocy |
+| Zamierzona iskra | spada (HRTIM) | wysoki: PB4 × NRES × EN_IGN × KILL_EN1 × limit × upływ opóźnienia | Q3505 ≤ 0,4 V | iskra; opóźnienie ~1 µs + td(off) 4,6 µs — stała w firmware |
+| Usterka w trakcie ładowania: kill, ENDRV, reset, PB4, limit, zanik VDD5 | spada | niski natychmiast (U3403–U3405) i przez 8,7–11,4 ms po ostatniej usterce (kanał 2 U3406) | RGE + LVC: kolektor ≤ U_akum + 17–26 V | wygaszenie bez iskry, ≤ 3,2 ms (L ≤ 5 mH, Z29) |
+| Zrzut obciążenia (SYS-ENV-009, ≤ 50 V) | dowolny | dowolny | granica LVC rośnie z instalacją — LVC nie załącza IGBT | między iskrami IGBT wyłączony; w trakcie ładowania ograniczenie mocy ≤ ~210 W (przy 45 V ≤ 120 W) |
+
+Nowe elementy (arkusze kwalifikacji niżej): MMBTA92Q, BZX84-C20-Q, BZX84-C22-Q, BAT54-Q, bocznik WSR3R0680FEA, ERJ-P08 2,2 kΩ i 22 kΩ, RC 105 kΩ 0,1 % / 100 nF C0G. Pozostałe jak w arkuszach 3.2 i 4.3 (SN74AHCT1G08-Q1, TLV1822-Q1, BC847B-Q, BC807-40-Q, BSS138AK-Q, BAS16-Q). LVC: COIL_OUT → 2 × 2,2 kΩ → BAS16-Q → emiter MMBTA92Q; baza → BZX84-C20-Q → 1 kΩ → VBAT_IN; kolektor → bramka. Ograniczenie mocy: COIL_OUT → 2 × 22 kΩ → BZX84-C22-Q → baza Q3502.
+
+| # | Pole | MMBTA92Q (Q3506) | BZX84-C20-Q / -C22-Q (D3501 / D3504) | BAT54-Q (D3503) |
+|---|---|---|---|---|
+| 1 | Numer | Diodes MMBTA92Q-7-F (SOT23); alternatywa onsemi SMMBTA92LT1G | Nexperia BZX84-C20-Q, BZX84-C22-Q (SOT23) | Nexperia BAT54-QR (SOT23) |
+| 2 | Cykl życia | w produkcji (karta DS30060); status pozycji do potwierdzenia (O-063) | seria BZX84-Q w produkcji (karta BZX84-Q_SER); status pozycji do potwierdzenia (O-063) | Active (nexperia.com, 6.12.2026) |
+| 3 | Kwalifikacja | AEC-Q101 (karta: wersja Q — automotive, PPAP) | AEC-Q101 (strona serii Nexperia) | AEC-Q101 (strona produktu) |
+| 4 | Temperatura | Tj −55…150 °C | Tj do 150 °C; SZ ~16 / ~18 mV/K | karta — do odczytu przy zakupie (O-063) |
+| 5 | Pobór | ICBO ≤ 250 nA przy 200 V (25 °C); w uśpieniu bez drogi prądu (D3502 i złącze C–B zatkane) | upływ ≤ 50 nA (25 °C) | IR ≤ 2 µA przy 25 V (25 °C) |
+| 6 | Sterowanie / stan bez sterowania | sterowany napięciem kolektora IGBT względem VBAT_IN — działa bez zasilania ECU; VBAT_IN = 0 → granica ~21 V względem masy | dwójnik | dwójnik |
+| 7 | Zanik szyn | VBAT_IN zanika razem z zasilaniem ECU — wtedy brak sterowania i brak ładowania | nie dotyczy | nie dotyczy |
+| 8 | Limity | VCEO −300 V, VEBO −5 V (stąd D3502 w emiterze), IC −500 mA, hFE ≥ 25 przy 1 i 30 mA, Ptot 300 mW — przy iskrze ≤ 92 mA × ≤ 40 V przez µs | VZ 18,8–21,2 / 20,8–23,3 V przy 5 mA; PZSM 40 W; prąd przy iskrze ≤ 3,7 / 9,4 mA | VR 30 V (po stronie bramki ≤ 6,6 V); IF 200 mA; VF ≤ 400 mV przy 10 mA |
+| 9 | Wobec wymagań | kolektor IGBT ≤ U_akum + 17–26 V → ≤ 2,6 kV wtórnego przy N ~100 (Z29) przy każdym U_akum | start ograniczenia mocy przy VCE 19–26 V > 14,4 V (VCE w ograniczeniu przy 18 V) | VGE ≥ 4,4 V przy 7 A (`scripts/tci.py` pkt 2) |
+| 10 | **Czego NIE robi** | (1) nie odróżnia linii zasilania cewki od wejścia ECU — przy dużym spadku na wiązce między nimi granica przesuwa się o ten spadek; (2) przy ujemnych impulsach ISO 7637 na VBAT_IN granica spada poniżej masy — IGBT może przewodzić na czas impulsu, gdy Q3505 nie trzyma bramki (sprawdzić na prototypie); (3) nie ogranicza energii wygaszania — tę liczy pkt 5 skryptu | (1) karta nie gwarantuje VZ poniżej 5 mA — w LVC płynie ~10 µA (przyjęte −2 V); (2) brak kompensacji temperatury; (3) nie chronią same przed przepięciem — tylko wyznaczają próg | (1) upływ rośnie z temperaturą — pomijalny przy ≤ 3 V wstecznie wobec RGE 11 kΩ; (2) nie chroni bramki przed przepięciem (ograniczenie 12–16 V w IGBT); (3) nie rozładowuje bramki — robi to RGE albo Q3505 |
+| 11 | Dostępność | nie sprawdzona (O-063) | nie sprawdzona (O-063) | nie sprawdzona (O-063) |
+
+Elementy bierne ustalające próg lub okno (pola 4, 6, 11): **WSR3R0680FEA** — 68 mΩ ±1 %, ±75 ppm/K, 3 W przy 70 °C (karta Vishay WSR), straty 0,56 W przy 7 A i wypełnieniu 50 %; próg ograniczenia wyznacza VBE BC847B-Q (−2 mV/K), nie bocznik. **GCM31C5C1H104JA16** — 100 nF C0G ±5 %, −55…125 °C, AEC-Q200; bez zależności od napięcia (X7R dawałby ±15 % od temperatury). **ERA-3AEB1053V / 103V / 1742V** — 0,1 %, ±25 ppm/K, AEC-Q200. **ERJ-P08** 2,2 kΩ i 22 kΩ — 500 V, 0,66 W, przeciwudarowe, AEC-Q200. Stan bez sterowania: RC rozładowane = limit pełny, opóźnienie pełne. Dostępność — O-063.
+
+**Mechanizmy ochronne — trzy pytania:**
+- **LVC odniesione do akumulatora.** *Pokrywa:* każde zdjęcie sterowania bez zezwolenia na silne ściągnięcie — kill, ENDRV, reset, PB4 niski, limit czasu, zanik VDD5 lub VDD6 — także w trakcie zrzutu obciążenia (granica rośnie z instalacją, cewka się wygasza). *Nie pokrywa:* przekładni cewki > ~115 albo przebicia świecy w atmosferze < 2,6 kV (Z29); różnicy napięć między linią cewki a wejściem ECU większej niż kilka V (spadek na wiązce przy prądzie TVS wejścia); ujemnych impulsów ISO 7637 na VBAT_IN (test na prototypie). *Zakres:* kolektor ≤ U_akum + 17–26 V, wtórne ≤ 2,6 kV przy N 100. *Zasób wspólny:* VBAT_IN — jego zanik obniża granicę do ~21 V względem masy (kierunek bezpieczny); poza tym fizyka — MMBTA92Q, Zener i RGE, bez zasilania ECU. Czas od usterki do zagrożenia = zero (jedna iskra) → mechanizm zapobiega, nie wykrywa.
+- **Limit czasu ładowania.** *Pokrywa:* polecenie zawieszone w stanie wysokim (HRTIM, zamrożony zegar, błąd firmware) i zablokowane wyjście U3402 (kanał 1 ściąga TCI_GON przez D3402). Zatrzaśnięty do zdjęcia polecenia — jedno ładowanie, potem cisza. *Nie pokrywa:* powtarzanych ładowań krótszych od limitu (np. firmware cykluje 8 ms) — termika: ECU-IGN-033, prąd z PC0, NTC_PWR; usterki U3406 przy obecnym VDD5. *Zakres:* 8,7–11,4 ms; w najgorszym przypadku IGBT w ograniczeniu prądu ~100 W przez ≤ 8 ms (~0,8 J) + wygaszenie — sprawdzenie Zth po pomiarze L (Z29). *Zasób:* VDD5, wspólny z logiką — zanik VDD5 zdejmuje też sterowanie (kierunek bezpieczny).
+- **Ograniczenie prądu i mocy.** *Pokrywa:* zbyt długie ładowanie, wysokie napięcie akumulatora, przepięcie instalacji w trakcie ładowania (zrzut obciążenia: przy 35 V ≤ ~210 W, przy 45 V ≤ ~120 W zamiast 300–450 W). *Nie pokrywa:* zwarcia COIL_OUT do plusa — przy każdym ładowaniu IGBT w ograniczeniu ~14 V × 9 A ≈ 120 W; ochrona tylko przez firmware (DTC z PC0, `firmware.md` B.2.3a) i limit czasu. *Zakres:* 10,7 / 8,8 / 7,1 / 5,9 A przy −40 / 25 / 85 / 125 °C (temperatura Q3502) — firmware celuje ≤ 6 A; ograniczenie mocy od VCE 19–26 V, przy 18 V (awaria regulatora) bez wpływu. *Zasób:* VDD6 — jego brak zdejmuje też sterowanie.
+- **Opóźnienie ponownego uzbrojenia.** *Pokrywa:* powrót zezwolenia w trakcie wygaszania (drganie kill, krótki spadek ENDRV, zdjęcie polecenia po zadziałaniu limitu) — bez niego silne ściągnięcie przerwałoby LVC = iskra. *Nie pokrywa:* wygaszania dłuższego niż 8,7 ms (L ≫ 5 mH, Z29 — dziś ≤ 3,2 ms); usterki kanału 2 (wyjście stale w wysokiej impedancji — utajona, wykrywa tylko test T-IGN-031). *Zasób:* VDD5.
+
+**Ryzyka zostające (decyzja Pawła 6.12.2026):** (1) utajone: U3405 zablokowany w stanie wysokim albo kanał 2 bez działania → kill w trakcie ładowania daje iskrę; wykrywa test końcowy T-IGN-031. (2) Zwarcie COIL_OUT do plusa — tylko firmware. Trzymanie bramki w spoczynku (rozważane 6.12.2026) niepotrzebne — przepięcie przy zdjętym silnym ściągnięciu obsługuje teraz LVC odniesione do akumulatora. **Przed uruchomieniem na motocyklu B/C: punktowy przegląd stopnia TCI przez drugiego inżyniera (O-057)** — ta analiza go nie zastępuje.
 
 ### 3.5 Diody serwisowe na płytce ECU (ECU-DIA-006, decyzja Pawła 2.12.2026; test diod, polaryzacje pinów i zasilanie niebieskich z 5 V zatwierdzone 3.12.2026)
 
@@ -606,21 +642,21 @@ Rozważona i odrzucona obsługa kill switcha przez HMI i CAN:
 
 | Pin | Sygnał | Źródło | Odniesienie | Dzielnik / zakres | Tolerancja | Filtr | Ochrona |
 |---|---|---|---|---|---|---|---|
-| PC0 | Napięcie kondensatora zapłonowego (A) | obwód WN | bezwzględne, VREFINT | **1 : 501** (5 × 1,00 MΩ HV73V2B / 2 × 20,0 kΩ 0,1 %) — 1500 V → ≤ 3,05 V (arkusz 3.3, 4.12.2026) | 0,5 % / 0,1 %; błąd ≤ 3,8 % + 1,6 V (`scripts/pomiary_wn.py`) | 470 pF, τ = 4,7 µs; ciągła konwersja ADC1 z watchdogiem 380 V (ECU-IGN-041) + próbka z HRTIM przed iskrą (ECU-IGN-028) | **dzielnik samoograniczający** — bez diod i bez wstrzykiwania (O-073); dwa rezystory dolne równolegle |
+| PC0 | Napięcie kondensatora zapłonowego (A); **prąd cewki (B/C)** — R3510 1,00 kΩ z bocznika 68 mΩ na ten sam dolny rezystor: 61,8 mV/A, 10,7 A → 0,66 V, 13 mA/LSB; R3301–R3305 w B/C nieobsadzone (`scripts/tci.py` pkt 7) | obwód WN | bezwzględne, VREFINT | **1 : 501** (5 × 1,00 MΩ HV73V2B / 2 × 20,0 kΩ 0,1 %) — 1500 V → ≤ 3,05 V (arkusz 3.3, 4.12.2026) | 0,5 % / 0,1 %; błąd ≤ 3,8 % + 1,6 V (`scripts/pomiary_wn.py`) | 470 pF, τ = 4,7 µs; ciągła konwersja ADC1 z watchdogiem 380 V (ECU-IGN-041) + próbka z HRTIM przed iskrą (ECU-IGN-028) | **dzielnik samoograniczający** — bez diod i bez wstrzykiwania (O-073); dwa rezystory dolne równolegle |
 | PC4 | Napięcie uzwojenia wzbudzającego (A); **faza alternatora (B/C) — kierunek obrotu, O-074** | obwód WN, półokres ujemny obcięty przez D3102 | bezwzględne, VREFINT | **1 : 501**, jednobiegunowo (bez przesunięcia do VDDA/2 — od 4.12.2026); **B/C: 1 : 67,7** (R3316/R3317 150 kΩ, samoograniczenie do 215 V, Z49) | jw. | 470 pF, τ = 4,7 µs; ciągła konwersja ADC2, okres ≤ 10 µs, watchdog 30 V — kierunek obrotu (ECU-IGN-019), zanik w STOP (ECU-SAF-021) | jw. |
 | PE7 | Drabinka kill switcha | VDD5 | stosunek do VDD5 (PD14, ten sam cykl) | **0,175** (47 k / 10 k; 18 V → 3,16 V) | 1 % | RC 82 µs + filtr 0,1 ms przed oknami | dzielnik sam ogranicza (O-073), arkusz 4.3 |
-| PD14 | Szyna VDD5 | VDD5 | bezwzględne, VREFINT | 0,5 (5,45 V → 2,73 V) | 0,5 % | RC, fg ≈ 100 Hz | płytka |
+| PD14 | Szyna VDD5 | VDD5 | bezwzględne, VREFINT | 0,5 — 10 k / 10 k (5,45 V → 2,73 V) | 0,1 % | RC, fg ≈ 100 Hz | płytka |
 | PC2 | VSOUT1 | VSOUT1 | bezwzględne, VREFINT; mianownik pomiarów stosunkowych | **47 k / 10 k, 0,1 %** — ten sam dzielnik co wejścia z wiązki, błędy dzielników znoszą się w pomiarach stosunkowych (5.12.2026) | 0,1 % | RC, fg ≈ 100 Hz | dzielnik sam ogranicza |
-| PE15 | Akumulator | B+ za przełącznikiem — bez poboru w uśpieniu (rozdz. 6.1) | bezwzględne, VREFINT | ≤ 0,08 (40 V → 3,2 V) | **0,1 %, ≤ 25 ppm/K** | RC, fg ≈ 10 Hz | TVS wejścia (rozdz. 4.4) |
+| PE15 | Akumulator | VBAT_IN (przed diodą D1102) przez klucz BSS84AK sterowany z VDD3_3 — bez poboru w uśpieniu (rozdz. 6.1, arkusz 4.4) | bezwzględne, VREFINT | **115 k / 10 k = 0,08** (40 V → 3,2 V) | **0,1 %, ≤ 25 ppm/K** | RC, fg ≈ 10 Hz | TVS wejścia (rozdz. 4.4) |
 | PD9 | PMIC DIAG_OUT | PMIC | bezwzględne; dostarcza VMON_BG | bez dzielnika (PMIC ogranicza do VDDIO) | karta PMIC tab. 5-4 | bez filtra; **długi czas próbkowania** — rezystancja wyjścia 3–200 kΩ | płytka |
 | PE13, PD13, PE14, PB12 | PROFET 1–4, prąd IS | wyjście prądowe PROFET | bezwzględne, VREFINT | rezystor IS: napięcie przy prądzie usterki ≤ 3,3 V | rezystor 1 %; rozrzut współczynnika IS z karty BTS7008 | RC, fg ≈ 1 kHz | płytka |
-| PE9, PE11 | NTC przy bloku CDI, NTC w sekcji mocy | VDDA | **stosunek do VREF+** | NTC + rezystor | NTC ±1 %, rezystor 0,5 % | RC, fg ≈ 10 Hz | płytka |
+| PE9, PE11 | NTC przy bloku CDI, NTC w sekcji mocy | VDDA | **stosunek do VREF+** | TDK NTCGS163JF103FT8 (10 kΩ ±1 %, B 3453 K ±1 %, −55…+150 °C, AEC-Q200) + 4,7 kΩ 0,1 % z VDDA | błąd ECU ±0,5 K, czujnik ±1,7 K przy 120 °C (`scripts/pomiary_wewn.py`) | RC 100 nF | płytka, arkusz 4.4 |
 | PC1, PE12 | NTC cieczy, NTC powietrza | **VSOUT1** | stosunek do VSOUT1 | podciągnięcie 0,1 % + dzielnik **47 k / 10 k 0,1 %**; **R_PU wariantowo: PC1 ciecz — A 4,7 kΩ (TDK B57301K0103A001, czujnik Bety), B/C 1,5 kΩ (czujnik KTM, Z50); PE12 powietrze — 2,7 kΩ (A bez czujnika)** | błąd ECU ≤ ±1,9 K (A ciecz), ±2,7 K (B/C ciecz), ±1,6 K (powietrze) — `scripts/wejscia_ntc.py` | RC, fg ≈ 10 Hz | wiązka; PC1 TT_a, PE12 FT_a |
 | PD8 | Bieg MLX90316 | VSOUT1 | stosunek do VSOUT1 | **47 k / 10 k** | 1 % | RC, fg ≈ 200 Hz | wiązka; TT_a |
 | PA4 | TPS (B/C) | VSOUT1 | stosunek do VSOUT1 | **47 k / 10 k** | 0,5 % (ECU-SEN-003, kalibracja) | RC, fg ≈ 200 Hz | wiązka; TT_a |
 | PE8 | Ciśnienie (B/C, rezerwa O-060) | VSOUT1 | stosunek do VSOUT1 | **47 k / 10 k** | 0,5 % | RC, fg ≈ 200 Hz | wiązka; FT_a |
 | PB13 | Prąd akumulatora (opcja, ECU-AUX-003) | VSOUT1 | stosunek do VSOUT1 (2,5 V = 0 A) | **47 k / 10 k** | 1 % | RC, fg ≈ 100 Hz | wiązka; TT_a |
-| PB2 | Kod wariantu A/B/C | VDDA | dzielnik rezystorowy, okna rozłączne | — | rezystory 1 % | RC | płytka |
+| PB2 | Kod wariantu A/B/C | VDDA | dzielnik 10 k / R_DÓŁ: A 3,32 k, B 10,0 k, C 30,1 k; okna 850–1250 / 1850–2250 / 2900–3300 kodów (`scripts/pomiary_wewn.py`) | — | rezystory 1 % | RC | płytka |
 | wewn. | VREFINT | procesor | — | — | kalibracja fabryczna (Z24) | — | — |
 | wewn. | Czujnik temperatury procesora (T1–T3) | procesor | bezwzględne, VREFINT, kalibracja TS_CAL | — | — | — | — |
 | wewn. | VBAT/3 — zasilanie domeny podtrzymywanej | ogniwo CR2032 przez diodę (od 29.11.2026) | bezwzględne, VREFINT | 1/3 | — | — | — |
@@ -659,10 +695,11 @@ Punkt odniesienia: **zaciski akumulatora, 12,0 V, +25 °C** (ECU-PWR-001). Dla e
 | TVS na wejściu, upływ przy 12 V | ≤ 5 | przydział |
 | 4× PROFET, wyłączone (od 16.11.2026) | ≤ 4 | przydział |
 | Dzielnik pomiaru akumulatora, podciągnięcia kill switcha i czujników | 0 | **reguła: zasilane wyłącznie z szyn wyłączanych** |
+| Klucz pomiaru akumulatora BSS84AK (arkusz 4.4), zatkany — upływ | ≤ 1 | karta Nexperia: IDSS ≤ 1 µA przy −50 V, 25 °C (≤ 2 µA przy 150 °C) — od 6.12.2026 |
 | Przełącznik zasilania HMI, domyślnie załączony (od 3.11.2026) | ≤ 5 | przydział |
 | Domena podtrzymywana STM32G474 (RTC, LSE, rejestry) | 0 | **od 29.11.2026 zasilana z ogniwa CR2032, nie z akumulatora** (rozdz. 4.7); w ogniwie przydział 3 µA (typ. 0,525 µA — ST DS12712 tab. 37). Wcześniej: stabilizator 4,5 + domena 3 + superkondensator 5 µA |
 | Kondensatory ceramiczne na VBAT_PROT (6 × 10 µF, 28.11.2026) | ≤ 2 | karta TDK CGA6P3X7S1H106: IR ≥ 50 MΩ → ≤ 0,26 µA na sztukę przy 13 V |
-| **Razem** | **≤ 131,0** | wobec limitu 150 µA, zapas 19,0 µA (29.11.2026: −12,5 µA, domena z ogniwa; 28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
+| **Razem** | **≤ 132,0** | wobec limitu 150 µA, zapas 18,0 µA (6.12.2026: +1 µA klucz pomiaru akumulatora; 29.11.2026: −12,5 µA, domena z ogniwa; 28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
 
 Do potwierdzenia pomiarem T-PWR-001 na prototypie.
 

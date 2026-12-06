@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '3.2', 'Okna kill, bramka AND, impuls bramki tyrystora'
-REW, DATA = 'B', '2026-12-03'
-STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (połączenia; wartości — O-057; rew. B: odsprzęganie przy nóżkach, uwaga o VDD3_3)'
+REW, DATA = 'C', '2026-12-06'
+STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. C: etykieta EN_IGN → 3.4, opisy B/C; połączenia; wartości — O-057)'
 KP = 'scripts/kill_progi.py'
 BT = 'scripts/bramka_tyrystora.py'
 LM = 'TI SLCS141M (LM2903B-Q1)'
@@ -182,7 +182,7 @@ def rysuj():
     a.kreska([(x1, y1), (x1, 17.0)], 'KILL_EN1')
     a.kropka((x1, 17.0), 'KILL_EN1')
     a.kreska([(x1, 17.0), (x1 - 1.5, 17.0)], 'KILL_EN1')
-    a.zewnetrzna((x1 - 1.5, 17.0), 'KILL_EN1', '3.1 · 5.2 · 9.1', 'left')
+    a.zewnetrzna((x1 - 1.5, 17.0), 'KILL_EN1', '3.1 · 3.4 · 5.2 · 9.1', 'left')
     a.dwojnik('R', 'R3213', (x1, 17.0), (x1, 13.5), 'KILL_EN1', 'THRESH_FB', '1,0 kΩ', strona='right')
     a.kreska([(x1, 13.5), (x1 - 1.5, 13.5)], 'THRESH_FB')
     a.zewnetrzna((x1 - 1.5, 13.5), 'THRESH_FB', '2.2 PE6 (5)', 'left')
@@ -226,6 +226,9 @@ def rysuj():
     py = A1['4']; a.pin('U3241', '4', 'EN_IGN', py)
     qa = A2['1']; a.pin('U3242', '1', 'EN_IGN', qa)
     a.kreska([py, (23.0, py[1]), (23.0, qa[1]), qa], 'EN_IGN')
+    a.kropka((20.5, py[1]), 'EN_IGN')
+    a.kreska([(20.5, py[1]), (20.5, 12.5), (21.0, 12.5)], 'EN_IGN')
+    a.zewnetrzna((21.0, 12.5), 'EN_IGN', '3.4', 'right')
     # IGN_GATE_CMD → U3242.B
     qb = A2['2']; a.pin('U3242', '2', 'IGN_GATE_CMD', qb)
     a.zewnetrzna((21.0, 3.6), 'IGN_GATE_CMD', '2.2 PC8 (67)', 'left')
@@ -300,6 +303,8 @@ def rysuj():
         'Wyjścia ścieżek podciągnięte do VDD3_3 (R3212, R3232), nie do VDD5: odczyt zwrotny PE6/PD15 nie przekroczy zasilania procesora (O-073), '
         'utrata VDD3_3 daje STOP, bramka AHCT przyjmuje 3,3 V (VIH 2,0 V). Komparatory (otwarty dren/kolektor) — wyjście niezależne od szyny zasilania układu.',
         'Kondensatory odsprzęgające C3202, C3222, C3241, C3242 — na płytce bezpośrednio przy nóżkach zasilania i masy swojego układu.',
+        'B/C (od 6.12.2026): EN_IGN i IGN_GATE_CMD sterują stopniem TCI (arkusz 3.4); U3241, C3241, R3241–R3243 i R3252 obsadzone, '
+        'U3242, C3242–C3245, Q3241, Q3242, D3241, R3244–R3251 nieobsadzone (impuls bramki tyrystora tylko w A).',
         'Zbiornik VDD5_IGN (C3244) za R3250 nie wlicza się do pojemności szyny VDD5 (≤ 5 µF, karta PMIC 4.5) — sprawdzić stabilność VDD5 na prototypie (Z44).',
     ]
     U = a.uzasadnij
