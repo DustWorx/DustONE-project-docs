@@ -22,7 +22,7 @@ Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w spięte zł
 
 Nie blokują rysowania schematów — każda ma rozwiązanie zapasowe zapisane w dokumentacji:
 
-- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, po zbudowaniu prototypu toru VR.
+- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, po zbudowaniu płytki testowej MAX9926.
 - **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, oscyloskopem z okresu drgań przy znanym kondensatorze; płytka bez dławika (decyzja Pawła 3.12.2026).
 - **Czas od zbocza do iskry, przerzut kondensatora, energia iskry** (Z27, Z31, O-011) — na prototypie.
 - **Drgania i udary** (O-047) — zestaw STEVAL i jazda, osobny dokument [`pomiar-drgan.md`](pomiar-drgan.md).
@@ -266,13 +266,41 @@ Ostatni wiersz rozstrzyga, czy uzwojenie wzbudzające i pick-up są pływające,
 
 Złącza z powrotem połączyć.
 
-## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026; O-005, O-006, ECU-IGN-037) — po zbudowaniu prototypu toru VR
+## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026, metoda przebudowana 7.12.2026 — zgoda Pawła; O-005, O-006, ECU-IGN-037) — po zbudowaniu płytki testowej MAX9926
 
-**Sprzęt dodatkowy:** enkoder optyczny ≥ 1000 imp/obr sprzęgnięty z wałem, indeks enkodera ustawiony w GMP czujnikiem zegarowym; prototyp toru wejściowego VR z MAX9926.
+**Cel:** kąt zbocza MAX9926 przed GMP (θ_el) z dokładnością **±0,15°** i elektryczna długość wypustu **±0,1°**, w funkcji obrotów (Z13). Obliczenia: `scripts/enkoder_krok7.py`.
 
-**Kanały:** CH1 — enkoder (impulsy), CH2 — indeks (GMP), CH3 — pick-up analogowo, CH4 — wyjście MAX9926. Pomiar przy obracaniu wału ręcznie (krawędzie mechaniczne), rozrusznikiem i — jeśli mocowanie enkodera pozwoli — na pracującym silniku w zakresie obrotów.
+**Sprzęt dodatkowy:**
 
-**Wynik:** kąt zbocza MAX9926 względem GMP (θ_el) i elektryczna długość wypustu, każde w funkcji obrotów. Dokładność wymagana: θ_el ±0,15°, długość ±0,1°.
+| Element | Wymagania |
+|---|---|
+| Enkoder inkrementalny | ≥ 1000 imp/obr (1000 lub 1024 — skrypt przyjmuje dowolną liczbę), kanały A, B i Z (indeks), wyjście push-pull 5–30 V albo RS422 5 V, wałek 6 mm. Na stanowisku z silnikiem częstotliwość wyjściowa rośnie z obrotami: 100 kHz przy 6000 obr/min, 167 kHz przy 10 000 obr/min — zakres stanowiska ogranicza enkoder |
+| Sprzęgło mieszkowe 6/6 mm | Mieszkowe, nie kłowe ani sprężynowe — przenosi kąt bez błędu przy niewspółosiowości |
+| Adapter toczony (zlecony) | Wkręcany w gwint ściągacza koła magnesowego, czop 6 mm współosiowy z wałem. Wymiar gwintu — do pomiaru |
+| Wspornik enkodera | Na śrubach pokrywy; obudowa enkodera trzymana tak, żeby się nie obracała, ale nie obciążała łożysk enkodera |
+| Czujnik zegarowy 0,01 mm z adapterem do otworu świecy | Wyznaczenie GMP |
+| Licznik enkodera | Nucleo G474RE, timer w trybie enkodera (×4 → krok 0,09°), odczyt na PC — program przygotuje Claude |
+| Płytka testowa MAX9926 | Wejście jak na arkuszu 4.1 (decyzja Pawła 4.12.2026) |
+
+**Przygotowanie.** W Becie stojan jest w lewej pokrywie, a pick-up zostaje na silniku (informacja Pawła 7.12.2026). Po zdjęciu pokrywy zapłon nie działa — w tym kroku iskra nie jest potrzebna. Świeca wykręcona: bez sprężania wał obraca się równo. Adapter w gwint ściągacza, sprzęgło, enkoder na wsporniku.
+
+**7a — Pick-up z pokrywą i bez (Z51).** Przed zdjęciem pokrywy: 5. bieg, tylne koło kręcone ręką, zapis pick-upu (sonda 10×). To samo po zdjęciu pokrywy przy podobnych obrotach. Porównanie kształtu i położenia przejścia przez zero względem szczytów, w odniesieniu do okresu.
+
+**7b — GMP.** Czujnik zegarowy w otworze świecy. Przy samym GMP tłok prawie stoi: 1° obrotu wału to ok. 7 µm, mniej niż działka czujnika, więc GMP nie ustawia się bezpośrednio. Obracając wał zawsze w tym samym kierunku, zapisać stan licznika, gdy tłok jest **3,00 mm poniżej GMP przed GMP**, i drugi raz, gdy jest **3,00 mm poniżej GMP po GMP** (ok. 21° od GMP, 0,28 mm na stopień — działka czujnika to ok. 0,035°). **GMP = średnia z dwóch odczytów.** Trzy powtórzenia; rozrzut > 0,1° — sprawdzić mocowanie czujnika i luz adaptera.
+
+**7c — Zbocza MAX9926.** 5. bieg, tylne koło kręcone ręką (200–600 obr/min, jak 6a), co najmniej 10 przejść wypustu na zapis.
+- Zapis główny: CH1 — enkoder A, CH2 — indeks Z, CH3 — COUT1 (płat natarcia), CH4 — COUT2 (płat spływu)
+- Zapis pomocniczy: CH1 — A, CH2 — Z, CH3 — pick-up analogowo (sonda 10×), CH4 — COUT1
+
+Skrypt liczy kąt każdego zbocza od indeksu, interpolując czas między sąsiednimi zboczami A, i odnosi go do GMP z 7b. Długość wypustu = różnica kątów zboczy COUT1 i COUT2.
+
+**7d — Enkoder obrócony o 180°.** Poluzować sprzęgło po stronie enkodera, obrócić enkoder o pół obrotu względem wału, dokręcić; powtórzyć 7b i 7c. **Wynik = średnia z dwóch położeń.** Tarcza enkodera nigdy nie jest idealnie współosiowa: na jednej połowie obrotu odczyt kąta jest zawyżony, na drugiej zaniżony. Po obrocie o 180° błąd zmienia znak, więc średnia usuwa mimośród (nieparzyste harmoniczne błędu). Różnica między położeniami > 0,3° — sprawdzić mocowanie i enkoder.
+
+**7e — Sprawdzenie enkodera bez danych dokładności w karcie.** Enkoder na stole, wałek napędzany ze stałą prędkością (np. wiertarka przez sprzęgło), zapis A i Z przez kilka obrotów. Skrypt odejmuje wolną zmianę prędkości i pokazuje odchyłkę położenia każdego impulsu. Kryterium (propozycja do zatwierdzenia): po usunięciu pierwszej harmonicznej odchyłka ≤ ±0,05°. Dla enkodera z granicami błędu w karcie (np. SICK DBS36E) krok pomijany.
+
+**7f — Zależność od obrotów (stanowisko z silnikiem, decyzja Pawła 6.12.2026).** Koło magnesowe, pokrywa ze stojanem i pick-up w uchwycie odtwarzającym położenie i szczelinę z silnika; enkoder na osi stanowiska. θ_el i długość wypustu przy kilku prędkościach do granicy enkodera. Odniesienie do GMP — przez kąt między indeksem a zboczem przy najniższej prędkości stanowiska, porównany z 7c. Zakres powyżej granicy enkodera — do decyzji przy budowie stanowiska.
+
+**Wynik:** θ_el i długość wypustu w funkcji obrotów, rozrzut ≤ ±0,15° i ±0,1° (T-IGN-037); wartości do profilu granic (C.1.10). **Budżet dokładności** (`scripts/enkoder_krok7.py`): enkoder po uśrednieniu 0,05°, GMP 0,02°, interpolacja 0,01°, sprzęgło 0,02° — razem ±0,06°.
 
 ## Co z tego wyliczę
 
