@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.3', 'Wejścia cyfrowe — kill, START, koło, wałek'
-REW, DATA = 'A', '2026-12-03'
-STATUS = 'SPRAWDZONY przez Pawła 3.12.2026 (połączenia; wartości — O-057)'
+REW, DATA = 'B', '2026-12-08'
+STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. B: wejście START z START_SW)'
 SK = 'scripts/kill_okno.py'
 BAS = 'Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; SOT23: 1 A, 3 K'
 BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V; '
@@ -66,7 +66,7 @@ def rysuj():
     E('C4303', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'Ładunek próbkowania ADC; τ = (47 k ∥ 10 k) × 10 nF = 82 µs')
     # ---------------- START ----------------
     E('Q4301', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — numer w O-063', 'SOT23',
-      f'{BSS}. WAKE_SW w uśpieniu ma napięcie akumulatora (arkusz 6.1): bramka bez zasilania → tranzystor zatkany, pobór = IDSS (≤ 1 µA przy 25 °C); '
+      f'{BSS}. START_SW w uśpieniu ma napięcie akumulatora (R5201, arkusz 5.2): bramka bez zasilania → tranzystor zatkany, pobór = IDSS (≤ 1 µA przy 25 °C); '
       'dzielnik zamiast tranzystora pobierałby z akumulatora 10–180 µA (zapas bilansu uśpienia 19 µA)')
     E('R4305', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka Q4301 z 3,3 V; ogranicza prąd do szyny 3,3 V przy przebiciu dren–bramka (18 V → ≤ 1,5 mA)')
     E('R4306', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Podciągnięcie START_IN do 3,3 V: przycisk puszczony = 1, wciśnięty = 0')
@@ -125,9 +125,9 @@ def rysuj():
 
     # ======================= START =======================
     YS = 11.0
-    a.zewnetrzna((18, YS), 'WAKE_SW', '6.1 WAKE_SW (START)', 'left')
-    a.kreska([(18, YS), (22, YS)], 'WAKE_SW')
-    przesuwnik(a, 'Q4301', 'R4305', 'R4306', 'C4304', 22, YS, 'WAKE_SW', 'START_IN', '2.2 PE3 (2)', '100 nF')
+    a.zewnetrzna((18, YS), 'START_SW', '5.2 · 8.1', 'left')
+    a.kreska([(18, YS), (22, YS)], 'START_SW')
+    przesuwnik(a, 'Q4301', 'R4305', 'R4306', 'C4304', 22, YS, 'START_SW', 'START_IN', '2.2 PE3 (2)', '100 nF')
 
     # ======================= KOŁO =======================
     for (yy, ref_c, ref_d, ref_r, ref_q, ref_rg, ref_rpu, ref_cf, sz, spu, sout, etk, cel, cf, dop) in [
@@ -156,14 +156,14 @@ def rysuj():
         'Wałek [rezerwa 4T]: wszystkie elementy nieobsadzone w A, B, C; pola lutownicze na wypadek czujnika fazy w odmianie 4T. Drugi przewód kontaktronu i czujnika wałka do masy ECU (pin — arkusz 8.1).',
     ]
     U = a.uzasadnij
-    for q, d, s in [('Q4301', 'WAKE_SW', 'START_IN'), ('Q4310', 'WHEEL_SW', 'WHEEL_SPD'), ('Q4320', 'CAM_IN', 'CAM_SIG')]:
+    for q, d, s in [('Q4301', 'START_SW', 'START_IN'), ('Q4310', 'WHEEL_SW', 'WHEEL_SPD'), ('Q4320', 'CAM_IN', 'CAM_SIG')]:
         U(q, 'D', f'Dren od strony wiązki ({d}) — znosi 60 V.')
         U(q, 'S', f'Źródło do pinu procesora ({s}) z podciągnięciem do 3,3 V.')
         U(q, 'G', 'Bramka z 3,3 V przez 10 kΩ — tranzystor przewodzi, gdy dren spada poniżej ok. 2 V.')
     for s, t in [('KILL_SW', 'Przewód kill switcha z wiązki: przycisk NO ∥ R_par 470 Ω do powrotu masy z ECU.'),
                  ('KILL_PU', 'Między diodą blokującą a R_pull.'), ('KILL_IN', 'Węzeł po filtrze — wejście okien obu ścieżek (arkusz 3.2).'),
                  ('KILL_LADDER', 'Dzielnik 0,175 do ADC (PE7) — rozpoznanie trzech stanów w logu i komunikacie.'),
-                 ('WAKE_SW', 'Węzeł wybudzenia z arkusza 6.1.'), ('START_IN', 'Stan przycisku START do PE3 (aktywny niskim).'),
+                 ('START_SW', 'Przewód przycisku START (arkusz 5.2; osobno od WAKE_SW — USB nie udaje przycisku, decyzja Pawła 8.12.2026).'), ('START_IN', 'Stan przycisku START do PE3 (aktywny niskim).'),
                  ('START_IN_G', 'Bramka Q4301.'), ('WHEEL_SW', 'Przewód kontaktronu koła.'), ('WHEEL_PU', 'Między R4310 a diodą.'),
                  ('WHEEL_SPD', 'Impulsy koła do PE1 (aktywne niskim).'), ('WHEEL_SPD_G', 'Bramka Q4310.'),
                  ('CAM_IN', 'Przewód czujnika fazy wałka [4T].'), ('CAM_PU', 'Między R4320 a diodą [4T].'),

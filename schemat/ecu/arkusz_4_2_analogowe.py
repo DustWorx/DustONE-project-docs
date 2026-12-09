@@ -1,7 +1,9 @@
-"""Arkusz 4.2 — Wejścia analogowe z wiązki: NTC cieczy i powietrza, pozycja biegu, TPS [B/C], ciśnienie [B/C], prąd akumulatora [opcja].
+"""Arkusz 4.2 — Wejścia analogowe z wiązki: NTC cieczy i powietrza, pozycja biegu, TPS (wszystkie warianty), ciśnienie [B/C], prąd akumulatora [opcja].
 
 Decyzje Pawła 5.12.2026: dzielnik samoograniczający 47 kΩ / 10 kΩ na każdym wejściu z wiązki (O-073); czujnik cieczy Bety
 TDK B57301K0103A001; w A bez czujnika powietrza; podział dawnego 4.2 na 4.2 (wiązka) i 4.4 (pomiary wewnętrzne).
+Rew. B 8.12.2026 (decyzje Pawła, uniwersalność): jeden R_PU dla wszystkich motocykli — ciecz 2,2 kΩ, powietrze 5,6 kΩ, krzywa czujnika
+w aplikacji (ECU-SEN-004/005); TPS używany także w A, gdy motocykl go ma (ECU-IGN-020); R4210, R4213, R4216 nieobsadzone we wszystkich wariantach.
 Obliczenia: scripts/wejscia_adc.py (napięcie na pinie przy zwarciu do 18 V), scripts/wejscia_ntc.py (R_PU, błąd ±3 °C).
 Źródła: ST DS12288 Rev 6 tab. 12, 14, 15, 17 (typy pinów, VIN, IINJ); Panasonic ERA-V (ERA-3V 0603 0,125 W przy 85 °C, ERA-6V 0805
 0,25 W, ±25 ppm/K, AEC-Q200, odporność ESD AEC-Q200-002 HBM klasa 1C / 2); TDK K301-A001 (B57301K0103A001: R25 9959 Ω,
@@ -13,18 +15,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.2', 'Wejścia analogowe z wiązki'
-REW, DATA = 'A', '2026-12-05'
-STATUS = 'SPRAWDZONY przez Pawła 5.12.2026 (połączenia; wartości — O-057)'
+REW, DATA = 'B', '2026-12-08'
+STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. B: R_PU uniwersalne; połączenia 5.12.2026)'
 ERA3V = 'Panasonic ERA-3V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 1C, 0,125 W przy 85 °C)'
 ERA6V = 'Panasonic ERA-6V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 2, 0,25 W przy 85 °C)'
 SA, SN = 'scripts/wejscia_adc.py', 'scripts/wejscia_ntc.py'
 
 # (sieć węzła, sieć pinu, etykieta złącza, cel, rodzaj, R_pu/pull-down, opis R, C pinu)
 KANALY = [
-    ('CLT_IN', 'CLT_NTC', '8 NTC cieczy', '2.2 PC1 (16)', 'pu', '4,7 kΩ [A] / 1,5 kΩ [B/C]', '1 µF'),
-    ('IAT_IN', 'IAT_NTC', '8 NTC powietrza [B/C]', '2.2 PE12 (43)', 'pu', '2,7 kΩ', '1 µF'),
+    ('CLT_IN', 'CLT_NTC', '8 NTC cieczy', '2.2 PC1 (16)', 'pu', '2,2 kΩ', '1 µF'),
+    ('IAT_IN', 'IAT_NTC', '8 NTC powietrza [B/C]', '2.2 PE12 (43)', 'pu', '5,6 kΩ', '1 µF'),
     ('GEAR_IN', 'GEAR_POS', '8 czujnik biegu', '2.2 PD8 (55)', 'pd', '10 kΩ', '100 nF'),
-    ('TPS_W', 'TPS_IN', '8 TPS [B/C]', '2.2 PA4 (26)', 'pd', 'nieobs.', '100 nF'),
+    ('TPS_W', 'TPS_IN', '8 TPS', '2.2 PA4 (26)', 'pd', 'nieobs.', '100 nF'),
     ('PRESS_W', 'PRESS_IN', '8 ciśnienie', '2.2 PE8 (39)', 'pd', 'nieobs.', '100 nF'),
     ('IBAT_W', 'IBAT_SENSE', '8 prąd akum.', '2.2 PB13 (52)', 'pd', 'nieobs.', '100 nF'),
 ]
@@ -40,12 +42,14 @@ def rysuj():
           'ESD na przewodzie (IEC 61000-4-2, 8 kV, 150 pF): 8 kV × 150 pF / 4,7 nF = 255 V — jak C4101 i C4301 (jeden typ dla wejść z wiązki)')
         if rodzaj == 'pu':
             if wez == 'CLT_IN':
-                E(f'R{nr}', '4,7 kΩ 0,1 % [A] / 1,5 kΩ 0,1 % [B/C]', 'ERA-6VEB472V [A] / ERA-6VEB152V [B/C] — dostępność O-063', '0805',
-                  f'{ERA6V}. Podciągnięcie NTC z VSOUT1 (produkt.md 5.1). A: TDK B57301K0103A001 — błąd ECU ±1,9 K w 0…120 °C; '
-                  f'B/C: czujnik KTM (Z50) — ±2,7 K ({SN}). Zwarcie przewodu do 18 V: 1,5 kΩ → 113 mW < 0,25 W; prąd do VSOUT1 8,7 mA')
+                E(f'R{nr}', '2,2 kΩ 0,1 %', 'ERA-6VEB222V — dostępność O-063', '0805',
+                  f'{ERA6V}. Podciągnięcie NTC z VSOUT1, jedno dla wszystkich motocykli (decyzja Pawła 8.12.2026), krzywa czujnika w aplikacji. '
+                  f'Błąd ECU: NTC 10 kΩ (TDK B57301K0103A001, Beta) ≤ ±2,3 K w 10…110 °C, ±3,1 K przy 0 °C; NTC 2,5 kΩ (KTM, Z50) ≤ ±2,9 K '
+                  f'w 10…110 °C, ±3,7 K przy 120 °C — ECU-SEN-004 ({SN}). Zwarcie przewodu do 18 V: 77 mW < 0,25 W; prąd do VSOUT1 5,9 mA')
             else:
-                E(f'R{nr}', '2,7 kΩ 0,1 %', 'ERA-6VEB272V — dostępność O-063', '0805',
-                  f'{ERA6V}. Podciągnięcie NTC powietrza z VSOUT1; czujnik KTM (Z50) — błąd ECU ±1,6 K w −20…+80 °C ({SN}). '
+                E(f'R{nr}', '5,6 kΩ 0,1 %', 'ERA-3VEB562V — dostępność O-063', '0603',
+                  f'{ERA3V}. Podciągnięcie NTC powietrza z VSOUT1, jedno dla wszystkich motocykli; błąd ECU ≤ ±2,9 K w −20…+80 °C dla NTC 10 kΩ '
+                  f'i NTC 2,5 kΩ (KTM, Z50) — ECU-SEN-005 ({SN}); 2,7 kΩ dawało ±5,3 K przy −20 °C dla NTC 10 kΩ. Zwarcie do 18 V: 30 mW. '
                   'W A obsadzony bez czujnika: wejście czyta przerwę, firmware w konfiguracji A jej nie zgłasza')
         else:
             if wez == 'GEAR_IN':
@@ -53,9 +57,10 @@ def rysuj():
                   f'{ERA3V}. Rezystor do masy dla diagnostyki MLX90316: przerwa VSS → 4 % VDD przy RL ≤ 10 kΩ, przerwa VDD → 0–1 % VDD '
                   '(karta rev 011 s. 10–11); obciążenie wyjścia 10 k ∥ 57 k = 8,5 kΩ ≥ 1 kΩ. Zwarcie do 18 V: 32 mW')
             else:
-                E(f'R{nr}', 'nieobsadzony', 'wartość wg karty czujnika przy etapie B/C', '0603',
-                  'Pole na rezystor do masy wymagany przez diagnostykę przerwy przewodu czujnika; bez niego wejście bez czujnika '
-                  'ściąga do masy dolny rezystor dzielnika (jak R4207 na wejściu biegu)')
+                E(f'R{nr}', 'nieobsadzony', 'nie obsadzać — pole rezerwowe', '0603',
+                  'Nieobsadzony we wszystkich wariantach (8.12.2026): przerwę przewodu wykrywa dzielnik 47 k + 10 k, który ściąga wejście do 0 V, '
+                  'poniżej zakresu czujnika 0,5–4,5 V → usterka w firmware. Rezystor do masy pogarszałby liniowość TPS potencjometrycznego. '
+                  'Pole tylko dla czujnika, którego własna diagnostyka wymaga obciążenia (np. Melexis: ≤ 10 kΩ, jak R4207)')
         E(f'R{nr + 1}', '47,0 kΩ 0,1 %', 'ERA-3VEB473V — dostępność O-063', '0603',
           f'{ERA3V}. Dzielnik samoograniczający 47 k / 10 k (decyzja Pawła 5.12.2026, O-073): 18 V → ≤ 3,26 V na pinie '
           f'(TT: ≤ 3,30 V przy VDD 3,00 V; bez zasilania ≤ 4,0 V) — {SA}; przy 18 V 14,8 V i 4,7 mW na rezystorze')
@@ -96,17 +101,17 @@ def rysuj():
         'Pomiar stosunkowy do VSOUT1 (ECU-SEN-011): VSOUT1 mierzony takim samym dzielnikiem 47 k / 10 k z serii ERA-3V (arkusz 4.4, PC2). '
         'Zwarcie przewodu NTC do akumulatora wpycha prąd przez R_PU w VSOUT1 (do 8,7 mA) — VSOUT1 znosi −2…18 V (karta PMIC), pomiary stosunkowe '
         'w czasie usterki niewiarygodne → wartości zastępcze (DTC-PWR-08a).',
-        'R_PU wariantowo (produkt.md 3.3): ciecz A 4,7 kΩ (B57301K0103A001), B/C 1,5 kΩ; powietrze 2,7 kΩ we wszystkich wariantach (w A bez czujnika). '
-        'Krzywa czujników KTM — założenie Z50; fałsz zmienia tylko wartość R_PU. Czujnik Bety ma Top,max 110 °C — ECU-SEN-004 sięga 120 °C.',
+        'R_PU jeden dla wszystkich motocykli (8.12.2026): ciecz 2,2 kΩ, powietrze 5,6 kΩ; obwiednia czujników NTC 2,5 kΩ / 20 °C … 10 kΩ / 25 °C, '
+        'krzywa wybierana w aplikacji. Krzywa czujników KTM — założenie Z50; fałsz zmienia tylko tabelę w aplikacji. Czujnik Bety ma Top,max 110 °C.',
         'MLX90316: pobór 8,5–11 mA w trybie wolnym, 13,5–16 mA w szybkim — budżet VSOUT1 (Z28) przewiduje ≤ 12 mA, więc tylko tryb wolny. '
         'Zakres wyjścia czujnika programować z marginesem nad 4 % (przerwa VSS) — progi usterek w firmware per czujnik. Wykonalność mechaniczna — O-031.',
-        'TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach; rezystor do masy (R4210, R4213, R4216) dobierany do karty czujnika przy etapie B/C.',
+        'TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach; R4210, R4213, R4216 nieobsadzone — wejście uniwersalne dla czujników 0–5 V.',
         'PCB: C4201, C4203, C4205, C4207, C4209, C4211 przy złączu; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).',
     ]
     for s, t in [('CLT_IN', 'Przewód czujnika temperatury cieczy (NTC do masy czujników).'),
                  ('IAT_IN', 'Przewód czujnika temperatury powietrza (NTC do masy czujników) [B/C].'),
                  ('GEAR_IN', 'Wyjście czujnika biegu MLX90316 (0,5–4,5 V stosunkowo do VSOUT1).'),
-                 ('TPS_W', 'Wyjście TPS [B/C] (stosunkowo do VSOUT1).'), ('PRESS_W', 'Wyjście czujnika ciśnienia [B/C, rezerwa O-060].'),
+                 ('TPS_W', 'Wyjście TPS (stosunkowo do VSOUT1); w A używane, gdy motocykl ma TPS (ECU-IGN-020).'), ('PRESS_W', 'Wyjście czujnika ciśnienia [B/C, rezerwa O-060].'),
                  ('IBAT_W', 'Wyjście czujnika prądu akumulatora [opcja, ECU-AUX-003].'),
                  ('CLT_NTC', 'Do ADC PC1 (TT_a).'), ('IAT_NTC', 'Do ADC PE12 (FT_a).'), ('GEAR_POS', 'Do ADC PD8 (TT_a).'),
                  ('TPS_IN', 'Do ADC PA4 (TT_a).'), ('PRESS_IN', 'Do ADC PE8 (FT_a).'), ('IBAT_SENSE', 'Do ADC PB13 (TT_a).'),

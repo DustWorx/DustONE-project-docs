@@ -14,8 +14,8 @@ NR, TYTUL = '1.1', 'Zasilanie — wejście 12 V i ochrona'
 SKRYPT = 'scripts/ochrona_wejscia.py'
 
 
-REW, DATA = 'F', '2026-12-02'
-STATUS = 'SPRAWDZONY przez Pawła 2.12.2026'
+REW, DATA = 'G', '2026-12-08'
+STATUS = 'SPRAWDZONY przez Pawła 2.12.2026; rew. G 8.12.2026 — tylko opis F1101 (obudowa)'
 
 
 def rysuj():
@@ -68,7 +68,7 @@ def rysuj():
         'D1101 i C1101 do pinów masy mocy przy złączu, w punkcie połączenia mas (produkt.md 4.4.1). Ścieżka VBAT_IN–D1101–masa możliwie krótka.',
         'Gałąź mocy (PROFET-y) zasilana z VBAT_IN przed diodą; gałąź logiki za D1102, F1101 i R1101 (VBAT_PROT).',
         'C1102…C1107: kondensatory z miękkimi wyprowadzeniami; pęknięcie zwiera VBAT_PROT — F1101 ogranicza skutki.',
-        'F1101 pracuje do +85 °C: wymaga obudowy aluminiowej (wewnątrz ≤ 68 °C, produkt.md 9.2).',
+        'F1101 pracuje do +85 °C: obudowa z tworzywa z płytą Al pod ECU (decyzja Pawła 8.12.2026) — temperatura wnętrza do potwierdzenia w próbie cieplnej (Z54).',
         f'Wyniki ({SKRYPT}): impuls 2a → VBATP ≤ 23 V (próg resetu PMIC 34,7 V); impuls 1 → wstecznie na D1102 40 V; '
         'SYS-ENV-009 (50 V przez 2 półokresy, Ri 0,5 Ω) → wejście ≤ 33,8 V, VBATP ≤ 33,0 V (PMIC może się zresetować — praca niewymagana); '
         'rozruch od 7 V przy +25 °C → VBATP 5,92 V ≥ 5,8 V.',

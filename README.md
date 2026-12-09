@@ -24,15 +24,15 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 222 |
-| Pokrycie w tabeli traceability | 222 / 222 |
+| Wymagania z identyfikatorem | 225 |
+| Pokrycie w tabeli traceability | 225 / 225 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
-| Kody usterek w macierzy | 77 |
-| Identyfikatory testów | 224 |
-| Pozycje otwarte | 73 |
-| Założenia (3 obalone, 9 potwierdzonych, 39 niepotwierdzonych) | 51 |
+| Kody usterek w macierzy | 79 |
+| Identyfikatory testów | 227 |
+| Pozycje otwarte | 74 |
+| Założenia (3 obalone, 9 potwierdzonych, 44 niepotwierdzone) | 56 |
 
 ---
 
@@ -74,7 +74,7 @@ Pięć plików. Każdy odpowiada na jedno pytanie.
 
 | Wariant | Motocykl odniesienia / układ paliwowy | Zakres sterowania |
 |---|---|---|
-| **MVP-A** — gaźnik | **Beta 300 RR 2015**, 1-cyl. 2T, **bez TPS** | Zapłon (mapa jednowymiarowa), ogranicznik obrotów, wskaźnik biegu, prędkość i przebieg, motogodziny, wyjścia mocy, diagnostyka |
+| **MVP-A** — gaźnik | **Beta 300 RR 2015**, 1-cyl. 2T, **bez TPS** | Zapłon (mapa 2D; 3D, gdy motocykl ma TPS), ogranicznik obrotów, wskaźnik biegu, prędkość i przebieg, motogodziny, wyjścia mocy, diagnostyka |
 | B — TPI | Wtrysk do kanałów przepłukujących (2 wtryskiwacze) | Dodatkowo wtrysk paliwa |
 | C — TBI | Wtrysk w korpusie przepustnicy (2 wtryskiwacze: przed i za przepustnicą) | Dodatkowo wtrysk paliwa |
 
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Trzydzieści dziewięć założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Czterdzieści cztery założenia nie są potwierdzone pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

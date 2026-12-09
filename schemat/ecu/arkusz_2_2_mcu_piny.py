@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'F', '2026-12-06'
-STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. F: opisy — 4.4; role PB4, PB7, PC0, PC8 w B/C)'
+REW, DATA = 'G', '2026-12-07'
+STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. G: opis PROFET_PUMP → 5.2)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -88,7 +88,7 @@ PINY = {
     '38': ('PE7', 'KILL_LADDER', '4.3', 'drabinka kill switcha (ADC3_IN4)'),
     '39': ('PE8', 'PRESS_IN', '4.2 [B/C]', 'czujnik ciśnienia — rezerwa (ADC3_IN6)'),
     '40': ('PE9', 'NTC_CDI', '4.4', 'NTC przy bloku CDI (ADC3_IN2)'),
-    '41': ('PE10', 'PROFET_PUMP', '5.1 [B/C]', 'PROFET — pompa (× ENDRV)'),
+    '41': ('PE10', 'PROFET_PUMP', '5.2 [B/C]', 'PROFET — pompa: bramka × ENDRV na 5.2 → PUMP_IN → U5103 (rew. G)'),
     '42': ('PE11', 'NTC_PWR', '4.4', 'NTC w sekcji mocy (ADC3_IN15)'),
     '43': ('PE12', 'IAT_NTC', '4.2', 'temperatura powietrza (ADC3_IN16)'),
     '44': ('PE13', 'PROFET1_IS', '5.1', 'PROFET 1 — prąd IS (ADC3_IN3)'),

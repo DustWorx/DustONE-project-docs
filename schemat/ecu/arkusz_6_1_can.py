@@ -10,8 +10,8 @@ from arkusz import Arkusz
 NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
-REW, DATA = 'D', '2026-11-28'
-STATUS = 'SPRAWDZONY przez Pawła 28.11.2026'
+REW, DATA = 'E', '2026-12-08'
+STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. E: opisy — przycisk START przez D5202)'
 
 
 def rysuj():
@@ -93,7 +93,7 @@ def rysuj():
     a.dwojnik('R', 'R6104', (x + 4, n[1]), (x + 4, n[1] + 4), 'WAKE_SW', 'VBAT_PROT', '20 kΩ')
     a.zasilanie((x + 4, n[1] + 4), 'VBAT_PROT')
     a.kreska([n, (x, n[1] - 2.5), (x + 8, n[1] - 2.5)], 'WAKE_SW')
-    a.zewnetrzna((x + 8, n[1] - 2.5), 'WAKE_SW', '8 złącze: przycisk START do masy · 4.3 wejście MCU · 6.2 tranzystor USB · 5.2 rozrusznik', 'right')
+    a.zewnetrzna((x + 8, n[1] - 2.5), 'WAKE_SW', '5.2 D5202 (przycisk START) · 6.2 tranzystor USB', 'right')
 
     # --- CAN: linie rozsunięte, terminacja dzielona, 68 pF, TVS, złącze -----
     xh, yh = P['13']; xl, yl = P['12']
@@ -125,7 +125,7 @@ def rysuj():
         'ECU jest stałym końcem magistrali — terminacja dzielona na stałe (produkt.md 4.3); w HMI terminacja przełączana zworką.',
         'STB_N i EN wprost do portów MCU, bez rezystorów (decyzja Pawła 18.10.2026, założenie Z16). ERR_N — podciąganie wewnętrzne MCU.',
         'INH → IGN PMIC: opadnięcie INH wyłącza PMIC; bit IGN_PWRL nieużywany (produkt.md 6.2).',
-        'WAKE_SW w uśpieniu ma napięcie akumulatora (przez R6104) — wejście MCU na arkuszu 4.3 musi to znosić.',
+        'WAKE_SW w uśpieniu ma napięcie akumulatora (przez R6104). Od 8.12.2026 przycisk START ściąga WAKE_SW przez diodę D5202 (5.2) z osobnego przewodu START_SW; USB ściąga tylko WAKE_SW — nie udaje przycisku.',
         'PCB: C6101 przy pinie 10, C6102 przy pinie 3, C6103 między pinami 5 i 3 (VIO–VCC); terminacja, C6105, C6106 i D6101 przy złączu; CANH/CANL jako para.',
     ]
     a.decyzje += [
@@ -141,13 +141,13 @@ def rysuj():
     U('U6101', '6', 'Wybór trybu, wprost z portu MCU bez rezystora — decyzja Pawła 18.10.2026 (Z16); produkt.md 3.1 (PE2, pin 1).')
     U('U6101', '7', 'Wyjście INH steruje wejściem IGN PMIC: opadnięcie INH wyłącza zasilanie ECU; rezystor ≥ 10 kΩ — produkt.md 6.2.')
     U('U6101', '8', 'Sygnalizacja usterki i przyczyny wybudzenia; podciąganie wewnętrzne MCU — produkt.md 3.1 (PC9, pin 68), 6.2.')
-    U('U6101', '9', 'Wybudzenie lokalne: przycisk START albo podłączenie USB zwiera WAKE_SW do masy. R6103 ogranicza prąd pinu do ≤ 15 mA przy 40 V — produkt.md 6.2.')
+    U('U6101', '9', 'Wybudzenie lokalne: przycisk START (przez D5202) albo podłączenie USB ściąga WAKE_SW do masy. R6103 ogranicza prąd pinu do ≤ 15 mA przy 40 V — produkt.md 6.2.')
     U('U6101', '10', 'Zasilanie z akumulatora za ochroną wejścia; R6101 1 kΩ + C6101 10 nF przy pinie ograniczają prąd i filtrują przepięcia — produkt.md 6.2.')
     U('U6101', '11', 'Wyjście 0,5·VCC do środka terminacji: stabilizuje poziom recesywny przy wyłączonym HMI — decyzja Pawła 28.11.2026; karta TJA1043 (SPLIT), NXP TR1135.')
     U('U6101', '12', 'Linia CANL do złącza: terminacja dzielona, 68 pF do masy, TVS; suma pojemności < 100 pF (NXP AH1014 Rev. 1.4 8.2) — produkt.md 4.3, 4.4.')
     U('U6101', '13', 'Linia CANH do złącza: terminacja dzielona, 68 pF do masy, TVS; suma pojemności < 100 pF (NXP AH1014 Rev. 1.4 8.2) — produkt.md 4.3, 4.4.')
     U('U6101', '14', 'Wybór trybu (czuwanie), wprost z portu MCU bez rezystora — decyzja Pawła 18.10.2026 (Z16); produkt.md 3.1 (PD3, pin 85).')
-    a.uzasadnij_siec('WAKE_SW', 'Węzeł wybudzenia: w uśpieniu R6104 utrzymuje VBAT, START lub tranzystor USB zwiera do masy; prąd tylko przy wciśnięciu. R6104 20 kΩ — NXP AH1014 Rev. 1.4 6.4.')
+    a.uzasadnij_siec('WAKE_SW', 'Węzeł wybudzenia: w uśpieniu R6104 utrzymuje VBAT, START (przez D5202) lub tranzystor USB ściąga do masy; prąd tylko przy wciśnięciu. R6104 20 kΩ — NXP AH1014 Rev. 1.4 6.4.')
     a.uzasadnij_siec('INH_IGN', 'Wejście IGN PMIC za rezystorem R6102 — produkt.md 6.2.')
     a.uzasadnij_siec('VBAT_PROT', 'Szyna akumulatora za diodą i filtrem LC (arkusz 1.1).')
     a.uzasadnij_siec('GND', 'Masa.')

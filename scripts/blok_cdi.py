@@ -2,11 +2,18 @@
 
 Decyzje Pawła 3.12.2026: dwa klucze na uzwojeniu wzbudzającym — tyrystor ogranicznika (TN3050H, wyzwalany
 łańcuchem TVS z kondensatora, bez zasilania ECU) i MOSFET ścieżki 1 kill (IPBE65R145CFD7A, bramka z VBAT przy
-włączonym PMIC); kondensator 1 µF + miejsce na drugi; prąd zwarcia uzwojenia — pomiar na prototypie (projekt na 2,5 A).
+włączonym PMIC); kondensator 1 µF + miejsce na drugi.
+Decyzje Pawła 8.12.2026 (uniwersalność — różne cewki, jedna naraz): blok liczony na obwiednię zamiast na Betę —
+prąd zwarcia uzwojenia wzbudzającego ≤ 3,5 A szczytu (ECU mierzy go sam i ostrzega powyżej, ECU-IGN-042), cewka WN o
+indukcyjności pierwotnej ≥ 3 µH (Z55); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
+izolacyjne (Z54). Beta: ładowanie fabrycznego kondensatora 0,8–2,3 V/µs → 0,8–2,3 A przy 1 µF (pojemność nieznana, Z45).
 Źródła: Littelfuse TPSMB-VR (TPSMB130A-VR: VBR 144–159 V przy 1 mA, VC 209 V przy 2,9 A, αT ≤ 0,108 %/K, AEC-Q101);
 ST TN3050H Rev 3 (IGT 10–50 mA, VGT ≤ 1,3 V w 25 °C; produkt.md 3.2); Infineon IPBE65R145CFD7A Rev 2.1
 (650 V, RDS(on) ≤ 145 mΩ przy VGS 10 V, VGS(th) 3,5–4,5 V, Qg 36 nC, VSD 1,1 V typ. przy 8,5 A);
-Vishay BYG23M (1000 V, 1,5 A, VF ≤ 1,7 V przy 1 A), S3M (1000 V, 3 A, VF ≤ 1,15 V przy 2,5 A); Nexperia BC847B-Q.
+Vishay BYG23M (1000 V, 1,5 A, VF ≤ 1,7 V przy 1 A), S3M (1000 V, 3 A, VF ≤ 1,15 V przy 3 A, RθJA 47 K/W przy polu 8×8 mm,
+RθJL 13 K/W — Vishay 88713); TN3050H: VTO ≤ 0,88 V, RD ≤ 14 mΩ (Tj 150 °C), Rth(j-a) 45 K/W przy 1 cm² miedzi, Rth(j-c) 0,8 K/W
+(DS11813 Rev 3 s. 2–3); IPBE65R145CFD7A: RDS(on) 0,121 → 0,271 Ω typ. od 25 do 150 °C (× 2,24), Rth(j-c) ≤ 1,27 K/W, RthJA
+w karcie brak (Z54); KEMET R76 1 µF 630 V (27,5 mm): dU/dt 900 V/µs przy UR, × UR/U poniżej (karta F3034); Nexperia BC847B-Q.
 """
 import math
 
@@ -56,25 +63,40 @@ print(f'   Spadek napięcia między ostatnim impulsem ładującym a iskrą przy 
       f'{spadek*100:.1f} % (≈ {spadek*250:.0f} V przy 250 V)')
 print(f'   Moc łańcucha przy {V0:.0f} V: {V0**2/R_DIS*1e3:.0f} mW ({V0**2/R_DIS/3*1e3:.0f} mW na rezystor, {V0/3:.0f} V na rezystor)')
 
-# ---------------- 3. straty przy prądzie zwarcia uzwojenia 2,5 A (Z46) ----------------
-I_PK = 2.5
-I_AVG_HALF = I_PK / math.pi                     # średnia z półokresu sinusoidy w całym okresie
-I_RMS_HALF = I_PK / 2
-R_ON_HOT = 0.145 * 2.0                          # RDS(on) w 125 °C ≈ 2 × wartość z 25 °C (CoolMOS — wykres 7 karty)
-p_mos = I_RMS_HALF ** 2 * R_ON_HOT
-p_neg = I_AVG_HALF * 0.9                         # dioda ciała MOSFET-u / S3M — półokres ujemny, zawsze przy obrotach
-p_lim = I_AVG_HALF * 0.75 * 1.1                  # tyrystor ogranicznika: ~3 z 4 półokresów dodatnich przy wysokich obrotach
+# ---------------- 3. straty w funkcji prądu zwarcia uzwojenia (8.12.2026 — model ostrożny) ----------------
+# Ogranicznik przewodzi w każdym dodatnim półokresie (uzwojenie bez obciążenia daje kV — ECU-IGN-034); półokres ujemny
+# zachowawczo całym prądem przez S3M albo całym przez diodę ciała; w STOP i przy odcięciu ogranicznikiem obrotów (ECU-IGN-041)
+# kanał Q3103 przewodzi oba półokresy (w ujemnym dzieli prąd z S3M). Dawny model (do 8.12.2026): jeden półokres w STOP
+# (0,45 W przy 2,5 A) i ogranicznik w 3 z 4 półokresów — zaniżał straty.
+I_GRANICA = 3.5                                  # A — granica uniwersalna (decyzja Pawła 8.12.2026, ECU-IGN-042)
+I_BETA = 2.3                                     # A — Beta przy 1 µF (0,8–2,3 V/µs), Z45/Z46
+R_ON_HOT = 0.145 * 2.24                          # RDS(on) maks. przy 150 °C
+VTO, RD_THY = 0.88, 0.014
 f_max = 10000 / 60
 p_chg = C_MAX * LIM_MAX * f_max * 1.4            # dioda ładująca BYG23M: ładunek na obrót × VF
 p_snub = 4.7e-9 * LIM_MAX ** 2 * f_max           # obwód RC: ładowanie i rozładowanie raz na obrót
 p_dis = LIM_MAX ** 2 / R_DIS
-print(f'\n3. Straty przy I_zwarcia = {I_PK} A (szczyt, Z46), 10 000 obr/min:')
-for n, p in (('MOSFET kill — STOP, półokres dodatni', p_mos), ('półokres ujemny (dioda ciała + S3M) — zawsze', p_neg),
-             ('tyrystor ogranicznika — praca regulacyjna', p_lim), ('dioda ładująca BYG23M (C 2,2 µF)', p_chg),
-             ('obwód RC na tyrystorze', p_snub), ('łańcuch rozładowujący', p_dis)):
-    print(f'   {n:48s}: {p:.2f} W')
-p_praca = p_neg + p_lim + p_chg + p_snub + p_dis
-print(f'   Razem w normalnej pracy (bez kill): {p_praca:.1f} W (dotychczasowy szacunek bloku ≤ 1,5 W — produkt.md 9)')
+P_RESZTA = p_chg + p_snub + p_dis
+
+
+def straty(i_pk, r_on=R_ON_HOT, n=400):
+    """Średnie straty [W]: tyrystor ogranicznika, S3M (cały ujemny), dioda ciała (cały ujemny), Q3103 w STOP."""
+    thy = s3m = ciala = mos = 0.0
+    for k in range(n):
+        i = i_pk * math.sin(math.pi * (k + 0.5) / n)
+        thy += (VTO * i + RD_THY * i * i) / n / 2
+        s3m += (0.75 + 0.133 * i) * i / n / 2    # VF ≈ 0,75 V + 0,133 Ω · i (1,15 V przy 3 A)
+        ciala += 0.9 * i / n / 2
+        im = i if i * r_on <= 0.75 else (i + 0.75 / 0.133) / (1 / r_on + 1 / 0.133) / r_on
+        mos += (r_on * i * i + r_on * im * im) / n / 2
+    return thy, s3m, ciala, mos
+
+
+print('\n3. Straty bloku (10 000 obr/min, model ostrożny):')
+for i_pk, opis in ((I_BETA, 'Beta przy 1 µF'), (I_GRANICA, 'granica uniwersalna')):
+    thy, s3m, ciala, mos = straty(i_pk)
+    print(f'   I_zw {i_pk:.1f} A ({opis}): ogranicznik {thy:.2f} W, półokres ujemny ≤ {max(s3m, ciala):.2f} W, '
+          f'reszta {P_RESZTA:.2f} W → praca {thy + max(s3m, ciala) + P_RESZTA:.2f} W; Q3103 w STOP {mos:.2f} W')
 
 # ---------------- 4. sterowanie bramki MOSFET-u kill (rew. C, 4.12.2026) ----------------
 print('\n4. Bramka MOSFET-u kill (IPBE65R145CFD7A) — rew. C: R3112 3,3 kΩ, C3110 4,7 nF, bazy 22 kΩ')
@@ -96,9 +118,9 @@ print(f'   Załączenie: τ = {tau_on*1e6:.0f} µs → VGS 5 V po {T_ON[12.0]*1e
 print(f'   Obciążenie KILL_EN1 bazą 22 kΩ: ≈ {(kill_hi-0.8)/22e3*1e6:.0f} µA (w kill_progi.py do 0,25 mA)')
 
 # ---------------- 6. zapas firmware ECU-IGN-041 — szczyt napięcia przy rozwartym ogranicznikiem ----------------
-print('\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V')
+print(f'\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V; I_zw ≤ {I_GRANICA} A, 1 µF')
 V_FW, BLAD = 380.0, 0.038                        # próg i błąd pomiaru (dzielnik, odniesienie, próbkowanie) — pomiary_wn.py
-NARAST = 2.5                                     # V/µs — narastanie ładowania przy I_zw 2,5 A i 1 µF (Z46)
+NARAST = I_GRANICA / C_NOM / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i 1 µF (z C3102: połowa)
 T_FILTR, T_SKAN, T_PRZERW = 4.7e-6, 5e-6, 2e-6   # filtr RC dzielnika (arkusz 3.3), okres próbkowania ADC1, obsługa przerwania
 for v in (12.0, 7.0):
     t = T_FILTR + T_SKAN + T_PRZERW + T_ON[v]
@@ -118,3 +140,39 @@ print(f'   Narastanie napięcia na kondensatorze przy rozładowaniu: π·U/T ≈
 L_MIN = LIM_MAX / 200e6
 print(f'   Wymagane L ≥ {L_MIN*1e6:.1f} µH przy {LIM_MAX:.0f} V (200 A/µs); spełnione dla każdej C fabrycznej ≤ {(T_IMP/math.pi)**2/L_MIN*1e6:.0f} µF, '
       'jeśli impuls 20 µs jest półokresem drgań LC — bez dławika (decyzja Pawła 3.12.2026), pomiar na prototypie (Z22)')
+L_UNI = 600 / 200e6
+DUDT_C = 900e6 * 630 / 600 / 2                   # R76 przy 600 V, zapas 2×
+print(f'   Uniwersalnie (Z55): cewka WN o indukcyjności pierwotnej ≥ {L_UNI*1e6:.0f} µH — 200 A/µs także przy 600 V (podwójna usterka); '
+      f'kondensator R76: przy L {L_UNI*1e6:.0f} µH i 1 µF dU/dt = {600/math.sqrt(L_UNI*1e-6)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego)')
+print(f'   Energia iskry: 1 µF → {0.5*1e-6*270**2*1e3:.0f}–{0.5*1e-6*LIM_MAX**2*1e3:.0f} mJ, z C3102 (2 µF) → '
+      f'{0.5*2e-6*270**2*1e3:.0f}–{0.5*2e-6*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
+
+# ---------------- 7. obwiednia cieplna (8.12.2026) ----------------
+# Otoczenie 50 °C (SYS-ENV-003), reszta ECU 0,86 W (produkt.md 9.2), granica złącza 130 °C (20 K poniżej 150 °C z kart).
+# Obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez izolacyjne podkładki (decyzja Pawła 8.12.2026):
+# złącze → płyta: Rth(j-c) z karty + przelotki pod padem + podkładka; płyta → otoczenie — Z54 (do sprawdzenia na prototypie).
+T_OT, P_ECU, TJ_DOP = 50.0, 0.86, 130.0
+WARIANTY = {  # opis: (tyrystor, S3M, MOSFET → płyta lub otoczenie wnętrza [K/W], płyta/obudowa → otoczenie [K/W])
+    'tworzywo bez płyty (karty: 45 / 47 / 45 K/W, obudowa 20 K/W)': (45, 47, 45, 20),
+    'płyta Al — ostrożnie (20 / 35 / 20 K/W, płyta 8 K/W)': (20, 35, 20, 8),
+    'płyta Al — typowo (15 / 30 / 15 K/W, płyta 5 K/W)': (15, 30, 15, 5),
+}
+
+
+def tj_maks(i_pk, rt, rs, rm, rp):
+    thy, s3m, ciala, mos = straty(i_pk)
+    t_praca = T_OT + rp * (thy + max(s3m, ciala) + P_RESZTA + P_ECU)
+    t_stop = T_OT + rp * (mos + p_dis + P_ECU)
+    return max(t_praca + rt * thy, t_praca + rs * s3m, t_praca + rm * ciala, t_stop + rm * mos)
+
+
+print(f'\n7. Obwiednia cieplna — największy prąd uzwojenia przy złączu ≤ {TJ_DOP:.0f} °C, otoczenie {T_OT:.0f} °C:')
+for opis, (rt, rs, rm, rp) in WARIANTY.items():
+    lo, hi = 0.5, 30.0
+    for _ in range(60):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if tj_maks(m, rt, rs, rm, rp) <= TJ_DOP else (lo, m)
+    print(f'   {opis:62s}: {lo:4.2f} A; przy {I_GRANICA} A złącze {tj_maks(I_GRANICA, rt, rs, rm, rp):5.1f} °C, '
+          f'przy {I_BETA} A {tj_maks(I_BETA, rt, rs, rm, rp):5.1f} °C')
+print(f'   Granica {I_GRANICA} A mieści się z płytą Al w obu wariantach; bez płyty — nie (ani Beta w tworzywie).')
+
