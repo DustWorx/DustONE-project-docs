@@ -39,7 +39,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 
 | Ze stanu | Zdarzenie | Do stanu |
 |---|---|---|
-| UŚPIENIE | Trigger / przycisk startu / aktywność CAN / podłączenie USB | WYBUDZANIE |
+| UŚPIENIE | Trigger / przycisk startu / aktywność CAN (od 12.12.2026 bez podłączenia USB — port izolowany) | WYBUDZANIE |
 | WYBUDZANIE | Inicjalizacja zakończona pomyślnie | GOTOWOŚĆ |
 | WYBUDZANIE | Licznik resetów ≥ 3 lub błąd krytyczny przy starcie | AWARIA |
 | GOTOWOŚĆ | **Naciśnięcie przycisku startu** → ECU załącza przekaźnik rozrusznika (kanał PROFET) | ROZRUCH (rozrusznik aktywny) |
@@ -99,7 +99,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 | 1 | **Ramka CAN z HMI** | TJA1043 w Sleep wykrywa wzorzec wybudzenia na magistrali → INH → szyny → start MCU | Każda zwykła ramka spełnia wzorzec |
 | 2 | **Przycisk startu** | Pin WAKE TJA1043 → INH → szyny → start MCU | Przycisk jest nadal wciśnięty, gdy firmware wystartuje — zachowanie rozrusznika: O-024 |
 | 3 | **Przyciski na kierownicy** | Pin WAKE TJA1043 w HMI → HMI nadaje → źródło 1 | — |
-| 4 | **Podłączenie USB** | Tranzystor ściąga pin WAKE w ECU | — |
+| ~~4~~ | ~~Podłączenie USB~~ | **Usunięte 12.12.2026** (decyzja Pawła): port USB izolowany galwanicznie, strona ECU izolatora bez zasilania w uśpieniu (produkt.md 6.5) | Aplikacja przy braku połączenia podpowiada: „wybudź ECU przyciskiem na kierownicy” |
 
 **Wybudzanie sygnałem obrotów wału — świadomie odrzucone** (`produkt.md` rozdz. 6.3). **Konsekwencja:** jeśli ECU śpi, kopnięcie samo go nie obudzi — najpierw przycisk.
 
@@ -108,7 +108,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 **Pierwsza czynność (od 2.12.2026):** UCPD1_DBDIS = 1 (PWR_CR3) przed konfiguracją GPIO — wyłącza wewnętrzne 5,1 kΩ do masy na PB4 i PB6, włączane stanem wysokim PA10 i PA9 (funkcja dead battery UCPD, uwaga w karcie DS12288); potem test diod serwisowych 0,5 s (E.1). **PB4 (EXC_LAD_EN, od 3.12.2026):** w resecie wejście NJTRST z podciąganiem + 10 kΩ na płytce = ładowanie kondensatora dozwolone; firmware przełącza PB4 na wyjście w stanie wysokim bez przejścia przez stan niski (najpierw ODR = 1, potem MODER) — kopnięcie nie traci impulsów ładujących.
 
 1. Transceiver w **Listen-only** → odczyt **Pwon** z ERR_N (zasilanie BAT zanikło — akumulator był odłączony; zegar i dane nie są ciągłe). Odczekanie ok. 8 µs po każdej zmianie trybu (jednostka do potwierdzenia w oryginale karty)
-2. Transceiver w **Normal** → odczyt **źródła wybudzenia** z ERR_N przed czwartym zboczem nadawania (lokalne: przycisk lub USB; brak: magistrala). Flaga jest też ustawiana przy pierwszym zasileniu — interpretacja razem z Pwon
+2. Transceiver w **Normal** → odczyt **źródła wybudzenia** z ERR_N przed czwartym zboczem nadawania (lokalne: przycisk START — od 12.12.2026 USB nie budzi; brak: magistrala). Flaga jest też ustawiana przy pierwszym zasileniu — interpretacja razem z Pwon
 3. Zapis przyczyny wybudzenia do logu — diagnoza rozładowań akumulatora
 4. Rozpoznanie resetu i odtworzenie zatrzasku K4 z domeny podtrzymywanej (tabela w B.4), potem ustawienie znacznika „ECU pracuje”; motogodziny, przebieg i usterki z W25Q128
 5. **Wybudzenie HMI** — gdy ECU nie śpi, HMI też nie śpi
@@ -229,6 +229,8 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 **Od 2.12.2026 (wariant NO, B.2.5.1)** każdy z dwóch układów — komparator ścieżki 2 i komparator ścieżki 1 — jest **oknem**: „RUN” oznacza napięcie między dolnym a górnym progiem; poniżej (STOP, zwarcie do masy) i powyżej (przerwa) — odcięcie.
 
 **ENDRV z PMIC** (1.11.2026) jest dodatkowym, niezależnym od procesora warunkiem dla: bramki AND zapłonu, PROFET rozrusznika, (B/C) EN TLE9104 i PROFET pompy.
+
+**Konfiguracja TLE9104SH [B/C] (arkusz 5.5, 9.12.2026):** po każdym zwolnieniu RESN (kill → RUN) i po starcie — zapis rejestrów przez SPI: IOC kanałów 1–2 = 3 A (domyślne 2 A za blisko 1,65 A wtryskiwacza 10 Ω na zimno), kanały 1–2 sterowane z IN1/IN2, kanały 3–4 wyłączone z diagnostyką wyłączoną (niepodłączone), OUT_EN; watchdog SPI 50 ms obsługiwany w pętli. Niezgodność odczytanych rejestrów → DTC-INJ-04.
 
 | # | Mechanizm | Pokrywa | Jawnie nie pokrywa | Zasób współdzielony | Ocena |
 |---|---|---|---|---|---|
@@ -1579,6 +1581,8 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 
 **Podzbiór, nie całość:** z XCP używamy komend wymienionych w K.4; komendy własne (transakcje, kasowanie, tryby) idą przez `USER_CMD`. Bootloader (H.4) obsługuje tylko połączenie, identyfikację i PGM.
 
+
+**Sprzęt USB (arkusz 6.2, decyzje Pawła 12.12.2026, SYS-COM-016):** port izolowany galwanicznie (ISOUSB211-Q1). **USB_DET (PC13)** = obecność kabla (strona laptopa izolatora zasilona z VBUS). Reguły: (1) USB_DET czytany najwcześniej **10 ms** po starcie (start izolatora ≤ 8 ms); (2) podciąganie D+ procesora (DPPU) włączane **tylko przy USB_DET wysokim** — izolator odbija je na stronę laptopa, więc procesor decyduje, kiedy ECU zgłasza się laptopowi (aplikacja i bootloader w trybie odzyskiwania, H.4, dopiero gdy stos USB gotowy); (3) **opadnięcie USB_DET = utrata USB** (K.2 „Własność sesji”, ECU-SAF-011a): wycofanie transakcji i koniec sesji bez czekania na timeout; (4) USB_DET wysoki bez enumeracji (ładowarka USB-C bez linii danych) — stan normalny, bez usterki; (5) USB nie budzi ECU — uśpione ECU nie widzi kabla, po wybudzeniu przyciskiem USB_DET jest aktualny. PC13: wejście bez przerwania w trybach niskiego poboru — zbocza tylko przy włożeniu/wyjęciu kabla (errata LSE, produkt.md 3.1).
 ### K.2 Zasady wspólne
 
 | Temat | Zasada |
@@ -1587,7 +1591,7 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 | **Jednostki i skalowanie** | Wartości całkowite ze skalą i przesunięciem. **Jedno źródło definicji sygnałów w repozytorium**, z którego generowane są nagłówki C, A2L i DBC — ręczna edycja A2L lub DBC jest niedozwolona |
 | **Zgodność opisu z firmware** | Identyfikator wersji (EPK) w pamięci ECU i w A2L; aplikacja porównuje je przy połączeniu i z niezgodnym A2L nie pracuje. Wersja protokołu `major.minor.patch` — SYS-COM-005, APP-COM-001 |
 | **Świeżość** | CAN: licznik w ramce i timeout 3 okresy (SYS-COM-004, HMI-UI-011). USB: pakiety DAQ ze znacznikiem czasu ECU; aplikacja oznacza wartość jako nieaktualną po 3 okresach listy DAQ — ta sama reguła |
-| **Własność sesji** | Jedno połączenie USB naraz (jeden master XCP). `CONNECT` przy otwartej transakcji z poprzedniej sesji wycofuje ją. Utrata USB (odłączenie, brak VBUS, zawieszenie hosta) kończy sesję: wycofanie transakcji, koniec sesji strojenia (ECU-SAF-011a), koniec trybu kalibracji (D.2). Tryb deweloperski trwa do uśpienia (D.4), ale **każda nowa sesja USB odblokowuje go ponownie** wyzwaniem–odpowiedzią — aplikacja robi to sama hasłem zapamiętanym na czas działania programu |
+| **Własność sesji** | Jedno połączenie USB naraz (jeden master XCP). `CONNECT` przy otwartej transakcji z poprzedniej sesji wycofuje ją. Utrata USB (odłączenie lub brak VBUS — USB_DET niski, od 12.12.2026; zawieszenie hosta — brak ramek SOF) kończy sesję: wycofanie transakcji, koniec sesji strojenia (ECU-SAF-011a), koniec trybu kalibracji (D.2). Tryb deweloperski trwa do uśpienia (D.4), ale **każda nowa sesja USB odblokowuje go ponownie** wyzwaniem–odpowiedzią — aplikacja robi to sama hasłem zapamiętanym na czas działania programu |
 | **Powtórzenia — USB** | XCP to pytanie–odpowiedź, jedna komenda naraz. Nagłówek SxI z licznikiem pakietów i sumą kontrolną: pakiet z błędną sumą lub powtórzonym licznikiem ECU odrzuca. **Zapisy danych niosą adres** — po błędzie aplikacja ustawia adres na nowo (`SET_MTA`) i ponawia zapis, który daje ten sam stan. **Komendy o skutku jednorazowym** (zatwierdzenie transakcji, aktywacja, wejście w kalibrację, reset) niosą numer; ECU pamięta ostatni wykonany numer i na powtórzenie odpowiada wynikiem pierwszego wykonania, bez ponownego wykonania |
 | **Powtórzenia — CAN** | Licznik i suma kontrolna (SYS-COM-002, -003). **Żądania z HMI niosą stan docelowy, nie przełączenie** („ustaw mijania”, nie „przełącz światła”) — powtórzona ramka nie zmienia wyniku |
 | **Odmowa** | Kod błędu XCP (`ERR_ACCESS_DENIED`, `ERR_ACCESS_LOCKED`, `ERR_OUT_OF_RANGE`, `ERR_SEQUENCE`, `ERR_WRITE_PROTECTED`, `ERR_CMD_BUSY`) **i kod przyczyny Dust ONE** (np. wał się obraca, silnik uzbrojony, brak trybu kalibracji, poza profilem granic, VBAT < 12,0 V, kill switch w RUN). Odmowa nie zmienia stanu ECU; aplikacja pokazuje przyczynę (APP-UI-003) |

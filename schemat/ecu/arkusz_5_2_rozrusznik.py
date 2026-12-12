@@ -3,7 +3,8 @@
 Decyzje Pawła: ECU-SAF-019 i -022 (dwa klucze z różnych źródeł polecenia; STOP blokuje oba), ECU-PWR-013 (≤ 5,4 A przez 5 s,
 dioda + Zener ~24 V na cewce), bramka pompy PROFET_PUMP × ENDRV (7.12.2026); 8.12.2026: przycisk START na osobnym przewodzie
 START_SW połączonym z wybudzaniem (WAKE_SW) diodą — USB nie udaje przycisku; klucz masy = START × kill RUN ścieżki 1 × STARTER_CMD
-(przy zatrzymaniu przez firmware klucz masy otwiera się przed PROFET-em). Obliczenia: scripts/rozrusznik.py.
+(przy zatrzymaniu przez firmware klucz masy otwiera się przed PROFET-em). Rew. B 9.12.2026: wolna bramka 3 U5201 daje [B/C] EN
+TLE9104 = żądanie MCU × KILL_OK2 × ENDRV (arkusz 5.5) — bez nowego układu. Obliczenia: scripts/rozrusznik.py, scripts/wtrysk.py.
 Źródła: Nexperia 74HC11-Q100; 74HCT11-Q100 Rev. 4 (11.08.2021); Nexperia 74HC10-Q100; 74HCT10-Q100 (2024-02-20);
 Nexperia BUK9Y15-100E (4.11.2016); Diodes SMCJ24AQ (DS40741 Rev. 12); Nexperia BSS138AK-Q;
 Nexperia PNE20030EP-Q, BAS16-Q (AEC-Q101); Infineon BTS7008-2EPA Rev. 1.20 (wejścia IN).
@@ -14,8 +15,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.2', 'Rozrusznik i pompa — blokady, klucz masy'
-REW, DATA = 'A', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026'
+REW, DATA = 'C', '2026-12-12'
+STATUS = 'SPRAWDZONY przez Pawła 12.12.2026 (rew. C: opisy — USB nie budzi ECU)'
 SP = 'scripts/rozrusznik.py'
 HCT = 'Nexperia 74HCT11-Q100 Rev. 4 (AEC-Q100 Grade 1; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±4 mA)'
 R06 = 'do doboru (O-063)'
@@ -48,7 +49,8 @@ def dw(a, rodzaj, ref, p, q, sp, sq, opis, gdzie='R', piny=('1', '2'), fs=7.0):
 def elementy(E):
     E('U5201', '74HCT11-Q100', '74HCT11PW-Q100J — zatwierdzony przez Pawła 8.12.2026', 'TSSOP-14',
       f'{HCT}. Bramka 1: STARTER_CMD × KILL_OK2 × ENDRV → STARTER_IN (PROFET rozrusznika, ECU-SAF-019/-022); bramka 2: '
-      'PROFET_PUMP × ENDRV × ENDRV → PUMP_IN; bramka 3 nieużywana (wejścia do masy). Osobne opakowanie niż klucz masy — niezależność kluczy')
+      'PROFET_PUMP × ENDRV × ENDRV → PUMP_IN; bramka 3 (od 9.12.2026): TLE9104_EN_REQ × KILL_OK2 × ENDRV → TLE9104_EN5 → dzielnik → EN TLE9104 '
+      '[B/C] (arkusz 5.5, ECU-SAF-016). Osobne opakowanie niż klucz masy — niezależność kluczy')
     E('U5202', '74HCT10-Q100', '74HCT10PW-Q100J — zatwierdzony przez Pawła 8.12.2026 (zamiast 74HCT11 + PNP: −3 elementy)', 'TSSOP-14',
       f'{HCT10}. Bramka 1 (wejścia razem): START_N → START_PRESSED (odwrócenie); bramka 2: START_PRESSED × KILL_EN1 × STARTER_CMD → KEY_N; '
       'bramka 3 (wejścia razem): KEY_N → KEY_DRV (bramka Q5202). Osobny układ niż U5201 — niezależność kluczy')
@@ -56,6 +58,7 @@ def elementy(E):
     E('C5202', '100 nF 16 V X7R', R06, '0603', 'Odsprzęganie U5202 (VDD5)')
     E('R5205', '47 kΩ 1 %', R06, '0603', 'Ściąganie STARTER_CMD (ECU-SAF-016, O-017): procesor w resecie = oba klucze rozrusznika otwarte')
     E('R5206', '47 kΩ 1 %', R06, '0603', 'Ściąganie PROFET_PUMP (O-017)')
+    E('R5213', '47 kΩ 1 %', R06, '0603', 'Ściąganie TLE9104_EN_REQ (PD11) na wejściu bramki 3 U5201 (ECU-SAF-016): procesor w resecie albo wariant A = EN TLE9104 niski')
     E('R5207', '100 kΩ 1 %', R06, '0603', f'Ściąganie KILL_EN1 na wejściu U5202 (ECU-SAF-016): +33 µA wobec budżetu ścieżki 1 ≤ 0,25 mA ({SP} p. 3)')
     E('R5208', '10 kΩ 1 %', R06, '0603', f'Z C5203 opóźnia wyłączenie PROFET rozrusznika o ≥ 49 µs — klucz masy (≈ 6 µs) otwiera się pierwszy ({SP} p. 2)')
     E('C5203', '10 nF 50 V X7R', R06, '0603', f'τ 82 µs z R5208 ∥ R5209 ({SP} p. 2)')
@@ -76,7 +79,7 @@ def elementy(E):
       f'prąd przez styk przy wciśnięciu ≈ 2 mA łącznie ({SP} p. 1)')
     E('C5204', '10 nF 50 V X7R', R06, '0603', 'START_SW przy złączu: ESD i zaburzenia z wiązki')
     E('D5202', 'BAS16-Q', 'Nexperia BAS16-Q (AEC-Q101)', 'SOT23',
-      'WAKE_SW → START_SW (decyzja Pawła 8.12.2026): przycisk ściąga WAKE_SW (wybudzenie), tranzystor USB na WAKE_SW nie ściąga START_SW')
+      'WAKE_SW → START_SW (decyzja Pawła 8.12.2026): przycisk ściąga WAKE_SW (wybudzenie), WAKE_SW nie ściąga START_SW; od 12.12.2026 USB nie budzi ECU (arkusz 6.2)')
     E('Q5201', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — jak Q4301', 'SOT23',
       'Nexperia BSS138AK-Q: VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA. Przesuwnik START_SW → START_N (5 V) dla klucza masy, osobny od Q4301 '
       f'(procesor) — procesor nie może udać wciśnięcia. W uśpieniu (VDD5 = 0) zatkany: upływ ≤ 1 µA ({SP} p. 1, 6)')
@@ -90,7 +93,8 @@ def rysuj():
     # ===================== U5201: PROFET rozrusznika i pompa =====================
     P = a.ic('U5201', '74HCT11\n-Q100', (20, 23), (6, 10), GATE_PINY, odstep={'L': 1.6, 'R': 3.0, 'T': 2.5, 'B': 1.2})
     siec = {'1': 'STARTER_CMD', '2': 'KILL_OK2', '13': 'ENDRV', '4': 'ENDRV', '5': 'ENDRV', '3': 'PROFET_PUMP',
-            '12': 'ST_GATE', '6': 'PUMP_IN', '14': 'VDD5', '9': 'GND', '10': 'GND', '11': 'GND', '7': 'GND'}
+            '12': 'ST_GATE', '6': 'PUMP_IN', '14': 'VDD5', '9': 'TLE9104_EN_REQ', '10': 'KILL_OK2', '11': 'ENDRV', '7': 'GND',
+            '8': 'TLE9104_EN5'}
     for p, s in siec.items():
         a.pin('U5201', p, s, P[p])
     xt = 12.0
@@ -112,8 +116,7 @@ def rysuj():
         a.kropka((xb, P[p][1]), 'ENDRV')
     a.kreska([(xt, P['4'][1]), (xb, P['4'][1])], 'ENDRV'); a.kropka((xb, P['4'][1]), 'ENDRV')
     a.zewnetrzna((xt, P['4'][1]), 'ENDRV', '1.2 · 3.2', 'left')
-    for p in ('9', '10', '11', '7'):
-        a.masa(P[p])
+    a.masa(P['7'])
     v = P['14']
     a.zasilanie((v[0], v[1] + 1.6), 'VDD5'); a.kreska([v, (v[0], v[1] + 1.6)], 'VDD5'); a.kropka((v[0], v[1] + 0.6), 'VDD5')
     dw(a, 'C', 'C5201', (v[0] + 0.6, v[1] + 0.6), (v[0] + 3.0, v[1] + 0.6), 'VDD5', 'GND', '100 nF', 'T', fs=6.8)
@@ -135,8 +138,20 @@ def rysuj():
     dw(a, 'R', 'R5210', (xr, y2), (xr, y2 - 2.2), 'PUMP_IN', 'GND', '47 kΩ', 'R', fs=6.8)
     a.masa((xr, y2 - 2.2))
     a.zewnetrzna((xtag, y2), 'PUMP_IN', '5.1 IN0 U5103', 'right')
-    a.nc('U5201', '8', P['8'], '')
-    a.tekst((3.0, 37.9), 'PROFET rozrusznika: STARTER_CMD × KILL_OK2 × ENDRV  ·  pompa: PROFET_PUMP × ENDRV', fontsize=7.5, fontweight='bold')
+    # bramka 3 (rew. B 9.12.2026): [B/C] EN TLE9104 = żądanie MCU × KILL_OK2 × ENDRV (arkusz 5.5)
+    p9, p10, p11, p8 = P['9'], P['10'], P['11'], P['8']
+    a.kreska([p9, (p9[0], 20.3), (xt, 20.3)], 'TLE9104_EN_REQ')
+    a.zewnetrzna((xt, 20.3), 'TLE9104_EN_REQ', '2.2 PD11 (58)', 'left')
+    a.kropka((17.0, 20.3), 'TLE9104_EN_REQ')
+    dw(a, 'R', 'R5213', (17.0, 20.3), (17.0, 22.6), 'TLE9104_EN_REQ', 'GND', '47 kΩ', 'L', fs=6.8)
+    a.masa((17.0, 22.6), gora=True)
+    a.kreska([p10, (p10[0], 19.5), (29.5, 19.5)], 'KILL_OK2')
+    a.zewnetrzna((29.5, 19.5), 'KILL_OK2', '3.2', 'right')
+    a.kreska([p11, (p11[0], 20.8), (29.5, 20.8)], 'ENDRV')
+    a.zewnetrzna((29.5, 20.8), 'ENDRV', '1.2 · 3.2', 'right')
+    a.kreska([p8, (29.0, p8[1]), (29.0, 23.4), (36.0, 23.4)], 'TLE9104_EN5')
+    a.zewnetrzna((36.0, 23.4), 'TLE9104_EN5', '5.5 EN (dzielnik)', 'right')
+    a.tekst((3.0, 37.9), 'PROFET rozrusznika: STARTER_CMD × KILL_OK2 × ENDRV  ·  pompa: PROFET_PUMP × ENDRV  ·  [B/C] EN TLE9104: EN_REQ × KILL_OK2 × ENDRV', fontsize=7.5, fontweight='bold')
 
     # ===================== U5202 (74HCT10) + Q5202: klucz masy cewki przekaźnika =====================
     K = a.ic('U5202', '74HCT10\n-Q100', (55, 19.0), (8, 8.5), KEY_PINY, odstep={'L': 1.6, 'R': 1.1, 'T': 2.5, 'B': 2.5})
@@ -232,21 +247,21 @@ def rysuj():
         'klucz masy Q5202 z U5202: przycisk START (START_SW) × KILL_EN1 × STARTER_CMD. Bramki w osobnych układach. Zwarcie jednego klucza nie '
         'uruchomi rozrusznika bez fizycznie wciśniętego START (klucz masy) albo bez polecenia procesora przy RUN obu ścieżek (PROFET); STOP otwiera oba.',
         'Przycisk czytany z przewodu START_SW przez Q5201 (osobny od Q4301 procesora — procesor nie może udać wciśnięcia). U5202: bramka 1 odwraca '
-        'START_N, bramka 2 to AND (NAND), bramka 3 odwraca wynik. USB ściąga tylko WAKE_SW; D5202 przenosi wciśnięcie na WAKE_SW (wybudzenie), '
-        'nie odwrotnie (decyzja Pawła 8.12.2026).',
+        'START_N, bramka 2 to AND (NAND), bramka 3 odwraca wynik. D5202 przenosi wciśnięcie na WAKE_SW (wybudzenie), '
+        'nie odwrotnie (decyzja Pawła 8.12.2026); od 12.12.2026 USB nie budzi ECU (arkusz 6.2).',
         'Kolejność wyłączania: R5208/C5203 opóźnia wejście PROFET o ≥ 49 µs, Q5202 wyłącza się w ok. 6 µs — przy zatrzymaniu przez firmware '
         '(5 s, 700 obr/min) albo przy STOP pierwszy otwiera się klucz masy i prąd cewki gaśnie w D5203 + D5204 (ok. 32 V na cewce, szybkie puszczanie). '
         'Gdy pierwszy wyłączy się PROFET (np. spadek ENDRV przy trzymanym START), prąd cewki płynie przez D5153 — przekaźnik puszcza wolniej.',
         'Wyjście rozrusznika — uniwersalne (ECU-PWR-013): dowolna cewka przekaźnika ≤ 6 A i ≤ 200 mH, ≤ 5 s. D5203 + D5204 na płytce między pinami cewki: '
         '≤ 3,6 J; Q5202: ≤ 1,3 W przez 5 s, VDS przy otwarciu ≤ 50 V przy 18 V i ≤ 67 V przy impulsie wejściowym (scripts/rozrusznik.py).',
         'Ściąganie wejść (ECU-SAF-016): STARTER_CMD R5205, PROFET_PUMP R5206, KILL_EN1 R5207; START_N podciągnięty (R5202) = puszczony; KILL_OK2 '
-        'i ENDRV — R3241, R3242 (arkusz 3.2). Wyjścia: STARTER_IN R5209, PUMP_IN R5210, bramka Q5202 R5212. Nieużywane wejścia U5201 do masy.',
+        'i ENDRV — R3241, R3242 (arkusz 3.2); TLE9104_EN_REQ R5213. Wyjścia: STARTER_IN R5209, PUMP_IN R5210, bramka Q5202 R5212, TLE9104_EN5 — dzielnik na 5.5.',
         'Uśpienie: R5201 i R6104 do VBAT_PROT bez prądu przy puszczonym przycisku; Q5201 zatkany (VDD5 = 0) — upływ ≤ 1 µA; U5201, U5202 bez '
         'zasilania. Pojemność VDD5: +0,2 µF.',
     ]
     for p, t in [('1', 'STARTER_CMD (PD10).'), ('2', 'KILL_OK2 — RUN ścieżki 2.'), ('13', 'ENDRV.'), ('4', 'ENDRV.'), ('5', 'ENDRV (trzecie wejście bramki pompy).'),
-                 ('3', 'PROFET_PUMP (PE10).'), ('12', '1Y → R5208 → STARTER_IN.'), ('6', '2Y → PUMP_IN.'), ('8', '3Y nieużywane.'),
-                 ('14', 'VDD5.'), ('9', 'Nieużywane — masa.'), ('10', 'Nieużywane — masa.'), ('11', 'Nieużywane — masa.'), ('7', 'Masa.')]:
+                 ('3', 'PROFET_PUMP (PE10).'), ('12', '1Y → R5208 → STARTER_IN.'), ('6', '2Y → PUMP_IN.'), ('8', '3Y → TLE9104_EN5 (5.5).'),
+                 ('14', 'VDD5.'), ('9', 'TLE9104_EN_REQ (PD11), R5213 do masy.'), ('10', 'KILL_OK2 — RUN ścieżki 2.'), ('11', 'ENDRV.'), ('7', 'Masa.')]:
         U('U5201', p, t)
     for p, t in [('4', 'KILL_EN1 — RUN ścieżki 1.'), ('5', 'STARTER_CMD (PD10).'), ('1', 'START_N.'), ('2', 'START_N.'), ('13', 'START_N.'),
                  ('12', '1Y = START_PRESSED.'), ('3', 'START_PRESSED.'), ('6', '2Y = KEY_N.'), ('9', 'KEY_N.'), ('10', 'KEY_N.'), ('11', 'KEY_N.'),
@@ -257,7 +272,8 @@ def rysuj():
     for s_, t in [('STARTER_CMD', 'Polecenie rozrusznika z procesora (PD10) — do obu kluczy.'), ('KILL_OK2', 'RUN ścieżki 2 (3.2).'),
                   ('KILL_EN1', 'RUN ścieżki 1 (3.2).'), ('ENDRV', 'Zezwolenie PMIC.'), ('PROFET_PUMP', 'Polecenie pompy (PE10).'),
                   ('ST_GATE', 'Wyjście bramki PROFET rozrusznika przed opóźnieniem.'), ('STARTER_IN', 'Wejście PROFET rozrusznika (5.1).'),
-                  ('PUMP_IN', 'Wejście PROFET pompy (5.1).'), ('KEY_N', 'Zanegowane zezwolenie klucza masy.'), ('KEY_DRV', 'Wyjście bramki klucza masy.'),
+                  ('PUMP_IN', 'Wejście PROFET pompy (5.1).'), ('TLE9104_EN_REQ', '[B/C] Żądanie zezwolenia TLE9104 z procesora (PD11).'),
+                  ('TLE9104_EN5', '[B/C] Zezwolenie TLE9104 (logika 5 V) → dzielnik 10 k / 15 k na arkuszu 5.5.'), ('KEY_N', 'Zanegowane zezwolenie klucza masy.'), ('KEY_DRV', 'Wyjście bramki klucza masy.'),
                   ('KEY_G', 'Bramka Q5202.'), ('RLY_N', 'Minus cewki przekaźnika rozrusznika.'), ('CLAMP_K', 'Między D5203 a D5204.'),
                   ('OUT3', 'Plus cewki — wyjście PROFET (5.1).'), ('START_SW', 'Przewód przycisku START (do masy).'), ('WAKE_SW', 'Wybudzanie TJA1043 (6.1).'),
                   ('START_N', 'Niski = START wciśnięty (z Q5201).'), ('START_PRESSED', 'Wysoki = START wciśnięty (wewnątrz U5202).'),

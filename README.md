@@ -24,15 +24,15 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 225 |
-| Pokrycie w tabeli traceability | 225 / 225 |
+| Wymagania z identyfikatorem | 226 |
+| Pokrycie w tabeli traceability | 226 / 226 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 79 |
-| Identyfikatory testów | 227 |
+| Identyfikatory testów | 228 |
 | Pozycje otwarte | 74 |
-| Założenia (3 obalone, 9 potwierdzonych, 44 niepotwierdzone) | 56 |
+| Założenia (3 obalone, 9 potwierdzonych, 46 niepotwierdzonych) | 58 |
 
 ---
 
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Czterdzieści cztery założenia nie są potwierdzone pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Czterdzieści sześć założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

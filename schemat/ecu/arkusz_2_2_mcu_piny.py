@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'G', '2026-12-07'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. G: opis PROFET_PUMP → 5.2)'
+REW, DATA = 'H', '2026-12-12'
+STATUS = 'SPRAWDZONY przez Pawła 12.12.2026 (rew. H: PC13 = USB_DET)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -59,7 +59,7 @@ PINY = {
     '79': ('PC10', 'PMIC_SCLK', '1.2', 'SPI3_SCK'),
     '80': ('PC11', 'PMIC_SDO', '1.2', 'SPI3_MISO'),
     '81': ('PC12', 'PMIC_SDI', '1.2', 'SPI3_MOSI'),
-    '7': ('PC13', None, None, 'wolny, statyczny (errata 2.2.8 — LSE)'),
+    '7': ('PC13', 'USB_DET', '6.2', 'obecność kabla USB — V1OK izolatora ISOUSB211-Q1, wejście wolnozmienne (errata LSE: zbocze tylko przy włożeniu/wyjęciu kabla i starcie ECU)'),
     # --- port D ---
     '82': ('PD0', 'CAN_RXD', '6.1', 'FDCAN1_RX'),
     '83': ('PD1', 'CAN_TXD', '6.1', 'FDCAN1_TX'),
@@ -134,9 +134,9 @@ def rysuj():
 
     a.uwagi += [
         'Nazwy sieci z tego arkusza obowiązują na arkuszach docelowych (podanych przy etykiecie); zmiana nazwy wymaga zmiany na obu arkuszach.',
-        'Wolne piny PB4 i PC13 bez połączenia, wejścia analogowe (najmniejszy pobór); PC13 statyczny (errata 2.2.8); PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
+        'Rew. H (12.12.2026, decyzja Pawła): PC13 = USB_DET (V1OK izolatora USB, arkusz 6.2) — wejście, zbocze tylko przy włożeniu/wyjęciu kabla i starcie ECU, więc errata LSE (ES0430 rev. 9 pkt 2.2.9, wcześniej cytowana jako 2.2.8: zbocza na PC13 gubią kilka taktów LSE) daje < 1 ms błędu zegara na dobę (scripts/usb.py p. 5); brak wolnych pinów. PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
         'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (wolny od rew. C) — uwaga w karcie DS12288. PA9 z rezystorem do masy na arkuszu 9.1; firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
-        'Arkusze 3.x, 4.x, 5.x, 6.2, 7.1, 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
+        'Arkusze 7.1, 8.1, 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
         '[B/C] — sygnał wariantów B/C; w wariancie A pin pozostaje skonfigurowany jako wejście analogowe, obsadzenie elementów wg produkt.md 3.3.',
         'Część systemowa U2101 (zasilanie, zegary, reset, BOOT0, SWD, VBAT) — arkusz 2.1.',
     ]

@@ -291,8 +291,10 @@ class Arkusz:
         return 'GND' if gnd else None
 
     def polaczenia(self, siec, pomin):
-        if siec == 'GND':
-            return f'masa ({len(self._czlonkowie(siec))} połączeń na arkuszu)'
+        if siec in ('GND', 'GND_USB'):
+            opis = 'masa' if siec == 'GND' else 'masa strony laptopa GND_USB'
+            dalej = f'; → arkusz ' + '; '.join(sorted(self.zewn[siec])) if siec in self.zewn else ''
+            return f'{opis} ({len(self._czlonkowie(siec))} połączeń na arkuszu){dalej}'
         out = []
         for r, p in self._czlonkowie(siec):
             if (r, p) == pomin:
