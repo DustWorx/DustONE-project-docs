@@ -32,7 +32,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Kody usterek w macierzy | 79 |
 | Identyfikatory testów | 228 |
 | Pozycje otwarte | 74 |
-| Założenia (3 obalone, 9 potwierdzonych, 46 niepotwierdzonych) | 58 |
+| Założenia (3 obalone, 9 potwierdzonych, 48 niepotwierdzonych) | 60 |
 
 ---
 
@@ -63,7 +63,7 @@ Pięć plików. Każdy odpowiada na jedno pytanie.
 | `diagrams/` | Architektura systemu, łańcuch odcięcia zapłonu, zatrzask K4 — źródło Mermaid i render PNG |
 | `measurements/` | Procedury pomiarowe do wykonania na sprzęcie i ich wyniki |
 | `audit/` | Otrzymane raporty audytowe w formie dostarczonej |
-| `scripts/` | Kontrola spójności i liczniki; modele: kąt zapłonu (`model_kata.py`), termika i czytelność HMI (`termika_hmi.py`), czarna skrzynka i podział W25Q128 (`bilans_logu.py`), **budżet wykonalności (`budzet_wykonalnosci.py`) ze szkieletem pomiarowym sterowników (`szkielet/`) i rozmiarem profili map (`bilans_map.py`)**, drabinka przycisków HMI, przydział pinów |
+| `scripts/` | Kontrola spójności i liczniki; modele: kąt zapłonu (`model_kata.py`), termika i czytelność HMI (`termika_hmi.py`), czarna skrzynka i podział S25FL128L (`bilans_logu.py`), **budżet wykonalności (`budzet_wykonalnosci.py`) ze szkieletem pomiarowym sterowników (`szkielet/`) i rozmiarem profili map (`bilans_map.py`)**, drabinka przycisków HMI, przydział pinów |
 
 
 **Od czego zacząć:** `otwarte.md` rozdz. „Co blokuje bramkę G0" i `proces.md` rozdz. 5. Dają aktualny obraz stanu na dwóch stronach.
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Czterdzieści sześć założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Czterdzieści osiem założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

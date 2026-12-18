@@ -42,7 +42,7 @@ def profil_bc(nx=32, ny=20):
     ]
 
 # W RAM dwa miejsca: profil aktywny + "nastepny" - wspolne dla zmiany profilu z HMI
-# (wczytanie z W25Q128) i zapisu z aplikacji (firmware.md D.3, decyzja Pawla 27.11.2026).
+# (wczytanie z S25FL128L) i zapisu z aplikacji (firmware.md D.3, decyzja Pawla 27.11.2026).
 # Do 27.11.2026: 3 profile + bufor zapisu (4 miejsca).
 MIEJSCA = 2
 LIMIT_KB = 8                 # KB, limit profilu

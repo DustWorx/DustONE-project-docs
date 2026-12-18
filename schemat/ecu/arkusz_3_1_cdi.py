@@ -5,6 +5,7 @@ Decyzje Pawła 3.12.2026 (O-072): dwa osobne klucze na uzwojeniu wzbudzającym �
 PMIC; procesor może tylko dodatkowo zwierać); kondensator 1 µF + miejsce na drugi; dioda na ujemny półokres i osobna masa
 cewki — dodatki przyjęte. Rew. E 8.12.2026 (decyzje Pawła, uniwersalność — tylko opisy): obwiednia zamiast Bety — prąd uzwojenia
 ≤ 3,5 A (ECU mierzy i ostrzega, ECU-IGN-042), cewka WN ≥ 3 µH (Z55), C3102 = opcja 2 µF; obudowa z tworzywa + płyta Al (Z54).
+Rew. F 18.12.2026: tylko opis J3101 — ECU-IGN-027 zmienione decyzją Pawła (napięcie probiercze zamiast znamionowego ≥ 1 kV).
 Ładowanie półokresem jak fabrycznie: czarno-czerwony do masy zapłonu, jedna dioda WN (decyzja 2.12.2026).
 Obliczenia: scripts/blok_cdi.py. Źródła w tabeli elementów.
 """
@@ -14,8 +15,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'E', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. E: opisy — obwiednia uniwersalna; połączenia 6.12.2026)'
+REW, DATA = 'F', '2026-12-18'
+STATUS = 'SPRAWDZONY przez Pawła 8.12.2026; rew. F — tylko opis J3101 wg zmienionego ECU-IGN-027 (18.12.2026), połączenia bez zmian'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / BC807-40-Q (AEC-Q101)'
@@ -63,7 +64,7 @@ def rysuj():
     E = a.element
     # ---------------- tabela elementów ----------------
     E('J3101', 'złącze zapłonu, 4 styki', 'typ — wybór Pawła (O-063)', '—',
-      'Osobne złącze zapłonu (3.11.2026): znamionowe ≥ 1 kV, styki WN ≥ 4,5 mm od pozostałych albo pusty styk (ECU-IGN-027). '
+      'Osobne złącze zapłonu (3.11.2026) albo piny w złączu głównym — wybór przy 8.1. ECU-IGN-027 od 18.12.2026: napięcie probiercze złącza ≥ 1,5 kV AC, puste gniazda wokół pinów WN (≥ 4,5 mm na PCB), napięcie znamionowe 250 V < pracy pinów WN — odstępstwo Z60. '
       '1 — uzwojenie wzbudzające, czerwono-biały; 2 — czarno-czerwony, do masy zapłonu (decyzja 2.12.2026); 3 — cewka; '
       '4 — masa zapłonu przy punkcie mocowania cewki, para skręcona z 3 (produkt.md 4.4.1)')
     E('D3101', 'BYG23MHM3_A/H', 'Vishay BYG23M (AEC-Q101) — dostępność O-063', 'SMA',

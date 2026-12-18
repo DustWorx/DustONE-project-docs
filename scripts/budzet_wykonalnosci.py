@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Budzet wykonalnosci (O-067, warunek G0): pamiec programu, RAM, procesor, CAN, W25Q128.
+"""Budzet wykonalnosci (O-067, warunek G0): pamiec programu, RAM, procesor, CAN, S25FL128L.
 
 Granice: SYS-RES-001..003 (decyzje Pawla 26.11.2026) - stale od G0.
 Warstwa sterownikow (HAL + USB) ZMIERZONA kompilacja szkieletu: scripts/szkielet/build.sh.
@@ -82,10 +82,10 @@ LOGIKA = [
     ('I.2 nadzor PMIC pytanie-odpowiedz', 2, 4),
     ('XCP (DAQ, kalibracja, PGM, USER_CMD), SxI, transakcje, ramki z CRC, ISO-TP (K)', 6, 12),
     ('tryb deweloperski: haslo (wyzwanie-odpowiedz), dostep do pamieci, CAN przez USB (D.4)', 4, 10),
-    ('sterowniki: W25Q128, AIS2IH, KP464, PMIC, PROFET, NTC', 4, 7),
+    ('sterowniki: S25FL128L, AIS2IH, KP464, PMIC, PROFET, NTC', 4, 7),
 ]
 BOOT_LOGIKA = [
-    ('sterownik SPI i W25Q128 (odczyt, kopiowanie)', 2, 3),
+    ('sterownik SPI i S25FL128L (odczyt, kopiowanie)', 2, 3),
     ('rekord startowy, kopiowanie, CRC, powrot', 2, 3),
     ('protokol odzyskiwania USB, warunki ECU-BTL-001', 3, 4),
 ]
@@ -172,7 +172,7 @@ def main():
     print(f'  aktualizacja przy {G_CAN_AKT:.0%}: {ramki_akt:.0f} ramek/s x {DANE_RAMKI} B = {kbs:.1f} kB/s;'
           f' firmware HMI 256 KB w {256 * KB / 1000 / kbs:.0f} s; w 5 min miesci sie {kbs * 300 / 1000:.1f} MB zasobow')
 
-    print('\nW25Q128 ECU (%d MB)' % (PAMIEC // KB // KB))
+    print('\nS25FL128L ECU (%d MB)' % (PAMIEC // KB // KB))
     uz = sum(v for _, v in podzial()[2]) / KB
     ok &= ocena('przydzialy (bilans_logu.py)', uz, uz, GRANICA_W25Q * PAMIEC / KB, 'kB')
 

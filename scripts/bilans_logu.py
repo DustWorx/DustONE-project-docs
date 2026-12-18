@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bilans czarnej skrzynki (O-042) i podzial W25Q128 (O-067): strumien danych, przydzialy, RAM, zuzycie pamieci.
+"""Bilans czarnej skrzynki (O-042) i podzial S25FL128L (O-067; do 13.12.2026 W25Q128JV): strumien danych, przydzialy, RAM, zuzycie pamieci.
 
 Kanaly i czestotliwosci to propozycja (firmware.md F.1) - po zmianie tabeli
 KANALY skrypt przelicza wszystko. Kod wyjscia 1, gdy przydzialy przekraczaja
@@ -17,13 +17,13 @@ KANALY = [
     ('temperatury cieczy i powietrza, akumulator, VDD5, VSOUT1', 10, 10),
     ('bieg, predkosc kola, cisnienie, temperatura ECU', 8, 10),
 ]
-SEKTOR = 4096                 # B, kasowanie W25Q128
+SEKTOR = 4096                 # B, sektor kasowania S25FL128L (Infineon 002-00124)
 STRONA = 256                  # B, programowanie
 PRZED, PO = 10.0, 5.0         # s, ECU-LOG-006
 ZDARZENIA = 16                # slotow na zdarzenia
 PIERSCIEN_S = 8 * 60          # s, dlugosc pierscienia ciaglego
-CYKLE = 100_000               # kasowan na sektor (karta rodziny W25Q)
-PAMIEC = 16 * 1024 * 1024     # W25Q128 (od 26.11.2026, O-067)
+CYKLE = 100_000               # kasowan na sektor (karta S25FL128L, minimum)
+PAMIEC = 16 * 1024 * 1024     # 128 Mbit = 16 MB (O-067; S25FL128L od 13.12.2026)
 GRANICA = 0.50                # SYS-RES-002
 OBRAZ = 448 * 1024            # obszar obrazu aplikacji ECU (firmware.md H.1)
 
@@ -54,7 +54,7 @@ def main():
         print(f'  {n:58s} {b:3d} B x {hz:4d} Hz = {b*hz:5d} B/s')
     pier, zd_sekt, podz = podzial()
     uzyte = sum(v for _, v in podz)
-    print(f'\nPodzial W25Q128 ({PAMIEC // 1024 // 1024} MB):')
+    print(f'\nPodzial S25FL128L ({PAMIEC // 1024 // 1024} MB):')
     for n, v in podz:
         print(f'  {n:62s} {v/1024:8.0f} kB')
     print(f'  {"razem":62s} {uzyte/1024:8.0f} kB  ({100*uzyte/PAMIEC:.0f} %), granica {GRANICA:.0%}, rezerwa {(PAMIEC-uzyte)/1024/1024:.1f} MB')

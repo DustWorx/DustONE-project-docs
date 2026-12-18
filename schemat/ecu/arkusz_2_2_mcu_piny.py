@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'H', '2026-12-12'
-STATUS = 'SPRAWDZONY przez Pawła 12.12.2026 (rew. H: PC13 = USB_DET)'
+REW, DATA = 'I', '2026-12-13'
+STATUS = 'SPRAWDZONY przez Pawła 13.12.2026 (rew. I: opisy — pamięć S25FL128L, KP464 od MVP-A)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -21,9 +21,9 @@ PINY = {
     '22': ('PA2', 'LAMP_PWM', '5.3', 'PWM jasności lampy LED (TIM5_CH3)'),
     '25': ('PA3', 'LAMP_FB', '5.3', 'odczyt linii PWM lampy (ADC1_IN4)'),
     '26': ('PA4', 'TPS_IN', '4.2 [B/C]', 'TPS (ADC2_IN17)'),
-    '27': ('PA5', 'MEM_SCK', '7.1', 'W25Q128 SPI1_SCK'),
-    '28': ('PA6', 'MEM_MISO', '7.1', 'W25Q128 SPI1_MISO'),
-    '29': ('PA7', 'MEM_MOSI', '7.1', 'W25Q128 SPI1_MOSI'),
+    '27': ('PA5', 'MEM_SCK', '7.1', 'pamięć S25FL128L SPI1_SCK'),
+    '28': ('PA6', 'MEM_MISO', '7.1', 'pamięć S25FL128L SPI1_MISO'),
+    '29': ('PA7', 'MEM_MOSI', '7.1', 'pamięć S25FL128L SPI1_MOSI'),
     '69': ('PA8', 'INJ2_IN', '5.5 [B/C]', 'TLE9104 IN2 — wtryskiwacz 2 (HRTIM1_CHA1)'),
     '70': ('PA9', 'LED_STAN', '9.1', 'dioda serwisowa STAN, aktywna stanem wysokim (rew. B)'),
     '71': ('PA10', 'PROFET4_DEN', '5.1', 'PROFET 4 — DEN'),
@@ -66,7 +66,7 @@ PINY = {
     '84': ('PD2', 'TLE9104_CS', '5.5 [B/C]', 'CS TLE9104'),
     '85': ('PD3', 'CAN_STB_N', '6.1', 'TJA1043 STB_N'),
     '86': ('PD4', 'CAM_SIG', '4.3', 'faza wałka — rezerwa 4T (TIM2_CH2)'),
-    '87': ('PD5', 'MEM_CS', '7.1', 'CS W25Q128'),
+    '87': ('PD5', 'MEM_CS', '7.1', 'CS pamięci S25FL128L'),
     '88': ('PD6', 'PMIC_NCS', '1.2', 'CS PMIC'),
     '89': ('PD7', 'ACC_CS', '7.1', 'CS AIS2IH'),
     '55': ('PD8', 'GEAR_POS', '4.2', 'pozycja biegu MLX90316 (ADC4_IN12)'),
@@ -95,7 +95,7 @@ PINY = {
     '45': ('PE14', 'PROFET3_IS', '5.1', 'PROFET 3 — prąd IS (ADC4_IN1)'),
     '46': ('PE15', 'VBAT_SENSE', '4.4', 'napięcie akumulatora (ADC4_IN2)'),
     # --- port F ---
-    '19': ('PF2', 'KP464_CS', '7.1 [B/C]', 'CS KP464'),
+    '19': ('PF2', 'KP464_CS', '7.1', 'CS KP464 (montowany od MVP-A)'),
     '10': ('PF9', 'PROFET_FAN', '5.1', 'PROFET — wentylator'),
     '11': ('PF10', 'SPI2_SCK', '7.1 · 5.5', 'SPI2_SCK'),
 }
@@ -136,7 +136,7 @@ def rysuj():
         'Nazwy sieci z tego arkusza obowiązują na arkuszach docelowych (podanych przy etykiecie); zmiana nazwy wymaga zmiany na obu arkuszach.',
         'Rew. H (12.12.2026, decyzja Pawła): PC13 = USB_DET (V1OK izolatora USB, arkusz 6.2) — wejście, zbocze tylko przy włożeniu/wyjęciu kabla i starcie ECU, więc errata LSE (ES0430 rev. 9 pkt 2.2.9, wcześniej cytowana jako 2.2.8: zbocza na PC13 gubią kilka taktów LSE) daje < 1 ms błędu zegara na dobę (scripts/usb.py p. 5); brak wolnych pinów. PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
         'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (wolny od rew. C) — uwaga w karcie DS12288. PA9 z rezystorem do masy na arkuszu 9.1; firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
-        'Arkusze 7.1, 8.1, 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
+        'Arkusze 8.1 i 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
         '[B/C] — sygnał wariantów B/C; w wariancie A pin pozostaje skonfigurowany jako wejście analogowe, obsadzenie elementów wg produkt.md 3.3.',
         'Część systemowa U2101 (zasilanie, zegary, reset, BOOT0, SWD, VBAT) — arkusz 2.1.',
     ]

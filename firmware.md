@@ -110,7 +110,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 1. Transceiver w **Listen-only** → odczyt **Pwon** z ERR_N (zasilanie BAT zanikło — akumulator był odłączony; zegar i dane nie są ciągłe). Odczekanie ok. 8 µs po każdej zmianie trybu (jednostka do potwierdzenia w oryginale karty)
 2. Transceiver w **Normal** → odczyt **źródła wybudzenia** z ERR_N przed czwartym zboczem nadawania (lokalne: przycisk START — od 12.12.2026 USB nie budzi; brak: magistrala). Flaga jest też ustawiana przy pierwszym zasileniu — interpretacja razem z Pwon
 3. Zapis przyczyny wybudzenia do logu — diagnoza rozładowań akumulatora
-4. Rozpoznanie resetu i odtworzenie zatrzasku K4 z domeny podtrzymywanej (tabela w B.4), potem ustawienie znacznika „ECU pracuje”; motogodziny, przebieg i usterki z W25Q128
+4. Rozpoznanie resetu i odtworzenie zatrzasku K4 z domeny podtrzymywanej (tabela w B.4), potem ustawienie znacznika „ECU pracuje”; motogodziny, przebieg i usterki z S25FL128L
 5. **Wybudzenie HMI** — gdy ECU nie śpi, HMI też nie śpi
 6. **PMIC (od 1.11.2026):** odczekanie końca autotestu BIST (~21 ms — w tym czasie PMIC nie odpowiada po SPI); konfiguracja watchdoga i nadzoru; wyczyszczenie flag WD_FAIL i ERROR_PIN_FAIL; **wyjście ze stanu DIAGNOSTIC w ≤ 512 ms**, inaczej PMIC przechodzi w SAFE (ENDRV niski); w ACTIVE pierwsze dobre zdarzenie watchdoga, potem ustawienie ENABLE_DRV
 7. Załączenie zasilania czujników VSOUT1 (bit w PMIC), odczekanie na start czujników (~1–2 ms). MAX9926 pracuje od włączenia VDD5
@@ -446,7 +446,7 @@ Klasa K4 dla DTC-PWR-08b nie narusza zamkniętej listy zdarzeń odcinających z 
 | **VDD5 4,50–4,55 V** | w karcie, ale w niepewności pomiaru | ADC PD14 | DTC-PWR-08b może zadziałać — po stronie bezpiecznej |
 | **VDD5 < 4,50 V** | **MAX9926 i TJA1043 poza kartą**; komparator kill — nieokreślony; PMIC tylko ustawia flagę (tab. 5-2: NRES, ENDRV bez zmian) | ADC PD14 < 4,55 V | **DTC-PWR-08b:** w PRACY K4; w ROZRUCHU i GOTOWOŚCI blokada iskry bez zatrzasku. Ochrona wyłącznie programowa — firmware działa, bo 3,3 V jest w regulacji |
 | **VDD5 5,20–5,45 V** (przepięcie) | — | PMIC sprzętowo | ENDRV niski — zapłon odcięty; DTC-PWR-08b |
-| **3,3 V 3,17–3,43 V** | procesor, W25Q128, AIS2IH, KP464 | ADC (DTC-PWR-09 poza 3,15–3,45 V) | — |
+| **3,3 V 3,17–3,43 V** | procesor, S25FL128L, AIS2IH, KP464 | ADC (DTC-PWR-09 poza 3,15–3,45 V) | — |
 | **3,3 V < 3,00–3,17 V** | — | PMIC sprzętowo | RESET: NRES i ENDRV niskie |
 | **3,3 V > 3,43–3,60 V** | — | PMIC sprzętowo | ENDRV niski |
 | **VSOUT1 4,50–5,50 V** | czujniki w wiązce, odczyt stosunkowy | ADC PC2 + flagi PMIC | — |
@@ -524,7 +524,7 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 | DTC-SYS-03b | **Błędna suma kontrolna konfiguracji użytkownika** (obwód koła, jednostki, akumulator, profil map; wygląd HMI — DTC-HMI-04) | autotest pełny przy starcie | — | **K1** | Podstawienie wartości domyślnych + ostrzeżenie. **Silnik pracuje normalnie** |
 | **DTC-SYS-03c** | **Błędna suma kontrolna profilu granic** (od 25.11.2026, O-021) | autotest pełny przy starcie | — | — | **Blokada startu silnika** + komunikat „KALIBRACJA USZKODZONA — WGRAJ PONOWNIE” (D.1) |
 | DTC-SYS-04 | Błąd testu RAM | autotest pełny przy starcie | — | — | Brak startu, komunikat |
-| DTC-SYS-05 | Brak komunikacji z pamięcią W25Q128 | 3 nieudane odczyty SPI | 3 próby | **K1** | Logowanie i czarna skrzynka nieczynne, silnik pracuje |
+| DTC-SYS-05 | Brak komunikacji z pamięcią S25FL128L | 3 nieudane odczyty SPI | 3 próby | **K1** | Logowanie i czarna skrzynka nieczynne, silnik pracuje |
 | DTC-SYS-06 | Błąd zapisu do pamięci | weryfikacja odczytem po zapisie | 3 próby na różnych sektorach | **K1** | Po wyczerpaniu prób jak DTC-SYS-05 |
 | DTC-SYS-07 | Brak wolnych sektorów lub zużycie pamięci | licznik cykli kasowania sektora | — | **K0** | Nadpisywanie najstarszych wpisów, zapis zdarzenia |
 | DTC-SYS-08 | Zegar utracił czas | domena podtrzymywana nieważna przy starcie (od 29.11.2026: wyczerpane lub wyjęte ogniwo CR2032 — odłączenie akumulatora domeny nie kasuje) | — | **K0** | Znaczniki czasu względne od startu, **oznaczone w logu jako niepewne**; czas ustawia aplikacja desktop |
@@ -541,7 +541,7 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 
 **Zakres autotestu pełnego:** DTC-SYS-02, 03a, 03b, 04. Wykonywany po podłączeniu akumulatora i po aktualizacji firmware.
 
-**Zakres autotestu skróconego przy zwykłym wybudzeniu — domyka ECU-PWR-003a:** suma kontrolna map sterowania (DTC-SYS-03a) **oraz** odczyt identyfikatora pamięci W25Q128 (DTC-SYS-05). Pominięte: suma kontrolna firmware i test RAM. Uzasadnienie: firmware i RAM nie zmieniają się między uśpieniem a wybudzeniem — od ostatniego pełnego testu nikt ich nie dotykał. Mapy natomiast mogły zostać nadpisane przez aplikację desktop tuż przed uśpieniem, a to jedyna rzecz w tym zestawie, która potrafi się zmienić bez restartu. Suma kontrolna map to pojedyncze przejście przez kilkadziesiąt kilobajtów — mieści się w budżecie 200 ms (ECU-PWR-003) z zapasem.
+**Zakres autotestu skróconego przy zwykłym wybudzeniu — domyka ECU-PWR-003a:** suma kontrolna map sterowania (DTC-SYS-03a) **oraz** odczyt identyfikatora pamięci S25FL128L (DTC-SYS-05). Pominięte: suma kontrolna firmware i test RAM. Uzasadnienie: firmware i RAM nie zmieniają się między uśpieniem a wybudzeniem — od ostatniego pełnego testu nikt ich nie dotykał. Mapy natomiast mogły zostać nadpisane przez aplikację desktop tuż przed uśpieniem, a to jedyna rzecz w tym zestawie, która potrafi się zmienić bez restartu. Suma kontrolna map to pojedyncze przejście przez kilkadziesiąt kilobajtów — mieści się w budżecie 200 ms (ECU-PWR-003) z zapasem.
 
 ---
 
@@ -646,7 +646,7 @@ Kryterium podziału: **czy wartość wpływa na to, co ECU robi z silnikiem.** P
 | Etap | Gdzie | Kiedy zapis |
 |---|---|---|
 | **Ślad bieżący** | rejestry domeny podtrzymywanej w STM32 (ogniwo CR2032 — od 29.11.2026) | **w trakcie pracy**, przy każdym punkcie kontrolnym — zero zapisów do Flash |
-| **Migawka** | W25Q128 | **raz, po resecie**, w trakcie startu — ślad bieżący przepisywany do pamięci trwałej razem z licznikiem |
+| **Migawka** | S25FL128L | **raz, po resecie**, w trakcie startu — ślad bieżący przepisywany do pamięci trwałej razem z licznikiem |
 
 Zużycie Flash jest z definicji ograniczone: zapis następuje wyłącznie po resecie watchdoga, a trzeci reset przenosi ECU w trwały stan awarii i kończy dalsze próby. **Scenariusz pętli resetów, który licznik ma wykrywać, daje najwyżej trzy zapisy.**
 
@@ -786,7 +786,7 @@ Poza zatrzaskiem pozostają: zdarzenie 1 — naciśnięcie kill switcha, bo jest
 - Zapis zatrzasku (flaga, przyczyna, suma kontrolna) w **rejestrach domeny podtrzymywanej**, natychmiast przy wejściu w K4 — bez Flash. Zerowany przy odblokowaniu. **Przeżywa każdy reset procesora.**
 - **Zapis nieczytelny (zła suma kontrolna) = zatrzask aktywny.**
 - Zapisu przed uśpieniem nie trzeba: ECU w AWARII nie usypia (rozdz. 9 `otwarte.md`).
-- **Odłączenie akumulatora kończy zatrzask:** flaga Pwon z TJA1043 przy starcie kasuje go celowo, z wpisem do logu. Bez tego ogniwo CR2032 (od 29.11.2026) trzymałoby zatrzask bez końca — odłączenie akumulatora nie kasuje domeny. Przyczyna zostaje w logu usterek (W25Q128).
+- **Odłączenie akumulatora kończy zatrzask:** flaga Pwon z TJA1043 przy starcie kasuje go celowo, z wpisem do logu. Bez tego ogniwo CR2032 (od 29.11.2026) trzymałoby zatrzask bez końca — odłączenie akumulatora nie kasuje domeny. Przyczyna zostaje w logu usterek (S25FL128L).
 
 **Rozpoznanie resetu przy starcie — poprawka 4.11.2026.** Flaga BOR procesora **ustawia się przy każdym włączeniu zasilania** (STM32G4: zaniku zasilania i zapaści nie da się rozróżnić flagami — potwierdzenie ST). PMIC wyłącza 3,3 V w uśpieniu, więc wykrywanie zapaści samą flagą BOR (dawne DTC-SAF-04) dawałoby K4 po każdym wybudzeniu. Rozróżnienie daje znacznik **„ECU pracuje”** w domenie podtrzymywanej: ustawiany po starcie, kasowany jako ostatnia czynność przed rozkazem uśpienia i przed planowym resetem programowym.
 
@@ -805,14 +805,14 @@ Uszkodzenie domeny po spadku napięcia bez resetu (errata 2.2.5, I.1) wykrywa su
 **Ogniwo domeny — reguły (od 29.11.2026, ECU-PWR-012):** ładowanie VBAT (PWR_CR4.VBE) **nigdy nie jest włączane** — ogniwo CR2032 jest pierwotne; kontrola rejestru przy starcie i w autotestach. Pomiar VBAT/3 do ostrzeżenia o słabym ogniwie — DTC-SYS-19 (ECU-PWR-014, decyzja Pawła 29.11.2026):
 - **Kiedy:** raz na wybudzenie, po ustaleniu VDD i przed rozruchem (nie w trakcie kręcenia rozrusznikiem — spadek VDDA). Mostek VBAT/3 (39 kΩ, ST DS12712 tab. 77) włączany tylko na pomiar, czas próbkowania ≥ 12 µs, mediana 8 próbek, potem mostek wyłączony — inaczej pobiera z ogniwa do 77 µA.
 - **Kompensacja temperatury:** odczyt + 2 mV/K × (T_MCU − 25 °C) — spadek na diodzie D1301 rośnie na mrozie; bez kompensacji świeże ogniwo w −40 °C dawałoby iloraz 0,854, tuż nad progiem (`scripts/podtrzymanie.py`).
-- **Odniesienie:** pierwszy ważny pomiar po włożeniu ogniwa (domena nieważna przy starcie = nowe ogniwo albo ogniwo wyjęte), zapis w W25Q128. Iloraz znosi błąd mostka ±10 %.
+- **Odniesienie:** pierwszy ważny pomiar po włożeniu ogniwa (domena nieważna przy starcie = nowe ogniwo albo ogniwo wyjęte), zapis w S25FL128L. Iloraz znosi błąd mostka ±10 %.
 - **Zadziałanie:** iloraz < 0,85 albo odczyt < 1,9 V na 3 kolejnych wybudzeniach; **ustąpienie:** iloraz ≥ 0,90 na 3 kolejnych wybudzeniach.
 - **Zadziałanie bez usterki:** mróz (spadek na diodzie, niższe napięcie ogniwa), odniesienie wzięte przy wysokim napięciu świeżego ogniwa, pomiar w trakcie rozruchu, wstrzykiwanie z VDD tuż po starcie (podnosi odczyt — maskuje, nie fałszuje). Przeciwdziałają: kompensacja temperatury, pomiar przed rozruchem i po ustaleniu VDD, potwierdzenie na 3 wybudzeniach. Najgorszy iloraz świeżego ogniwa: 0,887. **Test negatywny:** T-PWR-014.
 - Ostrzeżenie zapala się przy ogniwie ok. 2,56–2,81 V; domena ginie przy ok. 1,9–2,15 V (Z36).
 
 **Konsekwencja testowa:** wymaganie ECU-SAF-003 weryfikuje się **dwoma wariantami testu** — T-SAF-003a (odblokowanie kill switchem) i T-SAF-003b (odblokowanie z HMI). To dwie różne ścieżki w kodzie i obie muszą przechodzić przez ten sam warunek zatrzymania wału.
 
-**Zachowanie licznika resetów — doprecyzowane 2026-09-22:** licznik i migawka stanu w pamięci nieulotnej W25Q128, mechanizm dwustopniowy opisany w B.2.5.3. Licznik zerowany po 60 s bezawaryjnej pracy silnika (ECU-SAF-006); po trzecim resecie stan AWARIA trwały, kasowany wyłącznie aplikacją desktop.
+**Zachowanie licznika resetów — doprecyzowane 2026-09-22:** licznik i migawka stanu w pamięci nieulotnej S25FL128L, mechanizm dwustopniowy opisany w B.2.5.3. Licznik zerowany po 60 s bezawaryjnej pracy silnika (ECU-SAF-006); po trzecim resecie stan AWARIA trwały, kasowany wyłącznie aplikacją desktop.
 
 *Do doprecyzowania: treść komunikatów (punkt J).*
 
@@ -1208,7 +1208,7 @@ Nie startuje po zgaszeniu przez wywrotkę (ECU-SAF-005). Kierowca jej nie przery
 
 **Konfiguracja akumulatora** (konfiguracja użytkownika, DTC-SYS-03b): typ (ołowiowy/AGM albo LiFePO4) i pojemność. **Wartość domyślna: ołowiowy, 4 Ah** — zachowawczo, do zmiany na dane akumulatora Bety.
 
-**Profile map (ECU-IGN-039):** 3 profile, wybór z HMI w dowolnej chwili. Przejście: każda wartość wyjściowa (wyprzedzenie po korektach) liczona z obu profili i mieszana liniowo przez 0,5 s; ograniczenie ECU-IGN-015 po zmieszaniu. **Ponowny wybór w trakcie przejścia jest zapamiętywany (obowiązuje ostatni) i wykonywany po zakończeniu bieżącego przejścia** — w RAM są dwa miejsca na mapy (D.3), trzeci profil nie zmieści się w trakcie mieszania (zmiana 27.11.2026; wcześniej: nowe przejście od bieżącej wartości). Zmiana profilu przy otwartej sesji strojenia lub transakcji zapisu map — **odrzucona z komunikatem na HMI** (K.6); przy usterce W25Q128 — odrzucona, aktywny profil działa dalej. Wybrany profil w konfiguracji; numer stale na ekranie głównym HMI.
+**Profile map (ECU-IGN-039):** 3 profile, wybór z HMI w dowolnej chwili. Przejście: każda wartość wyjściowa (wyprzedzenie po korektach) liczona z obu profili i mieszana liniowo przez 0,5 s; ograniczenie ECU-IGN-015 po zmieszaniu. **Ponowny wybór w trakcie przejścia jest zapamiętywany (obowiązuje ostatni) i wykonywany po zakończeniu bieżącego przejścia** — w RAM są dwa miejsca na mapy (D.3), trzeci profil nie zmieści się w trakcie mieszania (zmiana 27.11.2026; wcześniej: nowe przejście od bieżącej wartości). Zmiana profilu przy otwartej sesji strojenia lub transakcji zapisu map — **odrzucona z komunikatem na HMI** (K.6); przy usterce S25FL128L — odrzucona, aktywny profil działa dalej. Wybrany profil w konfiguracji; numer stale na ekranie głównym HMI.
 
 **Światła (ECU-AUX-004, decyzje Pawła 16.11.2026):**
 
@@ -1225,7 +1225,7 @@ Pobór postojowych po zgaśnięciu (do 30 min czuwania): LED ~0,2–0,4 A → �
 
 **Tryb *LED z PWM* (ECU-AUX-005, decyzje Pawła 26.11.2026):** te same zdarzenia, ale stany są poziomami jasności jednej przedniej lampy. Kanał mijania zasila ją zawsze, gdy świeci przód; pozycyjne 15 %, mijania 60 %, drogowe 100 % (ustawiane w aplikacji), przejście 0,3 s. Tył na kanale postojowych, kanał drogowych wolny. PWM z timera (PA2); odczyt zwrotny (PA3) przez ADC wyzwalany tym samym timerem w środku fazy włączenia i wyłączenia — faza krótsza od czasu ustalenia sygnału (36 µs — filtr 3,9 µs na PA3, arkusz 5.3) jest pomijana, więc przy 0 % i 100 % diagnozowana jest tylko faza, która występuje. Progi i warunki diagnostyki — DTC-OUT-07 (decyzja Pawła 8.12.2026). Po uśpieniu i przy resecie tranzystor wyłączony, a lampa bez zasilania (kanał mijania wyłączony).
 
-**Liczniki (ECU-LOG-010, ECU-LOG-008):** przebieg 0,1 km z impulsów koła i obwodu koła; motogodziny 0,1 h w stanie PRACA. Część poniżej kroku zapisu trzymana w rejestrach domeny podtrzymywanej, pełny krok zapisywany do W25Q128 w strukturze dziennika z wyrównywaniem zużycia. Bez kasowania.
+**Liczniki (ECU-LOG-010, ECU-LOG-008):** przebieg 0,1 km z impulsów koła i obwodu koła; motogodziny 0,1 h w stanie PRACA. Część poniżej kroku zapisu trzymana w rejestrach domeny podtrzymywanej, pełny krok zapisywany do S25FL128L w strukturze dziennika z wyrównywaniem zużycia. Bez kasowania.
 
 **Zegar (ECU-LOG-011):** RTC ustawiany z aplikacji (USB) i z HMI. Flaga resetu domeny podtrzymywanej przy starcie = czas nieważny → znaczniki w logu oznaczone, HMI pokazuje kreski zamiast godziny do ponownego ustawienia.
 
@@ -1263,7 +1263,7 @@ W trybie dozwolone: zmiana profilu granic (tylko przy nieruchomym wale) oraz **a
 - **B/C (TCI):** wskaźnik pobierany przy decyzji o początku ładowania cewki; koniec ładowania i iskra z tej samej wersji — zmiana mapy nie rozdzieli decyzji o początku i końcu ładowania.
 - MVP-A: aktywacja przy rozbrojonym silniku (ECU-SAF-011) albo w trybie stanowiskowym (D.2).
 
-**Granica z budżetu wykonalności (O-067, decyzja Pawła 26.11.2026):** **profil map ≤ 8 KB** — MVP-A 0,34 KB, B/C ~6,3 KB przy siatkach 32 × 20 (`scripts/bilans_map.py`). **W RAM dwa miejsca na mapy: profil aktywny i „następny”** (2 × 8 KB = 16 KB w bilansie RAM, SYS-RES-001; decyzja Pawła 27.11.2026). „Następny” jest wspólny dla dwóch zastosowań, które nigdy nie występują jednocześnie: **zmiana profilu z HMI** — profil wczytywany z W25Q128 (~2 ms przy 8 KB i SPI 42,5 MHz, sprawdzenie CRC), potem przejście 0,5 s (ECU-IGN-039) z obu miejsc i zamiana ról; **zapis z aplikacji** — strojenie i transakcje (K.5), aktywacja zamianą wskaźnika. Konsekwencje — C.3: zmiana profilu w trakcie strojenia lub zapisu odrzucana, ponowny wybór w trakcie przejścia wykonywany po jego końcu. **Powód zmiany:** do 27.11.2026 w RAM były 3 profile i bufor zapisu (32 KB); po dopisaniu buforów XCP (O-043) i poprawieniu błędnej pozycji stosów systemu czasu rzeczywistego (FreeRTOS-MPU wymagany przez ECU-SAF-023: 5–9 KB, w budżecie było 0–4 KB) RAM wynosił 59–72 KB przy granicy 64 KB. Teraz 43–56 KB (`scripts/budzet_wykonalnosci.py`). Przydział 16 kB na kopię profilu w W25Q128 zostaje.
+**Granica z budżetu wykonalności (O-067, decyzja Pawła 26.11.2026):** **profil map ≤ 8 KB** — MVP-A 0,34 KB, B/C ~6,3 KB przy siatkach 32 × 20 (`scripts/bilans_map.py`). **W RAM dwa miejsca na mapy: profil aktywny i „następny”** (2 × 8 KB = 16 KB w bilansie RAM, SYS-RES-001; decyzja Pawła 27.11.2026). „Następny” jest wspólny dla dwóch zastosowań, które nigdy nie występują jednocześnie: **zmiana profilu z HMI** — profil wczytywany z S25FL128L (~2 ms przy 8 KB i SPI 42,5 MHz, sprawdzenie CRC), potem przejście 0,5 s (ECU-IGN-039) z obu miejsc i zamiana ról; **zapis z aplikacji** — strojenie i transakcje (K.5), aktywacja zamianą wskaźnika. Konsekwencje — C.3: zmiana profilu w trakcie strojenia lub zapisu odrzucana, ponowny wybór w trakcie przejścia wykonywany po jego końcu. **Powód zmiany:** do 27.11.2026 w RAM były 3 profile i bufor zapisu (32 KB); po dopisaniu buforów XCP (O-043) i poprawieniu błędnej pozycji stosów systemu czasu rzeczywistego (FreeRTOS-MPU wymagany przez ECU-SAF-023: 5–9 KB, w budżecie było 0–4 KB) RAM wynosił 59–72 KB przy granicy 64 KB. Teraz 43–56 KB (`scripts/budzet_wykonalnosci.py`). Przydział 16 kB na kopię profilu w S25FL128L zostaje.
 
 Zakres pozostały w D: wymiarowość map, interpolacja, organizacja pamięci flash z uwzględnieniem zużycia komórek.
 
@@ -1331,7 +1331,7 @@ Kanały i częstotliwości — propozycja; po zmianie skrypt przelicza bilans.
 
 ### F.2 Pierścień ciągły (ECU-LOG-012)
 
-Strumień zapisywany na bieżąco do pierścienia w W25Q128 — **ostatnie 8 min pracy silnika** (1,7 MB). Okno „przed zdarzeniem” jest więc w pamięci, zanim zdarzenie nastąpi; odcięcie akumulatora zabiera najwyżej dane z bufora stron w RAM (≤ 0,3 s), a przy wykryciu zaniku zasilania bufor jest dopisywany (ECU-LOG-007). Każdy sektor kasowany co ~8 min pracy — 100 000 cykli to ~13 000 h pracy silnika.
+Strumień zapisywany na bieżąco do pierścienia w S25FL128L — **ostatnie 8 min pracy silnika** (1,7 MB). Okno „przed zdarzeniem” jest więc w pamięci, zanim zdarzenie nastąpi; odcięcie akumulatora zabiera najwyżej dane z bufora stron w RAM (≤ 0,3 s), a przy wykryciu zaniku zasilania bufor jest dopisywany (ECU-LOG-007). Każdy sektor kasowany co ~8 min pracy — 100 000 cykli to ~13 000 h pracy silnika.
 
 ### F.3 Zdarzenia z oknem danych (ECU-LOG-006)
 
@@ -1349,7 +1349,9 @@ Strumień zapisywany na bieżąco do pierścienia w W25Q128 — **ostatnie 8 min
 
 **Każdy kod usterki i każde zdarzenie** (w tym wywrotka i kill switch) — rekord: czas z RTC z flagą ważności (ECU-LOG-011), kod, stan maszyny stanów, **wartość, która przekroczyła próg, i ten próg**, oraz ramka danych z chwili wykrycia: obroty, wyprzedzenie, temperatury, napięcia, bieg, prędkość, przyspieszenie. Rekord ~64 B; dziennik 256 kB (~4000 rekordów), **nadpisywane najstarsze**.
 
-### F.5 Podział W25Q128 (16 MB; do 26.11.2026 W25Q64, 8 MB)
+### F.5 Podział S25FL128L (16 MB; do 26.11.2026 W25Q64, 8 MB)
+
+**Układ (decyzja Pawła 13.12.2026, arkusz 7.1):** Infineon S25FL128LAGMFM010 (AEC-Q100 Grade 1) zamiast W25Q128JV — wersja motoryzacyjna W25Q niedostępna. Ta sama pojemność (128 Mbit = 16 MB), sektor 4 kB, 100 000 cykli, podstawowe komendy 03h/0Bh/02h/20h/D8h/05h/06h/9Fh. Sterownik rozpoznaje układ po ID (01h 60h 18h); inne ID przy starcie = usterka pamięci (DTC-SYS-05). SPI1 jednobitowe, odczyt 03h przy 42,5 MHz (≤ 50 MHz); bit QUAD (CR1NV[1]) zostaje 0, RESET# na pinie 7 wyłączony (CR2NV[7] = 0, stan fabryczny) — firmware nie zmienia tych bitów. Ochrona zapisu programowa (WP# na stałe wysoko). **SPI2 wspólna** (AIS2IH, KP464, TLE9104 [B/C]): tryb i dzielnik przed każdą transakcją — AIS2IH tryb 3 ≤ 10 MHz, KP464 ≤ 5 MHz z próbkowaniem SDI na zboczu opadającym; pierwsza komunikacja z czujnikami ≥ 10 ms po starcie szyny 3,3 V (`scripts/pamiec_czujniki.py`).
 
 | Obszar | kB |
 |---|---|
@@ -1393,7 +1395,7 @@ Zakres: czujnik biegu (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra
 
 ### H.1 Instalacja i wybór obrazu przez bootloader (zmiana 26.11.2026 — decyzja Pawła, O-067; wcześniej dwa sloty, 25.11.2026, O-041; ECU-BTL-007)
 
-**Podział Flash STM32G474VET (512 KB):** bootloader **≤ 64 KB** na początku, chroniony przed zapisem (ECU-BTL-006); **rekord startowy** — 2 strony po 2 KB na końcu Flash, poza ochroną; **jeden slot aplikacji 444 KB** między nimi — z niego zawsze wykonuje się program. **Obrazy w W25Q128 (F.5):** obszar *nowy* i obszar *poprzedni*, po 448 KB. Pakiet zawiera jeden obraz zlinkowany pod adres slotu.
+**Podział Flash STM32G474VET (512 KB):** bootloader **≤ 64 KB** na początku, chroniony przed zapisem (ECU-BTL-006); **rekord startowy** — 2 strony po 2 KB na końcu Flash, poza ochroną; **jeden slot aplikacji 444 KB** między nimi — z niego zawsze wykonuje się program. **Obrazy w S25FL128L (F.5):** obszar *nowy* i obszar *poprzedni*, po 448 KB. Pakiet zawiera jeden obraz zlinkowany pod adres slotu.
 
 **Powód zmiany (O-067):** przy dwóch slotach po 224 KB granica 50 % (SYS-RES-001) dawała 112 KB na aplikację przy szacunku 88–127 KB, a 32 KB bootloadera — 16 KB przy zmierzonych 15,9 KB samej warstwy USB i sterowników.
 
@@ -1402,15 +1404,15 @@ Zakres: czujnik biegu (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra
 | 1. Aplikacja zapisuje obraz do obszaru *nowy*, sprawdza CRC (ECU-BTL-004) | stary program w slocie, obszar *nowy* nieważny |
 | 2. Aplikacja zapisuje rekord startowy *do instalacji* (wersja, CRC obrazu) i restartuje | jw. albo bootloader widzi rekord i przechodzi do kroku 3 |
 | 3. Bootloader kopiuje bieżący obraz ze slotu do obszaru *poprzedni* (pomijane, gdy CRC już się zgadza) | rekord bez zmian — bootloader powtarza kopiowanie od początku |
-| 4. Bootloader kopiuje obraz *nowy* do slotu, sprawdza CRC w slocie, zapisuje rekord *próbny* z licznikiem startów | źródło w W25Q128 nienaruszone — kopiowanie od początku; slot bez poprawnego CRC **nigdy nie jest uruchamiany** |
+| 4. Bootloader kopiuje obraz *nowy* do slotu, sprawdza CRC w slocie, zapisuje rekord *próbny* z licznikiem startów | źródło w S25FL128L nienaruszone — kopiowanie od początku; slot bez poprawnego CRC **nigdy nie jest uruchamiany** |
 | 5. Start próbny i zatwierdzenie (H.2) | jak w H.2 |
 | 3 nieudane starty próbne | bootloader kopiuje obszar *poprzedni* do slotu, rekord *przywrócony* |
 
 **HMI (STM32G474RE, 512 KB, dwa banki po 256 KB; do 26.11.2026 STM32G0B1xE):** bootloader ≤ 32 KB na początku banku 1, chroniony przed zapisem; slot A — reszta banku 1 (224 KB), slot B — bank 2; rekord startowy w dwóch kopiach (2 × 2 KB na końcu banku 2); obraz ≤ 224 KB, granica SYS-RES-001 — 112 KB. Zapis zawsze do banku, z którego nie wykonuje się kod (H.2) — HMI zostaje przy dwóch slotach, bo nie ma własnej pamięci zewnętrznej na obrazy.
 
-**Kolejność gwarantuje kompletną kopię *poprzedni*, zanim slot zostanie nadpisany.** Rekord startowy w dwóch kopiach (numer sekwencji, CRC) w Flash procesora — bootloader nie zależy od W25Q128 przy zwykłym starcie: przy niedostępnej W25Q128 uruchamia slot z poprawnym CRC (aplikacja zgłasza DTC-SYS-05). **Option bytes nie są zapisywane** w ścieżce aktualizacji — ich przerwany zapis zostawia procesor w stanie zależnym od mechanizmu ładowania, czego nie da się zabezpieczyć kopią.
+**Kolejność gwarantuje kompletną kopię *poprzedni*, zanim slot zostanie nadpisany.** Rekord startowy w dwóch kopiach (numer sekwencji, CRC) w Flash procesora — bootloader nie zależy od S25FL128L przy zwykłym starcie: przy niedostępnej S25FL128L uruchamia slot z poprawnym CRC (aplikacja zgłasza DTC-SYS-05). **Option bytes nie są zapisywane** w ścieżce aktualizacji — ich przerwany zapis zostawia procesor w stanie zależnym od mechanizmu ładowania, czego nie da się zabezpieczyć kopią.
 
-**Koszt:** powrót do poprzedniej wersji to kopiowanie (sekundy) zamiast przełączenia; bootloader obsługuje W25Q128 i kopiowanie; przy uszkodzonej W25Q128 nie ma powrotu do wersji poprzedniej, ale odzyskiwanie przez USB zostaje (H.4).
+**Koszt:** powrót do poprzedniej wersji to kopiowanie (sekundy) zamiast przełączenia; bootloader obsługuje S25FL128L i kopiowanie; przy uszkodzonej S25FL128L nie ma powrotu do wersji poprzedniej, ale odzyskiwanie przez USB zostaje (H.4).
 
 ### H.2 Transakcja pakietu ECU + HMI (O-041, ECU-BTL-009)
 
@@ -1418,7 +1420,7 @@ Zakres: czujnik biegu (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra
 |---|---|
 | 1. Sprawdzenie warunków (ECU-BTL-001) | bez zmian |
 | 2. Zapis obrazu HMI do nieaktywnego banku HMI po CAN, sprawdzenie CRC przez HMI | ECU i HMI na starych wersjach; niedokończony obraz HMI nieważny |
-| 3. Zapis obrazu ECU do obszaru *nowy* w W25Q128, sprawdzenie CRC (H.1, kroki 1–2) | jw. |
+| 3. Zapis obrazu ECU do obszaru *nowy* w S25FL128L, sprawdzenie CRC (H.1, kroki 1–2) | jw. |
 | 4. ECU zapisuje rekord startowy *próbny* + znacznik transakcji z oczekiwaną wersją HMI; polecenie dla HMI: rekord *próbny* | po starcie ECU widzi znacznik transakcji: jeśli HMI nie przyjęło rekordu — ECU ponawia polecenie (obraz HMI jest już sprawdzony) |
 | 5. Instalacja obrazu ECU przez bootloader (H.1, kroki 3–4), start próbny obu urządzeń | ECU sprawdza: autotest, **mapy i profil granic czytelne dla nowej wersji**, para wersji ECU/HMI zgodna (ECU-BTL-005) |
 | 6. Zatwierdzenie: ECU, potem polecenie zatwierdzenia dla HMI | znacznik transakcji usuwany dopiero po potwierdzeniu z HMI; przy przerwie — ECU dokańcza po następnym starcie |
@@ -1428,11 +1430,11 @@ Zakres: czujnik biegu (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra
 
 ### H.3 Atomowe rekordy danych (O-041, ECU-BTL-010)
 
-Mapy (3 profile), profil granic, konfiguracja użytkownika i liczniki zapisywane w W25Q128 jako **dwie kopie** (numer sekwencji, CRC, wersja formatu). Zapis: kasowanie sektora starszej kopii → zapis → odczyt kontrolny; nowa kopia obowiązuje dopiero, gdy jest poprawna. Zanik zasilania w dowolnej chwili zostawia poprzednią poprawną kopię. **Firmware wybiera najnowszą kopię w formacie, który rozumie** — po powrocie do starszej wersji firmware wraca też do kopii w starym formacie. Ten sam schemat w pamięci zasobów HMI (HMI-UI-013).
+Mapy (3 profile), profil granic, konfiguracja użytkownika i liczniki zapisywane w S25FL128L jako **dwie kopie** (numer sekwencji, CRC, wersja formatu). Zapis: kasowanie sektora starszej kopii → zapis → odczyt kontrolny; nowa kopia obowiązuje dopiero, gdy jest poprawna. Zanik zasilania w dowolnej chwili zostawia poprzednią poprawną kopię. **Firmware wybiera najnowszą kopię w formacie, który rozumie** — po powrocie do starszej wersji firmware wraca też do kopii w starym formacie. Ten sam schemat w pamięci zasobów HMI (HMI-UI-013).
 
 ### H.4 Tryb odzyskiwania przez USB (decyzja Pawła 25.11.2026, ECU-BTL-008)
 
-Brak poprawnego obrazu w slocie i w obszarze *poprzedni* → bootloader zostaje w **trybie odzyskiwania** i przyjmuje obraz z aplikacji desktop przez USB — bez działającej aplikacji ECU. Te same kontrole (CRC, zgodność, warunki ECU-BTL-001); zapłon i rozrusznik zablokowane sprzętowo (ECU-BTL-002). Obraz z USB trafia do obszaru *nowy* i jest instalowany jak w H.1; przy niedostępnej W25Q128 — wprost do slotu. Koszt: stos USB w bootloaderze — warstwa sterowników zmierzona szkieletem: 15,9 KB (`scripts/szkielet`, O-067). HMI: bootloader HMI chroniony przed zapisem przyjmuje obraz po CAN od ECU (SYS-COM-001a), więc HMI odzyskuje się przez ECU.
+Brak poprawnego obrazu w slocie i w obszarze *poprzedni* → bootloader zostaje w **trybie odzyskiwania** i przyjmuje obraz z aplikacji desktop przez USB — bez działającej aplikacji ECU. Te same kontrole (CRC, zgodność, warunki ECU-BTL-001); zapłon i rozrusznik zablokowane sprzętowo (ECU-BTL-002). Obraz z USB trafia do obszaru *nowy* i jest instalowany jak w H.1; przy niedostępnej S25FL128L — wprost do slotu. Koszt: stos USB w bootloaderze — warstwa sterowników zmierzona szkieletem: 15,9 KB (`scripts/szkielet`, O-067). HMI: bootloader HMI chroniony przed zapisem przyjmuje obraz po CAN od ECU (SYS-COM-001a), więc HMI odzyskuje się przez ECU.
 
 Sekwencja komend USB — K.4 (podzbiór PGM z XCP). Pozostaje do rozpisania w punkcie H: format pakietu.
 
@@ -1633,7 +1635,7 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 
 `BEGIN` (numer transakcji, obiekt, rozmiar, wersja formatu) → zapis danych → `VERIFY` (CRC-32 całości) → `COMMIT` albo `ABORT`.
 
-- **Jedna otwarta transakcja naraz** — korzysta z miejsca „następny” z D.3, wspólnego ze zmianą profilu z HMI. `BEGIN` przy otwartej transakcji: odmowa (`ERR_CMD_BUSY`). Duże obiekty (obraz firmware, zasoby HMI) idą strumieniowo do W25Q128 albo do HMI, blokami nie większymi niż bufor.
+- **Jedna otwarta transakcja naraz** — korzysta z miejsca „następny” z D.3, wspólnego ze zmianą profilu z HMI. `BEGIN` przy otwartej transakcji: odmowa (`ERR_CMD_BUSY`). Duże obiekty (obraz firmware, zasoby HMI) idą strumieniowo do S25FL128L albo do HMI, blokami nie większymi niż bufor.
 - **Numer transakcji** (32 bity, losowany przez aplikację). `COMMIT` powtórzony z tym samym numerem: odpowiedź „zatwierdzono”, bez drugiego zapisu. `COMMIT` lub dane z innym numerem: odmowa (`ERR_SEQUENCE`).
 - **Wycofanie:** `ABORT`; bezczynność 5 s; `CONNECT` nowej sesji; utrata USB; utrata warunku (np. kill switch w RUN podczas aktualizacji — ECU-BTL-001). Po wycofaniu obowiązuje stan sprzed `BEGIN`.
 - **Po `COMMIT`** zapis atomowy (H.3) — zanik zasilania zostawia poprzednią poprawną kopię.

@@ -23,7 +23,9 @@ SZYNY = {'GND', 'VDD3_3', 'VDD5', 'VSOUT1', 'VBAT_PROT', 'NC'}
 POJEMNOSC = {'VDD5': (1e-6, 5e-6), 'VDD3_3': (1e-6, 5e-6), 'VSOUT1': (0.5e-6, 10e-6),
              'VBAT_PROT': (10e-6, 100e-6)}   # VBATP: zasobnik 10–100 µF — TI SLVA611A tab. 1 pin 29
 # Sieci połączone z szyną stałoprądowo (koralik, filtr) — ich pojemność obciąża stabilizator szyny (decyzja Pawła 29.11.2026)
-PODSIECI = {'VDDA': 'VDD3_3'}
+PODSIECI = {'VDDA': 'VDD3_3',
+            'ACC_VDD': 'VDD3_3'}   # AIS2IH za R7102 — domyślnie 0 Ω (arkusz 7.1, Z59)
+# Elementy nieobsadzone (opcja montażu) nie wliczają się do pojemności szyny — wartość z obsadzeniem drukowana osobno
 
 
 def wartosc_c(s):
@@ -141,16 +143,21 @@ def kontroluj(arkusze):
         for d in a.decyzje:
             otwarte.append(f'{tag}: decyzja — {d}')
     suma = defaultdict(float)
+    opcje = defaultdict(float)
     for a in arkusze:
         for (r, p), s in a.piny.items():
             s = PODSIECI.get(s, s)
             if r.startswith('C') and s in POJEMNOSC:
-                c = wartosc_c(a.elementy[r]['wartosc'])
-                if c:
+                e = a.elementy[r]
+                c = wartosc_c(e['wartosc'])
+                if c and 'nieobsadz' in (e['wartosc'] + e['numer']).lower():
+                    opcje[s] += c
+                elif c:
                     suma[s] += c
     for s, (lo, hi) in POJEMNOSC.items():
         if s in suma and not (lo <= suma[s] <= hi):
             bledy.append(f'szyna {s}: łączna pojemność {suma[s]*1e6:.2f} µF poza {lo*1e6:g}–{hi*1e6:g} µF (karta PMIC 4.5 / SLVA611A)')
     kontroluj.pojemnosci = dict(suma)
+    kontroluj.opcje = dict(opcje)
     kontrola_mcu(arkusze, mcu, bledy)
     return bledy, otwarte

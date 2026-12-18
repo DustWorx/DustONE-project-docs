@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
-REW, DATA = 'B', '2026-11-29'
-STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
+REW, DATA = 'C', '2026-12-13'
+STATUS = 'SPRAWDZONY przez Pawła 13.12.2026 (rew. C: C1215 1,5 µF)'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 
@@ -36,7 +36,7 @@ def rysuj():
     a.element('C1208', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 16: ≥ 0,1 µF przy VSIN; VSIN z VDD6 dla VSOUT1 ≤ 5 V (karta TPS65381-Q1 rozdz. 6)')
     a.element('C1213', '4,7 µF 50 V X7R', 'do doboru (O-063)', '1210', f'{K} 4.5: VSOUT1 0,5–10 µF; {L} pin 17: ≥ 0,5 µF efektywnie; 50 V — VSOUT1 znosi zwarcie do 18 V (produkt.md 4.5)')
     a.element('C1214', '2,2 µF 16 V X7R', 'do doboru (O-063)', '0805', f'{K} 4.5: VDD5 1–5 µF łącznie z odsprzęganiem odbiorników (suma sprawdzana kontrolą); {L} pin 20: ≥ 1 µF efektywnie')
-    a.element('C1215', '2,2 µF 16 V X7R', 'do doboru (O-063)', '0805', f'{K} 4.5: VDD3/5 1–5 µF łącznie z odsprzęganiem procesora i peryferiów; {L} pin 21: ≥ 1 µF efektywnie')
+    a.element('C1215', '1,5 µF 16 V X7R', 'do doboru (O-063) — z krzywą DC-bias: ≥ 1 µF przy 3,3 V', '0805 albo 1206', f'{K} 4.5: VDD3/5 1–5 µF łącznie z odsprzęganiem procesora i peryferiów; {L} pin 21: ≥ 1 µF efektywnie. Rew. C (13.12.2026, decyzja Pawła): 2,2 → 1,5 µF, żeby odsprzęganie arkusza 7.1 zmieściło się w 5 µF (szyna 4,42 µF po 7.1)')
     a.element('C1216', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 22: ≥ 0,1 µF przy VDDIO; VDDIO = 3,3 V (poziom logiki SPI, NRES, ENDRV)')
     a.element('R1201', '22 kΩ 1 %', 'do doboru (O-063)', '0603', f'{K} 4.5 wiersz 9.3: 0–22 kΩ; 4.6 wiersz 9.4a: 22 kΩ → przedłużenie resetu 4,05–4,95 ms; otwarty pin = stały RESET')
 
@@ -138,7 +138,7 @@ def rysuj():
     a.masa((58, y('20') + 2.7), gora=True)
     a.pin('U1201', '21', 'VDD3_3', P['21']); a.kreska([P['21'], (70, y('21'))], 'VDD3_3')
     a.zewnetrzna((70, y('21')), 'VDD3_3', '2.1 6.1 7.1', 'right')
-    for x, ref, opis in [(58, 'C1215', '2,2 µF'), (54.5, 'C1216', '100 nF')]:
+    for x, ref, opis in [(58, 'C1215', '1,5 µF'), (54.5, 'C1216', '100 nF')]:
         a.kropka((x, y('21')), 'VDD3_3')
         a.dwojnik('C', ref, (x, y('21')), (x, y('21') - 2.7), 'VDD3_3', 'GND', opis, strona='left')
         a.masa((x, y('21') - 2.7))
@@ -178,7 +178,7 @@ def rysuj():
     U('U1201', '18', f'VTRACK1 = VDD5 (> 1,2 V) → tryb śledzenia ({K} 5.3.5).')
     U('U1201', '19', 'Masa analogowa.')
     U('U1201', '20', f'Szyna 5 V (4,9–5,1 V, {K} wiersz 2.1): TJA1043, MAX9926, komparator, bramka AND; C1214 2,2 µF.')
-    U('U1201', '21', 'Szyna 3,3 V (SEL otwarty): procesor, pamięć, AIS2IH, VIO TJA1043; C1215 2,2 µF.')
+    U('U1201', '21', 'Szyna 3,3 V (SEL otwarty): procesor, pamięć, AIS2IH, VIO TJA1043; C1215 1,5 µF (rew. C).')
     U('U1201', '22', f'VDDIO = 3,3 V — poziom logiki pinów do procesora ({K} R1.4: 3,3–5 V); C1216 100 nF.')
     U('U1201', '23', 'Masa analogowa.')
     U('U1201', '24', f'VDD1 nieużywany — pin otwarty ({K} 5.3.4).')
