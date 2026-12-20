@@ -71,7 +71,9 @@ for vd in (15, 39):
     i = max(0.0, (vd - 2 * 0.6) / (2 * R_EXT))
     print(f'Uśpienie, kopnięcie Vd {vd} V: zasilanie wsteczne VDD5 ≤ {i*1e3:.2f} mA impulsowo')
 
-# ---- Ścieżka Halla [B/C] (ECU-SEN-002): wejście 22 kΩ / 10 kΩ na bazę BC847B-Q, kolektor na CRANK_SIG (2,2 kΩ do 3,3 V)
+# ---- Ścieżka Halla [opcja] (ECU-SEN-002): wejście 22 kΩ / 10 kΩ na bazę BC847B-Q, kolektor na CRANK_SIG (2,2 kΩ do 3,3 V)
+# Od 20.12.2026 (decyzja Pawła) na pinie VR+ (VR_A): w wariancie Hall R4101 nieobsadzony, linię obciąża tylko C4101 4,7 nF i dzielnik —
+# progi poniżej bez zmian; w wariancie VR ścieżka Halla nieobsadzona (R4110, D4110, R4111).
 # Nexperia BC847x-Q: VBE 580–700 mV przy IC = 2 mA, 25 °C; VBE maleje ok. 2 mV/K; hFE (grupa B) 200–450 przy 2 mA.
 R1, R2, R_PU_MCU, VDD = 22e3, 10e3, 2.2e3, 3.3
 IC_ON = (VDD - 1.0) / R_PU_MCU            # prąd kolektora, przy którym CRANK_SIG < 1,0 V (VIL procesora z zapasem)

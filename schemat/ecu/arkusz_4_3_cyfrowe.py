@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.3', 'Wejścia cyfrowe — kill, START, koło, wałek'
-REW, DATA = 'B', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026 (rew. B: wejście START z START_SW)'
+REW, DATA = 'C', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. C: tylko opis masy (sprawdzony 8.12)'
 SK = 'scripts/kill_okno.py'
 BAS = 'Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; SOT23: 1 A, 3 K'
 BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V; '
@@ -120,7 +120,7 @@ def rysuj():
     a.tekst((29, 37.0), 'Kill: RUN 1,81–2,31 V · STOP ≤ 0,01 V · przerwa ≥ 3,81 V; progi 15 % i 62 % VDD5 (scripts/kill_okno.py)', fontsize=6.5, color='#b45309')
 
     # powrót masy przycisków
-    a.zewnetrzna((18, 19), 'GND', '8 złącze — powrót masy kill i START', 'left')
+    a.zewnetrzna((18, 19), 'GND', '8.1 (21) powrót przycisków i masa HMI', 'left')
     a.kreska([(18, 19), (20, 19), (20, 18)], 'GND'); a.masa((20, 18))
 
     # ======================= START =======================
@@ -154,6 +154,9 @@ def rysuj():
         'Test negatywny (T-SAF-025): mostek 1 kΩ równolegle do styku przy VDD5 = 4,75 V — brak odcięcia (RUN ≥ 1,48 V przy progu ≤ 0,83 V; przeliczone 3.12.2026 z obciążeniem z arkusza 3.2). Fałszywe odcięcie dopiero przy mostku < 189 Ω.',
         'START, koło, wałek: tranzystor BSS138AK-Q odcina pin procesora od napięcia wiązki; w uśpieniu (3,3 V wyłączone) zatkany — wejście START nie pobiera prądu z akumulatora.',
         'Wałek [rezerwa 4T]: wszystkie elementy nieobsadzone w A, B, C; pola lutownicze na wypadek czujnika fazy w odmianie 4T. Drugi przewód kontaktronu i czujnika wałka do masy ECU (pin — arkusz 8.1).',
+        'Powrót masy kill, START i koła wspólny z masą HMI — pin 21 złącza (decyzja Pawła 20.12.2026, jedno złącze AMPSEAL 35). Prąd HMI ≤ 1 A na przewodzie i stykach ≤ 0,25 Ω '
+        'podnosi masę przycisków o ≤ 0,25 V: zapas STOP do dolnego progu 0,39 V, RUN do górnego 0,30 V; progi ścieżki 1 (0,70–0,83 / 2,90–3,26 V) mieszczą się '
+        'w wymaganiu z przesunięciem (≥ 0,46 / ≥ 2,79 V) — scripts/kill_okno.py, kill_progi.py. START i koło: poziom niski ≤ 0,25 V wobec progu ok. 2 V.',
     ]
     U = a.uzasadnij
     for q, d, s in [('Q4301', 'START_SW', 'START_IN'), ('Q4310', 'WHEEL_SW', 'WHEEL_SPD'), ('Q4320', 'CAM_IN', 'CAM_SIG')]:
@@ -169,6 +172,6 @@ def rysuj():
                  ('CAM_IN', 'Przewód czujnika fazy wałka [4T].'), ('CAM_PU', 'Między R4320 a diodą [4T].'),
                  ('CAM_SIG', 'Sygnał fazy wałka do PD4 [4T].'), ('CAM_SIG_G', 'Bramka Q4320 [4T].'),
                  ('VDD5', 'Szyna 5 V PMIC — podciągnięcie kill (nigdy z VSOUT1, B.2.5.1).'), ('VDD3_3', 'Szyna 3,3 V PMIC.'),
-                 ('VSOUT1', 'Zasilanie czujników z PMIC.'), ('GND', 'Masa; osobny pin złącza jako powrót masy przycisków.')]:
+                 ('VSOUT1', 'Zasilanie czujników z PMIC.'), ('GND', 'Masa; pin 21 złącza — wspólny powrót kill, START, kontaktronu koła i masa HMI (decyzja Pawła 20.12.2026).')]:
         a.uzasadnij_siec(s, t)
     return a

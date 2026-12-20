@@ -102,3 +102,19 @@ print(f'Fałszywe odcięcie (kierunek bezpieczny) dopiero przy mostku równoleg�
 # Dzielnik ADC (arkusz 4.3): 47 k / 10 k — sam ogranicza napięcie pinu (STM32G4: brak dodatniego wstrzykiwania na FT/TT, O-073)
 K_ADC = 10e3 / 57e3
 print(f'Dzielnik ADC {K_ADC:.3f}: 5,2 V → {5.2*K_ADC:.2f} V, 18 V → {18*K_ADC:.2f} V (≤ 3,3 V bez klamry), 35 V → {35*K_ADC:.2f} V (dwie usterki — poza analizą)')
+
+# ---- Wspólny powrót masy przycisków i masy HMI (decyzja Pawła 20.12.2026 — jeden pin złącza AMPSEAL 35, arkusz 8.1) ----
+# Prąd HMI wraca tym samym przewodem co powrót kill/START/koła → masa przycisku podniesiona o I_HMI × R_POWROT względem masy ECU.
+# Zachowawczo całe przesunięcie dodane do poziomu w S (w RUN realnie ok. połowa — dzielnik R_pull / R_par).
+I_HMI = 1.0           # A — przydział HMI_PWR w bilansie złącza (scripts/zlacze_bilans.py), ograniczony bezpiecznikiem arkusza 5.4
+R_POWROT = 0.25       # Ω — przewód powrotny i styki: połowa R_WIAZKA maks. (0,5 Ω na przewód tam i z powrotem)
+V_OFF = I_HMI * R_POWROT
+print(f'\nWspólny powrót z masą HMI: przesunięcie masy przycisku ≤ {V_OFF:.2f} V ({I_HMI:.1f} A × {R_POWROT:.2f} Ω)')
+z_off = {
+    'STOP → odcięcie (zapas do dolnego progu)': lo[0] - (wyniki['STOP'][1] + V_OFF),
+    'RUN bez odcięcia — od góry': hi[0] - (wyniki['RUN'][1] + V_OFF),
+    'RUN bez odcięcia — od dołu (przesunięcie pomaga)': wyniki['RUN'][0] - lo[1],
+}
+for k, v in z_off.items():
+    print(f'  {k:46s}: {v:+.2f} V {"OK" if v > 0.2 else "ZA MAŁO"}')
+print(f'  Wymaganie ścieżki 1 z przesunięciem: dolny próg ≥ {wyniki["STOP"][1] + V_OFF + 0.2:.2f} V, górny ≥ {wyniki["RUN"][1] + V_OFF + 0.2:.2f} V')

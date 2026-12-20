@@ -5,7 +5,8 @@ Decyzje Pawła 3.12.2026 (O-072): dwa osobne klucze na uzwojeniu wzbudzającym �
 PMIC; procesor może tylko dodatkowo zwierać); kondensator 1 µF + miejsce na drugi; dioda na ujemny półokres i osobna masa
 cewki — dodatki przyjęte. Rew. E 8.12.2026 (decyzje Pawła, uniwersalność — tylko opisy): obwiednia zamiast Bety — prąd uzwojenia
 ≤ 3,5 A (ECU mierzy i ostrzega, ECU-IGN-042), cewka WN ≥ 3 µH (Z55), C3102 = opcja 2 µF; obudowa z tworzywa + płyta Al (Z54).
-Rew. F 18.12.2026: tylko opis J3101 — ECU-IGN-027 zmienione decyzją Pawła (napięcie probiercze zamiast znamionowego ≥ 1 kV).
+Rew. F/G 18–19.12.2026: tylko opis J3101 — ECU-IGN-027 zmienione decyzją Pawła (od 19.12: znamionowe ≥ 500 V, probiercze ≥ 1 kV AC).
+Rew. H 20.12.2026: tylko opis J3101 — wtyk i styki na przewód 18–22 AWG (decyzja Pawła 20.12.2026), status gniazda, narzędzia.
 Ładowanie półokresem jak fabrycznie: czarno-czerwony do masy zapłonu, jedna dioda WN (decyzja 2.12.2026).
 Obliczenia: scripts/blok_cdi.py. Źródła w tabeli elementów.
 """
@@ -15,8 +16,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'F', '2026-12-18'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026; rew. F — tylko opis J3101 wg zmienionego ECU-IGN-027 (18.12.2026), połączenia bez zmian'
+REW, DATA = 'H', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. H: tylko opis J3101 (sprawdzony 8.12)'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / BC807-40-Q (AEC-Q101)'
@@ -63,8 +64,14 @@ def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
     # ---------------- tabela elementów ----------------
-    E('J3101', 'złącze zapłonu, 4 styki', 'typ — wybór Pawła (O-063)', '—',
-      'Osobne złącze zapłonu (3.11.2026) albo piny w złączu głównym — wybór przy 8.1. ECU-IGN-027 od 18.12.2026: napięcie probiercze złącza ≥ 1,5 kV AC, puste gniazda wokół pinów WN (≥ 4,5 mm na PCB), napięcie znamionowe 250 V < pracy pinów WN — odstępstwo Z60. '
+    E('J3101', 'złącze zapłonu, 4 styki', 'Molex 19427-0032 (MX150L 2 × 2, cyna) — zatwierdzony przez Pawła 19.12.2026', 'THT, kątowe, raster 5,84 mm',
+      'Osobne złącze zapłonu (3.11.2026; wariant A 19.12.2026). Molex MX150L: 600 V, próba izolacji 2200 V AC, 18 A, IP67, −40…+125 °C — spełnia ECU-IGN-027 '
+      '(znamionowe ≥ 500 V, probiercze ≥ 1 kV AC). Molex: złącze przemysłowe, bez prób USCAR-2 — próba wibracyjna na prototypie. '
+      'Wtyk 19418-0005 (z CPA, uszczelka czerwona, 18–22 AWG — decyzja Pawła 20.12.2026; było 19418-0004 na 14–16 AWG), styki 19420-0010 luzem / 19420-0002 taśma '
+      '(cyna, 18–22 AWG); przewód 0,35–0,8 mm² o średnicy izolacji 2,36–2,74 mm (np. przewód 600 V) — cienkościenny samochodowy jest za cienki dla uszczelki. '
+      'Zaciskarka 63811-4400, wyjmak 63813-1500. Status gniazda 19427-0032: Molex nie publikuje (część poza katalogiem online), Mouser bez oznaczenia wycofania, '
+      '960 szt. zamówionych (20.12.2026) — potwierdzić u Molex w kroku BOM. '
+      'Piny WN (1, 3) po przekątnej obudowy 2 × 2 — numerację sprawdzić z rysunkiem Molex przy footprincie, w razie potrzeby zamiana 3↔4. '
       '1 — uzwojenie wzbudzające, czerwono-biały; 2 — czarno-czerwony, do masy zapłonu (decyzja 2.12.2026); 3 — cewka; '
       '4 — masa zapłonu przy punkcie mocowania cewki, para skręcona z 3 (produkt.md 4.4.1)')
     E('D3101', 'BYG23MHM3_A/H', 'Vishay BYG23M (AEC-Q101) — dostępność O-063', 'SMA',

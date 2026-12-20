@@ -11,8 +11,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.4', 'Przełącznik zasilania HMI'
-REW, DATA = 'A', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026'
+REW, DATA = 'B', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. B: tylko opis masy HMI (sprawdzony 8.12)'
 SH = 'scripts/hmi_zasilanie.py'
 PUMD = ('Nexperia PUMD3 (NXP Rev. 11, AEC-Q101): SOT363, NPN (TR1) + PNP (TR2) z rezystorami R1 = 10 kΩ (7–13 kΩ) i R2/R1 0,8–1,2, '
         'VCEO 50 V, IO 100 mA, Ptot 300 mW, Tj ≤ 150 °C')
@@ -111,7 +111,7 @@ def rysuj():
                  ('4', 'Emiter PNP — VBAT_IN (źródło Q5401).'), ('3', 'Kolektor PNP → bramka Q5401: wyłączenie.')]:
         U('U5401', p, t)
     for s_, t in [('VBAT_IN', 'Gałąź mocy z wejścia (1.1, przed D1102) — jak PROFET-y.'), ('HMI_G', 'Bramka Q5401.'),
-                  ('HMI_SW', 'Dren Q5401 przed bezpiecznikiem.'), ('HMI_PWR', 'Plus zasilania HMI (złącze 8.1); masa HMI osobnym pinem.'),
+                  ('HMI_SW', 'Dren Q5401 przed bezpiecznikiem.'), ('HMI_PWR', 'Plus zasilania HMI (złącze 8.1, pin 10); masa HMI pinem 21 — wspólnym z powrotem przycisków (decyzja Pawła 20.12.2026).'),
                   ('HMI_PWR_OFF', 'PB1: wysoki = HMI odłączone (SYS-COM-010); bez zasilania procesora — HMI zasilane.'),
                   ('HMI_OFF_N', 'Kolektor NPN — wejście PNP wewnątrz U5401.'), ('GND', 'Masa.')]:
         a.uzasadnij_siec(s_, t)
