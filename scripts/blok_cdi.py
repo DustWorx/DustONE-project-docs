@@ -119,13 +119,16 @@ print(f'   Obciążenie KILL_EN1 bazą 22 kΩ: ≈ {(kill_hi-0.8)/22e3*1e6:.0f} 
 
 # ---------------- 6. zapas firmware ECU-IGN-041 — szczyt napięcia przy rozwartym ogranicznikiem ----------------
 print(f'\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V; I_zw ≤ {I_GRANICA} A, 1 µF')
+U_PROJ = 600.0                                   # napięcie projektowe ECU-IGN-027 (decyzja Pawła 21.12.2026)
 V_FW, BLAD = 380.0, 0.038                        # próg i błąd pomiaru (dzielnik, odniesienie, próbkowanie) — pomiary_wn.py
 NARAST = I_GRANICA / C_NOM / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i 1 µF (z C3102: połowa)
 T_FILTR, T_SKAN, T_PRZERW = 4.7e-6, 5e-6, 2e-6   # filtr RC dzielnika (arkusz 3.3), okres próbkowania ADC1, obsługa przerwania
 for v in (12.0, 7.0):
     t = T_FILTR + T_SKAN + T_PRZERW + T_ON[v]
     szczyt = V_FW * (1 + BLAD) + NARAST * t * 1e6
-    print(f'   VBAT {v:4.0f} V: opóźnienie {t*1e6:4.1f} µs → szczyt ≤ {szczyt:.0f} V (kondensator 630 V, MOSFET 650 V, VDRM 1200 V)')
+    print(f'   VBAT {v:4.0f} V: opóźnienie {t*1e6:4.1f} µs → szczyt ≤ {szczyt:.0f} V (kondensator 630 V, MOSFET 650 V, VDRM 1200 V; '
+          f'napięcie projektowe ECU-IGN-027 {U_PROJ:.0f} V → {"OK" if szczyt <= U_PROJ else "PRZEKROCZONE"})')
+    assert szczyt <= U_PROJ, 'pojedyncza usterka ogranicznika przekracza napięcie projektowe ECU-IGN-027'
 print('   Dawna wartość „≤ 410 V” w ECU-IGN-041 pomijała czas załączenia MOSFET-u (przy R3112 10 kΩ i C3110 10 nF szczyt byłby ~600 V)')
 
 # ---------------- 5. obwód rozładowania tyrystora (Z22) ----------------

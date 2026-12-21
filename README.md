@@ -38,9 +38,9 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 ## Gdzie jesteśmy i co dalej
 
-**Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 19, do przeglądu: 5); do narysowania: brak** (tabela arkuszy: `schemat/README.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
+**Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak** (tabela arkuszy: `schemat/README.md`, słownik skrótów i nazw sieci: `schemat/SKROTY.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
 
-Kolejność dalej: przegląd arkusza 9.1 (diody LED zatwierdzone 21.12.2026) oraz opisów na 1.2, 2.2, 5.1, 6.1 → krok BOM (numery R i C z dostępnością, O-063) → pełny przegląd schematu → PCB (Paweł). Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
+Wszystkie arkusze sprawdzone przez Pawła 21.12.2026 (ostatnie zmiany: nazwy po angielsku, napięcie projektowe 600 V). Kolejność dalej (uzgodniona 21.12.2026): krok BOM (numery R i C z dostępnością, O-063) → pełny przegląd schematu → niezależny przegląd ludzki toru energii, odcięcia i synchronizacji (O-057) → PCB (Paweł). Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
 
 ---
 

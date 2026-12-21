@@ -28,8 +28,8 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 |---|---|---|
 | 0 | Wymagania (ECU + HMI + aplikacja) | ⬜ **otwarta** — **od 4.12.2026 brak wymagań bez wartości blokujących G0** (ECU-IGN-019 ustalone — mechanizm kierunku, decyzja Pawła). **G0 pozostaje otwarta — reguła nadrzędna stosowana dosłownie (decyzja Pawła 4.12.2026):** zamknie się dopiero po zamknięciu wszystkich pozycji P0 i bezpieczeństwa z listy „Co blokuje bramkę G0” (`otwarte.md`), także ich mechanizmu i dowodu; obwiednia środowiskowa (O-046) i budżet wykonalności (O-067) zamknięte 26.11.2026 |
 | 1 | Architektura systemu | ⚠️ warunkowo — brak diagramu elektrycznego |
-| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 21.12.2026) — schemat: arkusze narysowane: 24 (sprawdzone przez Pawła: 19, do przeglądu: 5); do narysowania: brak (`schemat/README.md`; licznik sprawdza `scripts/kontrola.py`); złącza wybrane (J8101 AMPSEAL 35, J3101 MX150L — O-030); zostaje przegląd arkusza 9.1 (diody LED zatwierdzone 21.12.2026) i opisów na 1.2, 2.2, 5.1, 6.1, krok BOM — numery R i C z dostępnością (O-063), pełny przegląd schematu i niezależny przegląd (O-057) |
-| 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków (osobna pamięć na płytce HMI usunięta 26.11.2026 — zasoby w pamięci modułu RVT35) |
+| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 21.12.2026) — schemat: arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak (`schemat/README.md`; licznik sprawdza `scripts/kontrola.py`); złącza wybrane (J8101 AMPSEAL 35, J3101 MX150L — O-030); wszystkie arkusze sprawdzone 21.12.2026; zostaje krok BOM — numery R i C z dostępnością (O-063), pełny przegląd schematu i niezależny przegląd (O-057) |
+| 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków (osobna pamięć na płytce HMI usunięta 26.11.2026 — zasoby w pamięci modułu RVT35). **Plan (uzgodniony z Pawłem 21.12.2026): po ECU, tym samym trybem — makieta RVT35 + Nucleo STM32G474RE (HMI-UI-015, termika) → drzewo zasilania i drabinka przycisków → arkusze schematu jako kod (zasilanie z ECU, procesor, interfejs RVT35, CAN, przyciski, złącze, diody serwisowe; szac. 6–8 arkuszy) → przegląd Pawła → BOM → PCB (Paweł)** |
 | **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (stan 20.12.2026; wstrzymane na czas schematu) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, E.1 (diody serwisowe, 2.12.2026), F, H, I.1–I.3 (I.3 — konfiguracja procesora ze schematu), J (częściowo), K (27.11.2026). Otwarte: C.2 (mapy i korekty), E.2, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
 | 2-Desktop | Aplikacja desktop i protokoły komunikacji | 🔶 **w toku** (stan 27.11.2026) — przypadki użycia i wymagania aplikacji (O-052), znaczenie komend USB i CAN (O-043, `firmware.md` K). Zostaje: lista ramek DBC i zmiennych A2L, format pakietu aktualizacji, projekt aplikacji |
 | 3 | Prototyp funkcjonalny — **wyłącznie płytki dev, sygnały symulowane** | ⬜ |
@@ -163,7 +163,7 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 | `proces.md` | Ten plik |
 | `HISTORIA.md` | Jedna linia na zmianę merytoryczną, najnowsze u góry |
 | `CLAUDE.md` | Zasady pracy Claude i tabela narzędzi |
-| `schemat/` | Schemat ECU jako kod (arkusze, generator, PDF i netlista) — tabela arkuszy w `schemat/README.md` |
+| `schemat/` | Schemat ECU jako kod (arkusze, generator, PDF i netlista) — tabela arkuszy w `schemat/README.md`, słownik skrótów w `schemat/SKROTY.md` |
 | `diagrams/` | Architektura systemu, łańcuch odcięcia, zatrzask K4 |
 | `measurements/` | Procedury pomiarowe i wyniki |
 | `audit/` | Otrzymane raporty audytowe w formie dostarczonej |

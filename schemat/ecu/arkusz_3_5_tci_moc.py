@@ -22,16 +22,16 @@ from arkusz import Arkusz
 from arkusz_3_4_tci import dw
 
 NR, TYTUL = '3.5', 'TCI [B/C] — stopień mocy'
-REW, DATA = 'A', '2026-12-06'
-STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (połączenia; wartości — O-057)'
+REW, DATA = 'B', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: tylko nazwy sieci po angielsku)'
 TC = 'scripts/tci.py'
 BSS = 'Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, RDSon ≤ 3,9 Ω przy 4,5 V'
 
 
 def masa_zap(a, xy):
     a.d.add(elm.Ground().at(xy))
-    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND_ZAP', fontsize=6, color='#b45309')
-    a._punkt(xy, 'GND_ZAP')
+    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND_IGN', fontsize=6, color='#b45309')
+    a._punkt(xy, 'GND_IGN')
 
 
 def elementy(E):
@@ -163,15 +163,15 @@ def rysuj():
     for lit, (px, py) in (('D', A['drain']), ('S', A['source']), ('G', A['gate'])):
         a.ax.text(px + 0.15, py + 0.2, lit, fontsize=7, color='#1d4ed8', fontweight='bold', ha='left', va='bottom')
     a.ax.text(A['source'][0] - 0.8, A['source'][1] - 0.3, 'Q3505\nBSS138AK-Q', fontsize=7.5, va='top', ha='right')
-    a.pin('Q3505', 'D', 'TCI_G', A['drain']); a.pin('Q3505', 'S', 'GND_ZAP', A['source']); a.pin('Q3505', 'G', 'TCI_HG', A['gate'])
-    a.kreska([A['source'], (A['source'][0], A['source'][1] - 0.4)], 'GND_ZAP'); masa_zap(a, (A['source'][0], A['source'][1] - 0.4))
+    a.pin('Q3505', 'D', 'TCI_G', A['drain']); a.pin('Q3505', 'S', 'GND_IGN', A['source']); a.pin('Q3505', 'G', 'TCI_HG', A['gate'])
+    a.kreska([A['source'], (A['source'][0], A['source'][1] - 0.4)], 'GND_IGN'); masa_zap(a, (A['source'][0], A['source'][1] - 0.4))
     gH = A['gate']
     a.kreska([gH, (gH[0] - 1.0, gH[1])], 'TCI_HG')
     a.zewnetrzna((gH[0] - 1.0, gH[1]), 'TCI_HG', '3.4', 'left')
-    # emiter → R3501 → GND_ZAP; Kelvin do Q3502 i R3510
+    # emiter → R3501 → GND_IGN; Kelvin do Q3502 i R3510
     yE = 20.0
     a.kreska([Em, (C[0], yE)], 'TCI_E'); a.kropka((C[0], yE), 'TCI_E')
-    dw(a, 'R', 'R3501', (C[0], yE), (C[0], yE - 5.0), 'TCI_E', 'GND_ZAP', '68 mΩ 3 W', 'L')
+    dw(a, 'R', 'R3501', (C[0], yE), (C[0], yE - 5.0), 'TCI_E', 'GND_IGN', '68 mΩ 3 W', 'L')
     masa_zap(a, (C[0], yE - 5.0))
     a.kreska([(C[0], yE), (55.0, yE)], 'TCI_E'); a.kropka((53.5, yE), 'TCI_E')
     dw(a, 'R', 'R3510', (55.0, yE), (58.5, yE), 'TCI_E', 'CAP_V_SENSE', '1,00 kΩ [B/C]', 'T')
@@ -185,10 +185,10 @@ def rysuj():
     cL = (round(e.absanchors['collector'].x, 3), round(e.absanchors['collector'].y, 3))
     eL = (round(e.absanchors['emitter'].x, 3), round(e.absanchors['emitter'].y, 3))
     a.ax.text(cL[0] - 0.6, (cL[1] + eL[1]) / 2, 'Q3502\nBC847B-Q', va='center', ha='right', fontsize=7.5)
-    a.pin('Q3502', 'B', 'TCI_LB', (48.0, yB)); a.pin('Q3502', 'C', 'TCI_DRV', cL); a.pin('Q3502', 'E', 'GND_ZAP', eL)
-    a.kreska([eL, (eL[0], eL[1] - 0.5)], 'GND_ZAP'); masa_zap(a, (eL[0], eL[1] - 0.5))
+    a.pin('Q3502', 'B', 'TCI_LB', (48.0, yB)); a.pin('Q3502', 'C', 'TCI_DRV', cL); a.pin('Q3502', 'E', 'GND_IGN', eL)
+    a.kreska([eL, (eL[0], eL[1] - 0.5)], 'GND_IGN'); masa_zap(a, (eL[0], eL[1] - 0.5))
     a.kropka((51.5, yB), 'TCI_LB')
-    dw(a, 'C', 'C3501', (51.5, yB), (51.5, yB - 3.0), 'TCI_LB', 'GND_ZAP', '1 nF', 'R')
+    dw(a, 'C', 'C3501', (51.5, yB), (51.5, yB - 3.0), 'TCI_LB', 'GND_IGN', '1 nF', 'R')
     masa_zap(a, (51.5, yB - 3.0))
     xL = 28.0
     a.kreska([cL, (cL[0], 14.8), (xL, 14.8), (xL, yg)], 'TCI_DRV'); a.kropka((xL, yg), 'TCI_DRV')
@@ -217,7 +217,7 @@ def rysuj():
         'Pętla: biegun RGE × Cies (11–22 µs) dominuje — stabilność sprawdzić oscyloskopem na prototypie.',
         'Sterowanie z VDD6 (5,4–6,6 V): VGE ≥ 4,4 V przy 7 A wobec 3,95 V z wyjścia AHCT przez Schottky — warunek karty VCE(sat) to VGE 4 V przy 6 A. '
         'Opóźnienie wyłączenia przy zamierzonej iskrze: Q3401 + Q3505 ~0,2 µs, czas magazynowania Q3503 ≤ ~1 µs, td(off) IGBT 4,6 µs — stała w firmware.',
-        'Q3505 — źródło do GND_ZAP przy emiterze IGBT; R3501, Q3502, C3501 — masa przy dolnym końcu R3501; NT3101 (arkusz 3.1) przy dolnym końcu R3501. '
+        'Q3505 — źródło do GND_IGN przy emiterze IGBT; R3501, Q3502, C3501 — masa przy dolnym końcu R3501; NT3101 (arkusz 3.1) przy dolnym końcu R3501. '
         'Ścieżka prądu cewki: J3101.3 → Q3501 → R3501 → J3101.2/4 (para skręcona do punktu masy cewki).',
         'R3503, R3504, D3502, Q3506, R3512, R3513, D3504 w strefie wysokiego napięcia kolektora (do 435 V): odstępy jak ECU-IGN-027. '
         'Etykieta TCI_LB → 3.5 — połączenie w obrębie arkusza.',
@@ -226,11 +226,11 @@ def rysuj():
     ]
     U = a.uzasadnij
     U('Q3501', 'G', 'TCI_G: klucz z VDD6 przez D3503, LVC (Q3506), Q3505.'); U('Q3501', 'C', 'COIL_OUT — minus cewki (J3101.3).'); U('Q3501', 'E', 'TCI_E → R3501.')
-    U('Q3502', 'B', 'Z R3501 przez R3502.'); U('Q3502', 'C', 'TCI_DRV.'); U('Q3502', 'E', 'GND_ZAP przy R3501.')
+    U('Q3502', 'B', 'Z R3501 przez R3502.'); U('Q3502', 'C', 'TCI_DRV.'); U('Q3502', 'E', 'GND_IGN przy R3501.')
     U('Q3503', 'B', 'Z Q3504 przez R3507.'); U('Q3503', 'E', 'VDD6.'); U('Q3503', 'C', 'Przez R3505 do TCI_DRV.')
     U('Q3504', 'B', 'TCI_GON przez R3508.'); U('Q3504', 'C', 'Baza Q3503.'); U('Q3504', 'E', 'Masa.')
     U('Q3506', 'E', 'Z kolektora IGBT przez R3503, R3504, D3502.'); U('Q3506', 'B', 'Odniesienie: D3501 + R3511 do VBAT_IN.'); U('Q3506', 'C', 'Bramka IGBT.')
-    U('Q3505', 'D', 'Bramka IGBT.'); U('Q3505', 'G', 'TCI_HG (arkusz 3.4).'); U('Q3505', 'S', 'GND_ZAP przy emiterze.')
+    U('Q3505', 'D', 'Bramka IGBT.'); U('Q3505', 'G', 'TCI_HG (arkusz 3.4).'); U('Q3505', 'S', 'GND_IGN przy emiterze.')
     for siec, t in [('TCI_GON', 'Sterowanie klucza bramki (arkusz 3.4).'), ('TCI_HG', 'Silne ściągnięcie bramki (arkusz 3.4).'),
                     ('TCI_QB', 'Baza Q3504.'), ('TCI_PBD', 'Kolektor Q3504.'), ('TCI_PB', 'Baza Q3503.'), ('TCI_PC', 'Kolektor Q3503.'),
                     ('TCI_DRV', 'Węzeł przed D3503 — tu ściąga ograniczenie prądu.'), ('TCI_G', 'Bramka IGBT.'),
@@ -238,6 +238,6 @@ def rysuj():
                     ('TCI_ZR', 'Anoda D3501 — R3511.'), ('VBAT_IN', 'Napięcie akumulatora na wejściu ECU (arkusz 1.1) — odniesienie LVC.'),
                     ('TCI_F1', 'Między R3512 i R3513.'), ('TCI_F2', 'Katoda D3504.'),
                     ('TCI_E', 'Emiter IGBT, górny koniec bocznika.'), ('TCI_LB', 'Baza Q3502; ograniczenie mocy przez D3504.'), ('COIL_OUT', 'Minus cewki zapłonowej (J3101.3, arkusz 3.1).'),
-                    ('CAP_V_SENSE', 'PC0 — w B/C prąd cewki.'), ('VDD6', 'Szyna 6 V przetwornicy wstępnej PMIC.'), ('GND_ZAP', 'Masa zapłonu.'), ('GND', 'Masa.')]:
+                    ('CAP_V_SENSE', 'PC0 — w B/C prąd cewki.'), ('VDD6', 'Szyna 6 V przetwornicy wstępnej PMIC.'), ('GND_IGN', 'Masa zapłonu.'), ('GND', 'Masa.')]:
         a.uzasadnij_siec(siec, t)
     return a

@@ -10,8 +10,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '6.2', 'Komunikacja — USB z izolacją galwaniczną'
-REW, DATA = 'A', '2026-12-12'
-STATUS = 'SPRAWDZONY przez Pawła 12.12.2026'
+REW, DATA = 'B', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: nazwa pinu po angielsku)'
 SU = 'scripts/usb.py'
 TI = 'TI ISOUSB211-Q1 SLLSFW6B (07.2026)'
 ST = 'ST USBLC6-2SC6Y Doc ID 023201 Rev 2'
@@ -79,7 +79,7 @@ def rysuj():
     # --- gniazdo USB-C --------------------------------------------------------------------------
     J = [('A4', 'VBUS'), ('A9', 'VBUS'), ('B4', 'VBUS'), ('B9', 'VBUS'), ('A6', 'D+'), ('B6', 'D+'), ('A7', 'D−'), ('B7', 'D−'),
          ('A5', 'CC1'), ('B5', 'CC2'), ('A8', 'SBU1'), ('B8', 'SBU2'), ('A1', 'GND'), ('A12', 'GND'), ('B1', 'GND'), ('B12', 'GND'),
-         ('S', 'obudowa')]
+         ('S', 'SHIELD')]
     Q = a.ic('J6201', 'USB-C', (0.8, 9), (7.2, 19), [(p, n, 'R') for p, n in J], odstep={'L': 1, 'R': 1.1, 'T': 2, 'B': 2})
     XJ = Q['A4'][0] + 1.5
     for grupa, siec in ((('A4', 'A9', 'B4', 'B9'), 'USB_VBUS'), (('A6', 'B6'), 'USB_UDP'), (('A7', 'B7'), 'USB_UDM'),

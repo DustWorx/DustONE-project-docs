@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '3.3', 'Pomiary WN: kondensator i uzwojenie wzbudzające'
-REW, DATA = 'B', '2026-12-05'
-STATUS = 'SPRAWDZONY przez Pawła 4.12.2026 (rew. A); rew. B — tylko opisy (5.12.2026)'
+REW, DATA = 'D', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. D: opisy — 600 V, 3,0 mm)'
 PW = 'scripts/pomiary_wn.py'
 KOA = 'KOA HV73V2BTTD1004D (HV73V2B, AEC-Q200, 800 V, ±100 ppm/K) — dostępność O-063'
 PAN = 'Panasonic ERA-3ARB203V (0,1 %, ±25 ppm/K, AEC-Q200) — dostępność O-063'
@@ -53,8 +53,8 @@ def rysuj():
     for nr0, nazwa in ((3301, 'kondensatora (CAP_HV)'), (3311, 'uzwojenia wzbudzającego (EXC_HOT)')):
         for i in range(5):
             E(f'R{nr0 + i}', '1,00 MΩ 0,5 % 0,33 W', KOA, '1206',
-              f'Łańcuch WN napięcia {nazwa}: 5 w szeregu — przy 1500 V 300 V na rezystor (800 V roboczo), przy 900 V (ECU-IGN-027) 180 V; '
-              f'długość łańcucha daje odstęp WN–logika ≥ 4,5 mm po powierzchni; przy 355 V 5 mW ({PW})')
+              f'Łańcuch WN napięcia {nazwa}: 5 w szeregu — przy 1500 V 300 V na rezystor (800 V roboczo), przy 600 V (napięcie projektowe ECU-IGN-027) 120 V; '
+              f'długość łańcucha daje odstęp WN–logika ≥ 3,0 mm po powierzchni; przy 355 V 5 mW ({PW})')
         for i in (5, 6):
             E(f'R{nr0 + i}', '20,0 kΩ 0,1 % 0,1 W', PAN, '0603',
               f'Dolny rezystor dzielnika 1 : 501, dwa równolegle: rozwarcie jednego podwaja odczyt, ale pin zostaje ≤ VDDA do 750 V '
@@ -79,8 +79,8 @@ def rysuj():
     a.uwagi += [
         'Dzielniki samoograniczające (O-073): przy 1500 V na pinie ≤ 3,05 V < VDDA min. 3,23 V — bez diod ograniczających i bez dodatniego wstrzykiwania. '
         'Rozwarcie jednego rezystora dolnego: pin ≤ VDDA do 750 V (lawina Q3103); obu naraz — podwójna usterka.',
-        'Masa dolnych rezystorów i C3301/C3311 — masa płytki przy procesorze (VSSA), nie GND_ZAP. Łańcuchy WN przekraczają granicę stref; '
-        'pięć rezystorów 1206 w szeregu daje odstęp ≥ 4,5 mm po powierzchni (ECU-IGN-027, produkt.md 4.4.1).',
+        'Masa dolnych rezystorów i C3301/C3311 — masa płytki przy procesorze (VSSA), nie GND_IGN. Łańcuchy WN przekraczają granicę stref; '
+        'pięć rezystorów 1206 w szeregu daje odstęp ≥ 3,0 mm po powierzchni (ECU-IGN-027, napięcie projektowe 600 V; produkt.md 4.4.1).',
         'Firmware: PC0 w ciągłej konwersji ADC1 z watchdogiem analogowym, okres ≤ 5 µs, próbkowanie ≥ 92,5 cykla; PC4 w ciągłej konwersji ADC2, '
         'okres ≤ 10 µs, znacznik czasu przejścia przez 30 V (pomiary_wn.py, blok_cdi.py).',
         'Łańcuch kondensatora (5 MΩ) rozładowuje go dodatkowo; wymaganie ECU-IGN-026 spełnia sam łańcuch R3104–R3106 (arkusz 3.1).',

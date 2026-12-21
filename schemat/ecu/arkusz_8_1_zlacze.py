@@ -10,26 +10,26 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '8.1', 'Złącze wiązki J8101 — TE AMPSEAL 35 (styki złocone)'
-REW, DATA = 'B', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. B: AMPSEAL 35)'
+REW, DATA = 'C', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. C: nazwy po angielsku)'
 AMP = 'TE AMPSEAL — katalog 1-1773979-2 (ICT), PS 108-1329, AS 114-16016'
 ZB = 'scripts/zlacze_bilans.py'
 
 # (pin, nazwa na symbolu, sieć, cel etykiety; 'GND' = masa, None = zapas)
 # Rzędy (do potwierdzenia z rysunkiem TE przy footprincie): A 1–12, B 13–23 (między pinami A), C 24–35 (pod pinami A).
 LEWA = [('1', 'B+', 'VBAT_IN', '1.1 B+ (razem z pinem 13)'), ('2', 'OUT1', 'OUT1', '5.1 PROFET'), ('3', 'OUT2', 'OUT2', '5.1 PROFET'),
-        ('4', 'OUT3', 'OUT3', '5.1 PROFET'), ('5', 'OUT4', 'OUT4', '5.1 PROFET'), ('6', 'PRZEK. −', 'RLY_N', '5.2 klucz masy przekaźnika'),
-        ('7', 'WTR 1 −', 'INJ1_OUT', '5.5 wtryskiwacz 1 [B/C]'), ('8', 'LAMPA PWM', 'LAMP_OUT', '5.3 lampa LED'),
+        ('4', 'OUT3', 'OUT3', '5.1 PROFET'), ('5', 'OUT4', 'OUT4', '5.1 PROFET'), ('6', 'RELAY −', 'RLY_N', '5.2 klucz masy przekaźnika'),
+        ('7', 'INJ1 −', 'INJ1_OUT', '5.5 wtryskiwacz 1 [B/C]'), ('8', 'LAMP PWM', 'LAMP_OUT', '5.3 lampa LED'),
         ('9', 'CAN H', 'CANH', '6.1 CAN'), ('10', '+12 V HMI', 'HMI_PWR', '5.4 zasilanie HMI'), ('11', 'KILL', 'KILL_SW', '4.3 kill'),
         ('12', 'VR+ / HALL', 'VR_A', '4.1 czujnik wału'), ('13', 'B+', 'VBAT_IN', '1.1 B+ (razem z pinem 1)'), ('14', 'OUT5', 'OUT5', '5.1 PROFET'),
         ('15', 'OUT6', 'OUT6', '5.1 PROFET'), ('16', 'OUT7', 'OUT7', '5.1 PROFET'), ('17', 'OUT8', 'OUT8', '5.1 PROFET')]
-PRAWA = [('18', 'WTR 2 −', 'INJ2_OUT', '5.5 wtryskiwacz 2 [B/C]'), ('19', 'zapas', None, None), ('20', 'CAN L', 'CANL', '6.1 CAN'),
-         ('21', 'MASA HMI/PRZ.', 'GND', 'GND'), ('22', 'START', 'START_SW', '5.2 · 4.3 start'), ('23', 'VR−', 'VR_B', '4.1 czujnik wału VR'),
-         ('24', 'MASA MOCY', 'GND', 'GND'), ('25', 'MASA MOCY', 'GND', 'GND'), ('26', 'KOŁO', 'WHEEL_SW', '4.3 kontaktron koła'),
-         ('27', 'WAŁEK', 'CAM_IN', '4.3 wałek [4T]'), ('28', 'TPS', 'TPS_W', '4.2 TPS'), ('29', 'CIŚN.', 'PRESS_W', '4.2 ciśnienie [B/C]'),
-         ('30', 'I AKUM.', 'IBAT_W', '4.2 prąd akum. [opcja]'), ('31', 'NTC CIECZ', 'CLT_IN', '4.2 NTC cieczy'),
-         ('32', 'NTC POW.', 'IAT_IN', '4.2 NTC powietrza'), ('33', 'BIEG', 'GEAR_IN', '4.2 czujnik biegu'),
-         ('34', '+5 V CZ.', 'VSOUT1', '1.2 PMIC · 4.2'), ('35', 'MASA CZ.', 'GND', 'GND')]
+PRAWA = [('18', 'INJ2 −', 'INJ2_OUT', '5.5 wtryskiwacz 2 [B/C]'), ('19', 'SPARE', None, None), ('20', 'CAN L', 'CANL', '6.1 CAN'),
+         ('21', 'GND HMI/SW', 'GND', 'GND'), ('22', 'START', 'START_SW', '5.2 · 4.3 start'), ('23', 'VR−', 'VR_B', '4.1 czujnik wału VR'),
+         ('24', 'GND PWR', 'GND', 'GND'), ('25', 'GND PWR', 'GND', 'GND'), ('26', 'WHEEL', 'WHEEL_SW', '4.3 kontaktron koła'),
+         ('27', 'CAM', 'CAM_IN', '4.3 wałek [4T]'), ('28', 'TPS', 'TPS_W', '4.2 TPS'), ('29', 'PRESS', 'PRESS_W', '4.2 ciśnienie [B/C]'),
+         ('30', 'IBAT', 'IBAT_W', '4.2 prąd akum. [opcja]'), ('31', 'NTC CLT', 'CLT_IN', '4.2 NTC cieczy'),
+         ('32', 'NTC IAT', 'IAT_IN', '4.2 NTC powietrza'), ('33', 'GEAR', 'GEAR_IN', '4.2 czujnik biegu'),
+         ('34', '+5 V SENS', 'VSOUT1', '1.2 PMIC · 4.2'), ('35', 'GND SENS', 'GND', 'GND')]
 
 STYK = 'styk 770854-3 (złocony, 17 A), przewód 0,5–1,25 mm²'
 UZAS = {
@@ -73,7 +73,7 @@ def rysuj():
       'zaciskarka 58529-1 z matrycą 58529-2. Otwory pinów Ø1,75 ±0,10 (zmiana rysunku TE z Ø1,38). Status Active, Mouser i TME (20.12.2026). '
       'Numeracja rzędów do potwierdzenia z rysunkiem TE przy footprincie')
 
-    P = a.ic('J8101', 'AMPSEAL 35\npiny złocone\nklucz 1', (31.0, 4.6), (16.0, 27.5),
+    P = a.ic('J8101', 'AMPSEAL 35\ngold contacts\nkey 1', (31.0, 4.6), (16.0, 27.5),
              [(p, f'{p} {n}', 'L') for p, n, _, _ in LEWA] + [(p, f'{n} {p}', 'R') for p, n, _, _ in PRAWA],
              odstep={'L': 1.5, 'R': 1.5, 'T': 2, 'B': 2})
     XL, XR = 22.0, 52.0

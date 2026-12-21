@@ -12,6 +12,7 @@
 8. Piny procesora: port zgodny z danymi ST, każdy pin I/O na dokładnie jednym arkuszu, pin z przydziałem w 3.1 nie jest NC.
    Część układu na drugim arkuszu (kontynuacja) zwolniona z numeracji i jednoznaczności oznaczeń.
 9. Etykieta „sieć → PX (n)” zgodna z siecią pinu n na arkuszu procesora.
+10. Nazwy pinów układów i złączy po angielsku — bez polskich znaków i polskich słów (decyzja Pawła 21.12.2026).
 Kod wyjścia 1 przy błędach 1–4.
 """
 import os, re
@@ -94,6 +95,19 @@ def kontrola_mcu(arkusze, mcu, bledy):
                     bledy.append(f'arkusz {a.nr}: etykieta {siec} → {port} ({nr}), a na arkuszu {siec_pinu[nr][0]} pin {nr} ma sieć {siec_pinu[nr][1]}')
 
 
+POLSKIE = {'MASA', 'ZAPAS', 'KOLO', 'KOŁO', 'WALEK', 'WAŁEK', 'CISN', 'CIŚN', 'AKUM', 'CIECZ', 'POW', 'BIEG', 'CZ', 'WZB', 'CEWKA', 'PRZEK',
+           'WTR', 'LAMPA', 'MOCY', 'PRZ', 'OBUDOWA', 'ZAS', 'ZASIL', 'WYJ', 'WEJ', 'ZAPLON', 'ZAPŁON', 'DIODA'}
+
+
+def kontrola_nazw_pinow(arkusze, bledy):
+    for a in arkusze:
+        for ref, nazwy in a.ic_nazwy.items():
+            for p, n in nazwy.items():
+                slowa = {w.upper() for w in re.split(r'[^0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+', n) if w}
+                if re.search(r'[ĄĆĘŁŃÓŚŹŻąćęłńóśźż]', n) or slowa & POLSKIE:
+                    bledy.append(f'arkusz {a.nr}: {ref}.{p} „{n}” — nazwa pinu po polsku; piny po angielsku')
+
+
 def kontroluj(arkusze):
     bledy, otwarte = [], []
     mcu = piny_mcu()
@@ -160,4 +174,5 @@ def kontroluj(arkusze):
     kontroluj.pojemnosci = dict(suma)
     kontroluj.opcje = dict(opcje)
     kontrola_mcu(arkusze, mcu, bledy)
+    kontrola_nazw_pinow(arkusze, bledy)
     return bledy, otwarte

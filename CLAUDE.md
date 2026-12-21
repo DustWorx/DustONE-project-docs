@@ -58,6 +58,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 
 ## Konwencje
 
+- **Język:** nazwy sieci, nazwy pinów układów i złączy, oznaczenia na sitodruku — po angielsku; każdy skrót wyjaśniony w `schemat/SKROTY.md` (nowa sieć → rozwinięcie w `scripts/skroty.py`) (decyzja Pawła 21.12.2026; sieci sprawdza `kontrola.py`, piny — `schemat/kontrola_schematu.py`); opisy (uwagi, komentarze przy etykietach, tabele elementów, dokumenty) — po polsku.
 - **Wymagania:** `ECU|HMI|APP|SYS-XXX-nnn[a]`; znaczniki **[A]**, **[B/C]**, **[HW]**, **[poza G0]**; `[DO USTALENIA]` = wartość nieustalona (dla MVP-A blokuje G0). Decyzje zapisywane jako „Decyzja Pawła DD.MM.RRRR (O-nnn)”.
 - **Testy:** `T-XXX-nnn`; każde wymaganie ma wiersz w tabeli pokrycia.
 - **Usterki:** `DTC-GGG-nn`, grupy COM, HMI, ENG, IGN, INJ, OUT, PWR, SAF, SEN, SYS; klasy K1–K4; numer nie może się powtórzyć.
@@ -71,6 +72,7 @@ Ogólne:
 | Skrypt | Do czego |
 |---|---|
 | `kontrola.py` | Spójność dokumentów i liczniki; wiersze skryptów w CLAUDE.md; wycofane części poza zapisem o zmianie; rewizja i status arkuszy w `schemat/README.md` i licznik postępu schematu w `README.md` i `proces.md`; PDF i netlista nowsze niż arkusze; PNG diagramów nowsze niż źródło — po każdej zmianie |
+| `skroty.py` | Generuje tabelę sieci w `schemat/SKROTY.md` (rozwinięcia skrótów, znaczenie, arkusze) — po każdej zmianie nazw sieci; kompletność sprawdza `kontrola.py` |
 | `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
 | `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, S25FL128L |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
@@ -105,7 +107,7 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 | `wtrysk.py` | (5.5) [B/C] Driver wtryskiwaczy TLE9104SH |
 | `usb.py` | (6.2) USB z izolacją ISOUSB211-Q1 |
 | `pamiec_czujniki.py` | (7.1) Pamięć S25FL128L, AIS2IH, KP464 |
-| `diody_serwisowe.py` | (9.1) Diody serwisowe: prądy diod w skrajnościach VF i szyn, bilans, pojedyncze usterki buforów KILL/ENDRV, wydłużenie impulsu CAN, łańcuch diody WN dla 500 V |
+| `diody_serwisowe.py` | (9.1) Diody serwisowe: prądy diod w skrajnościach VF i szyn, bilans, pojedyncze usterki buforów KILL/ENDRV, wydłużenie impulsu CAN, łańcuch diody HV dla 500 V |
 
 ## Sprzęt i firmware
 

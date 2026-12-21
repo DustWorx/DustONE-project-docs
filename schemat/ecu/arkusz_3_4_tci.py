@@ -1,7 +1,7 @@
 """Arkusz 3.4 — Stopień zapłonu TCI [B/C], część 1: zezwolenia, limit czasu ładowania, zezwolenie silnego wyłączenia.
 
 Decyzje Pawła 6.12.2026: LVC (Zener kolektor → bramka) na stałe; zamierzona iskra = silne ściągnięcie bramki (arkusz 3.5),
-usterka = tylko RGE; PB4 (EXC_LAD_EN, w B/C przez R3415 0 Ω) = zezwolenie silnego ściągnięcia; limit czasu ładowania RC + TLV1822-Q1,
+usterka = tylko RGE; PB4 (EXC_CHG_EN, w B/C przez R3415 0 Ω) = zezwolenie silnego ściągnięcia; limit czasu ładowania RC + TLV1822-Q1,
 10 ms (8,4–11,6 ms). Opóźnienie ponownego uzbrojenia silnego wyłączenia (kanał 2) 8,7–11,4 ms i odczyt TCI_GON na PB7 — zatwierdzone 6.12.2026.
 Arkusz obsadzany tylko w wariantach B/C (produkt.md 3.3). Obliczenia: scripts/tci.py.
 Źródła: TI SN74AHCT1G08-Q1 SCLS941A (VCC 4,5–5,5 V, VIH 2,0 V, VIL 0,8 V, ±8 mA, Δt/Δv ≤ 20 ns/V; piny 1 A, 2 B, 3 GND, 4 Y, 5 VCC);
@@ -15,8 +15,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '3.4', 'TCI [B/C] — zezwolenia i limit czasu ładowania'
-REW, DATA = 'A', '2026-12-06'
-STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (połączenia; wartości — O-057)'
+REW, DATA = 'B', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: nazwy po angielsku)'
 TC = 'scripts/tci.py'
 AHCT = 'TI SCLS941A (SN74AHCT1G08-Q1)'
 TLV = 'TI SNOSDC9D (TLV1822-Q1)'
@@ -79,7 +79,7 @@ def elementy(E):
     E('R3413', '17,4 kΩ 0,1 %', 'Panasonic ERA-3AEB1742V — O-063', '0603', f'{ERA3A}. Dolny rezystor progu kanału 2')
     E('R3414', '4,7 MΩ 1 %', 'do doboru (O-063)', '0603', 'Histereza kanału 2 (TCI_HG → TCI_HE_D): skok ok. 0,1 V po uzbrojeniu')
     E('R3415', '0 Ω', 'do doboru (O-063)', '0603',
-      '[B/C] PB4 (EXC_LAD_EN) → TCI_HARD_EN. W A nieobsadzony; w B/C nieobsadzony R3121 (podciągnięcie EXC_LAD_EN, arkusz 3.1) — produkt.md 3.3')
+      '[B/C] PB4 (EXC_CHG_EN) → TCI_HARD_EN. W A nieobsadzony; w B/C nieobsadzony R3121 (podciągnięcie EXC_CHG_EN, arkusz 3.1) — produkt.md 3.3')
     E('R3416', '4,7 kΩ 1 %', 'do doboru (O-063)', '0603',
       'TCI_HARD_EN do masy: PB4 po resecie = NJTRST z podciąganiem ~40 kΩ → 0,35 V < VIL 0,8 V; procesor bez programu = brak iskry')
     E('R3417', '10 kΩ 1 %', 'do doboru (O-063)', '0603',
@@ -125,9 +125,9 @@ def rysuj():
     a.zewnetrzna((13, P3['1'][1]), 'PMIC_NRES', '2.1', 'left'); a.kreska([(13, P3['1'][1]), P3['1']], 'PMIC_NRES')
     yb = P3['2'][1]
     a.kreska([(9.0, yb), P3['2']], 'TCI_HARD_EN')
-    dw(a, 'R', 'R3415', (9.0, yb - 3.5), (9.0, yb), 'EXC_LAD_EN', 'TCI_HARD_EN', '0 Ω [B/C]', 'L')
-    a.kreska([(9.0, yb - 3.5), (8.5, yb - 3.5)], 'EXC_LAD_EN')
-    a.zewnetrzna((8.5, yb - 3.5), 'EXC_LAD_EN', '2.2 PB4 (91)', 'left')
+    dw(a, 'R', 'R3415', (9.0, yb - 3.5), (9.0, yb), 'EXC_CHG_EN', 'TCI_HARD_EN', '0 Ω [B/C]', 'L')
+    a.kreska([(9.0, yb - 3.5), (8.5, yb - 3.5)], 'EXC_CHG_EN')
+    a.zewnetrzna((8.5, yb - 3.5), 'EXC_CHG_EN', '2.2 PB4 (91)', 'left')
     a.kropka((11.5, yb), 'TCI_HARD_EN')
     dw(a, 'R', 'R3416', (11.5, yb), (11.5, yb - 2.8), 'TCI_HARD_EN', 'GND', '4,7 kΩ', 'R')
     a.masa((11.5, yb - 2.8))
@@ -141,7 +141,7 @@ def rysuj():
     ys = P5['4'][1]
     a.kreska([P5['4'], (23.0, ys)], 'TCI_HSEL'); a.kropka((22.0, ys), 'TCI_HSEL'); a.kropka((23.0, ys), 'TCI_HSEL')
     dw(a, 'R', 'R3409', (23.0, ys), (26.5, ys), 'TCI_HSEL', 'TCI_HE_D', '105 kΩ', 'T')
-    U2 = a.ic('U3406', 'kanał 2', (30, 6.5), (9, 5), [('5', 'IN2+', 'L'), ('6', 'IN2−', 'B'), ('7', 'OUT2', 'R')],
+    U2 = a.ic('U3406', 'channel 2', (30, 6.5), (9, 5), [('5', 'IN2+', 'L'), ('6', 'IN2−', 'B'), ('7', 'OUT2', 'R')],
               odstep=OD)
     nazwy2 = dict(a.ic_nazwy['U3406'])
     a.pin('U3406', '5', 'TCI_HE_D', U2['5']); a.pin('U3406', '6', 'TCI_REF2', U2['6']); a.pin('U3406', '7', 'TCI_HG', U2['7'])
@@ -190,7 +190,7 @@ def rysuj():
     dw(a, 'R', 'R3403', (36.0, 20.0), (39.5, 20.0), 'TCI_X', 'TCI_DW', '105 kΩ', 'T')
     dw(a, 'Dsi', 'D3401', (39.0, 22.3), (36.0, 22.3), 'TCI_DWD', 'TCI_X', 'BAS16-Q', 'T', piny=('A', 'K'))
     dw(a, 'R', 'R3404', (42.5, 22.3), (39.0, 22.3), 'TCI_DW', 'TCI_DWD', '1,0 kΩ', 'T')
-    U1 = a.ic('U3406', 'kanał 1', (45, 16), (9, 5),
+    U1 = a.ic('U3406', 'channel 1', (45, 16), (9, 5),
               [('2', 'IN1−', 'L'), ('3', 'IN1+', 'B'), ('4', 'V−', 'B'), ('1', 'OUT1', 'R'), ('8', 'V+', 'T')],
               odstep={'L': 2.0, 'R': 2.0, 'T': 2.0, 'B': 3.0})
     a.ic_piny['U3406'] = {'1', '2', '3', '4', '5', '6', '7', '8'}
@@ -258,7 +258,7 @@ def rysuj():
 
     a.uwagi += [
         'Arkusz 3.4 i 3.5 obsadzane wyłącznie w B/C (produkt.md 3.3). W A: R3415 nieobsadzony (PB4 steruje kluczem kill arkusza 3.1), R3417 nieobsadzony. '
-        'W B/C nieobsadzone: R3121 (podciągnięcie EXC_LAD_EN, 3.1) — inaczej TCI_HARD_EN 1,05 V, w strefie nieokreślonej AHCT; R3251 (3.2).',
+        'W B/C nieobsadzone: R3121 (podciągnięcie EXC_CHG_EN, 3.1) — inaczej TCI_HARD_EN 1,05 V, w strefie nieokreślonej AHCT; R3251 (3.2).',
         'Logika: TCI_GON = EN_IGN × KILL_EN1 × IGN_GATE_CMD × TCI_DWOK (ładowanie cewki). Silne wyłączenie (zamierzona iskra, arkusz 3.5) wymaga jednocześnie: '
         'PB4 wysoki, NRES wysoki, EN_IGN × KILL_EN1, brak zadziałania limitu, upływ 8,7–11,4 ms od ostatniej usterki (kanał 2) i TCI_GON niski (Q3401). '
         'Każda usterka zdejmuje zezwolenie natychmiast (U3403–U3405) — wyłączenie idzie przez LVC, bez iskry (ECU-IGN-031).',
@@ -289,7 +289,7 @@ def rysuj():
     U('Q3401', 'D', 'TCI_HG.'); U('Q3401', 'G', 'TCI_GON — blokada w trakcie ładowania.'); U('Q3401', 'S', 'Masa.')
     for siec, t in [('EN_IGN', 'Zezwolenie zapłonu KILL_OK2 × ENDRV (arkusz 3.2).'), ('KILL_EN1', 'Ścieżka 1 kill (arkusz 3.2).'),
                     ('IGN_GATE_CMD', 'Polecenie ładowania z HRTIM (PC8).'), ('PMIC_NRES', 'Reset procesora z PMIC (arkusz 2.1).'),
-                    ('EXC_LAD_EN', 'PB4 — w B/C zezwolenie silnego wyłączenia.'), ('TCI_HARD_EN', 'PB4 po R3415, ściągany R3416.'),
+                    ('EXC_CHG_EN', 'PB4 — w B/C zezwolenie silnego wyłączenia.'), ('TCI_HARD_EN', 'PB4 po R3415, ściągany R3416.'),
                     ('TCI_ENS', 'EN_IGN × KILL_EN1.'), ('TCI_X', 'Polecenie ładowania po zezwoleniach.'), ('TCI_H0', 'NRES × PB4.'),
                     ('TCI_HE', 'Zezwolenie silnego wyłączenia przed limitem.'), ('TCI_HSEL', 'Zezwolenie silnego wyłączenia (natychmiastowe).'),
                     ('TCI_HE_D', 'RC opóźnienia ponownego uzbrojenia.'), ('TCI_HED1', 'Węzeł rozładowania C3408.'), ('TCI_REF2', 'Próg kanału 2.'),

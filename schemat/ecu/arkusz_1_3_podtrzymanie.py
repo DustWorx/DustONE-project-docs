@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '1.3', 'Zasilanie — domena podtrzymywana (VBAT)'
-REW, DATA = 'A', '2026-11-29'
-STATUS = 'SPRAWDZONY przez Pawła 29.11.2026'
+REW, DATA = 'B', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: tylko nazwy sieci po angielsku)'
 SKRYPT = 'scripts/podtrzymanie.py'
 ST = 'ST DS12712 Rev 1'
 
@@ -43,10 +43,10 @@ def rysuj():
 
     Y = 24.0
     # ogniwo: + u góry
-    a.dwojnik('BAT', 'BT1301', (22, Y), (22, Y - 6), 'BKP_OGN', 'GND', 'CR2032', strona='left', piny=('+', '−'))
+    a.dwojnik('BAT', 'BT1301', (22, Y), (22, Y - 6), 'BKP_CELL', 'GND', 'CR2032', strona='left', piny=('+', '−'))
     a.masa((22, Y - 6))
-    a.kreska([(22, Y), (27, Y)], 'BKP_OGN')
-    a.dwojnik('Dsi', 'D1301', (27, Y), (31, Y), 'BKP_OGN', 'BKP_D', 'BAS416-Q', piny=('A', 'K'))
+    a.kreska([(22, Y), (27, Y)], 'BKP_CELL')
+    a.dwojnik('Dsi', 'D1301', (27, Y), (31, Y), 'BKP_CELL', 'BKP_D', 'BAS416-Q', piny=('A', 'K'))
     a.dwojnik('R', 'R1301', (31, Y), (35, Y), 'BKP_D', 'VBAT_MCU', '1,0 kΩ')
     a.kreska([(35, Y), (52, Y)], 'VBAT_MCU')
     for x, ref, opis in [(40, 'C1302', '10 µF'), (46, 'C1303', '100 nF')]:
@@ -69,7 +69,7 @@ def rysuj():
         'mostek VBAT/3 włączany tylko na pomiar (inaczej do 77 µA z ogniwa); zapala się przy ogniwie ok. 2,6–2,8 V.',
     ]
     U = a.uzasadnij_siec
-    U('BKP_OGN', 'Biegun + ogniwa: tylko do anody D1301.')
+    U('BKP_CELL', 'Biegun + ogniwa: tylko do anody D1301.')
     U('BKP_D', 'Między diodą a rezystorem.')
     U('VBAT_MCU', f'Zasilanie domeny podtrzymywanej (RTC, LSE, rejestry): 1,55–3,6 V ({ST} tab. 17); przy obecnym VDD procesor przełącza domenę na VDD.')
     U('GND', 'Masa — biegun − ogniwa (obudowa gniazda), C1302, C1303.')

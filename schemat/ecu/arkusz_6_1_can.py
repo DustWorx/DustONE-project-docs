@@ -11,7 +11,7 @@ NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
 REW, DATA = 'G', '2026-12-20'
-STATUS = 'DO PRZEGLĄDU — rew. G: tylko etykieta CAN_RXD → 9.1 (sprawdzony 12.12)'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. G: tylko etykieta CAN_RXD → 9.1)'
 
 
 def rysuj():

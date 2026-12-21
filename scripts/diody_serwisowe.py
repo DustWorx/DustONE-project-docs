@@ -2,7 +2,7 @@
 """Diody serwisowe ECU (ECU-DIA-006, decyzje Pawła 2.12 i 3.12.2026) — arkusz 9.1.
 
 Liczy: rezystory i prądy diod, bilans szyn i strony 12 V, pojedyncze usterki buforów na sygnałach bezpieczeństwa
-(KILL_EN1, KILL_OK2, ENDRV), wydłużanie impulsu CAN, łańcuch diody WN.
+(KILL_EN1, KILL_OK2, ENDRV), wydłużanie impulsu CAN, łańcuch diody HV.
 
 Dane (karty):
 - ROHM SML-D15xWT86C (AEC-Q102, −40…+100 °C; VF typ. 2,0 V czerwona/pomarańczowa, 2,1 V żółta/żółtozielona przy 20 mA),
@@ -12,7 +12,8 @@ Dane (karty):
 - TPS65381A-Q1 SLVSDJ1A p. 9.2: podciągnięcie wewnętrzne NRES/ENDRV 3–6 kΩ; p. 9.1: VOL ≤ 0,2 V przy 2 mA.
 - Wyjścia ścieżek kill: podciągnięcie 2,2 kΩ do VDD3_3, budżet obciążenia 0–0,25 mA (scripts/kill_progi.py).
 - KOA HV73V2B: 800 V, 0,33 W (arkusze 3.1, 3.3). Napięcia kondensatora: ogranicznik ≤ 355 V, zwarcie uzwojenia przez firmware
-  przy 380 V, szczyt ≤ 488 V przy rozwartym ograniczniku (scripts/blok_cdi.py), znamionowe złącza ≥ 500 V (ECU-IGN-027).
+  przy 380 V, szczyt ≤ 488 V przy rozwartym ograniczniku (scripts/blok_cdi.py), napięcie projektowe 600 V (ECU-IGN-027 od 21.12.2026 —
+  od niego liczone odstępy i elementy WN; złącze z pinami WN wg napięcia pracy ≥ 500 V).
 Założenie przeliczenia na 12 V: szyny PMIC z przetwornicy wstępnej 6 V o sprawności 85 % (produkt.md 4.1, 9.2).
 """
 import math
@@ -30,9 +31,9 @@ DIODY = [
     ('ENDRV',  'żółta 590 nm',        'AlGaInP', 'VDD5',     3300, 'bufor 1 MΩ'),
     ('KILL1',  'żółta 590 nm',        'AlGaInP', 'VDD5',     3300, 'bufor 1 MΩ'),
     ('KILL2',  'żółta 590 nm',        'AlGaInP', 'VDD5',     3300, 'bufor 1 MΩ'),
-    ('STAN',   'żółtozielona 571 nm', 'AlGaInP', 'GPIO',     1500, 'PA9 wysoki'),
-    ('BŁĄD',   'czerwona 630 nm',     'AlGaInP', 'VDD3_3',   1500, 'PA15 niski'),
-    ('ZAPŁON', 'pomarańczowa 605 nm', 'AlGaInP', 'GPIO',     1500, 'PB10 wysoki'),
+    ('RUN',    'żółtozielona 571 nm', 'AlGaInP', 'GPIO',     1500, 'PA9 wysoki'),
+    ('ERR',    'czerwona 630 nm',     'AlGaInP', 'VDD3_3',   1500, 'PA15 niski'),
+    ('IGN',    'pomarańczowa 605 nm', 'AlGaInP', 'GPIO',     1500, 'PB10 wysoki'),
 ]
 RDS_MAX = 5.0   # BSS138AK-Q przy VGS ≥ 2,5 V i 1 mA — pomijalne wobec rezystora, wliczone zachowawczo
 
@@ -93,17 +94,17 @@ print(f'   Obciążenie RXD: bramka przez {R_GA/1e3:.0f} kΩ (pojemność odizol
       f'≤ {i_rxd*1e3:.2f} mA — TJA1043 RXD w granicach wydajności wyjścia; RXD do procesora bez zmian poziomu')
 assert v_upl < 0.8
 
-print('\n5. Dioda WN — łańcuch 4 × 390 kΩ (KOA HV73V2B, jak R3104–R3106) z CAP_HV do GND_ZAP, BAS16-Q antyrównolegle')
+print('\n5. Dioda HV — łańcuch 4 × 390 kΩ (KOA HV73V2B, jak R3104–R3106) z CAP_HV do GND_IGN, BAS16-Q antyrównolegle')
 R_WN = 4 * 390e3
 for u, opis in [(50, 'widoczność dolna'), (100, ''), (300, 'praca typowa'), (355, 'ogranicznik — górny próg'),
                 (380, 'zwarcie uzwojenia przez firmware (ECU-IGN-041)'), (488, 'szczyt przy rozwartym ograniczniku'),
-                (500, 'napięcie znamionowe ECU-IGN-027')]:
+                (559, 'pojedyncza usterka: ogranicznik rozwarty, VBAT 7 V'), (600, 'napięcie projektowe ECU-IGN-027')]:
     i = (u - 1.85) / R_WN
     p1 = (u / 4) ** 2 / 390e3
     print(f'   {u:4d} V: {i*1e6:5.0f} µA, na rezystor {u/4:5.1f} V i {p1*1e3:4.1f} mW (≤ 50 % z 330 mW = 165 mW; ≤ 800 V)  {opis}')
     assert p1 <= 0.165 and u / 4 <= 800
-print(f'   Ujemny przerzut po iskrze: prąd ≤ {500/R_WN*1e6:.0f} µA przez BAS16-Q (dioda LED: VR 5 V — bez przebicia)')
+print(f'   Ujemny przerzut po iskrze: prąd ≤ {600/R_WN*1e6:.0f} µA przez BAS16-Q (dioda LED: VR 5 V — bez przebicia)')
 tau_wn = R_WN * 2.2e-6
 print(f'   Dodatkowe rozładowanie kondensatora: τ = {tau_wn:.1f} s przy 2,2 µF — ECU-IGN-026 spełnia sam łańcuch R3104–R3106; '
       'test negatywny T-DIA-006: czas rozładowania bez łańcucha diody nadal ≤ 5 s do 60 V')
-print('\nStrefy (ECU-IGN-027): łańcuch, dioda i BAS16-Q w strefie WN, powrót do GND_ZAP — bez przejścia przez granicę stref.')
+print('\nStrefy (ECU-IGN-027): łańcuch, dioda i BAS16-Q w strefie WN, powrót do GND_IGN — bez przejścia przez granicę stref.')

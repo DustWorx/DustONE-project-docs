@@ -3,7 +3,8 @@
 Decyzje Pawła 2.12.2026 (12 diod, znaczenie, kolory) i 3.12.2026 (test diod, polaryzacje pinów procesora, niebieskie z 5 V);
 tabela stanów — produkt.md 3.5, wzory firmware — firmware.md E.1. Zasady: diody nie zmieniają sygnałów, które pokazują,
 ani poboru w uśpieniu (zasilane z szyn PMIC, z VBUS albo z kondensatora zapłonowego); bufory na KILL_EN1, KILL_OK2, ENDRV
-z rezystorem bramki 1 MΩ (pojedyncza usterka tranzystora ≤ 3,4 µA na sygnale); dioda WN wyłącznie informacyjna.
+z rezystorem bramki 1 MΩ (pojedyncza usterka tranzystora ≤ 3,4 µA na sygnale); dioda HV wyłącznie informacyjna.
+Nazwy sieci i oznaczenia diod (sitodruk) po angielsku — decyzja Pawła 21.12.2026.
 Obliczenia: scripts/diody_serwisowe.py.
 """
 import sys, os
@@ -12,8 +13,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '9.1', 'Diody serwisowe'
-REW, DATA = 'A', '2026-12-21'
-STATUS = 'DO PRZEGLĄDU — rew. A 21.12.2026 (nowy arkusz)'
+REW, DATA = 'B', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: opis łańcucha HV, 600 V)'
 SD = 'scripts/diody_serwisowe.py'
 R06 = 'do doboru (O-063)'
 DIODA_DO_ZATW = 'zatwierdzona przez Pawła 21.12.2026'
@@ -59,21 +60,21 @@ def fet(a, ref, rodzaj, bramka, siec, opis):
 
 def masa_zap(a, xy):
     a.d.add(elm.Ground().at(xy))
-    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND_ZAP', fontsize=6, color='#b45309')
-    a._punkt(xy, 'GND_ZAP')
+    a.ax.text(xy[0] + 0.5, xy[1] - 0.5, 'GND_IGN', fontsize=6, color='#b45309')
+    a._punkt(xy, 'GND_IGN')
 
 
 def elementy(E):
     zw = 'żółtozielona 571 nm'
     for ref, nazwa, kol, czesc in (('D9101', '3V3', zw, 'SML-D15MWT86C'), ('D9102', '5V', zw, 'SML-D15MWT86C'),
-                                   ('D9103', 'VSEN', zw, 'SML-D15MWT86C'), ('D9109', 'STAN', zw, 'SML-D15MWT86C'),
+                                   ('D9103', 'VSEN', zw, 'SML-D15MWT86C'), ('D9109', 'RUN', zw, 'SML-D15MWT86C'),
                                    ('D9106', 'ENDRV', 'żółta 590 nm', 'SML-D15YWT86C'), ('D9107', 'KILL1', 'żółta 590 nm', 'SML-D15YWT86C'),
-                                   ('D9108', 'KILL2', 'żółta 590 nm', 'SML-D15YWT86C'), ('D9110', 'BŁĄD', 'czerwona 630 nm', 'SML-D15VWT86C'),
-                                   ('D9111', 'ZAPŁON', 'pomarańczowa 605 nm', 'SML-D15DWT86C')):
+                                   ('D9108', 'KILL2', 'żółta 590 nm', 'SML-D15YWT86C'), ('D9110', 'ERR', 'czerwona 630 nm', 'SML-D15VWT86C'),
+                                   ('D9111', 'IGN', 'pomarańczowa 605 nm', 'SML-D15DWT86C')):
         E(ref, f'LED {kol}', f'ROHM {czesc} — {DIODA_DO_ZATW}', '0603',
           f'{ROHM_D15}. Dioda {nazwa} (produkt.md 3.5); prąd 0,7–1,1 mA ({SD} p. 1)')
     E('D9112', 'LED czerwona 630 nm', f'ROHM SML-D15VWT86C — {DIODA_DO_ZATW}', '0603',
-      f'{ROHM_D15}. Dioda WN (produkt.md 3.5): 31 µA przy 50 V, 0,19 mA przy 300 V, 0,32 mA przy 500 V — wyłącznie informacyjna; '
+      f'{ROHM_D15}. Dioda HV (produkt.md 3.5): 31 µA przy 50 V, 0,19 mA przy 300 V, 0,38 mA przy napięciu projektowym 600 V — wyłącznie informacyjna; '
       f'jasność rośnie z napięciem ({SD} p. 5)')
     for ref, nazwa in (('D9104', 'USB'), ('D9105', 'CAN')):
         E(ref, 'LED niebieska 470 nm', f'ROHM SMLD12BN1WT86C — {DIODA_DO_ZATW}', '0603',
@@ -96,13 +97,13 @@ def elementy(E):
           f'≤ 7,5 mV przy podciągnięciu 2,2 kΩ (ENDRV: ≤ 20 mV przy 6 kΩ) wobec 250 µA dopuszczalnych w scripts/kill_progi.py ({SD} p. 3)')
     for ref in ('R9110', 'R9112', 'R9114'):
         E(ref, '3,3 kΩ 1 %', R06, '0603', f'Dioda żółta z VDD5: 0,89–1,01 mA ({SD} p. 1)')
-    E('R9115', '1,5 kΩ 1 %', R06, '0603', f'STAN z PA9 (VOH 3,05–3,4 V przy 1 mA): 0,73–1,10 mA ({SD} p. 1)')
+    E('R9115', '1,5 kΩ 1 %', R06, '0603', f'RUN z PA9 (VOH 3,05–3,4 V przy 1 mA): 0,73–1,10 mA ({SD} p. 1)')
     E('R9116', '100 kΩ 1 %', R06, '0603',
       'PA9 do masy (decyzja 2.12.2026, arkusz 2.2): w resecie PA9 = UCPD1_DBCC1 — stan wysoki włączałby 5,1 kΩ do masy na PB6 '
       '(PROFET2_DEN); firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4). Obciążenie PA9 0,034 mA')
     E('R9117', '1,5 kΩ 1 %', R06, '0603',
-      f'BŁĄD z VDD3_3 do PA15 (aktywny niski): 0,83–1,10 mA. W resecie PA15 = JTDI z podciągnięciem → zgaszona ({SD} p. 1)')
-    E('R9118', '1,5 kΩ 1 %', R06, '0603', f'ZAPŁON z PB10 (aktywny wysoki): 0,73–1,10 mA; w resecie wejście → zgaszona ({SD} p. 1)')
+      f'ERR z VDD3_3 do PA15 (aktywny niski): 0,83–1,10 mA. W resecie PA15 = JTDI z podciągnięciem → zgaszona ({SD} p. 1)')
+    E('R9118', '1,5 kΩ 1 %', R06, '0603', f'IGN z PB10 (aktywny wysoki): 0,73–1,10 mA; w resecie wejście → zgaszona ({SD} p. 1)')
     for ref, opis in (('Q9101', 'P-MOSFET — klucz ładowania C9101 przy stanie dominującym RXD (VGS −3,3 V); RXD recesywny = VDD3_3 → VGS 0, zatkany'),
                       ):
         E(ref, 'BSS84AK', 'Nexperia BSS84AK,215 — jak Q4401', 'SOT23', f'{BSS84}. {opis}')
@@ -112,8 +113,8 @@ def elementy(E):
           f'{BSS}. {opis}; sygnał wysoki 3,2–3,4 V ≥ 2× VGSth maks.; dren ≤ 5,1 V')
     for ref in ('R9119', 'R9120', 'R9121', 'R9122'):
         E(ref, '390 kΩ 1 % 0,33 W, 800 V', KOA, '1206',
-          f'Łańcuch diody WN 4 × 390 kΩ: przy 500 V (ECU-IGN-027) 125 V i 40 mW na rezystor (≤ 50 % z 330 mW); 0,19 mA przy 300 V, '
-          f'0,32 mA przy 500 V. Ta sama część co łańcuch rozładowujący (BOM) ({SD} p. 5)')
+          f'Łańcuch diody HV 4 × 390 kΩ: przy napięciu projektowym 600 V (ECU-IGN-027) 150 V i 58 mW na rezystor (≤ 50 % z 330 mW, ≤ 800 V); '
+          f'0,19 mA przy 300 V, 0,38 mA przy 600 V. Ta sama część co łańcuch rozładowujący (BOM) ({SD} p. 5)')
     E('D9113', 'BAS16-Q', 'Nexperia BAS16-Q — jak arkusz 3.2', 'SOD323F',
       f'Antyrównolegle na D9112: ujemny przerzut kondensatora po iskrze ≤ 0,32 mA omija diodę LED (VR 5 V) ({SD} p. 5)')
 
@@ -162,18 +163,18 @@ def rysuj():
     kanal_poziomy(a, 27.0, ('VSOUT1', None), 'R9103', '3,3 kΩ', 'D9103', 'VSEN', 'LED_VSEN_A')
     kanal_poziomy(a, 23.0, ('USB_VBUS', '6.2'), 'R9104', '2,2 kΩ', 'D9104', 'USB', 'LED_USB_A',
                   koniec='tag', siec_k='GND_USB', tag_k='6.2 (strona laptopa)')
-    kanal_poziomy(a, 19.0, ('LED_ZAPLON', '2.2 PB10 (47)'), 'R9118', '1,5 kΩ', 'D9111', 'ZAPŁON', 'LED_ZAP_A')
-    kanal_poziomy(a, 15.0, ('VDD3_3', None), 'R9117', '1,5 kΩ', 'D9110', 'BŁĄD', 'LED_BLAD_A',
-                  koniec='tag', siec_k='LED_BLAD', tag_k='2.2 PA15 (78)')
+    kanal_poziomy(a, 19.0, ('LED_IGN', '2.2 PB10 (47)'), 'R9118', '1,5 kΩ', 'D9111', 'IGN', 'LED_IGN_A')
+    kanal_poziomy(a, 15.0, ('VDD3_3', None), 'R9117', '1,5 kΩ', 'D9110', 'ERR', 'LED_ERR_A',
+                  koniec='tag', siec_k='LED_ERR', tag_k='2.2 PA15 (78)')
     # STAN: PA9 z rezystorem do masy
     y = 11.0
-    a.zewnetrzna((10.0, y), 'LED_STAN', '2.2 PA9 (70)', 'left')
-    a.kreska([(10.0, y), (12.0, y)], 'LED_STAN')
-    a.kropka((11.0, y), 'LED_STAN')
-    dw(a, 'R', 'R9116', (11.0, y), (11.0, y - 3.5), 'LED_STAN', 'GND', '100 kΩ', 'L')
+    a.zewnetrzna((10.0, y), 'LED_RUN', '2.2 PA9 (70)', 'left')
+    a.kreska([(10.0, y), (12.0, y)], 'LED_RUN')
+    a.kropka((11.0, y), 'LED_RUN')
+    dw(a, 'R', 'R9116', (11.0, y), (11.0, y - 3.5), 'LED_RUN', 'GND', '100 kΩ', 'L')
     a.masa((11.0, y - 3.5))
-    dw(a, 'R', 'R9115', (12.0, y), (16.0, y), 'LED_STAN', 'LED_STAN_A', '1,5 kΩ')
-    dw(a, 'LED', 'D9109', (16.0, y), (20.0, y), 'LED_STAN_A', 'GND', 'STAN')
+    dw(a, 'R', 'R9115', (12.0, y), (16.0, y), 'LED_RUN', 'LED_RUN_A', '1,5 kΩ')
+    dw(a, 'LED', 'D9109', (16.0, y), (20.0, y), 'LED_RUN_A', 'GND', 'RUN')
     a.masa((20.0, y))
 
     # ---------------- bufory sygnałów bezpieczeństwa ----------------
@@ -214,39 +215,39 @@ def rysuj():
     dw(a, 'R', 'R9108', (d[0] + 8.5, yl), (d[0] + 4.5, yl), 'VDD5', 'CAN_LED_A', '2,2 kΩ')
     a.zasilanie((d[0] + 8.5, yl), 'VDD5')
 
-    # ---------------- dioda WN (strefa WN) ----------------
+    # ---------------- dioda HV (strefa WN) ----------------
     x, y0 = 70.0, 36.0
     a.ax.add_patch(__import__('matplotlib').patches.Rectangle((65.0, 15.0), 14.5, 23.0, fill=False, ls='--', lw=0.8, ec='#b45309'))
     a.tekst((65.3, 37.3), 'STREFA WN (ECU-IGN-027)', fontsize=7.5, color='#b45309', weight='bold')
     a.zewnetrzna((x, y0), 'CAP_HV', '3.1 · 3.3', 'left')
-    sieci = ['CAP_HV', 'LED_WN_1', 'LED_WN_2', 'LED_WN_3', 'LED_WN_A']
+    sieci = ['CAP_HV', 'LED_HV_1', 'LED_HV_2', 'LED_HV_3', 'LED_HV_A']
     for i, ref in enumerate(('R9119', 'R9120', 'R9121', 'R9122')):
         dw(a, 'R', ref, (x, y0 - 3.2 * i), (x, y0 - 3.2 * (i + 1)), sieci[i], sieci[i + 1], '390 kΩ 800 V', 'L')
     ya = y0 - 12.8
     yk = ya - 4.0
-    a.kropka((x, ya), 'LED_WN_A')
-    dw(a, 'LED', 'D9112', (x, ya), (x, yk), 'LED_WN_A', 'GND_ZAP', 'WN', 'L')
-    a.kropka((x, yk), 'GND_ZAP')
+    a.kropka((x, ya), 'LED_HV_A')
+    dw(a, 'LED', 'D9112', (x, ya), (x, yk), 'LED_HV_A', 'GND_IGN', 'HV', 'L')
+    a.kropka((x, yk), 'GND_IGN')
     xd = x + 3.5
-    a.kreska([(x, ya), (xd, ya)], 'LED_WN_A')
-    a.kreska([(x, yk), (xd, yk)], 'GND_ZAP')
-    dw(a, 'Dsi', 'D9113', (xd, yk), (xd, ya), 'GND_ZAP', 'LED_WN_A', 'BAS16-Q', 'R')
-    a.kreska([(x, yk), (x, yk - 1.0)], 'GND_ZAP')
+    a.kreska([(x, ya), (xd, ya)], 'LED_HV_A')
+    a.kreska([(x, yk), (xd, yk)], 'GND_IGN')
+    dw(a, 'Dsi', 'D9113', (xd, yk), (xd, ya), 'GND_IGN', 'LED_HV_A', 'BAS16-Q', 'R')
+    a.kreska([(x, yk), (x, yk - 1.0)], 'GND_IGN')
     masa_zap(a, (x, yk - 1.0))
-    a.tekst((65.3, 16.0), 'Sitodruk: „ZGASZONA ≠ BRAK NAPIĘCIA”\nŁańcuch poza ECU-IGN-026 i -028', fontsize=6.5, color='#b45309')
+    a.tekst((65.3, 16.0), 'Sitodruk: „OFF ≠ NO VOLTAGE”\nŁańcuch poza ECU-IGN-026 i -028', fontsize=6.5, color='#b45309')
 
-    a.tekst((1.0, 1.0), 'Jedenaście diod w jednym rzędzie przy krawędzi płytki obok J2101 (SWD), opisy na sitodruku; dioda WN w strefie WN przy C3101. '
+    a.tekst((1.0, 1.0), 'Jedenaście diod w jednym rzędzie przy krawędzi płytki obok J2101 (SWD), opisy na sitodruku; dioda HV w strefie WN przy C3101. '
             'Wszystkie diody zgaszone w uśpieniu (szyny PMIC wyłączone) — bilans uśpienia bez zmian.', fontsize=6.5, color='#b45309')
 
     a.uwagi += [
-        'Znaczenie i stany diod — produkt.md 3.5; wzory STAN, BŁĄD, ZAPŁON — firmware.md E.1 (test diod 0,5 s po starcie). Iskra możliwa tylko, gdy świecą '
-        'jednocześnie ZAPŁON, ENDRV, KILL1, KILL2 i WN; ZAPŁON pokazuje polecenie procesora, nie iskrę. KILL1 i KILL2 zmieniają się razem — rozbieżność = usterka ścieżki.',
+        'Znaczenie i stany diod — produkt.md 3.5; wzory RUN, ERR, IGN — firmware.md E.1 (test diod 0,5 s po starcie). Iskra możliwa tylko, gdy świecą '
+        'jednocześnie IGN, ENDRV, KILL1, KILL2 i HV; IGN pokazuje polecenie procesora, nie iskrę. KILL1 i KILL2 zmieniają się razem — rozbieżność = usterka ścieżki.',
         'Bufory KILL_EN1, KILL_OK2, ENDRV: N-MOSFET z bramką przez 1 MΩ, dioda w obwodzie drenu z VDD5. Pojedyncza usterka tranzystora (zwarcie G–S, G–D) '
         'obciąża sygnał ≤ 3,4 µA — zmiana poziomu ≤ 7,5 mV (2,2 kΩ) / ≤ 20 mV (ENDRV, 6 kΩ wewn.); progi okna kill bez zmian (scripts/kill_progi.py: obciążenie do 250 µA). '
         'Zwarcie D–S: dioda świeci stale — fałszywe wskazanie, sygnał bez zmian.',
         'CAN: stan dominujący RXD (niski) otwiera Q9101 i ładuje C9101 z VDD3_3 przez 330 Ω; C9101 rozładowuje 220 kΩ (τ 22 ms). Najkrótsza ramka przy 500 kbit/s '
         'daje błysk 9–22 ms, ramka 8 B 16–30 ms. Magistrala zablokowana w stanie dominującym = dioda świeci ciągle. RXD do procesora bez zmian (bramka przez 10 kΩ).',
-        'Dioda WN: 4 × 390 kΩ (KOA HV73V2B, jak łańcuch rozładowujący) do GND_ZAP, BAS16-Q antyrównolegle. Przy 300 V 0,19 mA; przy 500 V 125 V i 40 mW na rezystor. '
+        'Dioda HV: 4 × 390 kΩ (KOA HV73V2B, jak łańcuch rozładowujący) do GND_IGN, BAS16-Q antyrównolegle. Przy 300 V 0,19 mA; przy napięciu projektowym 600 V 150 V i 58 mW na rezystor. '
         'Nie jest dowodem rozładowania (ECU-IGN-026, -029); świeci > 5 s po zatrzymaniu wału = nie działa łańcuch rozładowujący. Test negatywny T-DIA-006: czas rozładowania '
         'bez łańcucha diody nadal ≤ 5 s do 60 V.',
         'Diody: ROHM SML-D15xWT86C i SMLD12BN1WT86C (AEC-Q102, −40…+100 °C) — zatwierdzone przez Pawła 21.12.2026. Ryzyko zakupu (O-063) — Mouser 20.12.2026: SML-D15DWT86C i SML-D15VWT86C '
@@ -271,19 +272,19 @@ def rysuj():
                   ('ENDRV', 'Zezwolenie PMIC (arkusz 1.2, podciągnięcie wewn. 3–6 kΩ) — tylko bramka Q9103 przez 1 MΩ.'),
                   ('KILL_EN1', 'Wyjście ścieżki 1 kill (arkusz 3.2, podciągnięcie 2,2 kΩ) — tylko bramka Q9104 przez 1 MΩ.'),
                   ('KILL_OK2', 'Wyjście ścieżki 2 kill (arkusz 3.2, podciągnięcie 2,2 kΩ) — tylko bramka Q9105 przez 1 MΩ.'),
-                  ('LED_STAN', 'PA9 (aktywny wysoki) — R9116 do masy (UCPD dead battery).'),
-                  ('LED_BLAD', 'PA15 (aktywny niski, JTDI z podciągnięciem w resecie).'),
-                  ('LED_ZAPLON', 'PB10 (aktywny wysoki).'),
-                  ('CAP_HV', 'Kondensator zapłonowy (arkusz 3.1) — łańcuch diody WN.'),
-                  ('GND_ZAP', 'Masa zapłonu (wyspa WN, arkusz 3.1, NT3101) — powrót diody WN bez przejścia przez granicę stref.'),
+                  ('LED_RUN', 'PA9 (aktywny wysoki) — R9116 do masy (UCPD dead battery).'),
+                  ('LED_ERR', 'PA15 (aktywny niski, JTDI z podciągnięciem w resecie).'),
+                  ('LED_IGN', 'PB10 (aktywny wysoki).'),
+                  ('CAP_HV', 'Kondensator zapłonowy (arkusz 3.1) — łańcuch diody HV.'),
+                  ('GND_IGN', 'Masa zapłonu (wyspa WN, arkusz 3.1, NT3101) — powrót diody HV bez przejścia przez granicę stref.'),
                   ('CAN_LED_G', 'Bramka Q9101.'), ('CAN_LED_P', 'Dren Q9101 — przed R9106.'), ('CAN_STR', 'Węzeł wydłużenia impulsu (C9101, R9107, bramka Q9102).'),
                   ('CAN_LED_D', 'Dren Q9102 — katoda D9105.'), ('CAN_LED_A', 'Anoda D9105.'),
                   ('KILL1_G', 'Bramka Q9104.'), ('KILL1_D', 'Dren Q9104.'), ('KILL1_A', 'Anoda D9107.'),
                   ('KILL2_G', 'Bramka Q9105.'), ('KILL2_D', 'Dren Q9105.'), ('KILL2_A', 'Anoda D9108.'),
                   ('ENDRV_G', 'Bramka Q9103.'), ('ENDRV_LD', 'Dren Q9103.'), ('ENDRV_LA', 'Anoda D9106.'),
                   ('LED_3V3_A', 'Anoda D9101.'), ('LED_5V_A', 'Anoda D9102.'), ('LED_VSEN_A', 'Anoda D9103.'), ('LED_USB_A', 'Anoda D9104.'),
-                  ('LED_ZAP_A', 'Anoda D9111.'), ('LED_BLAD_A', 'Anoda D9110.'), ('LED_STAN_A', 'Anoda D9109.'),
-                  ('LED_WN_1', 'Łańcuch diody WN.'), ('LED_WN_2', 'Łańcuch diody WN.'), ('LED_WN_3', 'Łańcuch diody WN.'),
-                  ('LED_WN_A', 'Anoda D9112, katoda D9113.'), ('GND', 'Masa.')]:
+                  ('LED_IGN_A', 'Anoda D9111.'), ('LED_ERR_A', 'Anoda D9110.'), ('LED_RUN_A', 'Anoda D9109.'),
+                  ('LED_HV_1', 'Łańcuch diody HV.'), ('LED_HV_2', 'Łańcuch diody HV.'), ('LED_HV_3', 'Łańcuch diody HV.'),
+                  ('LED_HV_A', 'Anoda D9112, katoda D9113.'), ('GND', 'Masa.')]:
         a.uzasadnij_siec(s_, t)
     return a

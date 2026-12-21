@@ -48,7 +48,7 @@ POZ = {
     # złącze zapłonu J3101 (arkusz 3.1)
     'EXC_HOT':   ('zapłon', 3.5, 1, 'Z', 'WN: uzwojenie wzbudzające (B/C: faza alternatora)'),
     'COIL_OUT':  ('zapłon', 8.0, 1, 'Z', 'WN: cewka (A: impuls CDI, B/C: kolektor IGBT)'),
-    'GND_ZAP':   ('zapłon', 8.0, 2, 'Z', 'masa zapłonu: powrót uzwojenia + masa cewki (para z COIL_OUT)'),
+    'GND_IGN':   ('zapłon', 8.0, 2, 'Z', 'masa zapłonu: powrót uzwojenia + masa cewki (para z COIL_OUT)'),
 }
 # obwody bez etykiety „→ 8” na arkuszach — dokładane jawnie
 BEZ_ETYKIETY = {
@@ -76,7 +76,7 @@ def etykiety_do_zlacza():
 def main():
     bledy = []
     sieci = etykiety_do_zlacza()
-    for s in ('EXC_HOT', 'COIL_OUT', 'GND_ZAP'):   # J3101 — piny elementu, nie etykiety
+    for s in ('EXC_HOT', 'COIL_OUT', 'GND_IGN'):   # J3101 — piny elementu, nie etykiety
         sieci.setdefault(s, set()).add('3.1 J3101')
     # PROFET: etykieta OUT{k} → 8.1
     for s in sorted(sieci):
@@ -117,7 +117,7 @@ def main():
             piny.setdefault(siec, []).append(f'{ref}.{pin}')
     print('\n4. Arkusz 8.1 (J8101 — TE AMPSEAL 35):')
     for s_ in sorted(sieci):
-        if s_ in ('EXC_HOT', 'COIL_OUT', 'GND_ZAP'):
+        if s_ in ('EXC_HOT', 'COIL_OUT', 'GND_IGN'):
             continue                                     # zapłon — J3101 na arkuszu 3.1
         siec = 'GND' if s_ == 'GND_PRZYC' else s_
         if siec not in piny:

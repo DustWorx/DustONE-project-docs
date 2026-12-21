@@ -204,7 +204,9 @@ def osierocone():
 # ---- Wycofane części i sieci (20.12.2026) — poza zapisem o zmianie nie mogą występować w dokumentach, diagramach i arkuszach ----
 WYCOFANE_CZESCI = ['W25Q64', 'W25Q128', 'STM32G0B1', 'TPS3430', 'TPS7B8133', 'BMI088', 'BMI090', 'BMP390', 'L9960', 'TLE8104',
                    'TLE4276', 'VBG08H', '34830-', 'J8102', 'HALL_IN', 'GND_HMI', 'C4110', 'superkondensator',
-                   'Molex CMC']
+                   'Molex CMC', 'GND_ZAP', 'EXC_LAD_EN', 'BKP_OGN', 'LED_STAN', 'LED_BLAD', 'LED_ZAP', 'LED_WN', 'ZGASZONA ≠',
+                   '1,5 kV AC',   # wymóg złącza WN z 18.12.2026, zastąpiony 19.12.2026
+                   'projektowe 900 V', 'projektowym 900 V', 'projektowego 900 V', '4,5 mm', '2,8 kV']   # ECU-IGN-027 sprzed 21.12.2026
 KONTEKST_ZMIANY = re.compile(r'zamiast|odrzuc|Odrzuc|zastąp|zastap|wcześniej|wczesniej|dawniej|było|bylo|wycof|Wycof|usunię|Usunię|usuni|'
                              r'unieważ|historia|Historia|~~|poprzedn|odpad|wypadł|NRND|błąd|EOL|ODRZUCONY|nie W25|bez zmian względem|'
                              r'do \d{1,2}\.\d{1,2}\.\d{4}|→|zamian|nie jest|zastępuje|z pominięciem|zmienia|dawn|alternatyw|\bbez\b|\bnie\b',
@@ -336,6 +338,41 @@ def generowane():
             bledy.append('%s: diagram zmieniony, PNG nieodświeżony (mmdc)' % png)
 
 
+# ---- Nazwy sieci po angielsku (decyzja Pawła 21.12.2026) — słowa polskie jako człon nazwy sieci w netliście ----
+POLSKIE_CZLONY = {'ZAP', 'ZAPLON', 'LAD', 'LADOW', 'OGN', 'OGNIWO', 'BLAD', 'STAN', 'WN', 'MASA', 'ZAS', 'ZASIL', 'ROZR', 'KLUCZ',
+                  'PRZYC', 'NAP', 'NAPIECIE', 'POMPA', 'WENT', 'SWIATLA', 'BIEG', 'KOLO', 'WALEK', 'WAL', 'CZUJ', 'WYJ', 'WEJ', 'DIODA'}
+
+
+def nazwy_sieci():
+    sciezka = os.path.join('schemat', 'wynik', 'ECU-netlista.csv')
+    if not os.path.exists(sciezka):
+        return
+    sieci = {l.split(';')[1] for l in io.open(sciezka, encoding='utf-8').read().splitlines()[1:] if l.count(';') >= 3}
+    for s in sorted(sieci):
+        if not re.fullmatch(r'[A-Z0-9_]+', s):
+            bledy.append('netlista: sieć %s — dozwolone tylko A–Z, 0–9, _' % s)
+        elif set(s.split('_')) & POLSKIE_CZLONY:
+            bledy.append('netlista: sieć %s — człon po polsku (%s); nazwy sieci po angielsku' % (s, ', '.join(sorted(set(s.split('_')) & POLSKIE_CZLONY))))
+
+
+# ---- Słownik sieci schemat/SKROTY.md (21.12.2026) — każda sieć z netlisty ma wiersz, bez wierszy nieistniejących sieci ----
+def skroty():
+    netl = os.path.join('schemat', 'wynik', 'ECU-netlista.csv')
+    sl = czytaj(os.path.join('schemat', 'SKROTY.md'))
+    if not os.path.exists(netl):
+        return
+    if not sl:
+        bledy.append('schemat/SKROTY.md: brak pliku — python3 scripts/skroty.py')
+        return
+    sieci = {l.split(';')[1] for l in io.open(netl, encoding='utf-8').read().splitlines()[1:] if l.count(';') >= 3}
+    i = sl.find('<!-- SIECI-START -->')
+    wpisy = set(re.findall(r'^\| `([A-Z0-9_]+)` \|', sl[i:], re.M)) if i >= 0 else set()
+    for s in sorted(sieci - wpisy):
+        bledy.append('schemat/SKROTY.md: brak sieci %s — python3 scripts/skroty.py' % s)
+    for s in sorted(wpisy - sieci):
+        bledy.append('schemat/SKROTY.md: sieć %s nie istnieje w netliście — python3 scripts/skroty.py' % s)
+
+
 def claude_md():
     """Każdy skrypt w scripts/ i schemat/generuj.py ma wiersz w tabeli narzędzi CLAUDE.md (20.12.2026 — plik nie może się rozjeżdżać)."""
     tekst = czytaj('CLAUDE.md')
@@ -362,6 +399,8 @@ def main():
     kody_dwukrotnie(firmware)
     readme(licz, pokryte, zdefiniowane)
     claude_md()
+    skroty()
+    nazwy_sieci()
     wycofane_czesci()
     arkusze_schematu()
     generowane()
