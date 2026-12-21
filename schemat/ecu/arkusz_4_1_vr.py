@@ -15,7 +15,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '4.1', 'Wejście wału — VR (MAX9926) i Hall [opcja]'
 REW, DATA = 'C', '2026-12-20'
-STATUS = 'DO PRZEGLĄDU — rew. C: Hall na pinie VR+ (sprawdzony 3.12)'
+STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. C: Hall na pinie VR+)'
 MAX = 'ADI MAX9924–MAX9927 19-4283 Rev 5'
 SKR = 'scripts/wejscie_vr.py'
 

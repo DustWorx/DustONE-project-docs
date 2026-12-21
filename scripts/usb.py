@@ -15,10 +15,11 @@ pojemność 2,5 pF typ., ISO 10605 15 kV kontakt / 25 kV powietrze, AEC-Q101. ST
 VIL ≤ 0,3·VDD (wejścia FT/TT). USB Type-C: Rd 5,1 kΩ ±10 %. USB 2.0 rozdz. 7.2.4.1: pojemność VBUS urządzenia ≤ 10 µF.
 """
 
+I_LED_USB = (5.25 - 2.55) / 2200        # dioda USB na arkuszu 9.1: VBUS maks., VF min. przy 1 mA, R9104 2,2 kΩ (scripts/diody_serwisowe.py p. 1)
 print('1. Napięcie VBUS na stronie 1 izolatora')
 VBUS_MIN_ISO = 4.25
 for v_port, opis in ((4.75, 'port USB-C, dolna granica 5 V −5 %'), (4.40, 'port USB 2.0 przez hub (najgorszy przypadek)')):
-    i = 0.0153 + 0.00055 + 0.001          # izolator + VCC1 + dioda serwisowa (9.1, przydział 1 mA)
+    i = 0.0153 + 0.00055 + I_LED_USB      # izolator + VCC1 + dioda serwisowa USB (arkusz 9.1)
     spadek = i * 0.25                       # kabel 2 × 0,125 Ω (USB 2.0: ≤ 0,25 V przy 500 mA)
     v = v_port - spadek
     print(f'   {opis}: {v_port:.2f} V − spadek kabla {spadek*1e3:.0f} mV = {v:.2f} V '
@@ -26,8 +27,8 @@ for v_port, opis in ((4.75, 'port USB-C, dolna granica 5 V −5 %'), (4.40, 'por
 print('   Porty starsze niż USB-C mogą dać 4,40 V — z zapasem 0,14 V. Poniżej 4,25 V izolator nie wystartuje: brak połączenia, bez uszkodzenia.')
 
 print('\n2. Pobór z VBUS (strona laptopa)')
-i_max = 0.0153 + 0.00055 + 0.001 + 0.15e-6
-print(f'   ISOUSB211-Q1 strona 1 ≤ 15,3 mA + VCC1 ≤ 0,55 mA + dioda USB (9.1) ~1 mA + upływ USBLC6 ≤ 0,15 µA = {i_max*1e3:.1f} mA')
+i_max = 0.0153 + 0.00055 + I_LED_USB + 0.15e-6
+print(f'   ISOUSB211-Q1 strona 1 ≤ 15,3 mA + VCC1 ≤ 0,55 mA + dioda USB (9.1) ≤ {I_LED_USB*1e3:.2f} mA + upływ USBLC6 ≤ 0,15 µA = {i_max*1e3:.1f} mA')
 print(f'   Limit urządzenia nieskonfigurowanego USB 2.0: 100 mA — zapas {100 - i_max*1e3:.0f} mA')
 
 print('\n3. Pojemność na VBUS')

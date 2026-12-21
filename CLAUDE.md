@@ -1,6 +1,6 @@
 # CLAUDE.md — zasady pracy w projekcie ECU „Dust ONE”
 
-Plik czytany na starcie każdej sesji Claude (Claude Code, czat, sesje w chmurze). Zawiera **zasady i mapę** — stan projektu jest w dokumentach, nie tutaj.
+Plik czytany na starcie każdej sesji Claude (Claude Code, czat, sesje w chmurze). Zawiera **zasady i mapę** — stan projektu jest w dokumentach, nie tutaj. **Aktualizowany przy każdej zmianie zasad pracy albo narzędzi**; `scripts/kontrola.py` sprawdza, czy każdy skrypt ma wiersz w tabeli narzędzi.
 
 ## Projekt
 
@@ -30,24 +30,31 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 
 - **Język polski.** Raportuj wynik inżynierski albo decyzję do podjęcia — nie opis operacji na plikach.
 - **Claude pilnuje procesu i kolejności** (`proces.md` rozdz. 5, `otwarte.md`) i prowadzi przez nie Pawła.
-- **Decyzje podejmuje Paweł** — pytania z opcjami do wyboru (narzędzie wyboru, nie proza), opcja zalecana oznaczona; każde pytanie zrozumiałe samo w sobie. Własne dodatki Claude wypisuje osobno do akceptacji („Moje dodatki — sprzeciw?”).
+- **Decyzje podejmuje Paweł** — **wszystkie pytania** w oknie wyboru z opcjami (nie w tekście odpowiedzi), opcja zalecana oznaczona; każde pytanie zrozumiałe samo w sobie. Własne dodatki Claude wypisuje osobno do akceptacji („Moje dodatki — sprzeciw?”).
 - **Tłumaczenie:** Paweł jest elektronikiem — sprzętu nie objaśniać. Firmware, pojęcia ECU i specyfikę motorsportu objaśniać prosto, z przykładem, zwłaszcza gdy prosi „wytłumacz”.
 - **Niepewność zaznaczać wprost**, twierdzenia sprawdzać w kartach katalogowych i normach, podawać źródło. Paweł weryfikuje.
 - **Progi automatycznych działań ECU** (progi, czasy, kryteria): przed zapisaniem przejść przez realne sytuacje jazdy; to propozycja do akceptacji Pawła, nigdy samodzielna decyzja; każde takie wymaganie ma test negatywny.
 - **Budżety i bilanse liczy skrypt**, nie proza.
-- **Schemat** (`schemat/`): Paweł przerysowuje arkusze PDF w Autodesk i projektuje PCB; sprawdza poprawność połączeń z listą pin po pinie. **Wartości elementów potwierdza Claude z kartami producentów** (dokument, rewizja, tabela lub rozdział w kolumnie „źródło”) — Paweł nie sprawdza kart (decyzja 28.11.2026). Arkusz z wartością ⚠ nie idzie do przeglądu.
+- **Schemat** (`schemat/`): Paweł przerysowuje arkusze PDF w Autodesk i projektuje PCB; sprawdza poprawność połączeń z listą pin po pinie. **Po każdej zmianie arkuszy wysyłać cały `schemat/wynik/ECU-schemat.pdf`**, nie wycinki. Zmieniony arkusz: nowa rewizja i `STATUS` zaczynający się od „DO PRZEGLĄDU”, krótki (mieści się w tabliczce). **Wartości elementów potwierdza Claude z kartami producentów** (dokument, rewizja, tabela lub rozdział w kolumnie „źródło”) — Paweł nie sprawdza kart (decyzja 28.11.2026). Arkusz z wartością ⚠ nie idzie do przeglądu.
 - **Normy** (AUTOSAR, ISO 26262, ISO 16750, ISO 20653, IPC-2221B, AEC) — jako dobra praktyka dostosowana do wyrobu, nie 1:1.
 - **Bezpieczeństwo nie zależy od firmware** — odcięcia sprzętowe jako podstawa.
-- **Komponenty:** AEC-Q100/Q200 i status Active; NRND dyskwalifikuje; element bez kwalifikacji tylko z zatwierdzonym odstępstwem (SYS-ENV-003b). Dostawcy w kolejności TME → Mouser → Farnell → DigiKey; element dopuszczony, gdy Active i na stanie u co najmniej 2 z nich. Pełne numery katalogowe — w Fazie 4. Bez decyzji Pawła Claude dobiera samodzielnie tylko elementy bierne.
-- **Poza zakresem Claude:** pieniądze i zakupy, konstrukcja obudów (wymagania funkcjonalne tak), typ złączy, mocowanie czujnika biegu (O-031). Odprowadzanie ciepła ECU — etap mechaniczny. Profil wibracji — poza G0, do czasu przyrządu.
-- **Produkcja:** mała seria; płytka bez testów i programowania na linii produkcyjnej (pola testowe są).
+- **ECU uniwersalne** (decyzja 8.12.2026): stopnie wyjściowe i bloki projektowane na obwiednię z kart katalogowych i założonych granic z zapasem, nie na pomiar jednej części Bety; stałe są tylko kanały rozrusznika i pompy (blokady).
+- **Płytka jak najmniejsza**, bez mnożenia zabezpieczeń na każdy wymyślony scenariusz — ale elementów potrzebnych albo przydatnych przy problemie nie usuwać; każdy element ma uczciwe uzasadnienie. Bierne 0603 (Paweł lutuje ręcznie).
+- **Komponenty:** AEC-Q100/Q200 i status Active; NRND dyskwalifikuje; element bez kwalifikacji tylko z zatwierdzonym odstępstwem (SYS-ENV-003b). Dostawcy w kolejności TME → Mouser → Farnell → DigiKey; element dopuszczony, gdy Active i na stanie u co najmniej 2 z nich. **Status cyklu życia sprawdzany dla każdego pełnego numeru osobno, na stronie Mousera albo producenta** — nie z agregatorów (Octopart) i nie dla rodziny (lekcja MX150, 19.12.2026). Elementy aktywne, mocy, bezpieczeństwa i ustalające progi — dobór przy rysowaniu arkusza, za zgodą Pawła; zwykłe R i C — numery w kroku BOM po arkuszu 9.1, z dostępnością w TME (decyzja 8.12.2026). Bez decyzji Pawła Claude dobiera samodzielnie tylko elementy bierne.
+- **Złącza:** typ wybiera Paweł; Claude przygotowuje porównanie producentów, kwalifikację i bilans (`scripts/zlacze_bilans.py`). Stan 20.12.2026: J8101 TE AMPSEAL 35 (złoto), J3101 Molex MX150L 2 × 2.
+- **Poza zakresem Claude:** pieniądze i zakupy, konstrukcja obudów (wymagania funkcjonalne tak), mocowanie czujnika biegu (O-031). Odprowadzanie ciepła ECU — etap mechaniczny. Profil wibracji — poza G0, do czasu przyrządu.
+- **Produkcja:** mała seria; płytka bez testów i programowania na linii produkcyjnej (pola testowe są). Jedna rewizja PCB — pierwsza ma być ostateczna (4.12.2026).
+- **Pomiary na motocyklu:** prowadzone razem krok po kroku — Claude podaje co i jak mierzyć (ustawienia oscyloskopu, czas), Paweł mierzy i zapisuje.
 
 ## Po każdej zmianie — obowiązkowo
 
 1. **Spójność:** zmiana we wszystkich dotkniętych miejscach — wymaganie ↔ wiersz pokrycia (rozdz. 20) ↔ `firmware.md` ↔ `produkt.md` ↔ `otwarte.md`; nieaktualne zapisy poprawić od razu.
 2. `python3 scripts/kontrola.py` — musi zakończyć się „Spójność potwierdzona — brak rozbieżności.”; liczniki w `README.md` z jego wyniku.
 3. Linia w `HISTORIA.md` na górze tabeli: Data | Zmiana | Pliki | Powód.
-4. Commit lokalny. **Wypchnięcie albo paczka — tylko na prośbę Pawła**, z treścią commita w dwóch polach: Summary (tytuł) i Description. Gdy sesja nie ma zapisu do repozytorium: paczka zip plików zmienionych od ostatniego wypchniętego commita; po wypchnięciu przez Pawła weryfikacja świeżym klonem.
+4. Commit lokalny. **Wypchnięcie albo paczka — tylko na prośbę Pawła** (zwykle raz, na koniec dnia pracy), z treścią commita w dwóch polach: Summary (tytuł) i Description. Gdy sesja nie ma zapisu do repozytorium: paczka zip plików zmienionych od ostatniego wypchniętego commita (`git diff --name-only --diff-filter=AM origin/Actual-documentation..HEAD`, pliki usunięte wypisane osobno); po wypchnięciu przez Pawła weryfikacja świeżym klonem.
+5. Zmiana zasad pracy albo nowy skrypt → wiersz w tym pliku (kontrolę skryptów robi `kontrola.py`).
+6. **Pliki stanu — przy każdej zmianie stanu prac, nie tylko liczników:** `README.md` (Stan projektu, Gdzie jesteśmy i co dalej), `proces.md` (wiersze faz, plan prac), indeks „Co blokuje G0” i wiersz rejestru w `otwarte.md`, `schemat/README.md` (rewizja i status arkusza), diagramy w `diagrams/` przy zmianie architektury, części lub nazw (źródło Mermaid + PNG: `mmdc -i X.mermaid -o X.png -b white -s 2`). Część wycofana → dopisać ją do `WYCOFANE_CZESCI` w `kontrola.py`.
+7. Arkusze zmienione → `python3 schemat/generuj.py` (PDF i netlista) i pełny PDF do Pawła.
 
 ## Konwencje
 
@@ -59,19 +66,46 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 
 ## Narzędzia — `scripts/`
 
+Ogólne:
+
 | Skrypt | Do czego |
 |---|---|
-| `kontrola.py` | Spójność dokumentów i liczniki — po każdej zmianie |
-| `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, pamięci zewnętrzne |
-| `ochrona_wejscia.py` | Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V (arkusz 1.1) |
-| `podtrzymanie.py` | Domena podtrzymywana z ogniwa CR2032: czas pracy ogniwa, VBAT, podtrzymanie przy przerwie styku, bilans uśpienia (arkusz 1.3) |
+| `kontrola.py` | Spójność dokumentów i liczniki; wiersze skryptów w CLAUDE.md; wycofane części poza zapisem o zmianie; rewizja i status arkuszy w `schemat/README.md` i licznik postępu schematu w `README.md` i `proces.md`; PDF i netlista nowsze niż arkusze; PNG diagramów nowsze niż źródło — po każdej zmianie |
 | `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
+| `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, S25FL128L |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
-| `bilans_logu.py` | Czarna skrzynka i podział W25Q128 |
+| `bilans_logu.py` | Czarna skrzynka i podział S25FL128L |
 | `bilans_map.py` | Rozmiar profilu map i RAM na mapy (profil aktywny + „następny”) |
 | `model_kata.py` | Model błędu kąta zapłonu |
+| `enkoder_krok7.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu enkoderem |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu |
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora |
+| `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |
+| `wejscia_adc.py` | Napięcia na pinach ADC przy zwarciu wiązki do akumulatora i bez zasilania procesora (O-073) |
+
+Obliczenia arkuszy schematu (numer arkusza w nawiasie):
+
+| Skrypt | Do czego |
+|---|---|
+| `ochrona_wejscia.py` | (1.1) Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V |
+| `podtrzymanie.py` | (1.3) Domena podtrzymywana z ogniwa CR2032, bilans uśpienia |
+| `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie, straty, klucz kill, prąd uzwojenia |
+| `bramka_tyrystora.py` | (3.2) Impuls bramki tyrystora — najgorszy przypadek |
+| `kill_progi.py` | (3.2) Progi okna kill obu ścieżek |
+| `pomiary_wn.py` | (3.3) Dzielniki pomiarowe WN: kondensator i uzwojenie wzbudzające |
+| `tci.py` | (3.4, 3.5) [B/C] Zapłon TCI: LVC, bramka, limit czasu ładowania, ograniczenie prądu |
+| `wejscie_vr.py` | (4.1) Wejście VR MAX9926 i ścieżka Halla na pinie VR+ |
+| `wejscia_ntc.py` | (4.2) Wejścia NTC: rezystor podciągający, błąd pomiaru |
+| `kill_okno.py` | (4.3) Kill switch: poziomy RUN/STOP/przerwa, zapasy, przesunięcie masy od HMI |
+| `pomiary_wewn.py` | (4.4) Pomiary wewnętrzne: VSOUT1, VDD5, akumulator, NTC na płytce |
+| `profet.py` | (5.1) Wyjścia PROFET: IS, termika, dioda gasząca |
+| `rozrusznik.py` | (5.2) Blokady rozrusznika i pompy |
+| `lampa_pwm.py` | (5.3) Wyjście PWM lampy LED i odczyt linii |
+| `hmi_zasilanie.py` | (5.4) Przełącznik zasilania HMI |
+| `wtrysk.py` | (5.5) [B/C] Driver wtryskiwaczy TLE9104SH |
+| `usb.py` | (6.2) USB z izolacją ISOUSB211-Q1 |
+| `pamiec_czujniki.py` | (7.1) Pamięć S25FL128L, AIS2IH, KP464 |
+| `diody_serwisowe.py` | (9.1) Diody serwisowe: prądy diod w skrajnościach VF i szyn, bilans, pojedyncze usterki buforów KILL/ENDRV, wydłużenie impulsu CAN, łańcuch diody WN dla 500 V |
 
 ## Sprzęt i firmware
 

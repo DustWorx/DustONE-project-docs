@@ -12,7 +12,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '4.3', 'Wejścia cyfrowe — kill, START, koło, wałek'
 REW, DATA = 'C', '2026-12-20'
-STATUS = 'DO PRZEGLĄDU — rew. C: tylko opis masy (sprawdzony 8.12)'
+STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. C: opis masy)'
 SK = 'scripts/kill_okno.py'
 BAS = 'Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; SOT23: 1 A, 3 K'
 BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V; '

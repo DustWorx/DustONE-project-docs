@@ -1,7 +1,8 @@
 %% DOC-009 — Diagram bezpieczenstwa: zatrzask, odblokowanie i licznik resetow
-%% Wersja 1.0 | Status: roboczy | Wlasciciel: Pawel | Opracowanie: Claude | 2026-09-29
-%% Dokument nadrzedny: proces-rozwoju-ecu.md (DOC-001)
-%% Zrodlo: faza2-fw-specyfikacja.md B.4 (zatrzask i odblokowanie), B.2.5.3 (migawka), ECU-SAF-003/004/006/006a
+%% Wersja 1.1 | Status: roboczy | Wlasciciel: Pawel | Opracowanie: Claude | 2026-12-20
+%% Dokument nadrzedny: proces.md
+%% Zrodlo: firmware.md B.4 (zatrzask i odblokowanie), B.2.5.3 (migawka), ECU-SAF-003/004/006/006a
+%% Zmiana 1.1 (20.12.2026): pamiec nieulotna S25FL128L (od 13.12.2026), odwolania do dokumentow po konsolidacji
 %% Odpowiada na pozycje audytu F-005 (automatyczny restart po watchdogu) i F-031
 %%
 %% ISTOTA: z zatrzasku nie ma drogi automatycznej. Kazde wyjscie wymaga
@@ -23,7 +24,7 @@ stateDiagram-v2
         [*] --> WYJSCIA_OFF
         WYJSCIA_OFF : Wyjscia mocy wylaczone
         WYJSCIA_OFF : Zaplon i wtrysk odciete
-        WYJSCIA_OFF : Migawka stanu zapisana do W25Q64
+        WYJSCIA_OFF : Migawka stanu zapisana do S25FL128L
         WYJSCIA_OFF : Komunikat P3 na calym ekranie HMI
         WYJSCIA_OFF --> CZEKA_NA_WAL
         CZEKA_NA_WAL : Warunek konieczny
@@ -37,7 +38,7 @@ stateDiagram-v2
 
     ZATRZASK --> GOTOWOSC : odblokowanie<br/>(wal zatrzymany<br/>+ dzialanie kierowcy)
 
-    ZATRZASK --> AWARIA_TRWALA : trzeci reset watchdoga<br/>licznik w W25Q64
+    ZATRZASK --> AWARIA_TRWALA : trzeci reset watchdoga<br/>licznik w S25FL128L
 
     state AWARIA_TRWALA {
         direction TB

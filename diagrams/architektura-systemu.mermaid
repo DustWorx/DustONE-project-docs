@@ -1,9 +1,13 @@
 %% DOC-003 — Architektura systemu (diagram blokowy)
-%% Wersja 2.0 | Status: roboczy | Właściciel: Paweł | Opracowanie: Claude | 2026-10-25
+%% Wersja 2.4 | Status: roboczy | Właściciel: Paweł | Opracowanie: Claude | 2026-12-20
 %% Dokument nadrzędny: proces.md
 %% Historia: 2.0 (2026-10-25) MVP-A: tor AC-CDI zamiast VBG08H-E, akcelerometr AIS2IH zamiast BMI090L,
 %%           KP464 zamiast BMP390, zasilanie wyłączane przez INH TJA1043, sprzętowy kill switch,
 %%           usunięty TPS (Z1 obalone), wtrysk oznaczony jako B/C. Źródło: produkt.md rozdz. 3, 4, 6.
+%%           2.4 (2026-12-20) stan schematu: S25FL128L, 4x BTS7008-2EPA (8 kanalow), komparatory obu sciezek kill
+%%                 (TLV1822-Q1, LM2903B-Q1), osobny klucz kill Q3103, USB z izolacja ISOUSB211-Q1, TCI [B/C],
+%%                 wyjscie PWM lampy LED, zasilanie HMI z ECU, HMI STM32G474RE (pamiec w module RVT35),
+%%                 zlacza J8101 AMPSEAL 35 i J3101 MX150L
 %%           2.3 (2026-11-09) blok AC-CDI: sprzetowy ogranicznik ladowania kondensatora (ECU-IGN-034)
 %%           2.2 (2026-11-01) PMIC TPS65381A-Q1 zamiast przetwornic, TPS3430 i przelacznika obciazenia; ENDRV
 %%           2.1 (2026-11-01) dwa uklady progowe kill switcha, klucz masy rozrusznika od przycisku START
@@ -22,11 +26,11 @@ flowchart LR
         WS["Predkosc kola"]
         BTNM["Przycisk START"]
         KILL["Kill switch"]
-        COIL["Cewka zaplonowa<br/>fabryczna RC01 IG5128"]
+        COIL["Cewka zaplonowa<br/>fabryczna RC01 IG5128<br/>(B/C: cewka TCI)"]
         INJ["Wtryskiwacze 1-2<br/>TPI / TBI"]
         FAN["Wentylator"]
         PUMP["Pompa paliwa"]
-        LIGHT["Swiatla"]
+        LIGHT["Swiatla<br/>halogen albo lampa LED z PWM"]
         STR["Rozrusznik"]
     end
 
@@ -38,21 +42,24 @@ flowchart LR
         ACC["AIS2IH<br/>akcelerometr"]
         BARO["KP464<br/>cisnienie atm."]
         NTC["2x NTC<br/>temp. wnetrza"]
-        NVM["W25Q64 8MB<br/>czarna skrzynka"]
-        CMP["Komparator<br/>kill switcha"]
-        THR["Prog tranzystorowy<br/>kill switcha"]
+        NVM["S25FL128L 16 MB<br/>czarna skrzynka, mapy, aktualizacje"]
+        CMP["Komparator sciezki 2 kill<br/>LM2903B-Q1"]
+        THR["Komparator sciezki 1 kill<br/>TLV1822-Q1, klucz Q3103"]
         SKEY["Klucz masy<br/>przekaznika rozrusznika"]
-        CDI["Blok AC-CDI<br/>kondensator + tyrystor<br/>bramka impulsowa<br/>ogranicznik ladowania"]
-        PROF["3x BTS7008-2EPA<br/>6 kanalow PROFET"]
+        CDI["Blok AC-CDI<br/>kondensator + tyrystor<br/>bramka impulsowa<br/>ogranicznik ladowania (osobny klucz)"]
+        TCI["Stopien TCI [B/C]<br/>IGBT STGB25N40LZAG"]
+        PROF["4x BTS7008-2EPA<br/>8 kanalow PROFET"]
+        LAMP["Wyjscie PWM<br/>jasnosci lampy LED"]
+        HMISW["Przelacznik<br/>zasilania HMI"]
         IDRV["TLE9104SH"]
-        USB["USB-C"]
+        USB["USB-C z izolacja<br/>ISOUSB211-Q1"]
+        J1["Zlacza: J8101 AMPSEAL 35<br/>J3101 MX150L (WN)"]
     end
 
     subgraph HMIBOX["HMI"]
         CAN2["TJA1043<br/>INH steruje szynami"]
-        MCU2["STM32G0B1"]
-        EVE["Riverdi RVT35<br/>EVE4 BT817Q"]
-        FL2["Flash SPI<br/>zasoby graficzne"]
+        MCU2["STM32G474RET3"]
+        EVE["Riverdi RVT35<br/>EVE4 BT817Q<br/>flash 32 MB w module"]
         TEMP2["Czujnik temp.<br/>ochrona LCD"]
     end
 
@@ -82,6 +89,8 @@ flowchart LR
     BTNM ==>|"wcisniety"| SKEY
     SKEY ==> STR
     CMP -.-> IDRV
+    CMP -.->|"zezwolenie"| TCI
+    CORE -.-> TCI -.-> COIL
 
     VR --> COND --> CORE
     VR -.->|"zworka: Hall<br/>z pominieciem MAX9926"| CORE
@@ -102,13 +111,15 @@ flowchart LR
     PROF --> FAN
     PROF -.-> PUMP
     PROF --> LIGHT
+    CORE --> LAMP -.->|"tryb LED"| LIGHT
+    BAT --> HMISW -->|"+12 V"| HMIBOX
+    CORE --> HMISW
     PROF --> STR
 
     CORE <--> CAN1
     CAN1 <-->|"CAN bus"| CAN2
     CAN2 <--> MCU2
     MCU2 <--> EVE
-    MCU2 <--> FL2
     TEMP2 --> MCU2
     BTNH -->|"DTM04-3P, WAKE"| MCU2
 

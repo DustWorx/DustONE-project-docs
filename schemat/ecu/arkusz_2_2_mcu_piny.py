@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'I', '2026-12-13'
-STATUS = 'SPRAWDZONY przez Pawła 13.12.2026 (rew. I: opisy — pamięć S25FL128L, KP464 od MVP-A)'
+REW, DATA = 'J', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. J: tylko uwagi (8.1, 9.1, PB4) (sprawdzony 13.12)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -135,8 +135,8 @@ def rysuj():
     a.uwagi += [
         'Nazwy sieci z tego arkusza obowiązują na arkuszach docelowych (podanych przy etykiecie); zmiana nazwy wymaga zmiany na obu arkuszach.',
         'Rew. H (12.12.2026, decyzja Pawła): PC13 = USB_DET (V1OK izolatora USB, arkusz 6.2) — wejście, zbocze tylko przy włożeniu/wyjęciu kabla i starcie ECU, więc errata LSE (ES0430 rev. 9 pkt 2.2.9, wcześniej cytowana jako 2.2.8: zbocza na PC13 gubią kilka taktów LSE) daje < 1 ms błędu zegara na dobę (scripts/usb.py p. 5); brak wolnych pinów. PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
-        'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (wolny od rew. C) — uwaga w karcie DS12288. PA9 z rezystorem do masy na arkuszu 9.1; firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
-        'Arkusze 8.1 i 9.1 jeszcze nie narysowane — etykiety do nich są zapowiedzią. Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9).',
+        'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (EXC_LAD_EN — niski zwiera uzwojenie, kierunek bezpieczny) — uwaga w karcie DS12288. PA9 z rezystorem do masy R9116 100 kΩ (arkusz 9.1); firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
+        'Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9). Rew. J (20.12.2026): tylko uwagi — arkusze 8.1 i 9.1 narysowane, opis PB4.',
         '[B/C] — sygnał wariantów B/C; w wariancie A pin pozostaje skonfigurowany jako wejście analogowe, obsadzenie elementów wg produkt.md 3.3.',
         'Część systemowa U2101 (zasilanie, zegary, reset, BOOT0, SWD, VBAT) — arkusz 2.1.',
     ]

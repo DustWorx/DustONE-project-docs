@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '8.1', 'Złącze wiązki J8101 — TE AMPSEAL 35 (styki złocone)'
 REW, DATA = 'B', '2026-12-20'
-STATUS = 'DO PRZEGLĄDU — rew. B 20.12.2026 (AMPSEAL 35)'
+STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. B: AMPSEAL 35)'
 AMP = 'TE AMPSEAL — katalog 1-1773979-2 (ICT), PS 108-1329, AS 114-16016'
 ZB = 'scripts/zlacze_bilans.py'
 

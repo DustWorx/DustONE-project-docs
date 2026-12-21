@@ -60,7 +60,7 @@ t99 = tau * math.log(100)
 print(f'   odczyt PA3: ustalenie do 1 % w {t99*1e6:.0f} µs → przy 5 kHz pełne fazy ≥ {2*t99*1e6:.0f} µs (wypełnienie {2*t99/200e-6*100:.0f}–'
       f'{100-2*t99/200e-6*100:.0f} %); krótsza faza pomijana (firmware.md, tryb LED z PWM)')
 
-print('\n5. Progi odczytu — PROPOZYCJA do zatwierdzenia (DTC-OUT-07)')
+print('\n5. Progi odczytu — zatwierdzone przez Pawła 8.12.2026 (DTC-OUT-07)')
 p_lo, p_hi, p_plus = 1.0, 1.6, 3.0
 print(f'   faza wyłączenia: linia < {p_lo} V (pin < {p_lo*K_DZ*1e3:.0f} mV) → przerwa albo zwarcie do masy; norma ≥ '
       f'{3.3*R_DZ/(22e3+R_DZ):.2f} V (3,3 V, 22 kΩ)')

@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
-REW, DATA = 'C', '2026-12-13'
-STATUS = 'SPRAWDZONY przez Pawła 13.12.2026 (rew. C: C1215 1,5 µF)'
+REW, DATA = 'D', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. D: tylko etykieta ENDRV → 9.1 (sprawdzony 13.12)'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 
@@ -79,7 +79,7 @@ def rysuj():
     for pin, siec, cel in [('6', 'PMIC_NRES', '2.1 NRST'), ('7', 'PMIC_DIAG', '2.2 PD9 (56)'),
                            ('8', 'PMIC_NCS', '2.2 PD6 (88)'), ('9', 'PMIC_SDI', '2.2 PC12 (81)'),
                            ('10', 'PMIC_SDO', '2.2 PC11 (80)'), ('11', 'PMIC_SCLK', '2.2 PC10 (79)'),
-                           ('13', 'PMIC_WDI', '2.2 PE4 (3)'), ('32', 'ENDRV', '3.2 · 5.2 · 2.2 PE5 (4)')]:
+                           ('13', 'PMIC_WDI', '2.2 PE4 (3)'), ('32', 'ENDRV', '3.2 · 5.2 · 9.1 · 2.2 PE5 (4)')]:
         a.pin('U1201', pin, siec, P[pin]); a.kreska([P[pin], (22, y(pin))], siec)
         a.zewnetrzna((22, y(pin)), siec, cel, 'left')
 

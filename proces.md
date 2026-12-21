@@ -28,9 +28,9 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 |---|---|---|
 | 0 | Wymagania (ECU + HMI + aplikacja) | ⬜ **otwarta** — **od 4.12.2026 brak wymagań bez wartości blokujących G0** (ECU-IGN-019 ustalone — mechanizm kierunku, decyzja Pawła). **G0 pozostaje otwarta — reguła nadrzędna stosowana dosłownie (decyzja Pawła 4.12.2026):** zamknie się dopiero po zamknięciu wszystkich pozycji P0 i bezpieczeństwa z listy „Co blokuje bramkę G0” (`otwarte.md`), także ich mechanizmu i dowodu; obwiednia środowiskowa (O-046) i budżet wykonalności (O-067) zamknięte 26.11.2026 |
 | 1 | Architektura systemu | ⚠️ warunkowo — brak diagramu elektrycznego |
-| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 4.12.2026) — schemat: 10 z 22 arkuszy sprawdzonych przez Pawła (1.1–1.3, 2.1, 2.2, 3.1, 3.2, 4.1, 4.3, 6.1; `schemat/README.md`); zostaje 12 arkuszy i potwierdzenie BOM (O-063) |
-| 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków, pełny numer pamięci |
-| **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (stan 26.11.2026) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, F, H, I.1–I.2, J (częściowo), K (27.11.2026). Otwarte: C.2 (mapy i korekty), E, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
+| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 21.12.2026) — schemat: arkusze narysowane: 24 (sprawdzone przez Pawła: 19, do przeglądu: 5); do narysowania: brak (`schemat/README.md`; licznik sprawdza `scripts/kontrola.py`); złącza wybrane (J8101 AMPSEAL 35, J3101 MX150L — O-030); zostaje przegląd arkusza 9.1 (diody LED zatwierdzone 21.12.2026) i opisów na 1.2, 2.2, 5.1, 6.1, krok BOM — numery R i C z dostępnością (O-063), pełny przegląd schematu i niezależny przegląd (O-057) |
+| 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków (osobna pamięć na płytce HMI usunięta 26.11.2026 — zasoby w pamięci modułu RVT35) |
+| **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (stan 20.12.2026; wstrzymane na czas schematu) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, E.1 (diody serwisowe, 2.12.2026), F, H, I.1–I.3 (I.3 — konfiguracja procesora ze schematu), J (częściowo), K (27.11.2026). Otwarte: C.2 (mapy i korekty), E.2, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
 | 2-Desktop | Aplikacja desktop i protokoły komunikacji | 🔶 **w toku** (stan 27.11.2026) — przypadki użycia i wymagania aplikacji (O-052), znaczenie komend USB i CAN (O-043, `firmware.md` K). Zostaje: lista ramek DBC i zmiennych A2L, format pakietu aktualizacji, projekt aplikacji |
 | 3 | Prototyp funkcjonalny — **wyłącznie płytki dev, sygnały symulowane** | ⬜ |
 | 4 | Projekt PCB i wytyczne EMI | ⬜ |
@@ -47,7 +47,7 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 
 **Zasada kolejności:** pełny dobór sprzętu i projekt aplikacji **przed** prototypowaniem. Płytki deweloperskie nie mają zabezpieczeń przepięciowych, więc podłączenie do pracującego silnika grozi uszkodzeniem.
 
-⚠️ **Korekta po drugim audycie:** zasada późnej integracji **nie zabrania pasywnej charakterystyki fabrycznego motocykla**. Pomiary na motocyklu sterowanym fabrycznym układem są dopuszczone od razu i są dziś pozycją o najwyższym priorytecie (O-001) — poprzedni plan odkładał dane wejściowe za decyzje, które od nich zależą.
+⚠️ **Korekta po drugim audycie:** zasada późnej integracji **nie zabrania pasywnej charakterystyki fabrycznego motocykla**. Pomiary na motocyklu sterowanym fabrycznym układem są dopuszczone od razu; były pozycją o najwyższym priorytecie (O-001) i zostały wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem) — poprzedni plan odkładał dane wejściowe za decyzje, które od nich zależą.
 
 ---
 
@@ -110,9 +110,9 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 |---|---|---|
 | **0** | Repozytorium i baseline, uczciwe statusy, korekta potwierdzonych błędów zapisu | Utrwalenie stanu — **wykonane 13.10.2026** |
 | **1** | **Triaż zapłonu i oględziny na motocyklu** (`measurements/triaz-zaplonu.md`) | Czy driver zapłonu i cała architektura ładowania cewki zostają w projekcie — **wykonane 15.10.2026: zapłon nie jest indukcyjny, przyjęte AC-CDI** |
-| **2** | Pełna sesja pomiarowa i naprawa założeń fizycznych | Topologia zapłonu, kąt odniesienia, budżet latencji, przebieg uzwojenia wzbudzającego względem GMP (AC-CDI) |
-| **3** | Zamknięcie G0 | Obwiednia środowiskowa, granica błędu kąta, polityka live tuningu, wymagania bootloadera i wybudzania, budżet wykonalności, zamiennik IMU (**wybrany 25.10.2026: AIS2IH**, warunek Z17) |
-| **4** | Architektura, schemat, G1 i G2 | Tor energii AC-CDI, logika odcięcia, niezależne ograniczenie wyzwalania tyrystora (ECU-IGN-005), wiązka, EMC, termika. **Niezależny przegląd ludzki przed PCB** |
+| **2** | Pełna sesja pomiarowa i naprawa założeń fizycznych | Topologia zapłonu, kąt odniesienia, budżet latencji, przebieg uzwojenia wzbudzającego względem GMP (AC-CDI) — **wykonane 30.11–2.12.2026 (decyzje 2.12.2026); zostaje krok 7 z enkoderem na prototypie** |
+| **3** | Zamknięcie G0 | Obwiednia środowiskowa, granica błędu kąta, polityka live tuningu, wymagania bootloadera i wybudzania, budżet wykonalności, zamiennik IMU (**wybrany 25.10.2026: AIS2IH**, warunek Z17) — **w toku: brak wymagań bez wartości blokujących G0 (4.12.2026); G0 otwarta do zamknięcia pozycji P0 i bezpieczeństwa (rozdz. 2)** |
+| **4** | Architektura, schemat, G1 i G2 | Tor energii AC-CDI, logika odcięcia, niezależne ograniczenie wyzwalania tyrystora (ECU-IGN-005), wiązka, EMC, termika. **Niezależny przegląd ludzki przed PCB** — **w toku: schemat ECU (wiersz 2-ECU w rozdz. 2), złącza wybrane 20.12.2026** |
 | **5** | Dokończenie punktu C, punkt D, punkt H, protokoły | Rozruch i synchronizacja, struktura map, bootloader, komunikacja |
 | **6** | Stanowisko i G3 | Wstrzykiwanie usterek, standard kodowania, odtwarzalny build |
 
@@ -158,13 +158,16 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 |---|---|
 | `produkt.md` | Co budujemy i jak: zakres, warianty, decyzje sprzętowe z uzasadnieniami, komponenty, zasilanie, złącze, uśpienie, HMI, budżety, obudowy, obwiednia |
 | `wymagania.md` | Wymagania z wartościami i metodą weryfikacji + tabela pokrycia od wymagania do dowodu |
-| `firmware.md` | Specyfikacja funkcjonalna firmware, punkty A–J |
+| `firmware.md` | Specyfikacja funkcjonalna firmware, punkty A–K |
 | `otwarte.md` | **Jedyny rejestr pozycji otwartych** — jedna przestrzeń identyfikatorów, trzy statusy, założenia, ryzyka zaakceptowane świadomie |
 | `proces.md` | Ten plik |
+| `HISTORIA.md` | Jedna linia na zmianę merytoryczną, najnowsze u góry |
+| `CLAUDE.md` | Zasady pracy Claude i tabela narzędzi |
+| `schemat/` | Schemat ECU jako kod (arkusze, generator, PDF i netlista) — tabela arkuszy w `schemat/README.md` |
 | `diagrams/` | Architektura systemu, łańcuch odcięcia, zatrzask K4 |
 | `measurements/` | Procedury pomiarowe i wyniki |
 | `audit/` | Otrzymane raporty audytowe w formie dostarczonej |
-| `scripts/kontrola.py` | Kontrola spójności i generowanie liczników |
+| `scripts/` | Kontrola spójności (`kontrola.py`), liczniki i modele obliczeniowe — lista w `CLAUDE.md` |
 | — | Dokumentacja przed konsolidacją (odpowiedzi na oba audyty, dawny dokument główny, nieaktualna specyfikacja Fazy 3) została na gałęzi `Old-docs` tego repozytorium i nie jest rozwijana |
 
 **Historii zmian nie prowadzimy w treści dokumentów — nosi ją repozytorium.** Baseline przy bramce jest znacznikiem w repozytorium, nie wpisem w tabeli.

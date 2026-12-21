@@ -10,13 +10,13 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2-FW — specyfikacja firmware w toku** |
+| Faza | **2 — projekt szczegółowy: schemat ECU (2-ECU) i specyfikacja firmware (2-FW) w toku** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
 | Zbudowany sprzęt | **brak** |
 
-Zero wykonanych testów jest stanem oczekiwanym — nie zbudowano jeszcze żadnej płytki. 100 identyfikatorów testów to **miejsca na dowód, nie wykonane próby**. Żadne wymaganie nie jest zamknięte dowodem.
+Zero wykonanych testów jest stanem oczekiwanym — nie zbudowano jeszcze żadnej płytki. Identyfikatory testów (liczba w tabeli niżej) to **miejsca na dowód, nie wykonane próby**. Żadne wymaganie nie jest zamknięte dowodem.
 
 ### Liczby
 
@@ -36,23 +36,23 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 ---
 
-## Pozycja o najwyższym priorytecie
+## Gdzie jesteśmy i co dalej
 
-**Tor zapłonu MVP-A: AC-CDI** (decyzja 18.10.2026). Beta 300 RR 2015 ma osobne uzwojenie wzbudzające w statorze; zachowujemy fabryczną cewkę, a energię iskry bierzemy z tego uzwojenia. Driver VBG08H-E wypadł z projektu.
+**Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 19, do przeglądu: 5); do narysowania: brak** (tabela arkuszy: `schemat/README.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
 
-Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026 (zostaje krok 7 z enkoderem na prototypie); decyzje z pomiarów podjęte 2.12.2026. Stan schematu: arkusze 1.1–1.3, 2.1 (rew. B), 2.2 (rew. F), 3.1 (rew. D), 3.2 (rew. C), 3.3 (rew. B), 3.4, 3.5 (TCI [B/C]), 4.1 (rew. B), 4.2, 4.3, 4.4, 6.1 sprawdzone przez Pawła (połączenia; wartości — O-057). Następny krok: 5.1–5.5, 6.2, 7.1, 8.1, 9.1.
+Kolejność dalej: przegląd arkusza 9.1 (diody LED zatwierdzone 21.12.2026) oraz opisów na 1.2, 2.2, 5.1, 6.1 → krok BOM (numery R i C z dostępnością, O-063) → pełny przegląd schematu → PCB (Paweł). Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
 
 ---
 
 ## Dokumentacja
 
-Pięć plików. Każdy odpowiada na jedno pytanie.
+Każdy plik odpowiada na jedno pytanie.
 
 | Plik | Odpowiada na pytanie |
 |---|---|
 | [`produkt.md`](produkt.md) | **Co budujemy i jak to jest zbudowane?** Zakres, warianty, decyzje sprzętowe z uzasadnieniami i odrzuconymi alternatywami, komponenty, zasilanie, złącze, uśpienie, HMI, budżety, obudowy, obwiednia środowiskowa |
 | [`wymagania.md`](wymagania.md) | **Co musi być spełnione i czym to udowodnimy?** Wymagania (liczba w tabeli stanu wyżej) z wartościami i metodą weryfikacji + tabela pokrycia od wymagania do dowodu |
-| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, punkty C.2–J otwarte |
+| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; otwarte C.2, E.2, G, reszta I i J (stan w `proces.md`, wiersz 2-FW) |
 | [`otwarte.md`](otwarte.md) | **Czego jeszcze nie wiemy i co może być fałszywe?** Jedyny rejestr pozycji otwartych, założenia, ryzyka zaakceptowane świadomie |
 | [`proces.md`](proces.md) | **W jakiej kolejności i kiedy można przejść dalej?** Fazy, bramki, kryteria odbioru wyrobu, plan prac |
 | [`HISTORIA.md`](HISTORIA.md) | **Co się zmieniło i dlaczego?** Jedna linia na zmianę merytoryczną, najnowsze u góry |
@@ -63,7 +63,7 @@ Pięć plików. Każdy odpowiada na jedno pytanie.
 | `diagrams/` | Architektura systemu, łańcuch odcięcia zapłonu, zatrzask K4 — źródło Mermaid i render PNG |
 | `measurements/` | Procedury pomiarowe do wykonania na sprzęcie i ich wyniki |
 | `audit/` | Otrzymane raporty audytowe w formie dostarczonej |
-| `scripts/` | Kontrola spójności i liczniki; modele: kąt zapłonu (`model_kata.py`), termika i czytelność HMI (`termika_hmi.py`), czarna skrzynka i podział S25FL128L (`bilans_logu.py`), **budżet wykonalności (`budzet_wykonalnosci.py`) ze szkieletem pomiarowym sterowników (`szkielet/`) i rozmiarem profili map (`bilans_map.py`)**, drabinka przycisków HMI, przydział pinów |
+| `scripts/` | Pełna lista z opisem — tabela narzędzi w `CLAUDE.md` (sprawdzana przez `kontrola.py`). Kontrola spójności i liczniki; modele: kąt zapłonu (`model_kata.py`), termika i czytelność HMI (`termika_hmi.py`), czarna skrzynka i podział S25FL128L (`bilans_logu.py`), **budżet wykonalności (`budzet_wykonalnosci.py`) ze szkieletem pomiarowym sterowników (`szkielet/`) i rozmiarem profili map (`bilans_map.py`)**, drabinka przycisków HMI, przydział pinów |
 
 
 **Od czego zacząć:** `otwarte.md` rozdz. „Co blokuje bramkę G0" i `proces.md` rozdz. 5. Dają aktualny obraz stanu na dwóch stronach.
@@ -90,7 +90,7 @@ Pięć plików. Każdy odpowiada na jedno pytanie.
 python3 scripts/kontrola.py
 ```
 
-Sprawdza pokrycie wymagań, generuje liczniki, weryfikuje odwołania do pozycji otwartych i wykrywa osierocone identyfikatory. Kod wyjścia 1 oznacza znalezione rozbieżności.
+Sprawdza pokrycie wymagań, generuje liczniki, weryfikuje odwołania do pozycji otwartych i wykrywa osierocone identyfikatory. Od 20.12.2026 także: każdy skrypt ma wiersz w `CLAUDE.md`; wycofane części i sieci (np. W25Q64, STM32G0B1, MX150 34830) nie występują poza zapisem o zmianie; rewizja i status każdego arkusza zgadzają się z `schemat/README.md`, a licznik postępu schematu — z tym plikiem i `proces.md`; PDF i netlista schematu wygenerowane po ostatniej zmianie arkuszy; PNG diagramów odświeżone po zmianie źródła Mermaid. Kod wyjścia 1 oznacza znalezione rozbieżności.
 
 Istnieje dlatego, że liczniki wpisywane ręcznie rozjechały się z rejestrami — dokumenty podawały 51 kodów usterek i 107 testów przy rzeczywistych 47 i 100.
 
@@ -107,5 +107,5 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
 - **Nie było niezależnego przeglądu ludzkiego.** Oba audyty i cała dokumentacja powstały jako analiza wspierana modelem językowym. Przed uruchomieniem toru energii, odcięcia i synchronizacji potrzebny jest punktowy przegląd przez drugiego inżyniera — pozycja O-057.
-- **Czterdzieści siedem założeń nie jest potwierdzonych pomiarem.** `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe. Trzy już się zawaliły.
+- **Większość założeń nie jest potwierdzona pomiarem** (liczby w tabeli „Liczby”). `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe; część już się zawaliła.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.

@@ -17,8 +17,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.1', 'Wyjścia PROFET — 4 × BTS7008-2EPA'
-REW, DATA = 'B', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026; rew. B — tylko zamknięta decyzja: progi IS w firmware.md C.3'
+REW, DATA = 'C', '2026-12-21'
+STATUS = 'DO PRZEGLĄDU — rew. C: tylko uwaga o progach IS (sprawdzony 8.12)'
 SP = 'scripts/profet.py'
 IFX = 'Infineon BTS7008-2EPA Rev. 1.20'
 PNE = ('Nexperia PNE20030EP-Q (AEC-Q101, produkcja): 200 V, 3 A, IFSM 75 A (8,3 ms), VF ≤ 0,98 V przy 3 A, IR ≤ 35 µA przy 200 V / '
@@ -237,7 +237,7 @@ def rysuj():
         'IS: RA (1,02 kΩ) + RB (180 Ω) = RSENSE 1,2 kΩ z karty; pomiar z węzła RA/RB przez RADC 4,7 kΩ i CSENSE 33 nF przy pinie ADC — maks. 2,75 V przy '
         'nasyceniu IS (PB12 to pin TT: ≤ 3,3 V). DSEL wspólny (PB0) — wybiera tylko kanał pomiaru w każdym układzie; oba kanały pracują niezależnie.',
         'Firmware: pomiar IS ≥ 1,5 ms po zmianie DEN / DSEL; DEN niski poza pomiarem (IS w wysokiej impedancji). Diagnostyka stanu WYŁ.: zwarcie wyjścia do '
-        'VS daje IIS(OLOFF) 1,9–3,5 mA (0,34–0,64 V) przy DEN wysokim i wyłączonym kanale. Progi diagnostyki — do zatwierdzenia przez Pawła.',
+        'VS daje IIS(OLOFF) 1,9–3,5 mA (0,34–0,64 V) przy DEN wysokim i wyłączonym kanale. Progi diagnostyki — firmware.md C.3 (decyzja Pawła 8.12.2026; rew. C 21.12.2026 — poprawiona uwaga).',
         'Masa: RGND 47 Ω osobno dla każdego układu (tab. 24); RB, CSENSE, RPD, COUT i dren Q5101 do masy mocy przy złączu; GND_FW krótko i szeroko (prąd gaszenia do 30 A). C51n2 (CVS) przy pinie EP. '
         'C51n3 (CVSGND) nieobsadzony — miejsce na wynik badań EMC.',
         'Termika (RthJA 30,9 K/W, otoczenie 85 °C): oba kanały po 7,5 A → TJ ≤ 141 °C; domyślne przypisanie ≤ 127 °C (scripts/profet.py p. 4). '

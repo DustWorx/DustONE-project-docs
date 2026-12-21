@@ -10,8 +10,8 @@ from arkusz import Arkusz
 NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
-REW, DATA = 'F', '2026-12-12'
-STATUS = 'SPRAWDZONY przez Pawła 12.12.2026 (rew. F: opisy — USB nie budzi ECU)'
+REW, DATA = 'G', '2026-12-20'
+STATUS = 'DO PRZEGLĄDU — rew. G: tylko etykieta CAN_RXD → 9.1 (sprawdzony 12.12)'
 
 
 def rysuj():
@@ -40,7 +40,7 @@ def rysuj():
     ], odstep={'L': 1.5, 'R': 1.5, 'T': 4, 'B': 4})
 
     # --- strona procesora: sygnały do arkusza 2.2 -------------------------
-    for pin, siec, cel in [('1', 'CAN_TXD', '2.2 PD1 (83)'), ('4', 'CAN_RXD', '2.2 PD0 (82)'),
+    for pin, siec, cel in [('1', 'CAN_TXD', '2.2 PD1 (83)'), ('4', 'CAN_RXD', '9.1 · 2.2 PD0 (82)'),
                            ('6', 'CAN_EN', '2.2 PE2 (1)'), ('14', 'CAN_STB_N', '2.2 PD3 (85)'),
                            ('8', 'CAN_ERR_N', '2.2 PC9 (68)')]:
         x, y = P[pin]

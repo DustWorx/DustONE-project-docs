@@ -1,11 +1,14 @@
 %% DOC-008 — Diagram bezpieczenstwa: lancuch odciecia zaplonu i wtrysku
-%% Wersja 1.2 | Status: roboczy | Wlasciciel: Pawel | Opracowanie: Claude | 2026-09-29
-%% Dokument nadrzedny: proces-rozwoju-ecu.md (DOC-001)
-%% Zrodlo: faza2-fw-specyfikacja.md punkt B (B.1.1 zamknieta lista zdarzen, B.2 macierz usterek)
+%% Wersja 2.3 | Status: roboczy | Wlasciciel: Pawel | Opracowanie: Claude | 2026-12-20
+%% Dokument nadrzedny: proces.md
+%% Zrodlo: firmware.md punkt B (B.1.1 zamknieta lista zdarzen, B.1.3 mechanizmy, B.2 macierz usterek)
 %% Odpowiada na pozycje audytu F-031 (1 z 3 wymaganych diagramow)
 %% LEGENDA: strzalka gruba = sciezka sprzetowa, dziala przy zawieszonym firmware.
 %%          strzalka cienka = sciezka programowa, nadzorowana watchdogiem.
-%% Objasnienia i uzasadnienia kazdej sciezki: faza2-fw-specyfikacja.md punkt B.
+%% Objasnienia i uzasadnienia kazdej sciezki: firmware.md punkt B.
+%% Zmiana 2.3 (20.12.2026): stan schematu — sciezka 1 kill = komparator TLV1822-Q1 z osobnym kluczem Q3103 (3.12.2026),
+%%   sciezka 2 = LM2903B-Q1 + bramka AND; nadzor szyn w PMIC (reset + ENDRV) zamiast ADC + Power Good;
+%%   zwarcie wzbudzajacego przez procesor > 380 V (ECU-IGN-041).
 %% Zmiana 1.3 (09.11.2026): ogranicznik ladowania kondensatora AC-CDI (ECU-IGN-034).
 %% Zmiana 1.2 (29.09.2026): pokazany mechanizm wykrycia szyny 5 V (ADC + Power Good)
 %%   oraz rezystory sciagajace na linii bramkujacej EN (ECU-SAF-016).
@@ -20,7 +23,7 @@ flowchart TB
         direction LR
         KS_PRESS["Kill switch<br/>nacisniety"]
         KS_BREAK["Przerwa przewodu<br/>kill switcha"]
-        WDG["Watchdog PMIC<br/>TPS65381A-Q1<br/>ENDRV + reset"]
+        WDG["Watchdog i nadzor szyn PMIC<br/>TPS65381A-Q1 (UV/OV)<br/>ENDRV + reset"]
         BOR["Brown-out<br/>w STM32G474"]
     end
 
@@ -29,14 +32,14 @@ flowchart TB
         IMU_F["Wywrotka AIS2IH<br/>kat z wektora grawitacji<br/>0,8-1,2 g, 3 s"]
         SYNC["Utrata<br/>synchronizacji"]
         INJ_S["Wtryskiwacz<br/>zwarty"]
-        RAIL["Szyna 5 V ponizej 4,50 V<br/>wykryte przez ADC<br/>+ sygnal Power Good"]
+        OVV["Napiecie kondensatora > 380 V<br/>ADC, watchdog analogowy<br/>(ECU-IGN-041)"]
         REV["Ogranicznik<br/>obrotow"]
     end
 
     subgraph MECH["3. Mechanizm"]
         direction LR
-        CMP["Komparator kill switcha<br/>zezwolenie bramki AND<br/>+ PROFET rozrusznika"]
-        THR["Prog tranzystorowy kill switcha<br/>zwarcie wzbudzajacego<br/>+ klucz masy rozrusznika"]
+        CMP["Sciezka 2 kill: LM2903B-Q1<br/>zezwolenie bramki AND<br/>+ PROFET rozrusznika"]
+        THR["Sciezka 1 kill: TLV1822-Q1<br/>klucz Q3103 zwiera wzbudzajace<br/>+ klucz masy rozrusznika"]
         RST["Reset MCU<br/>+ rezystory sciagajace"]
         FWT["Zadanie<br/>bezpieczenstwa K4"]
     end
@@ -55,7 +58,7 @@ flowchart TB
     WDG ==>|"ENDRV"| CUT_T
     BOR ==> RST
 
-    RAIL --> SYNC
+    OVV -->|"EXC_LAD_EN"| THR
     IMU_F --> FWT
     SYNC --> FWT
     INJ_S --> FWT
@@ -79,7 +82,7 @@ flowchart TB
     classDef soft fill:#bf8700,stroke:#7d4e00,color:#ffffff
 
     class KS_PRESS,KS_BREAK,WDG,BOR,HRT,CHG hw
-    class IMU_F,SYNC,INJ_S,RAIL,REV fw
-    class CMP,RST,FWT mech
+    class IMU_F,SYNC,INJ_S,OVV,REV fw
+    class CMP,THR,RST,FWT mech
     class CUT_L latch
     class CUT_T,LIMIT,CHG_L soft

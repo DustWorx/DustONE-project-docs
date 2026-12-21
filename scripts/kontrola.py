@@ -201,6 +201,151 @@ def osierocone():
                     bledy.append('%s:%d — odwołanie do wycofanego %s' % (sciezka, nr, ident))
 
 
+# ---- Wycofane części i sieci (20.12.2026) — poza zapisem o zmianie nie mogą występować w dokumentach, diagramach i arkuszach ----
+WYCOFANE_CZESCI = ['W25Q64', 'W25Q128', 'STM32G0B1', 'TPS3430', 'TPS7B8133', 'BMI088', 'BMI090', 'BMP390', 'L9960', 'TLE8104',
+                   'TLE4276', 'VBG08H', '34830-', 'J8102', 'HALL_IN', 'GND_HMI', 'C4110', 'superkondensator',
+                   'Molex CMC']
+KONTEKST_ZMIANY = re.compile(r'zamiast|odrzuc|Odrzuc|zastąp|zastap|wcześniej|wczesniej|dawniej|było|bylo|wycof|Wycof|usunię|Usunię|usuni|'
+                             r'unieważ|historia|Historia|~~|poprzedn|odpad|wypadł|NRND|błąd|EOL|ODRZUCONY|nie W25|bez zmian względem|'
+                             r'do \d{1,2}\.\d{1,2}\.\d{4}|→|zamian|nie jest|zastępuje|z pominięciem|zmienia|dawn|alternatyw|\bbez\b|\bnie\b',
+                             re.IGNORECASE)
+# Rozdział, którego nagłówek mówi o odrzuceniu albo historii, jest zapisem decyzji — nazwy wycofanych części dozwolone.
+NAGLOWEK_ZAPISU = re.compile(r'odrzuc|zastąpion|histori|kandydat|wycofan', re.IGNORECASE)
+# Zapisy wykonanych kroków pomiarowych — dokumenty zamknięte, nie aktualizowane.
+ARCHIWALNE = (os.path.join('measurements', 'triaz-zaplonu.md'), os.path.join('measurements', 'wynik-triazu-zaplonu.md'))
+PLIKI_CZESCI = ('.', 'diagrams', 'measurements', 'schemat', os.path.join('schemat', 'ecu'))
+
+
+def wycofane_czesci():
+    for katalog in PLIKI_CZESCI:
+        if not os.path.isdir(katalog):
+            continue
+        for nazwa in sorted(os.listdir(katalog)):
+            if nazwa == 'HISTORIA.md' or not nazwa.endswith(('.md', '.mermaid', '.py')):
+                continue
+            sciezka = os.path.join(katalog, nazwa) if katalog != '.' else nazwa
+            if sciezka.endswith('kontrola.py') or sciezka in ARCHIWALNE:
+                continue
+            zapis = False
+            for nr, linia in enumerate(io.open(sciezka, encoding='utf-8'), 1):
+                if linia.startswith('#') and sciezka.endswith('.md'):
+                    zapis = bool(NAGLOWEK_ZAPISU.search(linia))
+                if zapis:
+                    continue
+                for czesc in WYCOFANE_CZESCI:
+                    if czesc in linia and not KONTEKST_ZMIANY.search(linia):
+                        bledy.append('%s:%d — wycofane „%s” bez zapisu o zmianie' % (sciezka, nr, czesc))
+
+
+# ---- Arkusze schematu: rewizja i status w schemat/README.md, licznik postępu w proces.md i README.md (20.12.2026) ----
+RE_POSTEP = re.compile(r'arkusze narysowane: (\d+) \(sprawdzone przez Pawła: (\d+), do przeglądu: (\d+)\); do narysowania: ([0-9., ]+|brak)')
+
+
+def arkusze_schematu():
+    katalog = os.path.join('schemat', 'ecu')
+    if not os.path.isdir(katalog):
+        return
+    ark, t_ark = {}, {}
+    for nazwa in sorted(os.listdir(katalog)):
+        if not (nazwa.startswith('arkusz_') and nazwa.endswith('.py')):
+            continue
+        t = czytaj(os.path.join(katalog, nazwa))
+        nr = re.search(r"^NR, TYTUL = '([\d.]+)'", t, re.M)
+        rew = re.search(r"^REW, DATA = '([A-Z]+)'", t, re.M)
+        st = re.search(r"^STATUS = '(.*)'$", t, re.M)
+        if not (nr and rew and st):
+            bledy.append('%s: brak NR / REW / STATUS w nagłówku' % nazwa)
+            continue
+        ark[nr.group(1)] = (rew.group(1), st.group(1))
+        t_ark[nr.group(1)] = t
+    readme_s = czytaj(os.path.join('schemat', 'README.md'))
+    wiersze = {}
+    for linia in readme_s.splitlines():
+        m = re.match(r'^\|[^|]*\|\s*(\d\.\d)\s*\|', linia)
+        if m:
+            wiersze[m.group(1)] = linia
+    for nr, (rew, st) in sorted(ark.items()):
+        w = wiersze.get(nr)
+        if w is None:
+            bledy.append('schemat/README.md: brak wiersza arkusza %s' % nr)
+            continue
+        if not re.search(r'rew\. %s\b' % rew, w):
+            bledy.append('schemat/README.md: arkusz %s — brak bieżącej rewizji %s' % (nr, rew))
+        if st.startswith('DO PRZEGLĄDU') and not re.search(r'rew\. %s\b[^;]*?do przeglądu' % rew, w):
+            bledy.append('schemat/README.md: arkusz %s rew. %s ma status „do przeglądu”, wiersz tego nie mówi' % (nr, rew))
+        if st.startswith('SPRAWDZONY') and re.search(r'do zatwierdzenia|DO ZATWIERDZENIA', t_ark[nr]):
+            bledy.append('arkusz %s: status SPRAWDZONY, a w treści zostało „do zatwierdzenia” — decyzja zapadła, opis nieaktualny' % nr)
+        if not st.startswith(('DO PRZEGLĄDU', 'SPRAWDZONY')):
+            bledy.append('arkusz %s: STATUS musi zaczynać się od „DO PRZEGLĄDU” albo „SPRAWDZONY”' % nr)
+    planowane = sorted(nr for nr, w in wiersze.items() if nr not in ark)
+    for nr in planowane:
+        if not re.search(r'\|\s*—\s*\|\s*$', wiersze[nr]):
+            bledy.append('schemat/README.md: arkusz %s bez pliku, a status nie jest „—”' % nr)
+    narys = len(ark)
+    spr = sum(1 for _, st in ark.values() if st.startswith('SPRAWDZONY'))
+    oczek = (narys, spr, narys - spr, ', '.join(planowane) if planowane else 'brak')
+    for plik in (PROCES, 'README.md'):
+        m = RE_POSTEP.search(czytaj(plik))
+        if not m:
+            bledy.append('%s: brak licznika „arkusze narysowane: … do narysowania: …”' % plik)
+            continue
+        jest = (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4).strip())
+        if jest != oczek:
+            bledy.append('%s: postęp schematu %s, wyliczone %s' % (plik, jest, oczek))
+    arkusze_schematu.wynik = oczek
+
+
+# ---- Pliki generowane: PDF i netlista po zmianie arkuszy, PNG po zmianie diagramu (20.12.2026) ----
+def _git(*arg):
+    import subprocess
+    try:
+        r = subprocess.run(['git'] + list(arg), capture_output=True, text=True, timeout=30)
+    except Exception:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def generowane():
+    if _git('rev-parse', '--is-inside-work-tree') is None:
+        return
+    zmienione = set((_git('status', '--porcelain') or '').replace('\r', '').split('\n'))
+    zmienione = {l[3:].strip() for l in zmienione if len(l) > 3}
+
+    def czas(p):
+        t = _git('log', '-1', '--format=%ct', '--', p)
+        return int(t) if t and t.strip() else 0
+
+    zrodla = [os.path.join('schemat', 'ecu', n) for n in os.listdir(os.path.join('schemat', 'ecu')) if n.endswith('.py')]
+    zrodla += [os.path.join('schemat', 'lib', 'arkusz.py'), os.path.join('schemat', 'generuj.py'), os.path.join('schemat', 'kontrola_schematu.py')]
+    # Tylko PDF: zawiera datę utworzenia, więc zmienia się przy każdym uruchomieniu generuj.py. Netlista powstaje w tym samym
+    # uruchomieniu, ale jest deterministyczna — przy zmianie samych opisów nie zmienia treści i git nie widzi jej jako zmienionej.
+    wynik = [os.path.join('schemat', 'wynik', 'ECU-schemat.pdf')]
+    for w in wynik:
+        if any(z in zmienione for z in zrodla) and w not in zmienione:
+            bledy.append('%s: arkusze zmienione, plik nie wygenerowany ponownie (python3 schemat/generuj.py)' % w)
+        elif max(czas(z) for z in zrodla) > czas(w):
+            bledy.append('%s: w repozytorium starszy niż ostatnia zmiana arkuszy' % w)
+    for nazwa in sorted(os.listdir('diagrams')):
+        if not nazwa.endswith('.mermaid'):
+            continue
+        zr = os.path.join('diagrams', nazwa)
+        png = zr[:-len('.mermaid')] + '.png'
+        if not os.path.exists(png):
+            bledy.append('%s: brak renderu PNG' % zr)
+        elif (zr in zmienione and png not in zmienione) or czas(zr) > czas(png):
+            bledy.append('%s: diagram zmieniony, PNG nieodświeżony (mmdc)' % png)
+
+
+def claude_md():
+    """Każdy skrypt w scripts/ i schemat/generuj.py ma wiersz w tabeli narzędzi CLAUDE.md (20.12.2026 — plik nie może się rozjeżdżać)."""
+    tekst = czytaj('CLAUDE.md')
+    if not tekst:
+        return
+    for nazwa in sorted(os.listdir('scripts')):
+        if nazwa.endswith('.py') and ('`%s`' % nazwa) not in tekst:
+            bledy.append('CLAUDE.md: brak skryptu `%s` w tabeli narzędzi' % nazwa)
+
+
 def main():
     if not os.path.exists(WYMAGANIA):
         print('Uruchom z katalogu głównego repozytorium (nie znaleziono %s).' % WYMAGANIA)
@@ -216,6 +361,10 @@ def main():
     osierocone()
     kody_dwukrotnie(firmware)
     readme(licz, pokryte, zdefiniowane)
+    claude_md()
+    wycofane_czesci()
+    arkusze_schematu()
+    generowane()
 
     print('LICZNIKI — wartości do wstawienia do dokumentów')
     for k, v in licz.items():
