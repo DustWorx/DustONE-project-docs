@@ -55,7 +55,7 @@ Silnik zimny, minus akumulatora odłączony. **Temperatura otoczenia 2 °C.** Mu
 
 ### Analiza zapisów prób odpalania 1.12.2026
 
-Pliki: `Proba_opalenia0.csv` (100 k próbek, 8 µs/próbkę, 0,8 s, 4 kanały), `Proba_opalenia_20.csv` (**pusty** — oscyloskop był w trybie ROLL, w którym zapis z pamięci nie działa), `Proba_opalenia_20.png` (zrzut tej samej próby). Akwizycja zwykła — szczyty impulsu na cewce mogą być niedoszacowane. Iskra na świecy sprawdzana przy każdej próbie (Paweł). Skrypty analizy poza repozytorium; wyniki:
+Pliki: `Proba_opalenia0.csv` (100 k próbek, 8 µs/próbkę, 0,8 s, 4 kanały), `Proba_opalenia_20.csv` (**pusty** — oscyloskop był w trybie ROLL, w którym zapis z pamięci nie działa), `Proba_opalenia_20.png` (zrzut tej samej próby). Plików źródłowych nie ma w repozytorium. Akwizycja zwykła — szczyty impulsu na cewce mogą być niedoszacowane. Iskra na świecy sprawdzana przy każdej próbie (Paweł). Skrypty analizy poza repozytorium; wyniki:
 
 | Wielkość | Wynik | Skutek |
 |---|---|---|
