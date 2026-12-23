@@ -5,15 +5,15 @@ Decyzje Pawła 6.12.2026: LVC na stałe (uzbrojone z budowy układu), odniesione
 (BZX84-C22-Q + 2 × 22 kΩ z kolektora do bazy Q3502); wartości zatwierdzone 6.12.2026;
 zamierzona iskra = silne ściągnięcie bramki Q3505 (TCI_HG z arkusza 3.4); usterka = bramkę trzyma tylko RGE i Zener;
 ograniczenie prądu 7–11 A tranzystorem BC847B-Q na boczniku 68 mΩ (zatwierdzone); PC0 = prąd cewki (R3510, tylko B/C).
-Sterowanie bramki z VDD6 przez BC807-40-Q (zatwierdzone 6.12.2026: wyjście AHCT przez diodę daje VGE < 4 V przy 7 A).
+Sterowanie bramki z VDD6 przez BC807-40Q (zatwierdzone 6.12.2026: wyjście AHCT przez diodę daje VGE < 4 V przy 7 A).
 Arkusz obsadzany tylko w wariantach B/C (produkt.md 3.3). Obliczenia: scripts/tci.py.
 Źródła: Diodes MMBTA92Q (DS30060: VCEO/VCBO −300 V, VEBO −5 V, IC −500 mA, hFE ≥ 25 przy 1 i 30 mA, ≥ 40 przy 10 mA, AEC-Q101);
 ST STGB25N40LZAG DS12284 (VCE(sat) ≤ 1,25 V przy VGE 4 V / 6 A, ≤ 1,55 V przy 4,5 V / 10 A / 175 °C; RG 120 Ω, RGE
 11–22 kΩ; ograniczenie 375–435 V; ESCIS 320 / 180 mJ; td(off) 4,6 µs); Nexperia BZX84-Q (C20: 18,8–21,2 V, C22: 20,8–23,3 V przy 5 mA,
 SZ ~16–18 mV/K, PZSM 40 W, AEC-Q101); Nexperia BAT54-Q (30 V, VF ≤ 400 mV przy 10 mA, IR ≤ 2 µA przy 25 V, AEC-Q101);
 Vishay WSR (WSR3: 3 W przy 70 °C, 4527, AEC-Q200); Panasonic ERJ-P08 (1206 przeciwudarowy, 0,66 W, 500 V, AEC-Q200);
-TI TPS65381A-Q1 SLVSDJ1A (VDD6 5,4–6,6 V przy VBAT > 7 V, poniżej 7 V praca 100 %); Nexperia BC847B-Q, BC807-40-Q, BAS16-Q,
-BSS138AK-Q (arkusze 3.2, 4.3).
+TI TPS65381A-Q1 SLVSDJ1A (VDD6 5,4–6,6 V przy VBAT > 7 V, poniżej 7 V praca 100 %); Nexperia BC847B-Q, BAS16-Q; Diodes BC807-40Q-7-F;
+BVSS138L (arkusze 3.2, 4.3).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
@@ -22,10 +22,10 @@ from arkusz import Arkusz
 from arkusz_3_4_tci import dw
 
 NR, TYTUL = '3.5', 'TCI [B/C] — stopień mocy'
-REW, DATA = 'B', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: tylko nazwy sieci po angielsku)'
+REW, DATA = 'C', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 TC = 'scripts/tci.py'
-BSS = 'Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, RDSon ≤ 3,9 Ω przy 4,5 V'
+BSS = 'onsemi BVSS138LT1G (AEC-Q101): VDS 50 V, VGSth 0,85–1,5 V, RDSon ≤ 3,5 Ω przy 5 V, ≤ 10 Ω przy 2,75 V'
 
 
 def masa_zap(a, xy):
@@ -74,7 +74,7 @@ def elementy(E):
     E('R3505', '220 Ω 1 %', 'do doboru (O-063)', '0805',
       f'Kolektor Q3503 → TCI_DRV: ogranicza prąd ściągany przez Q3502 (≤ 18 mA, 71 mW przez czas ograniczenia) i prąd przy jednoczesnym '
       f'przewodzeniu z Q3505 (≤ 30 mA przez ~1 µs); VGE ≥ 4,4 V przy 7 A i VDD6 5,4 V ({TC})')
-    E('Q3503', 'BC807-40-Q', 'BC807-40-Q (AEC-Q101) — jak Q3241', 'SOT23',
+    E('Q3503', 'BC807-40Q', 'Diodes BC807-40Q-7-F (AEC-Q101) — jak Q3241', 'SOT23',
       'Klucz bramki z VDD6 (zatwierdzone 6.12.2026): wyjście AHCT przez diodę dałoby VGE 3,95 V przy 7 A (poniżej warunku VCE(sat) karty 4 V / 6 A). '
       'Zatkany = bramka tylko na RGE. VDD6 bez programu = brak sterowania (TCI_GON z U3402 niski)')
     E('R3506', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3503: klucz zatkany bez sterowania')
@@ -84,7 +84,7 @@ def elementy(E):
     E('R3508', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza Q3504 z TCI_GON: ok. 0,28 mA w stanie wysokim (TCI_GON 4,3 V)')
     E('R3509', '4,7 kΩ 1 %', 'do doboru (O-063)', '0603',
       'Baza–emiter Q3504: po zadziałaniu limitu TCI_GON ≈ 1,0 V (VOL + D3402) → baza ≤ 0,34 V, tranzystor zatkany')
-    E('Q3505', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — jak Q4301', 'SOT23',
+    E('Q3505', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — jak Q4301', 'SOT23',
       f'{BSS}. Silne ściągnięcie bramki = zamierzona iskra; trzyma bramkę wbrew prądowi Zenera przy iskrze (≤ 94 mA → ≤ 0,37 V < 1,05 V)')
     E('R3510', '1,00 kΩ 0,1 %', 'Panasonic ERA-3AEB102V — O-063', '0603',
       f'Panasonic ERA-3A (AEC-Q200). [B/C] Prąd cewki → CAP_V_SENSE (PC0): z 2 × 20 kΩ arkusza 3.3 61,8 mV/A, 10,7 A → 0,66 V; '
@@ -108,7 +108,7 @@ def rysuj():
     yP = 32.5
     dw(a, 'R', 'R3507', cN, (cN[0], yP), 'TCI_PBD', 'TCI_PB', '2,2 kΩ', 'L')
     a.kreska([(cN[0], yP), (23.0, yP)], 'TCI_PB'); a.kropka((21.0, yP), 'TCI_PB')
-    eP, cP = a.bjt_pnp('Q3503', (23.0, yP), 'TCI_PB', 'TCI_PC', 'VDD6', 'BC807-40-Q')
+    eP, cP = a.bjt_pnp('Q3503', (23.0, yP), 'TCI_PB', 'TCI_PC', 'VDD6', 'BC807-40Q')
     yV = 35.5
     dw(a, 'R', 'R3506', (21.0, yP), (21.0, yV), 'TCI_PB', 'VDD6', '10 kΩ', 'L')
     a.kreska([eP, (eP[0], yV)], 'VDD6')
@@ -162,7 +162,7 @@ def rysuj():
     A = {k: (round(v.x, 3), round(v.y, 3)) for k, v in e.absanchors.items() if k in ('drain', 'source', 'gate')}
     for lit, (px, py) in (('D', A['drain']), ('S', A['source']), ('G', A['gate'])):
         a.ax.text(px + 0.15, py + 0.2, lit, fontsize=7, color='#1d4ed8', fontweight='bold', ha='left', va='bottom')
-    a.ax.text(A['source'][0] - 0.8, A['source'][1] - 0.3, 'Q3505\nBSS138AK-Q', fontsize=7.5, va='top', ha='right')
+    a.ax.text(A['source'][0] - 0.8, A['source'][1] - 0.3, 'Q3505\nBVSS138L', fontsize=7.5, va='top', ha='right')
     a.pin('Q3505', 'D', 'TCI_G', A['drain']); a.pin('Q3505', 'S', 'GND_IGN', A['source']); a.pin('Q3505', 'G', 'TCI_HG', A['gate'])
     a.kreska([A['source'], (A['source'][0], A['source'][1] - 0.4)], 'GND_IGN'); masa_zap(a, (A['source'][0], A['source'][1] - 0.4))
     gH = A['gate']

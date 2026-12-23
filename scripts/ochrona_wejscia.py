@@ -33,16 +33,16 @@ VF_ZIMNO_MAX = 0.80                # V — VF maks. przy 2 A i −40 °C (tab. 7
 VRRM, IFSM = 100.0, 70.0           # V; A (8,3 ms półsinus) — tab. 5
 
 # --- Element nadprądowy gałęzi logiki (wybór: argument wiersza poleceń) ------------
-# PTC 60 V AEC-Q200: Bourns MF-SM050/60-2 — Ihold 0,5 A, Rmin 0,35 Ω, R1max 1,4 Ω (karta / DigiKey)
+# PTC 60 V AEC-Q200: Bourns MF-SM050-2 (do 23.12.2026 MF-SM050/60-2, te same parametry) — Ihold 0,5 A, Rmin 0,35 Ω, R1max 1,4 Ω (karta / DigiKey)
 # Bezpiecznik AEC-Q200: Littelfuse 0483002 (seria 483A) — 2 A, 75 V DC, 0,073 Ω, I²t topienia 1,42 A²s
-ELEMENTY = {'ptc': ('PTC MF-SM050/60-2', 0.35, 1.40, None),
+ELEMENTY = {'ptc': ('PTC MF-SM050-2', 0.35, 1.40, None),
             'bezp': ('bezpiecznik 0483002', 0.05, 0.10, 1.42)}
 WYBOR = sys.argv[1] if len(sys.argv) > 1 else 'ptc'   # decyzja Pawła 28.11.2026: PTC + dioda Schottky'ego
 NAZWA_EL, R_PTC_MIN, R_PTC_MAX, I2T_TOP = ELEMENTY[WYBOR]
 
 # --- Parametry projektu (do wyboru tym skryptem) -----------------------------------
 R_S = 1.0  # Ω — rezystor impulsowy szeregowy
-C_BULK = 6 * 10e-6 * 0.6           # F — 6 × 10 µF 50 V X7S 1210 (TDK CGA6P3X7S1H106, AEC-Q200), ok. 60 % przy 14 V; wrażliwość: 50 %
+C_BULK = 4 * 10e-6 * 0.6           # F — 4 × 10 µF 50 V X7S 1210 (Murata GCJ32EC71H106KA01L, AEC-Q200, od 23.12.2026; 4 szt. od 22.12.2026, wcześniej 6), ok. 60 % przy 14 V; wrażliwość: 50 %
 C_A = 4 * (100e-9 + 47e-9) + 1e-6  # F — kondensatory PROFET (CVS, CVSGND ×4) + 1 µF przy złączu
 P_LOGIKA = 1.4                     # W — logika ECU (produkt.md 9.1: ~1,3 W) + zapas
 I_LOGIKA_MIN = 0.02                # A — minimum (PMIC w resecie)

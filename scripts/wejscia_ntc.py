@@ -87,7 +87,7 @@ def raport(nazwa, r_of_t, zakres, wym):
 TDK = lambda t: interp(EPCOS, t, R25_EPCOS)
 KTMf = lambda t: interp(KTM, t)
 CIECZ, POWIETRZE = list(range(0, 121, 10)), list(range(-20, 81, 10))
-R_CIECZ, R_POW = 2.2e3, 5.6e3   # ERA-6VEB222V (PC1), ERA-3VEB562V (PE12) — jeden rezystor na wejście, wszystkie motocykle
+R_CIECZ, R_POW = 2.2e3, 5.6e3   # ERA-6VEB2201V (PC1), ERA-3VEB5601V (PE12) — jeden rezystor na wejście, wszystkie motocykle
 WYBOR = (
     ('Ciecz PC1 — NTC 10 kΩ (TDK B57301K0103A001, Beta)', TDK, CIECZ, wym_ciecz, R_CIECZ),
     ('Ciecz PC1 — NTC 2,5 kΩ (KTM, Z50)', KTMf, CIECZ, wym_ciecz, R_CIECZ),

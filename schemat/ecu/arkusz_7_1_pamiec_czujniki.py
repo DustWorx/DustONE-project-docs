@@ -11,8 +11,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '7.1', 'Pamięć logów i czujniki — S25FL128L, AIS2IH, KP464'
-REW, DATA = 'A', '2026-12-13'
-STATUS = 'SPRAWDZONY przez Pawła 13.12.2026'
+REW, DATA = 'B', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SP = 'scripts/pamiec_czujniki.py'
 IF = 'Infineon S25FL128L 002-00124 Rev. *M/*N'
 ST = 'ST AIS2IH DS12421 Rev 4'
@@ -49,7 +49,7 @@ def rysuj():
     E('C7105', '10 µF 10 V X7R — nieobsadzony', 'nieobsadzony (opcja Z59) — do doboru (O-063)', '0805',
       f'{ST} rozdz. 4: 100 nF + 10 µF przy pinie 9 jako „typowa praktyka”. Opcja A (R7102 0 Ω): szyna VDD3_3 14,42 µF — ponad 1–5 µF z karty PMIC, '
       'tylko jako próba na stole (T-PWR-015 i start). Opcja B (R7102 100 Ω): filtr RC, pojemność za rezystorem jak w Z44')
-    E('U7103', 'KP464', 'KP464XTMA1 — decyzja Pawła 25.10.2026 (KP464E = rozszerzony zakres pomiaru temperatury, niepotrzebny)', 'PG-DFN-8-1 4,5 × 5,1 mm',
+    E('U7103', 'KP464', 'KP464XTMA2 — decyzja Pawła 23.12.2026 (aktualny numer Infineon; XTMA1 wycofywany; KP464E = rozszerzony zakres pomiaru temperatury, niepotrzebny)', 'PG-DFN-8-1 4,5 × 5,1 mm',
       f'{KP}: AEC-Q103-002, −40…+125 °C, 40–115 kPa, ±1,0 kPa (0…85 °C); 3,0–5,25 V, ≤ 3,5 mA, uśpienie ≤ 10 µA; start ≤ 10 ms; SPI ≤ 5 MHz, '
       'SDI próbkowane na zboczu opadającym CLK; wejścia NCS/CLK/SDI z prądem podciągającym 5–100 µA; SDO w wysokiej impedancji przy NCS wysokim; '
       'VPROG do masy (tylko programowanie EEPROM 16,1 V — płytka ewaluacyjna Infineon: 0 Ω do masy)')

@@ -4,6 +4,8 @@ Decyzje Pawła 26.11.2026 (ECU-AUX-005): otwarty dren bez podciągania w ECU, od
 ≤ 18 V, PWM 100 Hz – 5 kHz, odczyt zwrotny w obu fazach, DTC-OUT-07. Zasada O-073: odczyt przez dzielnik samoograniczający
 47 k / 10 k jak na arkuszu 4.2. Ochrona zwarciowa bierna: rezystor szeregowy 1 kΩ zamiast tranzystora z ograniczeniem prądu.
 Obliczenia: scripts/lampa_pwm.py. Źródła w tabeli elementów.
+Rew. B 21.12.2026 (decyzja Pawła, O-076): dolny rezystor odczytu = 2 × 20,0 kΩ (R5304 ∥ R5305) — rozwarcie jednego: PA3 (TT_a)
+≤ 1,5 V przy linii 5 V zamiast napięcia linii (scripts/wejscia_adc.py p. 5). Numery ERA-V poprawione na kod czterocyfrowy.
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
@@ -11,12 +13,12 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.3', 'Wyjście PWM lampy LED i odczyt linii'
-REW, DATA = 'A', '2026-12-08'
-STATUS = 'SPRAWDZONY przez Pawła 8.12.2026'
+REW, DATA = 'D', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SL = 'scripts/lampa_pwm.py'
 R06 = 'do doboru (O-063)'
 ERA3V = 'Panasonic ERA-3V (0,1 %, ±25 ppm/K, AEC-Q200, 0,125 W przy 85 °C)'
-BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGS ±20 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V; '
+BSS = ('onsemi BVSS138LT1G (AEC-Q101): VDS 50 V, VGS ±20 V, VGSth 0,85–1,5 V, IDSS ≤ 0,5 µA przy 50 V (≤ 5 µA przy 150 °C), RDSon ≤ 3,5 Ω przy 5 V; '
        'ta sama część co Q4301, Q5201')
 TVS = ('Nexperia PESD1IVN24-A (karta 16.11.2017; AEC-Q101): SOD323, dwukierunkowa, VRWM 24 V, VBR ≥ 25,5 V, VCL ≤ 42 V przy 3,5 A '
        '(8/20 µs), Cd 14 pF typ. / 17 pF maks., IEC 61000-4-2 30 kV, ISO 7637-3 a/b, IRM ≤ 50 nA przy 24 V, Tj ≤ 150 °C')
@@ -39,7 +41,7 @@ def dw(a, rodzaj, ref, p, q, sp, sq, opis, gdzie='R', piny=('1', '2'), fs=7.0):
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
-    E('Q5301', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — numer w O-063', 'SOT23',
+    E('Q5301', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23',
       f'{BSS}. Otwarty dren (ECU-AUX-005). Prąd linii ≤ 0,5 mA w pracy, ≤ 18 mA przy zwarciu do 18 V (ogranicza R5302) — strata ≤ 2 mW; '
       f'bramka wprost z PA2 (ładunek bramki rzędu nC, prąd drenu ograniczony — bez rezystora bramki) ({SL})')
     E('R5301', '100 kΩ 1 %', R06, '0603',
@@ -51,10 +53,13 @@ def rysuj():
     E('D5301', 'PESD1IVN24-A', 'PESD1IVN24-AX — zatwierdzona przez Pawła 8.12.2026', 'SOD323',
       f'{TVS}. ESD i impulsy na przewodzie (SYS-ENV-011); 24 V ≥ 18 V trwałego zwarcia do +B — bez przewodzenia. Kondensator 4,7 nF '
       f'jak na arkuszu 4.2 spowolniłby linię PWM (τ 47 µs przy 10 kΩ) — dlatego dioda ({SL} p. 3–4)')
-    E('R5303', '47,0 kΩ 0,1 %', 'ERA-3VEB473V — dostępność O-063', '0603',
+    E('R5303', '47,0 kΩ 0,1 %', 'ERA-3VEB4702V — dostępność O-063', '0603',
       f'{ERA3V}. Dzielnik samoograniczający 47 k / 10 k (O-073, jak arkusz 4.2): linia 18 V → pin 3,16 V ≤ 3,30 V (TT_a przy VDD 3,0 V); '
       f'obciążenie linii 57 kΩ — przy braku lampy odczyt 0 V (przerwa)')
-    E('R5304', '10,0 kΩ 0,1 %', 'ERA-3VEB103V — dostępność O-063', '0603', f'{ERA3V}. Dolny rezystor dzielnika odczytu')
+    for ref in ('R5304', 'R5305'):
+        E(ref, '20,0 kΩ 0,1 %', 'ERA-3AEB203V — dostępność O-063', '0603',
+          f'{ERA3V}. Dolny rezystor dzielnika odczytu, jeden z dwóch równoległych (2 × 20 k = 10 k, decyzja Pawła 21.12.2026, O-076): '
+          'rozwarcie jednego → 47 k / 20 k: PA3 ≤ 1,5 V przy linii 5 V (TT_a ≤ 4,0 V); zwarcie linii do +B razem z rozwarciem — usterka podwójna')
     E('C5301', '470 pF 50 V C0G', R06, '0603',
       f'Filtr i ładunek próbkowania ADC: τ = 8,25 kΩ × 470 pF = 3,9 µs — ustalenie 1 % w 18 µs, pełne fazy od 36 µs (5 kHz: wypełnienie 18–82 %); '
       f'impuls ESD na pinie ≤ 0,2 V ({SL} p. 3–4)')
@@ -67,7 +72,7 @@ def rysuj():
     for lit, k, s_ in (('S', 'source', 'GND'), ('D', 'drain', 'LAMP_D'), ('G', 'gate', 'LAMP_PWM')):
         a.pin('Q5301', lit, s_, Q[k])
         a.ax.text(Q[k][0] + 0.2, Q[k][1] + 0.15, lit, fontsize=7, color='#1d4ed8', fontweight='bold', ha='left', va='bottom')
-    a.ax.text(Q['source'][0] + 0.8, Q['source'][1] + 0.6, 'Q5301\nBSS138AK-Q', fontsize=7.2, ha='left', va='bottom')
+    a.ax.text(Q['source'][0] + 0.8, Q['source'][1] + 0.6, 'Q5301\nBVSS138L', fontsize=7.2, ha='left', va='bottom')
     a.masa(Q['source'])
     xin = 8.0
     a.zewnetrzna((xin, yg), 'LAMP_PWM', '2.2 PA2 (22)', 'left')
@@ -94,8 +99,11 @@ def rysuj():
     a.kropka((xr, yl), 'LAMP_OUT')
     dw(a, 'R', 'R5303', (xr, yl), (xr, yf), 'LAMP_OUT', 'LAMP_FB', '47,0 kΩ 0,1 %', 'R')
     a.kropka((xr, yf), 'LAMP_FB')
-    dw(a, 'R', 'R5304', (xr, yf), (xr, yf - 4.5), 'LAMP_FB', 'GND', '10,0 kΩ 0,1 %', 'R')
+    dw(a, 'R', 'R5304', (xr, yf), (xr, yf - 4.5), 'LAMP_FB', 'GND', '20,0 kΩ 0,1 %', 'L')
     a.masa((xr, yf - 4.5))
+    a.kreska([(xr, yf), (xr + 2.5, yf)], 'LAMP_FB')
+    dw(a, 'R', 'R5305', (xr + 2.5, yf), (xr + 2.5, yf - 4.5), 'LAMP_FB', 'GND', '20,0 kΩ 0,1 %', 'R')
+    a.masa((xr + 2.5, yf - 4.5))
     xc = xr - 4.0
     a.kreska([(xr, yf), (xc - 3.0, yf)], 'LAMP_FB')
     a.kropka((xc, yf), 'LAMP_FB')

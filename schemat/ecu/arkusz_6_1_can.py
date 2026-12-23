@@ -10,13 +10,13 @@ from arkusz import Arkusz
 NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
-REW, DATA = 'G', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. G: tylko etykieta CAN_RXD → 9.1)'
+REW, DATA = 'H', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 
 
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
-    a.element('U6101', 'TJA1043T', 'TJA1043T — sufiks wariantu w O-063', 'SO14',
+    a.element('U6101', 'TJA1043T', 'NXP TJA1043T/1J (SO14, AEC-Q100, Active)', 'SO14',
               'karta NXP TJA1043 Rev. 7.0 (29.09.2026): piny SO14 (rozdz. 6), VBAT/WAKE do 58 V (tab. 7)')
     a.element('R6101', '1 kΩ', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 6.3, rys. 32: 1 kΩ w linii BAT; I_BAT ≤ 70 µA → spadek ≤ 70 mV')
     a.element('C6101', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 6.3: ok. 10 nF przy pinie BAT (filtr z R6101); 50 V ≥ 40 V (produkt.md 13.1)')
@@ -30,7 +30,7 @@ def rysuj():
     a.element('C6104', '4,7 nF 50 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rys. 32 i karta TJA1043 Rev. 7.0 tab. 9 (CSPLIT = 4,7 nF); produkt.md 4.3')
     a.element('C6105', '68 pF 50 V C0G', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 8.2: pojemność linii do masy < 100 pF przy 500 kbit/s — 68 pF ±5 % + TVS ≤ 20 pF')
     a.element('C6106', '68 pF 50 V C0G', 'do doboru (O-063)', '0603', 'jw.')
-    a.element('D6101', 'TVS CAN 2-kan., ≤ 20 pF', 'np. PESD2CAN — numer w O-063', 'SOT-23', 'NXP AH1014 Rev. 1.4 8.3: PESD1CAN/PESD2CAN, typ. 11 pF, przy złączu; numery pinów wg wybranej części')
+    a.element('D6101', 'TVS CAN 2-kan., ±24 V, 3 pF', 'TI ESD2CAN24-Q1 (SOT-23, AEC-Q101) — zatwierdzona przez Pawła 21.12.2026', 'SOT-23', 'TI ESD2CAN24-Q1: 2 kanały, ±24 V, 3 pF typ., ±30 kV, piny 1 IO1, 2 IO2, 3 GND; PESD2CAN (AH1014 8.3) u Nexperii „Not for Design In” — odrzucona 21.12.2026. Przy złączu; z 68 pF C0G suma < 100 pF')
 
     P = a.ic('U6101', 'TJA1043T', (26, 12), (12, 10), [
         ('1', 'TXD', 'L'), ('4', 'RXD', 'L'), ('6', 'EN', 'L'), ('14', 'STB_N', 'L'), ('8', 'ERR_N', 'L'),

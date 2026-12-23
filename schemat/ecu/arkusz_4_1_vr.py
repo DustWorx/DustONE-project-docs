@@ -6,7 +6,7 @@ ECU-SEN-001 0,1–100 V. Rew. C (decyzja Pawła 20.12.2026): Hall [opcja] na tym
 rozdzielone obsadzeniem (wariant VR: ścieżka Halla nieobsadzona; wariant Hall: R4101 nieobsadzony), C4110 usunięty (rolę pełni C4101). Obliczenia: scripts/wejscie_vr.py.
 Źródła: ADI MAX9924–MAX9927 19-4283 Rev 5 (s. 2 wartości graniczne, s. 3 charakterystyki, s. 7 piny, s. 12 tab. 1 tryby,
 s. 13–14 tryb A2, filtr wejściowy, odsprzęganie); ADI MAX9926U EV kit (2 × 4,99 kΩ na wejście); Nexperia BC847x-Q;
-Nexperia BAS416-Q (18.04.2023), BAS416 (02.10.2020, tab. 7) — jak arkusz 1.3; ST STM32_open_pin_data (PB5 = HRTIM1_EEV6,
+onsemi SBAS116LT1G (BAS116LT1/D) — jak arkusz 1.3; ST STM32_open_pin_data (PB5 = HRTIM1_EEV6,
 PC6 = HRTIM1_EEV10); ST RM0440 (zdarzenia 6–10 z filtrem cyfrowym).
 """
 import sys, os
@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.1', 'Wejście wału — VR (MAX9926) i Hall [opcja]'
-REW, DATA = 'C', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. C: Hall na pinie VR+)'
+REW, DATA = 'D', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 MAX = 'ADI MAX9924–MAX9927 19-4283 Rev 5'
 SKR = 'scripts/wejscie_vr.py'
 
@@ -61,16 +61,16 @@ def rysuj():
       '[opcja, czujnik z otwartym kolektorem] podciągnięcie do zasilania czujnika VSOUT1 („konfigurowalny rezystor podciągający”, '
       'produkt.md 2.4); dla wyjścia push-pull nieobsadzony. Przy zwartym wyjściu 2 mA, 9 mW. Wisi na linii VR_A — w wariancie VR '
       'nieobsadzony (nie polaryzuje pick-upu)')
-    E('D4110', 'BAS416-Q', 'BAS416-Q (AEC-Q101) — jak D1301', 'SOD323',
+    E('D4110', 'SBAS116L', 'onsemi SBAS116LT1G (AEC-Q101) — jak D1301', 'SOT23',
       '[opcja] Blokuje wpływ prądu z przewodu do VSOUT1 przy zwarciu do akumulatora (35 V, ECU-SEN-002): bez diody 14 mA i 0,4 W w R4110. '
-      'Nexperia BAS416-Q: 75 V; BAS416 tab. 7: VF ≤ 0,9 V przy 1 mA → poziom wysoki ≥ 3,9 V ≥ 3,5 V')
+      'onsemi SBAS116LT1G: 75 V; VF ≤ 0,9 V przy 1 mA → poziom wysoki ≥ 3,9 V ≥ 3,5 V')
     E('R4111', '22 kΩ 1 % 0,125 W', 'do doboru (O-063)', '0805',
       f'[opcja] Dzielnik bazy 22 k / 10 k: próg 1,28–2,83 V w −40…+125 °C, w oknie ECU-SEN-002 (niski ≤ 1,0 V, wysoki ≥ 3,5 V) — {SKR}; '
       'przy ±35 V na przewodzie 1,55 mA, 56 mW. Wejście z linii VR_A — w wariancie VR nieobsadzony (linia VR do 200 V nie trafia na ścieżkę Halla)')
     E('R4112', '10 kΩ 1 %', 'do doboru (O-063)', '0603', f'[opcja] dolny rezystor dzielnika bazy — {SKR}')
     E('C4111', '100 pF 50 V C0G', 'do doboru (O-063)', '0603',
       '[opcja] Filtr wejścia: τ = (22 k ∥ 10 k) × 100 pF = 0,7 µs (0,04° przy 10 000 obr/min)')
-    E('D4111', 'BAS416-Q', 'BAS416-Q (AEC-Q101) — jak D1301', 'SOD323',
+    E('D4111', 'SBAS116L', 'onsemi SBAS116LT1G (AEC-Q101) — jak D1301', 'SOT23',
       '[opcja] Ogranicza ujemne napięcie baza–emiter do ok. −0,9 V przy ujemnym napięciu na przewodzie (VEBO tranzystora 6 V; '
       'bez diody przy −35 V: −11 V)')
     E('Q4110', 'BC847B-Q', 'BC847B-Q (AEC-Q101) — numer w O-063', 'SOT23',
@@ -167,13 +167,13 @@ def rysuj():
     a.zewnetrzna((15, YH), 'VR_A', '8.1 (12) — węzeł VR+ wyżej, Hall', 'left')
     a.kreska([(15, YH), (20, YH)], 'VR_A')
     a.kropka((20, YH), 'VR_A')
-    a.dwojnik('Dsi', 'D4110', (20, YH + 3.5), (20, YH), 'HALL_PU', 'VR_A', 'BAS416-Q', strona='right', piny=('A', 'K'))
+    a.dwojnik('Dsi', 'D4110', (20, YH + 3.5), (20, YH), 'HALL_PU', 'VR_A', 'SBAS116L', strona='right', piny=('A', 'K'))
     a.dwojnik('R', 'R4110', (20, YH + 7), (20, YH + 3.5), 'VSOUT1', 'HALL_PU', '2,2 kΩ [OC]', strona='left')
     a.zasilanie((20, YH + 7), 'VSOUT1')
     a.dwojnik('R', 'R4111', (20, YH), (24.5, YH), 'VR_A', 'HALL_B', '22 kΩ')
     a.kreska([(24.5, YH), (35, YH)], 'HALL_B')
     for xx, ref, typ, opis, piny in [(26, 'R4112', 'R', '10 kΩ', ('1', '2')), (29, 'C4111', 'C', '100 pF', ('1', '2')),
-                                    (32.5, 'D4111', 'Dsi', 'BAS416-Q', ('K', 'A'))]:
+                                    (32.5, 'D4111', 'Dsi', 'SBAS116L', ('K', 'A'))]:
         a.kropka((xx, YH), 'HALL_B')
         a.dwojnik(typ, ref, (xx, YH), (xx, YH - 3), 'HALL_B', 'GND', opis, strona='right', piny=piny)
         a.masa((xx, YH - 3))

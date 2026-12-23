@@ -2,7 +2,7 @@
 
 Źródła: karta TI TPS65381A-Q1 SLVSDJ1A (rev. A, maj 2017) — piny (rozdz. 3), warunki
 zalecane (4.5), charakterystyki (4.6), opis (5.3); lista kontrolna TI SLVA611A
-(kwiecień 2017) — tab. 1 pin po pinie; Coilcraft MSS1246T (dok. 540-2, 01/28/22);
+(kwiecień 2017) — tab. 1 pin po pinie; TDK SPM7054VC-330M-D (33 µH ±20 %: DCR 101 mΩ typ., ≤ 116 mΩ, Isat 3,8 / 5,1 A typ. przy spadku L o 20 / 30 %, Itemp 3,3 A przy +40 °C, 80 V, AEC-Q200);
 produkt.md 3.1 (piny MCU), 4.1, 4.5, 5.1; ECU-PWR-008a/b.
 """
 import sys, os
@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
-REW, DATA = 'D', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. D: tylko etykieta ENDRV → 9.1)'
+REW, DATA = 'I', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 
@@ -19,16 +19,16 @@ L = 'TI SLVA611A tab. 1'
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     a.element('U1201', 'TPS65381A-Q1', 'TPS65381AQDAPRQ1', 'HTSSOP-32', f'{K} rozdz. 3 (piny); produkt.md 4.5 (arkusz kwalifikacji, decyzja Pawła 1.11.2026)')
-    a.element('C1201', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 29: 0,1 µF + 0,01 µF przy VBATP, zasobnik 10–100 µF (C1102…C1107, arkusz 1.1)')
-    a.element('C1202', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'jw.; filtr wejściowy R1101 + C1102…C1107: fg ≈ 3 kHz ≤ fSW/10 = 40 kHz')
+    a.element('C1201', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 29: 0,1 µF + 0,01 µF przy VBATP, zasobnik 10–100 µF (C1102…C1105, arkusz 1.1)')
+    a.element('C1202', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'jw.; filtr wejściowy R1101 + C1102…C1105: fg ≈ 5 kHz ≤ fSW/10 = 40 kHz')
     a.element('C1203', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 1: ≥ 0,1 µF przy VBAT_SAFING, napięcie znamionowe powyżej zasilania')
     a.element('C1204', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 2: 0,1 µF między VCP a VBATP, > 20 V; {K} 4.5')
     a.element('C1205', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 3/4: 0,01 µF między CP1 a CP2, napięcie powyżej zasilania')
-    a.element('L1201', '33 µH ±20 %', 'MSS1246T-333ML — numer w O-063', '12×12', f'{K} 4.5: 22–33 µH; min. 26,4 µH ≥ 22 µH; Coilcraft MSS1246T-333ML: Isat 3,24 A ≥ limit SDN6 2,5 A ({K} 4.6 wiersz 1.4), AEC-Q200 do 125 °C')
-    a.element('D1201', 'Schottky 100 V 3 A', 'np. Vishay SS3H10 (AEC-Q101) — numer w O-063', 'SMC',
-              f'{L}: przykład SS3H09/10 lub MBRS340T3; SDN6 maks. 40 V ({K} 4.1); przy zwarciu VDD6 dioda niesie do 2,5 A średnio — 3 A')
+    a.element('L1201', '33 µH ±20 %', 'TDK SPM7054VC-330M-D — decyzja Pawła 23.12.2026', 'SMD 7,5×7,0×5,4', f'{K} 4.5: 22–33 µH; min. 26,4 µH, przy limicie SDN6 2,5 A ({K} 4.6 wiersz 1.4) spadek L ≤ 13 % (liniowo do Isat 3,8 A przy −20 %) → ≥ 22,9 µH; TDK (karta serii SPM7054VC-D): Isat 3,8 / 5,1 A typ. przy −20 / −30 % L, DCR ≤ 116 mΩ, Itemp 3,3 A (+40 °C), 80 V ≥ 40 V na SDN6, drgania 30 g, AEC-Q200. Strata przy 0,5 A: 29 mW; spadek napięcia przy rozruchu z 7 V większy o ok. 25 mV niż na dławiku Coilcraft')
+    a.element('D1201', 'Schottky 100 V 3 A', 'Nexperia PMEG100T30ELP-QX — zatwierdzona przez Pawła 21.12.2026', 'CFP5 (SOD128)',
+              f'Nexperia PMEG100T30ELP-Q: 100 V, 3 A, VF ≤ 0,8 V przy 3 A, AEC-Q101, Tj ≤ 175 °C — ta sama rodzina i obudowa co D1102. {L}: przykład SS3H09/10 lub MBRS340T3; SDN6 maks. 40 V ({K} 4.1); przy zwarciu VDD6 dioda niesie do 2,5 A średnio — 3 A')
     for i, ref in enumerate(['C1209', 'C1210', 'C1211', 'C1212']):
-        a.element(ref, '10 µF 50 V X7S', 'CGA6P3X7S1H106 (jak C1102)' if i == 0 else 'jw.', '1210',
+        a.element(ref, '10 µF 50 V X7S', 'GCJ32EC71H106KA01L (jak C1102)' if i == 0 else 'jw.', '1210',
                   f'{K} 4.5: VDD6 22–47 µF, ESR 100–300 mΩ; 4 × 10 µF ≈ 32–40 µF przy 6 V (50 V znamionowe — zapas na uszkodzenie przetwornicy)' if i == 0 else 'jw.')
     a.element('R1202', '0,15 Ω 1 %', 'do doboru (O-063)', '0805', f'{K} 4.5, 6.2.2.1: ESR wyjścia VDD6 100–300 mΩ (przykład karty: 100 mΩ) — rezystor szeregowy z C1209…C1212')
     a.element('C1206', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{L} pin 27: opcjonalnie 0,1 µF ‖ 0,01 µF przy VDD6')
@@ -154,8 +154,8 @@ def rysuj():
         'ENDRV ma poziom VDDIO = 3,3 V: bramka AND na arkuszu 3.2 (zasilana z VDD5) musi mieć wejścia o progu TTL (np. HCT/AHCT).',
         f'SEL_VDD3/5 otwarty = 3,3 V, zatrzaskiwany przy pierwszym starcie; VDD1 nieużywany — piny 24 i 26 otwarte; CANWU otwarty — budzenie przez IGN ({L}).',
         'R6102 (arkusz 6.1) umieścić przy pinie 30 (IGN).',
-        'C1102…C1107 (arkusz 1.1) umieścić między R1101 a pinem 29 — zasobnik VBATP blisko układu; C1201…C1203 tuż przy pinach 29 i 1 '
-        '(odsprzęganie wysokiej częstotliwości). Łącznie na VBAT_PROT 60,3 µF nominalnie — w granicach 10–100 µF (TI SLVA611A pin 29), sumuje kontrola.',
+        'C1102…C1105 (arkusz 1.1) umieścić między R1101 a pinem 29 — zasobnik VBATP blisko układu; C1201…C1203 tuż przy pinach 29 i 1 '
+        '(odsprzęganie wysokiej częstotliwości). Łącznie na VBAT_PROT 40,3 µF nominalnie — w granicach 10–100 µF (TI SLVA611A pin 29), sumuje kontrola.',
     ]
     U = a.uzasadnij
     U('U1201', '1', f'Wejście nadzoru napięcia — łączone z VBATP, wejście chronione przed odwróceniem polaryzacji ({K} rozdz. 3; {L}).')

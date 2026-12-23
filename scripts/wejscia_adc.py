@@ -77,3 +77,42 @@ print('\n4. Do sprawdzenia przy arkuszu 5.1: wyjście IS PROFET-u 4 na PB12 (TT_
       f'≤ VDD_min + 0,3 = {VDD_MIN+0.3:.2f} V (warunki pracy TT przy VDD na progu UV PMIC)')
 print(f'\nWniosek: reguła ≤ 0,6 + rezystor szeregowy jest błędna dla wszystkich sześciu wejść z wiązki; '
       f'dzielnik 47 k / 10 k spełnia oba kryteria: {"TAK" if ok else "NIE"}')
+
+# ---------------------------------------------------------------------------------------------------------------
+# 5. O-076 (decyzja Pawła 21.12.2026): pojedyncza usterka — rozwarcie dolnego rezystora dzielnika.
+#    Na pinach TT_a i na PE15 (akumulator) dolny rezystor = 2 × 20 kΩ równolegle; liczymy rozwarcie jednego.
+#    Źródło w normalnej pracy (bez drugiej usterki): czujniki i kill ≤ 5 V (VSOUT1, VDD5 przez D4301), VDD5 ≤ 5,45 V,
+#    akumulator ≤ 16 V (≤ 36 V za TVS), linia lampy ≤ 5 V (podciągnięcie w lampie do 5 V albo 3,3 V — produkt.md rozdz. 5;
+#    zwarcie linii do +B jest samo usterką). Kryterium: wartość graniczna tab. 14 (TT 4,0 V; FT min(VDD, VDDA) + 4,0 V,
+#    przyjęte zachowawczo 5,5 V z tab. 17) — brak uszkodzenia; warunki pracy TT (VDD + 0,3) — informacyjnie.
+print('\n5. O-076: rozwarcie jednego z dwóch dolnych rezystorów (2 × 20 kΩ, 0,1 %; KILL_LADDER 1 %)')
+TOL_01, TCR_25 = 0.001, 25e-6
+def k_rozw(r_g, r_d, tol=TOL_01, tcr=TCR_25):
+    d = tol + tcr * DT
+    return r_d * (1 + d) / (r_g * (1 - d) + r_d * (1 + d))
+KANALY_O76 = [  # nazwa, pin, R góra, U źródła (praca), dopisek
+    ('CLT_NTC (NTC cieczy)', 'PC1', 47e3, 5.0, ''), ('GEAR_POS (bieg)', 'PD8', 47e3, 5.0, ''),
+    ('TPS_IN', 'PA4', 47e3, 5.0, ''), ('IBAT_SENSE', 'PB13', 47e3, 5.0, ''),
+    ('KILL_LADDER (1 %)', 'PE7', 47e3, 5.45, '1%'), ('VDD5_SENSE', 'PD14', 10e3, 5.45, ''),
+    ('VBAT_SENSE (16 V)', 'PE15', 115e3, 16.0, ''), ('VBAT_SENSE (36 V za TVS)', 'PE15', 115e3, 36.0, ''),
+    ('LAMP_FB (linia 5 V)', 'PA3', 47e3, 5.0, ''),
+]
+PIN_TYP['PA3'] = 'TT_a'
+ok76 = True
+for nazwa, pin, rg, u, dop in KANALY_O76:
+    typ = PIN_TYP[pin]
+    tol, tcr = (0.01, 100e-6) if dop == '1%' else (TOL_01, TCR_25)
+    k1 = k_rozw(rg, 20e3, tol, tcr)                       # jeden z dwóch rozwarty
+    k0 = 10e3 / (rg + 10e3)
+    v = u * k1
+    gr = 4.0 if typ.startswith('TT') else 5.5
+    praca = VDD_MIN + 0.3 if typ.startswith('TT') else 5.5
+    ok76 &= v <= gr
+    print(f'  {nazwa:28s} {pin:5s} {typ:5s} źródło {u:5.2f} V → pin {v:4.2f} V / granica {gr:.1f} V '
+          f'{"OK" if v <= gr else "PRZEKROCZONE"}; warunki pracy {praca:.2f} V {"spełnione" if v <= praca else "przekroczone"}; '
+          f'odczyt × {(20e3/(rg+20e3))/k0:.2f}')
+print(f'   Rozwarcie jednego rezystora nie wyprowadza żadnego pinu poza wartości graniczne: {"TAK" if ok76 else "NIE"}')
+print('   Podwójna usterka (rozwarcie + zwarcie przewodu do 18 V): pin 47 k / 20 k → '
+      f'{18*20/67:.2f} V > 4,0 V — poza zakresem pojedynczej usterki (O-076).')
+print('   Piny FT_a z jednym dolnym rezystorem (PE12, PE8, PC2): rozwarcie → ≤ 5,0 V ≤ 5,5 V — bez zmian.')
+

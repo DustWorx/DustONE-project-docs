@@ -6,15 +6,15 @@ PMIC blisko procesora, pomiar spadku na prototypie; złącze SWD Cortex 10-pin 1
 Źródła: ST open pin data STM32G474V(B-C-E)Tx (numery pinów); ST DS12712 Rev 1 (STM32G473 — ta sama
 struktura; tab. 17, 44, 45, 61, rys. 26); ST AN5093 Rev 2 (rozdz. 2.1, 4, 5, 6.4, 7.4, tab. 10, rys. 8);
 TI TPS65381A-Q1 SLVSDJ1A (wiersze CVDD3/5, 3.3a, 3.11, 3.14, 6.12, 6.13); Abracon ABM8AIG (06-13-19);
-Micro Crystal CM7V-T1A; TDK MPZ1608S601ATD25 (DigiKey); ARM „Cortex-M Debug Connectors”.
+Micro Crystal CM7V-T1A; Murata BLM18KG601SH1D (seria BLM18_H, AEC-Q200: 600 Ω ±25 %, ≤ 0,15 Ω); ARM „Cortex-M Debug Connectors”.
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.1', 'Procesor — zasilanie, zegary, reset, SWD'
-REW, DATA = 'B', '2026-12-06'
-STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. B: opis etykiety PMIC_NRES → 3.4)'
+REW, DATA = 'D', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 DS = 'ST DS12712 Rev 1'
 AN = 'ST AN5093 Rev 2'
 TI = 'TPS65381A-Q1 SLVSDJ1A'
@@ -31,7 +31,7 @@ def rysuj():
     a.element('C2106', '1 µF 16 V X7R', 'do doboru (O-063)', '0603',
               f'Zasobnik przy procesorze. {AN} 7.4 zaleca ok. 10 µF — ograniczone, bo {TI}: CVDD3/5 1–5 µF łącznie na szynie '
               '(decyzja Pawła 29.11.2026); zasobnikiem jest też C1215 2,2 µF przy PMIC (PMIC blisko procesora)')
-    a.element('FB2101', 'koralik 600 Ω / 100 MHz, 1 A, ≤ 0,15 Ω', 'TDK MPZ1608S601ATD25 (AEC-Q200) — numer w O-063', '0603',
+    a.element('FB2101', 'koralik 600 Ω / 100 MHz, 1 A, ≤ 0,15 Ω', 'Murata BLM18KG601SH1D (AEC-Q200) — zamiast TDK MPZ1608S601ATD25 (Mouser 15 tyg., 22.12.2026)', '0603',
               f'{AN} 2.1.1 i tab. 10: VDDA z VDD przez filtr (koralik opcjonalny, EMC); produkt.md 5.1 (filtr VDDA/VREF+, decyzja Pawła 9.11.2026). '
               'TDK: 600 Ω ±25 % przy 100 MHz, 1 A, DCR ≤ 150 mΩ, −55…+125 °C; spadek przy VDDA ≤ 20 mA: ≤ 3 mV')
     a.element('C2107', '470 nF 16 V X7R', 'do doboru (O-063)', '0603',
@@ -60,8 +60,8 @@ def rysuj():
     a.element('R2101', '10 kΩ 1 % 0,1 W', 'do doboru (O-063)', '0603',
               f'Ściąga PB8-BOOT0 do masy — start z Flash, gdy bajty opcji jeszcze nie ustawione ({AN} 5, rys. 8: 10 kΩ). '
               'W produkcji nSWBOOT0 = 0, nBOOT0 = 1 (start z Flash niezależnie od pinu)')
-    a.element('J2101', 'złącze Cortex Debug 10-pin 1,27 mm', 'np. Samtec FTSH-105-01-L-DV-K — typ: decyzja Pawła 29.11.2026', '2×5, raster 1,27 mm',
-              'ARM „Cortex-M Debug Connectors”: 1 VCC (VTref), 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 KEY, 8 NC/TDI, 9 GNDDetect, 10 nRESET. '
+    a.element('J2101', 'złącze Cortex Debug 10-pin 1,27 mm', 'Samtec FTSH-105-01-L-DV-007-K — bez pinu 7 (KEY), typ: decyzja Pawła 29.11.2026', '2×5, raster 1,27 mm',
+              'Wersja -007: brak pinu 7 — pasują też kable z zaślepionym gniazdem 7 (klucz ARM). ARM „Cortex-M Debug Connectors”: 1 VCC (VTref), 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 KEY, 8 NC/TDI, 9 GNDDetect, 10 nRESET. '
               f'{AN} 6.4.2: bez zewnętrznych rezystorów na SWD (podciągania wewnętrzne)')
 
     P = a.ic('U2101', 'STM32G474VET3', (34, 6), (14, 25), [

@@ -6,7 +6,7 @@ usterka = tylko RGE; PB4 (EXC_CHG_EN, w B/C przez R3415 0 Ω) = zezwolenie silne
 Arkusz obsadzany tylko w wariantach B/C (produkt.md 3.3). Obliczenia: scripts/tci.py.
 Źródła: TI SN74AHCT1G08-Q1 SCLS941A (VCC 4,5–5,5 V, VIH 2,0 V, VIL 0,8 V, ±8 mA, Δt/Δv ≤ 20 ns/V; piny 1 A, 2 B, 3 GND, 4 Y, 5 VCC);
 TI TLV1822-Q1 SNOSDC9D (piny 1 OUT1, 2 IN1−, 3 IN1+, 4 V−, 5 IN2+, 6 IN2−, 7 OUT2, 8 V+; otwarty dren, POR = wysoka impedancja,
-VOL ≤ 250 mV przy 4 mA, VOS ±4 mV); Nexperia BSS138AK-Q, BAS16-Q (arkusz 4.3); Panasonic ERA-3A; Murata GCM31C5C1H104JA16
+VOL ≤ 250 mV przy 4 mA, VOS ±4 mV); onsemi BVSS138LT1G, BAS16-Q (arkusz 4.3); Panasonic ERA-3A; Murata GCM31C5C1H104JA16
 (100 nF C0G ±5 %, 50 V, AEC-Q200).
 """
 import sys, os
@@ -15,13 +15,13 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '3.4', 'TCI [B/C] — zezwolenia i limit czasu ładowania'
-REW, DATA = 'B', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: nazwy po angielsku)'
+REW, DATA = 'D', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 TC = 'scripts/tci.py'
 AHCT = 'TI SCLS941A (SN74AHCT1G08-Q1)'
 TLV = 'TI SNOSDC9D (TLV1822-Q1)'
 ERA3A = 'Panasonic ERA-3A (0,1 %, ±25 ppm/K, AEC-Q200)'
-BSS = 'Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, RDSon ≤ 3,9 Ω przy 4,5 V'
+BSS = 'onsemi BVSS138LT1G (AEC-Q101): VDS 50 V, VGSth 0,85–1,5 V, RDSon ≤ 3,5 Ω przy 5 V, ≤ 10 Ω przy 2,75 V'
 C0G = 'Murata GCM31C5C1H104JA16 — O-063'
 GATE = [('1', 'A', 'L'), ('2', 'B', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B')]
 OD = {'L': 2.0, 'R': 2.0, 'T': 2.0, 'B': 2.0}
@@ -46,14 +46,14 @@ def elementy(E):
                     ('U3403', 'PMIC_NRES × TCI_HARD_EN → TCI_H0: reset procesora albo PB4 niski zdejmuje silne wyłączenie natychmiast'),
                     ('U3404', 'TCI_ENS × TCI_H0 → TCI_HE: kill / ENDRV zdejmuje silne wyłączenie natychmiast'),
                     ('U3405', 'TCI_HE × TCI_DWOK → TCI_HSEL: zadziałanie limitu zdejmuje silne wyłączenie natychmiast; z TCI_HSEL liczy opóźnienie ponownego uzbrojenia')]:
-        E(u, 'SN74AHCT1G08-Q1', 'SN74AHCT1G08QDBVRQ1 — O-063', 'SOT-23-5', f'{AHCT}. {opis}')
+        E(u, 'SN74AHCT1G08-Q1', 'CAHCT1G08QDBVRQ1 (numer zamówieniowy SN74AHCT1G08-Q1, Mouser 595-CAHCT1G08QDBVRQ1)', 'SOT-23-5', f'{AHCT}. {opis}')
     for i in range(1, 6):
         E(f'C340{i}', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', f'Odsprzęganie U340{i} — na płytce przy nóżce 5')
     E('U3406', 'TLV1822-Q1', 'TLV1822QDRQ1 — jak U3201', 'SOIC-8',
       f'{TLV}. Kanał 1 — limit czasu ładowania (wyjście TCI_DWOK); kanał 2 — opóźnienie ponownego uzbrojenia silnego wyłączenia '
       '(ściąga TCI_HG). Brak zasilania / POR → wyjścia w wysokiej impedancji, ale wtedy U3401–U3405 też bez zasilania (wejścia ściągnięte)')
     E('C3406', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Odsprzęganie U3406 — na płytce przy nóżce 8')
-    E('Q3401', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — jak Q4301', 'SOT23',
+    E('Q3401', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — jak Q4301', 'SOT23',
       f'{BSS}. Blokada: w trakcie ładowania (TCI_GON wysoki) zwiera TCI_HG — silne ściągnięcie bramki (Q3505) nie przewodzi razem z kluczem Q3503')
     E('R3401', '2,2 kΩ 1 %', 'do doboru (O-063)', '0603',
       'TCI_HSEL → TCI_HG: Q3401 i kanał 2 U3406 ściągają TCI_HG wbrew U3405 — 2,3 mA; z wejściem Q3505 opóźnienie ok. 0,1 µs')
@@ -237,7 +237,7 @@ def rysuj():
     A = {k: (round(v.x, 3), round(v.y, 3)) for k, v in e.absanchors.items() if k in ('drain', 'source', 'gate')}
     for lit, (px, py) in (('D', A['drain']), ('S', A['source']), ('G', A['gate'])):
         a.ax.text(px + 0.15, py + 0.2, lit, fontsize=7, color='#1d4ed8', fontweight='bold', ha='left', va='bottom')
-    a.ax.text(A['gate'][0] + 0.6, A['gate'][1] - 0.8, 'Q3401\nBSS138AK-Q', fontsize=7.5, va='top')
+    a.ax.text(A['gate'][0] + 0.6, A['gate'][1] - 0.8, 'Q3401\nBVSS138L', fontsize=7.5, va='top')
     a.pin('Q3401', 'D', 'TCI_HG', A['drain']); a.pin('Q3401', 'S', 'GND', A['source']); a.pin('Q3401', 'G', 'TCI_GON', A['gate'])
     a.kreska([A['source'], (A['source'][0], A['source'][1] - 0.4)], 'GND'); a.masa((A['source'][0], A['source'][1] - 0.4))
     xgq = A['gate'][0]

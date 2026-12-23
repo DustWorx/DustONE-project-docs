@@ -13,15 +13,15 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '9.1', 'Diody serwisowe'
-REW, DATA = 'B', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: opis łańcucha HV, 600 V)'
+REW, DATA = 'D', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SD = 'scripts/diody_serwisowe.py'
 R06 = 'do doboru (O-063)'
 DIODA_DO_ZATW = 'zatwierdzona przez Pawła 21.12.2026'
 ROHM_D15 = ('ROHM SML-D15xWT86C (AEC-Q102, −40…+100 °C, AlGaInP, 1608, jedna klasa jasności; VF typ. 2,0–2,1 V przy 20 mA, '
             'przy 1 mA 1,75–1,95 V; IF ≤ 35 mA, VR 5 V)')
 ROHM_B = 'ROHM SMLD12BN1WT86C (AEC-Q102, −40…+100 °C, InGaN 470 nm, 1608; VF typ. 2,9 V przy 5 mA, przy 1 mA 2,55–2,85 V)'
-BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGS ±20 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA, RDSon ≤ 3,9 Ω przy 4,5 V; '
+BSS = ('onsemi BVSS138LT1G (AEC-Q101): VDS 50 V, VGS ±20 V, VGSth 0,85–1,5 V, IDSS ≤ 0,5 µA, RDSon ≤ 3,5 Ω przy 5 V; '
        'ta sama część co Q4301, Q5301')
 BSS84 = ('Nexperia BSS84AK (AEC-Q101): −50 V, VGS ±20 V, VGSth −1,1…−2,1 V, IDSS ≤ 1 µA (25 °C), ≤ 2 µA (150 °C); '
          'ta sama część co Q4401 (zatwierdzona 5.12.2026)')
@@ -109,13 +109,13 @@ def elementy(E):
         E(ref, 'BSS84AK', 'Nexperia BSS84AK,215 — jak Q4401', 'SOT23', f'{BSS84}. {opis}')
     for ref, opis in (('Q9102', 'dioda CAN — bramka z węzła wydłużenia CAN_STR'), ('Q9103', 'bufor ENDRV'),
                       ('Q9104', 'bufor KILL_EN1 (ścieżka 1)'), ('Q9105', 'bufor KILL_OK2 (ścieżka 2)')):
-        E(ref, 'BSS138AK-Q', 'Nexperia BSS138AK-Q — jak Q4301', 'SOT23',
+        E(ref, 'BVSS138L', 'onsemi BVSS138LT1G — jak Q4301', 'SOT23',
           f'{BSS}. {opis}; sygnał wysoki 3,2–3,4 V ≥ 2× VGSth maks.; dren ≤ 5,1 V')
     for ref in ('R9119', 'R9120', 'R9121', 'R9122'):
         E(ref, '390 kΩ 1 % 0,33 W, 800 V', KOA, '1206',
           f'Łańcuch diody HV 4 × 390 kΩ: przy napięciu projektowym 600 V (ECU-IGN-027) 150 V i 58 mW na rezystor (≤ 50 % z 330 mW, ≤ 800 V); '
           f'0,19 mA przy 300 V, 0,38 mA przy 600 V. Ta sama część co łańcuch rozładowujący (BOM) ({SD} p. 5)')
-    E('D9113', 'BAS16-Q', 'Nexperia BAS16-Q — jak arkusz 3.2', 'SOD323F',
+    E('D9113', 'BAS16-Q', 'Nexperia BAS16-Q — jak arkusz 3.2', 'SOT23',
       f'Antyrównolegle na D9112: ujemny przerzut kondensatora po iskrze ≤ 0,32 mA omija diodę LED (VR 5 V) ({SD} p. 5)')
 
 
@@ -179,9 +179,9 @@ def rysuj():
 
     # ---------------- bufory sygnałów bezpieczeństwa ----------------
     a.tekst((29.0, 37.6), 'Bufory — dioda nie leży w torze sygnału, bramka przez 1 MΩ', fontsize=8, weight='bold')
-    bufor(a, 32.0, 'R9111', 'KILL_EN1', '3.2', 'Q9104', 'BSS138AK-Q', 'D9107', 'KILL1', 'R9112', 'KILL1_G', 'KILL1_D', 'KILL1_A')
-    bufor(a, 25.5, 'R9113', 'KILL_OK2', '3.2', 'Q9105', 'BSS138AK-Q', 'D9108', 'KILL2', 'R9114', 'KILL2_G', 'KILL2_D', 'KILL2_A')
-    bufor(a, 19.0, 'R9109', 'ENDRV', '1.2 · 2.2 PE5 (4)', 'Q9103', 'BSS138AK-Q', 'D9106', 'ENDRV', 'R9110', 'ENDRV_G', 'ENDRV_LD', 'ENDRV_LA')
+    bufor(a, 32.0, 'R9111', 'KILL_EN1', '3.2', 'Q9104', 'BVSS138L', 'D9107', 'KILL1', 'R9112', 'KILL1_G', 'KILL1_D', 'KILL1_A')
+    bufor(a, 25.5, 'R9113', 'KILL_OK2', '3.2', 'Q9105', 'BVSS138L', 'D9108', 'KILL2', 'R9114', 'KILL2_G', 'KILL2_D', 'KILL2_A')
+    bufor(a, 19.0, 'R9109', 'ENDRV', '1.2 · 2.2 PE5 (4)', 'Q9103', 'BVSS138L', 'D9106', 'ENDRV', 'R9110', 'ENDRV_G', 'ENDRV_LD', 'ENDRV_LA')
 
     # ---------------- CAN: wydłużenie impulsu RXD ----------------
     a.tekst((36.5, 15.0), 'CAN — wydłużenie impulsu RXD (dominujący = niski)', fontsize=8, weight='bold')
@@ -207,7 +207,7 @@ def rysuj():
     a.masa((xc, yb - 3.5))
     xg = xc + 2.5
     a.kreska([(xc, yb), (xg, yb)], 'CAN_STR')
-    Q = fet(a, 'Q9102', 'N', (xg, yb), {'gate': 'CAN_STR', 'drain': 'CAN_LED_D', 'source': 'GND'}, 'BSS138AK-Q')
+    Q = fet(a, 'Q9102', 'N', (xg, yb), {'gate': 'CAN_STR', 'drain': 'CAN_LED_D', 'source': 'GND'}, 'BVSS138L')
     a.masa(Q['source'])
     d = Q['drain']; yl = d[1] + 1.2
     a.kreska([d, (d[0], yl)], 'CAN_LED_D')
@@ -240,6 +240,7 @@ def rysuj():
             'Wszystkie diody zgaszone w uśpieniu (szyny PMIC wyłączone) — bilans uśpienia bez zmian.', fontsize=6.5, color='#b45309')
 
     a.uwagi += [
+        'Obsadzenie (21.12.2026, krok BOM): dioda HV z łańcuchem (D9112, D9113, R9119–R9122) tylko w wariancie A — węzeł CAP_HV istnieje tylko w A (produkt.md 3.3).',
         'Znaczenie i stany diod — produkt.md 3.5; wzory RUN, ERR, IGN — firmware.md E.1 (test diod 0,5 s po starcie). Iskra możliwa tylko, gdy świecą '
         'jednocześnie IGN, ENDRV, KILL1, KILL2 i HV; IGN pokazuje polecenie procesora, nie iskrę. KILL1 i KILL2 zmieniają się razem — rozbieżność = usterka ścieżki.',
         'Bufory KILL_EN1, KILL_OK2, ENDRV: N-MOSFET z bramką przez 1 MΩ, dioda w obwodzie drenu z VDD5. Pojedyncza usterka tranzystora (zwarcie G–S, G–D) '

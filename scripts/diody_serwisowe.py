@@ -8,11 +8,11 @@ Dane (karty):
 - ROHM SML-D15xWT86C (AEC-Q102, −40…+100 °C; VF typ. 2,0 V czerwona/pomarańczowa, 2,1 V żółta/żółtozielona przy 20 mA),
   SMLD12BN1WT86C (AEC-Q102, −40…+100 °C, VF typ. 2,9 V przy 5 mA). VF przy 1 mA przyjęte z charakterystyk IF–VF:
   AlGaInP 1,75–1,95 V, InGaN 2,55–2,85 V — przedziały liczone niżej w obu skrajnościach.
-- Nexperia BSS138AK-Q: VGSth 0,8–1,5 V, IDSS ≤ 1 µA; BSS84AK: VGSth −1,1…−2,1 V, IDSS ≤ 1 µA (25 °C), ≤ 2 µA (150 °C).
+- onsemi BVSS138LT1G: VGSth 0,85–1,5 V (1 mA), IDSS ≤ 0,5 µA, RDSon ≤ 10 Ω przy 2,75 V; BSS84AK: VGSth −1,1…−2,1 V, IDSS ≤ 1 µA (25 °C), ≤ 2 µA (150 °C).
 - TPS65381A-Q1 SLVSDJ1A p. 9.2: podciągnięcie wewnętrzne NRES/ENDRV 3–6 kΩ; p. 9.1: VOL ≤ 0,2 V przy 2 mA.
 - Wyjścia ścieżek kill: podciągnięcie 2,2 kΩ do VDD3_3, budżet obciążenia 0–0,25 mA (scripts/kill_progi.py).
 - KOA HV73V2B: 800 V, 0,33 W (arkusze 3.1, 3.3). Napięcia kondensatora: ogranicznik ≤ 355 V, zwarcie uzwojenia przez firmware
-  przy 380 V, szczyt ≤ 488 V przy rozwartym ograniczniku (scripts/blok_cdi.py), napięcie projektowe 600 V (ECU-IGN-027 od 21.12.2026 —
+  przy 380 V, szczyt ≤ 499 V (VBAT 12 V) i ≤ 579 V (VBAT 7 V) przy rozwartym ograniczniku (scripts/blok_cdi.py), napięcie projektowe 600 V (ECU-IGN-027 od 21.12.2026 —
   od niego liczone odstępy i elementy WN; złącze z pinami WN wg napięcia pracy ≥ 500 V).
 Założenie przeliczenia na 12 V: szyny PMIC z przetwornicy wstępnej 6 V o sprawności 85 % (produkt.md 4.1, 9.2).
 """
@@ -35,7 +35,7 @@ DIODY = [
     ('ERR',    'czerwona 630 nm',     'AlGaInP', 'VDD3_3',   1500, 'PA15 niski'),
     ('IGN',    'pomarańczowa 605 nm', 'AlGaInP', 'GPIO',     1500, 'PB10 wysoki'),
 ]
-RDS_MAX = 5.0   # BSS138AK-Q przy VGS ≥ 2,5 V i 1 mA — pomijalne wobec rezystora, wliczone zachowawczo
+RDS_MAX = 10.0  # BVSS138L ≤ 10 Ω przy VGS 2,75 V (bramka ≥ 3,2 V) — pomijalne wobec rezystora, wliczone zachowawczo
 
 print('1. Prądy diod (skrajności VF i szyny)')
 szyny = {}
@@ -72,9 +72,9 @@ for sygnal, r_pu, v_hi in (('KILL_EN1', 2.2e3, 3.40), ('KILL_OK2', 2.2e3, 3.40),
           f'(podciągnięcie {r_pu/1e3:.1f} kΩ); dopuszczalne 250 µA (obciążenie wyjścia ścieżki w kill_progi.py) → {"OK" if i <= 0.25e-3 else "NIE"}')
     assert i <= 0.25e-3
 print('   Zwarcie dren–źródło: dioda świeci stale (fałszywe wskazanie), sygnał bez zmian. Rozwarcie: dioda nie świeci.')
-print('   Upływ bramki BSS138AK-Q (IGSS rząd 10–100 nA) × 1 MΩ ≤ 0,1 V — bez wpływu na załączenie przy 3,2 V')
+print('   Upływ bramki BVSS138L (IGSS ≤ 100 nA) × 1 MΩ ≤ 0,1 V — bez wpływu na załączenie przy 3,2 V')
 
-print('\n4. CAN — wydłużenie impulsu RXD (P-MOSFET BSS84AK ładuje C z VDD3_3, N-MOSFET BSS138AK-Q zasila diodę)')
+print('\n4. CAN — wydłużenie impulsu RXD (P-MOSFET BSS84AK ładuje C z VDD3_3, N-MOSFET BVSS138L zasila diodę)')
 R_GA, R_C, C, R_D = 10e3, 330.0, 100e-9, 220e3
 tau_c = (R_C + 10.0) * C
 tau_d = R_D * C
@@ -98,7 +98,7 @@ print('\n5. Dioda HV — łańcuch 4 × 390 kΩ (KOA HV73V2B, jak R3104–R3106)
 R_WN = 4 * 390e3
 for u, opis in [(50, 'widoczność dolna'), (100, ''), (300, 'praca typowa'), (355, 'ogranicznik — górny próg'),
                 (380, 'zwarcie uzwojenia przez firmware (ECU-IGN-041)'), (488, 'szczyt przy rozwartym ograniczniku'),
-                (559, 'pojedyncza usterka: ogranicznik rozwarty, VBAT 7 V'), (600, 'napięcie projektowe ECU-IGN-027')]:
+                (579, 'pojedyncza usterka: ogranicznik rozwarty, VBAT 7 V, 0,94 µF − 5 %'), (600, 'napięcie projektowe ECU-IGN-027')]:
     i = (u - 1.85) / R_WN
     p1 = (u / 4) ** 2 / 390e3
     print(f'   {u:4d} V: {i*1e6:5.0f} µA, na rezystor {u/4:5.1f} V i {p1*1e3:4.1f} mW (≤ 50 % z 330 mW = 165 mW; ≤ 800 V)  {opis}')

@@ -32,10 +32,14 @@ print(f'   ISOUSB211-Q1 strona 1 ≤ 15,3 mA + VCC1 ≤ 0,55 mA + dioda USB (9.1
 print(f'   Limit urządzenia nieskonfigurowanego USB 2.0: 100 mA — zapas {100 - i_max*1e3:.0f} mA')
 
 print('\n3. Pojemność na VBUS')
-c_vbus = 1e-6 + 4.7e-6 + 0.1e-6
-print(f'   C6203 1 µF (przy pinie VBUS1) + C6202 4,7 µF + C6201 100 nF (przy gnieździe) = {c_vbus*1e6:.1f} µF')
-print(f'   TI: ≥ 5 µF łącznie, USB 2.0: ≤ 10 µF → {"OK" if 5e-6 <= c_vbus < 10e-6 else "POZA ZAKRESEM"}')
-print('   Uwaga: X7R pod 5 V traci pojemność — 4,7 µF w 0805 16 V daje ok. 3 µF; numer z krzywą DC-bias w kroku BOM, wymóg: łącznie ≥ 5 µF przy 5 V')
+c_vbus = 2.2e-6 + 4.7e-6 + 0.1e-6
+TOL, DCB = 0.10, 0.10      # tolerancja ±10 %; DC-bias przy 5,25 V dla X7R 50 V ≤ 10 % (Z61 — do potwierdzenia krzywą producenta)
+c_min, c_max = c_vbus * (1 - TOL) * (1 - DCB), c_vbus * (1 + TOL)
+print(f'   C6203 2,2 µF 50 V 1206 (przy pinie VBUS1) + C6202 4,7 µF 50 V 1210 + C6201 100 nF (przy gnieździe) = {c_vbus*1e6:.1f} µF nominalnie')
+print(f'   skrajnie: {c_min*1e6:.2f} µF (−{TOL:.0%} tolerancja, −{DCB:.0%} DC-bias, Z61) … {c_max*1e6:.2f} µF (+{TOL:.0%}, bez napięcia)')
+print(f'   TI: ≥ 5 µF łącznie, USB 2.0: ≤ 10 µF → {"OK" if 5e-6 <= c_min and c_max < 10e-6 else "POZA ZAKRESEM"}')
+assert 5e-6 <= c_min and c_max < 10e-6
+print('   Rew. C arkusza 6.2 (21.12.2026): 50 V zamiast 16 V — X7R 16 V w 0805 tracił przy 5 V ok. 35 % pojemności')
 
 print('\n4. Obciążenie szyny VDD3_3 (strona 2, tylko gdy ECU nie śpi)')
 for stan, i_v3, i_vcc in (('bez kabla', 0.0089, 0.00055), ('bezczynność', 0.011, 0.00055), ('odbiór FS', 0.0153, 0.00055)):

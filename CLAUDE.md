@@ -54,7 +54,8 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 4. Commit lokalny. **Wypchnięcie albo paczka — tylko na prośbę Pawła** (zwykle raz, na koniec dnia pracy), z treścią commita w dwóch polach: Summary (tytuł) i Description. Gdy sesja nie ma zapisu do repozytorium: paczka zip plików zmienionych od ostatniego wypchniętego commita (`git diff --name-only --diff-filter=AM origin/Actual-documentation..HEAD`, pliki usunięte wypisane osobno); po wypchnięciu przez Pawła weryfikacja świeżym klonem.
 5. Zmiana zasad pracy albo nowy skrypt → wiersz w tym pliku (kontrolę skryptów robi `kontrola.py`).
 6. **Pliki stanu — przy każdej zmianie stanu prac, nie tylko liczników:** `README.md` (Stan projektu, Gdzie jesteśmy i co dalej), `proces.md` (wiersze faz, plan prac), indeks „Co blokuje G0” i wiersz rejestru w `otwarte.md`, `schemat/README.md` (rewizja i status arkusza), diagramy w `diagrams/` przy zmianie architektury, części lub nazw (źródło Mermaid + PNG: `mmdc -i X.mermaid -o X.png -b white -s 2`). Część wycofana → dopisać ją do `WYCOFANE_CZESCI` w `kontrola.py`.
-7. Arkusze zmienione → `python3 schemat/generuj.py` (PDF i netlista) i pełny PDF do Pawła.
+7. Arkusze zmienione → `python3 schemat/generuj.py` (PDF i netlista), `python3 scripts/bom.py` (BOM), `python3 scripts/wytyczne_pcb.py`, `python3 scripts/przeglad_schematu.py` (bez błędów) i pełny PDF do Pawła.
+8. Numer producenta elementu → tylko w `schemat/dane/bom.py` (arkusz może podać wartość i „do doboru”); nowy numer czynny lub zmiana obsadzenia — zatwierdza Paweł. Numer sprawdzony w karcie producenta lub u dystrybutora przed wpisaniem (seria ERA-V koduje wartość czterema cyframi). **Etap BOM zamknięty 23.12.2026 (decyzja Pawła): ceny, sklepy i ilości zakupu prowadzi Paweł — Claude nie robi wycen ani koszyków.** Zamienniki pozycji o słabej dostępności → `ZAMIENNIKI` w tym samym pliku (zgodność: 1:1 / z warunkiem / inny footprint); kolejne dobierać, gdy Paweł zapyta. Zakup zamiennika przez Pawła = zmiana numeru głównego i rewizja arkusza.
 
 ## Konwencje
 
@@ -74,6 +75,10 @@ Ogólne:
 | `kontrola.py` | Spójność dokumentów i liczniki; wiersze skryptów w CLAUDE.md; wycofane części poza zapisem o zmianie; rewizja i status arkuszy w `schemat/README.md` i licznik postępu schematu w `README.md` i `proces.md`; PDF i netlista nowsze niż arkusze; PNG diagramów nowsze niż źródło — po każdej zmianie |
 | `skroty.py` | Generuje tabelę sieci w `schemat/SKROTY.md` (rozwinięcia skrótów, znaczenie, arkusze) — po każdej zmianie nazw sieci; kompletność sprawdza `kontrola.py` |
 | `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
+| `przeglad_schematu.py` | Przegląd całego schematu na netliście: etykiety międzyarkuszowe, sieci z jednym połączeniem, odsprzęganie, napięcia znamionowe C i R, piny procesora z podciągnięciem > 3,6 V, rozwarty dolny rezystor dzielnika ADC, elementy wariantowe na sieciach wspólnych — po każdej zmianie arkusza (wyniki: `schemat/PRZEGLAD.md`) |
+| `bilans_szyn.py` | Prąd szyn PMIC (VDD3_3, VDD5, VSOUT1, VDD6) z netlisty — każdy element na szynie ma pozycję (karta albo PRZYDZIAŁ, Z62); straty PMIC; po zmianie elementów na szynach |
+| `wytyczne_pcb.py` | Sekcja „Wskazówki z arkuszy” w `schemat/PCB.md` z uwag arkuszy i opisów elementów; aktualność sprawdza `kontrola.py` |
+| `bom.py` | Lista materiałowa z arkuszy i `schemat/dane/bom.py` → `schemat/wynik/ECU-BOM.xlsx` (do zakupu: ECU A z zamiennikami, różnice B i C, nieobsadzone, wtyki i narzędzia) i `ECU-BOM.csv` (pełna, A/B/C, kwalifikacja, status); błąd przy elemencie bez numeru i niezgodności arkusz ↔ BOM; `--sprawdz` wywołuje `kontrola.py`. Po każdej zmianie arkusza albo numeru — razem z `generuj.py` (numery „(BOM)” w PDF) |
 | `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, S25FL128L |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
 | `bilans_logu.py` | Czarna skrzynka i podział S25FL128L |
@@ -90,6 +95,8 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 | Skrypt | Do czego |
 |---|---|
 | `ochrona_wejscia.py` | (1.1) Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V |
+| `bufor_vbat.py` | (1.1) Bufor VBAT_PROT: 6 × MLCC wobec kondensatora hybrydowego i 4 × MLCC — impuls 2a, SYS-ENV-009, bilans uśpienia, koszt (22.12.2026) |
+| `esd_wejscia.py` | O-077: napięcie resztkowe ESD (8 kV, 150 pF i 330 pF) na drenach przesuwników START_SW, WHEEL_SW, CAM_IN po kondensatorze przy złączu, wobec VDS 50 V; stałe czasowe wejść (koło, wałek, START) |
 | `podtrzymanie.py` | (1.3) Domena podtrzymywana z ogniwa CR2032, bilans uśpienia |
 | `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie, straty, klucz kill, prąd uzwojenia |
 | `bramka_tyrystora.py` | (3.2) Impuls bramki tyrystora — najgorszy przypadek |

@@ -2,20 +2,22 @@
 
 Decyzje Pawła: kill NO z R_par przy przycisku, okno w obu ścieżkach (2.12.2026); R_pull = R_par = 470 Ω, progi 15 % i 62 % VDD5
 (3.12.2026, scripts/kill_okno.py); podciągnięcie kontaktronu stałe, PB4 zwolniony (3.12.2026).
-Źródła: Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; Nexperia BSS138AK-Q (AEC-Q101):
-VDS 60 V, VGS ±20 V, VGSth 0,8–1,5 V (250 µA, 25 °C), IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V;
+Źródła: Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; onsemi BVSS138LT1G (AEC-Q101, BSS138LT1/D):
+VDS 50 V, VGS ±20 V, VGSth 0,85–1,5 V (1 mA), IDSS ≤ 0,1 µA przy 25 V, ≤ 0,5 µA przy 50 V, ≤ 5 µA przy 150 °C, RDSon ≤ 3,5 Ω przy 5 V;
 ST AN4899 i karty STM32G4: na wyprowadzeniach FT/TT dodatnie wstrzykiwanie niedozwolone (brak diody do VDD) — O-073.
+Rew. D 21.12.2026 (decyzja Pawła, O-076): dolny rezystor dzielnika KILL_LADDER = 2 × 20 kΩ (R4304 ∥ R4307) — rozwarcie jednego
+daje na PE7 (TT_a) ≤ 1,7 V zamiast VDD5 (scripts/wejscia_adc.py p. 5).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.3', 'Wejścia cyfrowe — kill, START, koło, wałek'
-REW, DATA = 'C', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. C: opis masy)'
+REW, DATA = 'G', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SK = 'scripts/kill_okno.py'
 BAS = 'Nexperia BAS16-Q (AEC-Q101): VR 100 V, VF ≤ 715 mV przy 1 mA, ≤ 855 mV przy 10 mA; SOT23: 1 A, 3 K'
-BSS = ('Nexperia BSS138AK-Q (AEC-Q101): VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA przy 60 V, RDSon ≤ 3,9 Ω przy 4,5 V; '
+BSS = ('onsemi BVSS138LT1G (AEC-Q101): VDS 50 V, VGSth 0,85–1,5 V, IDSS ≤ 0,5 µA przy 50 V (≤ 5 µA przy 150 °C), RDSon ≤ 3,5 Ω przy 5 V; '
        'przesuwnik poziomu: bramka na 3,3 V, źródło do pinu z podciągnięciem do 3,3 V — pin nie widzi napięcia wiązki')
 
 
@@ -25,7 +27,7 @@ def przesuwnik(a, ref_q, ref_rg, ref_rpu, ref_c, x_d, y, siec_d, siec_s, cel, op
     e = elm.NFet(bulk=True).scale(1.8).anchor('drain').at((x_d, y)).theta(90)
     a.d.add(e); a.d.draw(show=False)
     A = {k: (round(v.x, 3), round(v.y, 3)) for k, v in e.absanchors.items() if k in ('drain', 'source', 'gate')}
-    a.ax.text(A['drain'][0] + 0.2, A['drain'][1] - 1.1, f'{ref_q} N-MOSFET\nBSS138AK-Q', fontsize=7.5, va='top')
+    a.ax.text(A['drain'][0] + 0.2, A['drain'][1] - 1.1, f'{ref_q} N-MOSFET\nBVSS138L', fontsize=7.5, va='top')
     for lit, (px, py), dx, dy in (('D', A['drain'], 0.15, 0.25), ('S', A['source'], -0.15, 0.25), ('G', A['gate'], -0.25, -0.6)):
         a.ax.text(px + dx, py + dy, lit, fontsize=7, color='#1d4ed8', fontweight='bold',
                   ha='left' if lit == 'D' else 'right', va='bottom')
@@ -49,8 +51,9 @@ def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
     # ---------------- kill switch ----------------
-    E('C4301', '4,7 nF 630 V C0G', 'do doboru (O-063)', '1206',
-      'ESD na przewodzie (IEC 61000-4-2, 8 kV, 150 pF): 255 V < 630 V — jak C4101 (jeden typ dla wejść z wiązki)')
+    E('C4301', '100 nF 50 V X7R', 'do doboru (O-063)', '0603',
+      'ESD na przewodzie (22.12.2026: 100 nF 50 V 0603 zamiast 4,7 nF 630 V 1206 — koszt; jak C4310): 8 kV / 330 pF → ≤ 33 V; '
+      'linia przełącznika ma niską impedancję (R_pull 470 Ω) — τ ≤ 47 µs wobec 0,1 ms filtra okien i 10 ms ECU-SAF-001')
     E('D4301', 'BAS16-Q', 'BAS16-Q (AEC-Q101) — numer w O-063', 'SOT23',
       f'{BAS}. Blokuje wpływ prądu z przewodu do VDD5 przy przetarciu do akumulatora (18 V: zaporowo 13 V; bez diody ok. 30 mA do VDD5 i '
       f'przepięcie szyny); VF w budżecie poziomów ({SK})')
@@ -62,30 +65,33 @@ def rysuj():
     E('R4303', '47 kΩ 1 %', 'do doboru (O-063)', '0603',
       'Dzielnik ADC 47 k / 10 k = 0,175: 5,2 V → 0,91 V; 18 V → 3,16 V — sam ogranicza napięcie pinu, bez klamry '
       '(STM32G4: brak dodatniego wstrzykiwania na FT/TT, O-073); jak VSOUT1 na PC2')
-    E('R4304', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Dolny rezystor dzielnika ADC; odczyt stosunkowy do VDD5 (PD14, ten sam cykl) — tylko diagnostyka')
+    for ref in ('R4304', 'R4307'):
+        E(ref, '20 kΩ 1 %', 'do doboru (O-063)', '0603',
+          'Dolny rezystor dzielnika ADC, jeden z dwóch równoległych (2 × 20 k = 10 k, decyzja Pawła 21.12.2026, O-076): rozwarcie jednego → '
+          'PE7 ≤ 1,7 V przy 5,45 V zamiast napięcia źródła (TT_a ≤ 4,0 V). Odczyt stosunkowy do VDD5 (PD14, ten sam cykl) — tylko diagnostyka')
     E('C4303', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'Ładunek próbkowania ADC; τ = (47 k ∥ 10 k) × 10 nF = 82 µs')
     # ---------------- START ----------------
-    E('Q4301', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — numer w O-063', 'SOT23',
-      f'{BSS}. START_SW w uśpieniu ma napięcie akumulatora (R5201, arkusz 5.2): bramka bez zasilania → tranzystor zatkany, pobór = IDSS (≤ 1 µA przy 25 °C); '
+    E('Q4301', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23',
+      f'{BSS}. START_SW w uśpieniu ma napięcie akumulatora (R5201, arkusz 5.2): bramka bez zasilania → tranzystor zatkany, pobór = IDSS (≤ 0,1 µA przy 25 V, ≤ 0,5 µA przy 50 V, 25 °C); '
       'dzielnik zamiast tranzystora pobierałby z akumulatora 10–180 µA (zapas bilansu uśpienia 19 µA)')
     E('R4305', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka Q4301 z 3,3 V; ogranicza prąd do szyny 3,3 V przy przebiciu dren–bramka (18 V → ≤ 1,5 mA)')
     E('R4306', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Podciągnięcie START_IN do 3,3 V: przycisk puszczony = 1, wciśnięty = 0')
     E('C4304', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Filtr START_IN: τ = 10 kΩ × 100 nF = 1 ms; drgania styku dalej w firmware')
     # ---------------- koło ----------------
-    E('C4310', '4,7 nF 630 V C0G', 'do doboru (O-063)', '1206', 'ESD na przewodzie kontaktronu — jak C4301')
+    E('C4310', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', 'ESD na przewodzie kontaktronu (O-077, 22.12.2026: 100 nF zamiast 4,7 nF 630 V): 8 kV / 330 pF → ≤ 33 V + 5 V < 50 V (VDS Q4310) — dren bez przebicia; τ z R4310 0,22 ms (scripts/esd_wejscia.py)')
     E('R4310', '2,2 kΩ 1 % 0,125 W', 'do doboru (O-063)', '0805',
       'Stałe podciągnięcie kontaktronu z VSOUT1 (decyzja Pawła 3.12.2026, PB4 zwolniony): (5 − 0,7) V / 2,2 kΩ ≈ 2 mA prądu styku (produkt.md 5); '
       'VSOUT1 wyłączone w uśpieniu → bez poboru')
     E('D4310', 'BAS16-Q', 'BAS16-Q (AEC-Q101) — numer w O-063', 'SOT23', f'{BAS}. Blokuje wpływ prądu z przewodu do VSOUT1 przy zwarciu do akumulatora')
-    E('Q4310', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — numer w O-063', 'SOT23', f'{BSS}. Przewód kontaktronu do 35 V — pin PE1 najwyżej 3,3 V')
+    E('Q4310', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23', f'{BSS}. Przewód kontaktronu do 35 V — pin PE1 najwyżej 3,3 V')
     E('R4311', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka Q4310 z 3,3 V')
     E('R4312', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Podciągnięcie WHEEL_SPD do 3,3 V')
     E('C4311', '10 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Filtr drgań styku: τ = 10 kΩ × 10 nF = 0,1 ms (produkt.md 5: ~100 µs + blokada 5 ms w firmware)')
     # ---------------- wałek [rezerwa 4T] ----------------
-    E('C4320', '4,7 nF 630 V C0G', 'do doboru (O-063)', '1206', '[rezerwa 4T, nieobsadzony] jak C4310')
+    E('C4320', '100 nF 50 V X7R', 'do doboru (O-063)', '0603', '[rezerwa 4T, nieobsadzony] jak C4310')
     E('R4320', '2,2 kΩ 1 % 0,125 W', 'do doboru (O-063)', '0805', '[rezerwa 4T, nieobsadzony; dla czujnika z otwartym kolektorem] jak R4310')
     E('D4320', 'BAS16-Q', 'BAS16-Q (AEC-Q101) — numer w O-063', 'SOT23', '[rezerwa 4T, nieobsadzony] jak D4310')
-    E('Q4320', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — numer w O-063', 'SOT23', '[rezerwa 4T, nieobsadzony] jak Q4310')
+    E('Q4320', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23', '[rezerwa 4T, nieobsadzony] jak Q4310')
     E('R4321', '10 kΩ 1 %', 'do doboru (O-063)', '0603', '[rezerwa 4T, nieobsadzony] bramka Q4320')
     E('R4322', '10 kΩ 1 %', 'do doboru (O-063)', '0603', '[rezerwa 4T, nieobsadzony] podciągnięcie CAM_SIG')
     E('C4321', '1 nF 16 V X7R', 'do doboru (O-063)', '0603', '[rezerwa 4T, nieobsadzony] filtr: τ = 10 µs (sygnał Halla, nie styk)')
@@ -95,7 +101,7 @@ def rysuj():
     a.zewnetrzna((18, YK), 'KILL_SW', '8 złącze — kill (NO, R_par 470 Ω)', 'left')
     a.kreska([(18, YK), (24, YK)], 'KILL_SW')
     a.kropka((20, YK), 'KILL_SW')
-    a.dwojnik('C', 'C4301', (20, YK), (20, YK - 2.5), 'KILL_SW', 'GND', '4,7 nF', strona='left')
+    a.dwojnik('C', 'C4301', (20, YK), (20, YK - 2.5), 'KILL_SW', 'GND', '100 nF', strona='left')
     a.masa((20, YK - 2.5))
     a.kropka((24, YK), 'KILL_SW')
     a.dwojnik('R', 'R4301', (24, YK + 3.5), (24, YK), 'KILL_PU', 'KILL_SW', '470 Ω (R_pull)', strona='right')
@@ -108,12 +114,15 @@ def rysuj():
     a.masa((31, YK - 2.5))
     a.kropka((35, YK), 'KILL_IN')
     a.dwojnik('R', 'R4303', (35, YK), (35, YK - 4), 'KILL_IN', 'KILL_LADDER', '47 kΩ', strona='right')
-    a.dwojnik('R', 'R4304', (35, YK - 4), (35, YK - 8), 'KILL_LADDER', 'GND', '10 kΩ', strona='right')
+    a.dwojnik('R', 'R4304', (35, YK - 4), (35, YK - 8), 'KILL_LADDER', 'GND', '20 kΩ', strona='left')
+    a.kreska([(32.5, YK - 4), (35, YK - 4)], 'KILL_LADDER')
+    a.dwojnik('R', 'R4307', (32.5, YK - 4), (32.5, YK - 8), 'KILL_LADDER', 'GND', '20 kΩ', strona='right')
+    a.masa((32.5, YK - 8))
     a.masa((35, YK - 8))
     a.kropka((35, YK - 4), 'KILL_LADDER')
     a.kreska([(35, YK - 4), (41, YK - 4)], 'KILL_LADDER')
     a.kropka((38.5, YK - 4), 'KILL_LADDER')
-    a.dwojnik('C', 'C4303', (38.5, YK - 4), (38.5, YK - 6.5), 'KILL_LADDER', 'GND', '10 nF', strona='right')
+    a.dwojnik('C', 'C4303', (38.5, YK - 4), (38.5, YK - 6.5), 'KILL_LADDER', 'GND', '10 nF', strona='left')
     a.masa((38.5, YK - 6.5))
     a.zewnetrzna((41, YK - 4), 'KILL_LADDER', '2.2 PE7 (38)', 'right')
     a.zewnetrzna((40, YK), 'KILL_IN', '3.2 okna ścieżek 1 i 2', 'right')
@@ -139,7 +148,7 @@ def rysuj():
         a.zewnetrzna((XW, yy), sz, etk, 'left')
         a.kreska([(XW, yy), (XW + 5, yy)], sz)
         a.kropka((XW + 1.5, yy), sz)
-        a.dwojnik('C', ref_c, (XW + 1.5, yy), (XW + 1.5, yy - 2.5), sz, 'GND', '4,7 nF' + dop, strona='left')
+        a.dwojnik('C', ref_c, (XW + 1.5, yy), (XW + 1.5, yy - 2.5), sz, 'GND', '100 nF' + dop, strona='left')
         a.masa((XW + 1.5, yy - 2.5))
         a.kropka((XW + 3.5, yy), sz)
         a.dwojnik('Dsi', ref_d, (XW + 3.5, yy + 3.5), (XW + 3.5, yy), spu, sz, 'BAS16-Q' + dop, strona='right', piny=('A', 'K'))
@@ -152,7 +161,8 @@ def rysuj():
         'z histerezą w całym zakresie temperatur (kill_progi.py); obciążenie KILL_IN — dzielniki ścieżek po 200 kΩ.',
         'R_par 470 Ω 1 % ≥ 0,25 W zalany przy przycisku — wymóg instalacyjny (produkt.md 11). Bez R_par ECU czyta przerwę i nie pozwala uruchomić silnika (DTC-SAF-01).',
         'Test negatywny (T-SAF-025): mostek 1 kΩ równolegle do styku przy VDD5 = 4,75 V — brak odcięcia (RUN ≥ 1,48 V przy progu ≤ 0,83 V; przeliczone 3.12.2026 z obciążeniem z arkusza 3.2). Fałszywe odcięcie dopiero przy mostku < 189 Ω.',
-        'START, koło, wałek: tranzystor BSS138AK-Q odcina pin procesora od napięcia wiązki; w uśpieniu (3,3 V wyłączone) zatkany — wejście START nie pobiera prądu z akumulatora.',
+        'KILL_LADDER (O-076): dolny rezystor 2 × 20 kΩ (R4304 ∥ R4307) — rozwarcie jednego: PE7 ≤ 1,7 V (granica TT_a 4,0 V), odczyt × 1,70; okna sprzętowe na 3.2 bez zmian.',
+        'START, koło, wałek: tranzystor BVSS138L odcina pin procesora od napięcia wiązki; w uśpieniu (3,3 V wyłączone) zatkany — wejście START nie pobiera prądu z akumulatora.',
         'Wałek [rezerwa 4T]: wszystkie elementy nieobsadzone w A, B, C; pola lutownicze na wypadek czujnika fazy w odmianie 4T. Drugi przewód kontaktronu i czujnika wałka do masy ECU (pin — arkusz 8.1).',
         'Powrót masy kill, START i koła wspólny z masą HMI — pin 21 złącza (decyzja Pawła 20.12.2026, jedno złącze AMPSEAL 35). Prąd HMI ≤ 1 A na przewodzie i stykach ≤ 0,25 Ω '
         'podnosi masę przycisków o ≤ 0,25 V: zapas STOP do dolnego progu 0,39 V, RUN do górnego 0,30 V; progi ścieżki 1 (0,70–0,83 / 2,90–3,26 V) mieszczą się '

@@ -11,11 +11,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '3.3', 'Pomiary WN: kondensator i uzwojenie wzbudzające'
-REW, DATA = 'D', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. D: opisy — 600 V, 3,0 mm)'
+REW, DATA = 'E', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 PW = 'scripts/pomiary_wn.py'
 KOA = 'KOA HV73V2BTTD1004D (HV73V2B, AEC-Q200, 800 V, ±100 ppm/K) — dostępność O-063'
-PAN = 'Panasonic ERA-3ARB203V (0,1 %, ±25 ppm/K, AEC-Q200) — dostępność O-063'
+PAN = 'Panasonic ERA-3AEB203V (0,1 %, ±25 ppm/K, AEC-Q200) — dostępność O-063'
 
 
 def lancuch(a, nr0, y, siec_hv, cel_hv, siec_adc, cel_adc, opis_hv):

@@ -12,8 +12,8 @@ Wcześniejsze: ECU-SAF-019, -022 (dwa klucze, różne źródła polecenia), ECU-
   Nexperia BUK9Y15-100E (4.11.2016), AEC-Q101: VDS 100 V; RDS(on) ≤ 15 mΩ (VGS 5 V, 20 A, 25 °C); VGS ±10 V DC (±15 V impuls);
     ID 69 A, IDM 274 A, Ptot 195 W; VGS(th) ≤ 2,1 V; CISS ≤ 6139 pF, Qg ≤ 45,8 nC (5 V); piny 1–3 S, 4 G, mb D.
   Diodes SMCJ24AQ (AEC-Q101): VRWM 24 V, VBR 26,7–29,5 V, VC 38,9 V przy IPP 38,6 A (10/1000 µs), 1500 W, IR ≤ 5 µA.
-  Nexperia PNE20030EP-Q (arkusz 5.1): IFSM 75 A (8,3 ms). BC807-40-Q, BAS16-Q (AEC-Q101) — jak na arkuszach 3.1, 3.2.
-  Infineon BTS7008-2EPA Rev. 1.20: VDI(TH) 0,8–2,0 V, IDI ≤ 25 µA. Nexperia BSS138AK-Q: VGS(th) 0,8–1,5 V, IDSS ≤ 1 µA.\n  Nexperia 74HCT10-Q100 (2024-02-20): jak 74HCT11, bramki NAND; piny identyczne.
+  Nexperia PNE20030EP-Q (arkusz 5.1): IFSM 75 A (8,3 ms). Diodes BC807-40Q-7-F, Nexperia BAS16-Q (AEC-Q101) — jak na arkuszach 3.1, 3.2.
+  Infineon BTS7008-2EPA Rev. 1.20: VDI(TH) 0,8–2,0 V, IDI ≤ 25 µA. onsemi BVSS138LT1G: VGS(th) 0,85–1,5 V, IDSS ≤ 0,5 µA.\n  TI SN74ACT10-Q1 SCAS784C (07.2025): VCC 4,5–5,5 V, VIH 2,0 V, VIL 0,8 V, IOH/IOL ±24 mA (VOH ≥ 3,7 V przy −24 mA, 4,5 V), ICC ≤ 80 µA, ΔICC ≤ 1,6 mA na wejście przy 3,4 V; piny jak 74HCT10.
 """
 VDD5 = (4.75, 5.25)
 VBAT = (6.0, 12.6, 18.0)
@@ -21,9 +21,9 @@ VC_TVS_WE = 35.5                   # SMCJ22CAQ na wejściu (arkusz 1.1)
 I_CEWKA = 6.0                      # uniwersalnie: dowolna cewka ≥ 3 Ω przy 18 V (ECU-PWR-013, 8.12.2026)
 L_MAX = 0.2                        # uniwersalnie: ≤ 200 mH
 
-print('1. Wykrycie wciśnięcia START: Q5201 BSS138AK-Q (bramka VDD5, dren START_SW, źródło START_N z R5202 10 kΩ do VDD5) → U5202 bramka 1')
+print('1. Wykrycie wciśnięcia START: Q5201 BVSS138L (bramka VDD5, dren START_SW, źródło START_N z R5202 10 kΩ do VDD5) → U5202 bramka 1')
 VTH = (0.8, 1.5)
-print(f'   wciśnięty: START_SW ≈ 0 V → VGS = VDD5 ≥ {VDD5[0]} V > VGS(th) maks. {VTH[1]} V → START_N ≤ 0,8 V (5 mA·3,9 Ω pomijalne; prąd 0,5 mA)')
+print(f'   wciśnięty: START_SW ≈ 0 V → VGS = VDD5 ≥ {VDD5[0]} V > VGS(th) maks. {VTH[1]} V → START_N ≤ 0,8 V (BVSS138L ≤ 10 Ω × 0,5 mA pomijalne)')
 print(f'   puszczony: START_SW = VBAT_PROT (≥ 5,4 V przy 6 V) ≥ VDD5 → tranzystor zatkany, START_N = VDD5 przez R5202')
 print(f'   próg przełączenia na START_SW ≈ VDD5 − VGS(th) = {VDD5[0] - VTH[1]:.2f}…{VDD5[1] - VTH[0]:.2f} V; wejście HCT: VIL ≤ 0,8 V, VIH ≥ 2,0 V')
 i_przycisk = 12.6 / 20e3 + (12.6 - 0.7) / 20e3 + 3.3 / 10e3 + 5.0 / 10e3
@@ -40,11 +40,11 @@ tau = (10e3 * 47e3 / 57e3) * 10e-9
 t_20 = tau * math.log(VOH * 47 / 57 / 2.0)
 print(f'   opóźnienie wyłączenia: τ = {tau * 1e6:.0f} µs; spadek poniżej 2,0 V najwcześniej po {t_20 * 1e6:.0f} µs (+ opóźnienie własne PROFET)')
 
-print('3. Klucz masy: U5202 (74HCT10): NAND(START_N) → NAND(START_PRESSED, KILL_EN1, STARTER_CMD) → NAND → R5211 220 Ω → Q5202 BUK9Y15-100E')
-QG, RG, RDRV = 45.8e-9, 220.0, 125.0
+print('3. Klucz masy: U5202 (SN74ACT10-Q1): NAND(START_N) → NAND(START_PRESSED, KILL_EN1, STARTER_CMD) → NAND → R5211 220 Ω → Q5202 BUK9Y15-100E')
+QG, RG, RDRV = 45.8e-9, 220.0, (4.5 - 3.7) / 24e-3   # SN74ACT10-Q1: VOH ≥ 3,7 V przy −24 mA
 i_g = 5.25 / (RG + 0)
-print(f'   prąd wyjścia bramki chwilowo ≤ {i_g * 1e3:.0f} mA (≤ 25 mA maks. HCT)')
-assert i_g <= 25e-3
+print(f'   prąd wyjścia bramki chwilowo ≤ {i_g * 1e3:.0f} mA (≤ 24 mA zalecane SN74ACT10-Q1)')
+assert i_g <= 24e-3
 t_off = (RG + RDRV) * QG / 2.5
 print(f'   wyłączenie Q5202 ≈ {t_off * 1e6:.1f} µs (Qg / prąd przy plateau 2,5 V) < {t_20 * 1e6:.0f} µs — klucz masy otwiera się pierwszy')
 assert t_off < t_20 / 3
@@ -74,5 +74,5 @@ print('   przekaźnik puszcza wolniej (τ = L/R) — stan awaryjny, bez uszkodze
 
 print('5. Pompa: U5201 bramka 2 = PROFET_PUMP × ENDRV × ENDRV → PUMP_IN (47 kΩ do masy) → R5130 → IN0 U5103')
 print('6. Uśpienie: R5201 i R6104 do VBAT_PROT — bez prądu przy puszczonym przycisku; D5202 bez napięcia;')
-print('   Q5201 zatkany przy VDD5 = 0, START_SW = VBAT: IDSS ≤ 1 µA (jak Q4301); U5201, U5202, Q5202 bez zasilania')
+print('   Q5201 zatkany przy VDD5 = 0, START_SW = VBAT: IDSS ≤ 0,5 µA przy 50 V (jak Q4301); U5201, U5202, Q5202 bez zasilania')
 print('7. Pojemność VDD5: C5201 + C5202 = 0,2 µF (wspólne opakowanie dla PROFET i pompy; klucz masy w osobnym — niezależność)')

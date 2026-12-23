@@ -9,15 +9,15 @@ Obliczenia: scripts/kill_okno.py, scripts/kill_progi.py, scripts/bramka_tyrystor
 wyjście z otwartym kolektorem); TI TLV181x/182x-Q1 SNOSDC9D (zasilanie 2,4–40 V, wejścia do V+ + 0,3 V, górna klamra miękka
 5 kΩ ≤ 1 mA, POR — wyjście w stanie wysokiej impedancji, VOS ±4 mV, VOL ≤ 250 mV przy 4 mA; piny 1 OUT1, 2 IN1−, 3 IN1+,
 4 V−, 5 IN2+, 6 IN2−, 7 OUT2, 8 V+); TI SN74AHCT1G08-Q1 SCLS941A (VCC 4,5–5,5 V, VIH 2,0 V, ±8 mA, Δt/Δv ≤ 20 ns/V;
-piny 1 A, 2 B, 3 GND, 4 Y, 5 VCC); Nexperia BC847B-Q, BC807-40-Q/BC817-40-Q (AEC-Q101), BAS16-Q; ST TN3050H Rev 3 (produkt.md 3.2).
+piny 1 A, 2 B, 3 GND, 4 Y, 5 VCC); Nexperia BC847B-Q, BC817-40-Q, BAS16-Q; Diodes BC807-40Q-7-F (AEC-Q101, ICM −1 A); ST TN3050H Rev 3 (produkt.md 3.2).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '3.2', 'Okna kill, bramka AND, impuls bramki tyrystora'
-REW, DATA = 'C', '2026-12-06'
-STATUS = 'SPRAWDZONY przez Pawła 6.12.2026 (rew. C: etykieta EN_IGN → 3.4, opisy B/C; połączenia; wartości — O-057)'
+REW, DATA = 'G', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 KP = 'scripts/kill_progi.py'
 BT = 'scripts/bramka_tyrystora.py'
 LM = 'TI SLCS141M (LM2903B-Q1)'
@@ -149,7 +149,7 @@ def rysuj():
     # --- bramka AND i impuls bramki ---
     for u, opis in [('U3241', 'KILL_OK2 × ENDRV → EN_IGN (sygnały wolnozmienne razem — szybkie zbocze dopiero na U3242)'),
                     ('U3242', 'EN_IGN × IGN_GATE_CMD → impuls; wyjście w stanie wysokim na stałe daje najwyżej jedną iskrę (C3243)')]:
-        E(u, 'SN74AHCT1G08-Q1', 'SN74AHCT1G08QDBVRQ1 — O-063', 'SOT-23-5', f'{AHCT}: wejścia TTL (VIH 2,0 V) — ENDRV i sygnały 3,3 V; {opis}')
+        E(u, 'SN74AHCT1G08-Q1', 'CAHCT1G08QDBVRQ1 (numer zamówieniowy SN74AHCT1G08-Q1, Mouser 595-CAHCT1G08QDBVRQ1)', 'SOT-23-5', f'{AHCT}: wejścia TTL (VIH 2,0 V) — ENDRV i sygnały 3,3 V; {opis}')
     E('C3241', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Odsprzęganie U3241')
     E('C3242', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Odsprzęganie U3242')
     E('R3241', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'ECU-SAF-016: ściągający na wejściu KILL_OK2 bramki — utrata podciągnięcia (VDD3_3) = brak zezwolenia')
@@ -160,16 +160,16 @@ def rysuj():
     E('Q3242', 'BC847B-Q', 'BC847B-Q (AEC-Q101) — jak Q4110', 'SOT23', 'Steruje bazą klucza PNP; prąd kolektora ok. 9 mA')
     E('R3246', '390 Ω 1 %', 'do doboru (O-063)', '0603', f'Prąd bazy Q3241 ok. 9 mA → nasycenie przy 0,29–0,51 A ({BT})')
     E('R3247', '4,7 kΩ 1 %', 'do doboru (O-063)', '0603', 'Baza–emiter Q3241: klucz zatkany bez sterowania')
-    E('Q3241', 'BC807-40-Q', 'BC807-40-Q (AEC-Q101) — O-063', 'SOT23',
+    E('Q3241', 'BC807-40Q', 'Diodes BC807-40Q-7-F (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23',
       f'Nexperia BC807-Q (komplementarny do BC817-Q): VCEO −45 V, IC −500 mA, ICM −1 A (impuls), hFE 250–600 przy −100 mA. Klucz nasycony — '
       f'amplituda niezależna od VBE; prąd bramki 0,29–0,51 A (≥ 0,25 A = 2 × IGT maks. w −40 °C, Z43) — {BT}')
     E('R3248', '470 Ω 1 % 0,125 W', 'do doboru (O-063)', '0805', f'Rozładowanie C3243 między impulsami: τ = 0,47 ms wobec 6 ms przy 10 000 obr/min — {BT}')
     E('C3243', '1 µF 16 V X7R', 'do doboru (O-063)', '0805',
       f'Sprzężenie pojemnościowe bramki (ECU-IGN-005): impuls τ ≈ 10–13 µs; zawieszone wyjście w stanie wysokim — C3243 ładuje się do pełna, prąd bramki 0 → najwyżej jedna iskra — {BT}')
     E('D3241', 'BAS16-Q', 'BAS16-Q (AEC-Q101) — jak D4301', 'SOT23', 'Dioda rozładowująca: ujemny przerzut po impulsie ≤ −0,9 V wobec VRGM 5 V tyrystora')
-    E('R3249', '8,2 Ω 1 % 0,25 W', 'do doboru (O-063)', '1206', f'Ogranicza prąd bramki: 0,29 A (zimno, VDD5 4,5 V) – 0,51 A (gorąco) — {BT}; impuls ≤ 15 µs')
+    E('R3249', '8,2 Ω 5 % 0,25 W', 'do doboru (O-063)', '1206', f'Ogranicza prąd bramki: ≥ 0,28 A (zimno, VDD5 4,5 V, +5 %) – ≤ 0,54 A (gorąco, −5 %) przy wymaganych ≥ 0,25 A — {BT}; impuls ≤ 15 µs. 5 %: ERJ-P08 w 1 % zaczyna się od 10 Ω, a 10 Ω daje 0,24 A < 0,25 A')
     E('R3250', '100 Ω 1 % 0,125 W', 'do doboru (O-063)', '0805', f'Oddziela zbiornik od VDD5: VDD5 widzi średnio ≤ 1 mA; bez zbiornika impuls obniżyłby VDD5 o 1,5 V (pojemność szyny ≤ 5 µF) — {BT}')
-    E('C3244', '47 µF 10 V X7R', 'do doboru (O-063)', '1210', f'Zbiornik VDD5_IGN; efektywnie ≥ 20 µF przy 5 V — spadek na impuls ≤ 0,25 V w {BT}')
+    E('C3244', '22 µF 16 V X7R', 'do doboru (O-063)', '1210', f'Zbiornik VDD5_IGN; wymagane efektywnie ≥ 6,5 µF przy 5 V, przyjęte ≥ 10 µF (22 µF −10 % tol., −30 % DC-bias, −15 % temp.) — {BT}. Rew. G (22.12.2026): 22 µF 16 V X7R zamiast 47 µF 10 V X7S (Mouser 36 tyg., brak na stanie; koszt); DC-bias do potwierdzenia krzywą producenta (Z61)')
     E('C3245', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'Lokalne odsprzęganie emitera Q3241')
     E('R3251', '10 kΩ 1 %', 'do doboru (O-063)', '0603', 'Dzielnik odczytu impulsu 0,6875: 5,2 V → 3,58 V (PB7 tolerancyjny 5 V), 3,9 V → 2,68 V ≥ VIH')
     E('R3252', '22 kΩ 1 %', 'do doboru (O-063)', '0603', 'Dolny rezystor dzielnika odczytu impulsu (ECU-IGN-024)')
@@ -192,7 +192,7 @@ def rysuj():
     a.kreska([(x2, y2), (x2, yk)], 'KILL_OK2')
     a.kropka((x2, yk), 'KILL_OK2')
     a.kreska([(x2, yk), (x2 - 1.5, yk)], 'KILL_OK2')
-    a.zewnetrzna((x2 - 1.5, yk), 'KILL_OK2', '5.2 · 5.5 · 9.1', 'left')
+    a.zewnetrzna((x2 - 1.5, yk), 'KILL_OK2', '5.2 · 9.1', 'left')
 
     # ======================= bramka AND =======================
     A1 = a.ic('U3241', 'AHCT1G08', (12, 7), (5, 4), [('1', 'A', 'L'), ('2', 'B', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B')],
@@ -250,7 +250,7 @@ def rysuj():
     a.kreska([c2, (c2[0], ypb - 3.5)], 'GATE_PB')
     a.dwojnik('R', 'R3246', (c2[0], ypb - 3.5), (c2[0], ypb), 'GATE_PB', 'GATE_PBB', '390 Ω', strona='left')
     a.kreska([(c2[0], ypb), (44.0, ypb)], 'GATE_PBB')
-    eP, cP = a.bjt_pnp('Q3241', (44.0, ypb), 'GATE_PBB', 'GATE_P', 'VDD5_IGN', 'BC807-40-Q')
+    eP, cP = a.bjt_pnp('Q3241', (44.0, ypb), 'GATE_PBB', 'GATE_P', 'VDD5_IGN', 'BC807-40Q')
     # zbiornik VDD5_IGN
     yz = 17.5
     a.kreska([eP, (eP[0], yz)], 'VDD5_IGN')
@@ -258,7 +258,7 @@ def rysuj():
     a.dwojnik('R', 'R3250', (38.5, yz), (eP[0], yz), 'VDD5', 'VDD5_IGN', '100 Ω')
     a.zasilanie((38.5, yz), 'VDD5')
     a.kreska([(eP[0], yz), (51.5, yz)], 'VDD5_IGN')
-    for xx, ref, opis in ((48.5, 'C3244', '47 µF'), (51.5, 'C3245', '100 nF')):
+    for xx, ref, opis in ((48.5, 'C3244', '22 µF'), (51.5, 'C3245', '100 nF')):
         a.kropka((xx, yz), 'VDD5_IGN') if xx < 52 else None
         a.dwojnik('C', ref, (xx, yz), (xx, yz - 2.5), 'VDD5_IGN', 'GND', opis, strona='right')
         a.masa((xx, yz - 2.5))

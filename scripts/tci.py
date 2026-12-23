@@ -39,7 +39,7 @@ U_ZRZ = 50.0
 print(f'   zrzut obciążenia {U_ZRZ:.0f} V (SYS-ENV-009): granica ≥ {U_ZRZ + dU[0]:.0f} V przy odniesieniu do linii; '
       f'przy odniesieniu ściętym przez TVS wejścia do ~35 V: ≥ {35 + dU[0]:.0f} V — powyżej {U_ZRZ:.0f} V, LVC nie załącza IGBT')
 u_lvc = dU                                 # do dalszych obliczeń jako przyrost ponad akumulator
-R_QH = 3.9                                 # BSS138AK-Q RDSon maks. przy 4,5 V
+R_QH = 3.5 * 1.7                           # BVSS138L RDSon ≤ 3,5 Ω przy 5 V (25 °C), zachowawczo × 1,7 na gorąco
 for uc in (45, 250, 435):
     ie = max(0.0, (uc - 14.4 - dU[0]) / R_E)
     print(f'   iskra: kolektor {uc:3d} V → prąd do bramki {ie*1e3:5.1f} mA, bramka {ie*R_QH:.2f} V < 1,05 V — '
@@ -66,7 +66,7 @@ for u_s in (35.0, 45.0):
               f'(bez ograniczenia mocy: {(u_s - vbe/0.068*0.337)*vbe/0.068:4.0f} W)')
 print('   limit 0 A → IGBT gasi cewkę przez LVC (ΔU ponad instalację) — jak miękkie wyłączenie, pkt 5')
 
-# --- 2. Sterowanie bramki z VDD6 przez BC807-40-Q, 220 Ω, BAT54-Q
+# --- 2. Sterowanie bramki z VDD6 przez BC807-40Q, 220 Ω, BAT54-Q
 VDD6 = (5.4, 6.6)
 VCE_P, R_D, VF_S = 0.1, 220.0, 0.32
 i_g = VDD6[0] / RGE[0]

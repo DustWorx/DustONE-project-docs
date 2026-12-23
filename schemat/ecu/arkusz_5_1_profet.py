@@ -8,7 +8,7 @@ razem z blokadą rozrusznika. Obliczenia: scripts/profet.py.
 Źródła: Infineon BTS7008-2EPA Data Sheet Rev. 1.20 (2020-12-14) — tab. 2 (piny), tab. 3 (graniczne), tab. 7 (wejścia), tab. 20–22
 (IS), tab. 24 (elementy zewnętrzne), rozdz. 9 (RSENSE); Nexperia PNE20030EP(-Q) Product data sheet (18.12.2019 / -Q 9.03.2023) —
 tab. 2 (pin 1 K, pin 2 A), tab. 5 (VRRM 200 V, IFSM 75 A 8,3 ms), tab. 6 (Rth(j-a) 185 / 115 K/W), tab. 7 (VF ≤ 0,98 V przy 3 A,
-IR ≤ 35 µA przy 200 V / 125 °C); Infineon IAUC120N06S5L015 Data Sheet Rev. 1.0 (2022-07-12); Nexperia BZX84-C15-Q (AEC-Q101);
+IR ≤ 35 µA przy 200 V / 125 °C); Infineon IAUC120N06S5L015 Data Sheet Rev. 1.0 (2022-07-12); onsemi SZBZX84C15LT1G (AEC-Q101);
 ST DS12288 Rev 6 (piny ADC: PB12 TT_a, PE13 / PD13 / PE14 FT_a).
 """
 import sys, os
@@ -17,8 +17,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.1', 'Wyjścia PROFET — 4 × BTS7008-2EPA'
-REW, DATA = 'C', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. C: tylko uwaga o progach IS)'
+REW, DATA = 'F', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SP = 'scripts/profet.py'
 IFX = 'Infineon BTS7008-2EPA Rev. 1.20'
 PNE = ('Nexperia PNE20030EP-Q (AEC-Q101, produkcja): 200 V, 3 A, IFSM 75 A (8,3 ms), VF ≤ 0,98 V przy 3 A, IR ≤ 35 µA przy 200 V / '
@@ -83,7 +83,7 @@ def elementy(E):
         E(f'R51{n}7', '180 Ω 1 %', R06, '0603', f'RB: napięcie pomiaru = IIS × 180 Ω: ≤ 2,75 V przy IIS(SAT) 15 mA — poniżej 3,30 V, granicy pracy pinu TT (PB12); ten sam obwód we wszystkich układach. 7,5 A ≈ 0,25 V; usterka 0,78–1,84 V ({SP} p. 1)')
         E(f'R51{n}8', '4,7 kΩ 1 %', R06, '0603', f'{IFX} tab. 24 RADC: z C51{n}1 filtr 1 kHz (τ 155 µs; RADC × CSENSE > 1 µs); ogranicza prąd do pinu ADC')
         E(f'R51{n}9', '47 Ω 1 %', R06, '0603', f'{IFX} tab. 24 RGND: ogranicza prąd masy układu (IGND ±50 mA); podnosi masę układu ≤ 0,19 V przy IGND 4 mA ({SP} p. 3)')
-        E(f'C51{n}1', '33 nF 50 V C0G', R06, '0603', f'{IFX} tab. 24 CSENSE (przy pinie ADC): ustalenie pomiaru do ½ kodu ≤ 1,46 ms po zmianie DEN / DSEL ({SP} p. 1)')
+        E(f'C51{n}1', '33 nF 50 V X7R', R06, '0603', f'{IFX} tab. 24 CSENSE (przy pinie ADC): ustalenie pomiaru do ½ kodu ≤ 1,81 ms po zmianie DEN / DSEL przy C +25 % (X7R: tol. + temp.) ({SP} p. 1). Rew. F (22.12.2026): X7R 0603 zamiast C0G 0805 — koszt; filtr nie wymaga stabilności C0G')
         E(f'C51{n}2', '100 nF 50 V X7R', R06, '0603', f'{IFX} tab. 24 CVS — przy pinie VS (EP) układu; VS = VBAT_IN (arkusz 1.1, przed D1102)')
         E(f'C51{n}3', '47 nF 50 V X7R [nieobsadzony]', R06, '0603', f'{IFX} tab. 24 CVSGND — miejsce (EMC, impulsy ISO 7637); obsadzenie po badaniach EMC')
     E('Q5101', 'IAUC120N06S5L015', 'IAUC120N06S5L015ATMA1 — zatwierdzony przez Pawła 7.12.2026', 'PG-TDSON-8-43 (SSO8 5×6)',
@@ -91,8 +91,8 @@ def elementy(E):
       f'IDSS ≤ 1 µA, ID,pulse 810 A, TJ ≤ 175 °C. Klucz powrotu diod gaszących: dren GND, źródło GND_FW ({SP} p. 2)')
     E('R5101', '1 MΩ 1 %', 'do doboru (O-063)', '0603',
       f'Bramka Q5101 z VBAT_IN: przy 6 V VGS ≥ 5,9 V (upływ D5101 ≤ 50 nA); bez prądu w uśpieniu poza upływem Zenera ({SP} p. 2)')
-    E('D5101', 'BZX84-C15-Q', 'BZX84-C15-QR — zatwierdzony przez Pawła 7.12.2026', 'SOT23',
-      'Nexperia BZX84-C15-Q, AEC-Q101: VZ 13,8–15,6 V, IR ≤ 50 nA przy 10,5 V, 250 mW. VGS Q5101 ≤ 15,6 V przy VBAT_IN do 35,5 V (20 µA); '
+    E('D5101', 'SZBZX84C15L', 'onsemi SZBZX84C15LT1G — zamiennik BZX84-C15-QR (decyzja Pawła 22.12.2026)', 'SOT23',
+      'onsemi SZBZX84C15LT1G, AEC-Q101: VZ 13,8–15,6 V przy 5 mA, IR ≤ 50 nA przy 10,5 V, 250 mW. VGS Q5101 ≤ 15,6 V przy VBAT_IN do 35,5 V (20 µA); '
       'przy odwrotnym akumulatorze przewodzi w kierunku przewodzenia — VGS ≈ −0,7 V', status='✓')
     for k in range(1, 9):
         E(f'C515{k}', '10 nF 50 V X7R', R06, '0603', f'{IFX} tab. 24 COUT — odporność ESD / zaburzenia przewodzone wyjścia OUT{k}')
@@ -205,7 +205,7 @@ def klucz_powrotu(a, xs=73.0, ys=36.8):
     a.kreska([g, (g[0], yg)], 'FW_G'); a.kropka((g[0], yg), 'FW_G')
     xz = xs - 1.0
     a.kreska([(g[0], yg), (xz, yg)], 'FW_G')
-    dw(a, 'Z', 'D5101', (xz, ys), (xz, yg), 'GND_FW', 'FW_G', 'BZX84-C15-Q', 'L', piny=('A', 'K'), fs=6.8)
+    dw(a, 'Z', 'D5101', (xz, ys), (xz, yg), 'GND_FW', 'FW_G', 'SZBZX84C15L', 'L', piny=('A', 'K'), fs=6.8)
     a.kreska([(xz, ys), A['source']], 'GND_FW'); a.kropka((xz, ys), 'GND_FW')
     a.kreska([(xz - 0.8, ys), (xz, ys)], 'GND_FW')
     a.zewnetrzna((xz - 0.8, ys), 'GND_FW', '5.1', 'left')

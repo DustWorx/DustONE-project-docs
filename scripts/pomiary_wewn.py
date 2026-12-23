@@ -4,7 +4,7 @@ rezystor kodu wariantu (PB2).
 
 Źródła: ST DS12288 Rev 6 tab. 12/14/17 (PC2, PE9, PE11, PE15 — FT_a; PB2, PD14 — TT_a); Nexperia BSS84AK (VDS −50 V,
 VGS ±20 V, VGSth −1,1…−2,1 V, IDSS ≤ 1 µA przy −50 V i 25 °C, ≤ 2 µA przy 150 °C, RDSon ≤ 8,5 Ω przy −5 V; AEC-Q101);
-Nexperia BSS138AK-Q (arkusz 4.3); TDK NTCGS163JF103FT8 (10 kΩ ±1 %, B25/50 3380 K, B25/85 3435 K, B25/100 3453 K ±1 %,
+onsemi BVSS138LT1G (arkusz 4.3); TDK NTCGS163JF103FT8 (10 kΩ ±1 %, B25/50 3380 K, B25/85 3435 K, B25/100 3453 K ±1 %,
 −55…+150 °C, AEC-Q200); Panasonic ERA-3A (0,1 %, ±25 ppm/K, 0,1 W, 75 V).
 """
 import math
@@ -12,8 +12,8 @@ import math
 LSB = 3.3 / 4096
 TUE = 4 * LSB
 
-# ---- 1. Akumulator: klucz P-MOSFET + dzielnik 115 k / 10 k
-RT, RB = 115e3, 10e3
+# ---- 1. Akumulator: klucz P-MOSFET + dzielnik 115 k / 10 k (dolny 2 × 20 k równolegle — O-076, rozwarcie jednego: wejscia_adc.py p. 5)
+RT, RB = 115e3, 1 / (1 / 20e3 + 1 / 20e3)
 k = RB / (RT + RB)
 print(f'1. Akumulator (PE15, FT_a): dzielnik {RT/1e3:.0f} k / {RB/1e3:.0f} k = {k:.4f}')
 for v in (7.0, 16.0, 18.0, 36.0, 40.0):
@@ -22,16 +22,16 @@ budzet = 0.006 + 0.002 + 0.003   # VREFINT (Z24) + dzielnik 0,1 % ×2 + ADC (pro
 i_dz = 16.0 / (RT + RB)
 print(f'   Budżet błędu przy 16 V: {budzet*100:.1f} % = ±{16*budzet:.2f} V (ECU-SEN-006: ±0,2 V); '
       f'spadek na kluczu {i_dz*12*1e3:.1f} mV przy RDSon 12 Ω')
-# Bramka BSS84AK: R_GS 100 k do źródła, R_G 100 k do drenu BSS138AK-Q → VGS = −VBAT/2
+# Bramka BSS84AK: R_GS 100 k do źródła, R_G 100 k do drenu BVSS138L → VGS = −VBAT/2
 for v in (7.0, 14.4, 18.0, 36.0):
     print(f'   VBAT {v:4.1f} V: VGS = {-v/2:6.2f} V (granica ±20 V; VGSth ≤ −2,1 V)')
 print('   Odwrotna polaryzacja −14 V: dioda podłożowa BSS84AK przewodzi z dzielnika do VBAT_IN; pin ≈ −0,5 V (dioda do VSS), '
       f'prąd wstrzykiwany ≈ {(13.3-0.5)/RT*1e3 - 0.5/RB*1e3:.2f} mA (granica −5 mA, DS12288 tab. 15); '
       'VGS BSS84AK ≈ +6,6 V — zatkany')
-print('   Uśpienie: VDD3_3 = 0 → BSS138AK-Q zatkany → VGS BSS84AK = 0 → dzielnik bez prądu; upływ ≤ 1 µA (25 °C) ≤ 2 µA (150 °C)')
+print('   Uśpienie: VDD3_3 = 0 → BVSS138L zatkany → VGS BSS84AK = 0 → dzielnik bez prądu; upływ ≤ 1 µA (25 °C) ≤ 2 µA (150 °C)')
 
 # ---- 2. VDD5 i VSOUT1
-print(f'\n2. VDD5 (PD14, TT_a): 10 k / 10 k = 0,5; 5,45 V → {5.45*0.5:.3f} V; 6,0 V (awaria PMIC) → 3,00 V ≤ 3,30 V')
+print(f'\n2. VDD5 (PD14, TT_a): 10 k / (2 × 20 k) = 0,5; 5,45 V → {5.45*0.5:.3f} V; 6,0 V (awaria PMIC) → 3,00 V ≤ 3,30 V')
 print(f'   VSOUT1 (PC2, FT_a): 47 k / 10 k (jak arkusz 4.2); 5,0 V → {5*10/57:.3f} V; zwarcie wiązki do 18 V → {18*10/57:.2f} V ≤ 5,5 V / 4,0 V bez zasilania')
 
 # ---- 3. NTC na płytce: VDDA — R_PU — pin — NTC — masa (pomiar stosunkowy do VREF+ = VDDA)

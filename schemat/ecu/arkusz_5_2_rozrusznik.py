@@ -5,8 +5,8 @@ dioda + Zener ~24 V na cewce), bramka pompy PROFET_PUMP × ENDRV (7.12.2026); 8.
 START_SW połączonym z wybudzaniem (WAKE_SW) diodą — USB nie udaje przycisku; klucz masy = START × kill RUN ścieżki 1 × STARTER_CMD
 (przy zatrzymaniu przez firmware klucz masy otwiera się przed PROFET-em). Rew. B 9.12.2026: wolna bramka 3 U5201 daje [B/C] EN
 TLE9104 = żądanie MCU × KILL_OK2 × ENDRV (arkusz 5.5) — bez nowego układu. Obliczenia: scripts/rozrusznik.py, scripts/wtrysk.py.
-Źródła: Nexperia 74HC11-Q100; 74HCT11-Q100 Rev. 4 (11.08.2021); Nexperia 74HC10-Q100; 74HCT10-Q100 (2024-02-20);
-Nexperia BUK9Y15-100E (4.11.2016); Diodes SMCJ24AQ (DS40741 Rev. 12); Nexperia BSS138AK-Q;
+Źródła: Nexperia 74HC11-Q100; 74HCT11-Q100 Rev. 4 (11.08.2021); TI SN74ACT10-Q1 SCAS784C (07.2025);
+Nexperia BUK9Y15-100E (4.11.2016); Diodes SMCJ24AQ (DS40741 Rev. 12); onsemi BVSS138LT1G;
 Nexperia PNE20030EP-Q, BAS16-Q (AEC-Q101); Infineon BTS7008-2EPA Rev. 1.20 (wejścia IN).
 """
 import sys, os
@@ -15,8 +15,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.2', 'Rozrusznik i pompa — blokady, klucz masy'
-REW, DATA = 'C', '2026-12-12'
-STATUS = 'SPRAWDZONY przez Pawła 12.12.2026 (rew. C: opisy — USB nie budzi ECU)'
+REW, DATA = 'E', '2026-12-22'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SP = 'scripts/rozrusznik.py'
 HCT = 'Nexperia 74HCT11-Q100 Rev. 4 (AEC-Q100 Grade 1; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±4 mA)'
 R06 = 'do doboru (O-063)'
@@ -26,7 +26,7 @@ GATE_PINY = [('1', '1A', 'L'), ('2', '1B', 'L'), ('13', '1C', 'L'), ('4', '2B', 
 KEY_PINY = [('4', '2B', 'L'), ('5', '2C', 'L'), ('1', '1A', 'L'), ('2', '1B', 'L'), ('13', '1C', 'L'),
             ('12', '1Y', 'R'), ('3', '2A', 'R'), ('6', '2Y', 'R'), ('9', '3A', 'R'), ('10', '3B', 'R'), ('11', '3C', 'R'), ('8', '3Y', 'R'),
             ('14', 'VCC', 'T'), ('7', 'GND', 'B')]
-HCT10 = 'Nexperia 74HCT10-Q100 (AEC-Q100 Grade 1; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±4 mA; potrójna NAND 3-wejściowa)'
+HCT10 = 'TI SN74ACT10-Q1 (automotive, −40…+125 °C; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±24 mA; potrójna NAND 3-wejściowa, piny jak 74HCT10)'
 
 
 def dw(a, rodzaj, ref, p, q, sp, sq, opis, gdzie='R', piny=('1', '2'), fs=7.0):
@@ -51,7 +51,7 @@ def elementy(E):
       f'{HCT}. Bramka 1: STARTER_CMD × KILL_OK2 × ENDRV → STARTER_IN (PROFET rozrusznika, ECU-SAF-019/-022); bramka 2: '
       'PROFET_PUMP × ENDRV × ENDRV → PUMP_IN; bramka 3 (od 9.12.2026): TLE9104_EN_REQ × KILL_OK2 × ENDRV → TLE9104_EN5 → dzielnik → EN TLE9104 '
       '[B/C] (arkusz 5.5, ECU-SAF-016). Osobne opakowanie niż klucz masy — niezależność kluczy')
-    E('U5202', '74HCT10-Q100', '74HCT10PW-Q100J — zatwierdzony przez Pawła 8.12.2026 (zamiast 74HCT11 + PNP: −3 elementy)', 'TSSOP-14',
+    E('U5202', 'SN74ACT10-Q1', 'SN74ACT10QPWRG4Q1 — zamiennik 74HCT10PW-Q100J (Mouser 24 tyg.; decyzja Pawła 22.12.2026)', 'TSSOP-14',
       f'{HCT10}. Bramka 1 (wejścia razem): START_N → START_PRESSED (odwrócenie); bramka 2: START_PRESSED × KILL_EN1 × STARTER_CMD → KEY_N; '
       'bramka 3 (wejścia razem): KEY_N → KEY_DRV (bramka Q5202). Osobny układ niż U5201 — niezależność kluczy')
     E('C5201', '100 nF 16 V X7R', R06, '0603', 'Odsprzęganie U5201 (VDD5)')
@@ -64,7 +64,7 @@ def elementy(E):
     E('C5203', '10 nF 50 V X7R', R06, '0603', f'τ 82 µs z R5208 ∥ R5209 ({SP} p. 2)')
     E('R5209', '47 kΩ 1 %', R06, '0603', f'Ściąganie STARTER_IN: bramka bez zasilania = kanał wyłączony; stan wysoki ≥ 3,51 V na IN0 U5102 ({SP} p. 2)')
     E('R5210', '47 kΩ 1 %', R06, '0603', 'Ściąganie PUMP_IN: bramka bez zasilania = pompa wyłączona')
-    E('R5211', '220 Ω 1 %', R06, '0603', f'Bramka Q5202: prąd wyjścia U5202 ≤ 24 mA (≤ 25 mA maks.); wyłączenie ≈ 6 µs ({SP} p. 3)')
+    E('R5211', '220 Ω 1 %', R06, '0603', f'Bramka Q5202: prąd wyjścia U5202 ≤ 24 mA (IOH/IOL SN74ACT10-Q1 ±24 mA); wyłączenie ≈ 6 µs ({SP} p. 3)')
     E('R5212', '100 kΩ 1 %', R06, '0603', 'Bramka–źródło Q5202: U5202 bez zasilania = klucz masy otwarty')
     E('Q5202', 'BUK9Y15-100E', 'BUK9Y15-100E,115 — zatwierdzony przez Pawła 8.12.2026', 'LFPAK56 (SOT669)',
       'Nexperia BUK9Y15-100E (4.11.2016), AEC-Q101: N, 100 V, RDS(on) ≤ 15 mΩ (VGS 5 V, 25 °C), VGS ±10 V, VGS(th) ≤ 2,1 V, ID 69 A, '
@@ -77,11 +77,11 @@ def elementy(E):
       f'(≤ 6 A, ≤ 200 mH): ≤ 3,6 J, szczyt ≤ 190 W przez ≤ 38 ms (Z53, {SP} p. 4)')
     E('R5201', '20 kΩ 1 %', R06, '0603', 'Podciągnięcie START_SW do VBAT_PROT (jak R6104 na WAKE_SW): w uśpieniu bez prądu przy puszczonym przycisku; '
       f'prąd przez styk przy wciśnięciu ≈ 2 mA łącznie ({SP} p. 1)')
-    E('C5204', '10 nF 50 V X7R', R06, '0603', 'START_SW przy złączu: ESD i zaburzenia z wiązki')
+    E('C5204', '1 µF 50 V X7R', R06, '1206', 'START_SW przy złączu (O-077, 22.12.2026: 1 µF zamiast 10 nF): ESD 8 kV / 330 pF → ≤ 5,3 V + 14,4 V < 50 V (VDS Q4301, Q5201) — dren bez przebicia; τ z R5201 20 ms; po podłączeniu akumulatora linia przekracza próg po ≤ 6,5 ms (scripts/esd_wejscia.py)')
     E('D5202', 'BAS16-Q', 'Nexperia BAS16-Q (AEC-Q101)', 'SOT23',
       'WAKE_SW → START_SW (decyzja Pawła 8.12.2026): przycisk ściąga WAKE_SW (wybudzenie), WAKE_SW nie ściąga START_SW; od 12.12.2026 USB nie budzi ECU (arkusz 6.2)')
-    E('Q5201', 'BSS138AK-Q', 'BSS138AK-Q (AEC-Q101) — jak Q4301', 'SOT23',
-      'Nexperia BSS138AK-Q: VDS 60 V, VGSth 0,8–1,5 V, IDSS ≤ 1 µA. Przesuwnik START_SW → START_N (5 V) dla klucza masy, osobny od Q4301 '
+    E('Q5201', 'BVSS138L', 'onsemi BVSS138LT1G (AEC-Q101) — jak Q4301', 'SOT23',
+      'onsemi BVSS138LT1G: VDS 50 V, VGSth 0,85–1,5 V, IDSS ≤ 0,5 µA. Przesuwnik START_SW → START_N (5 V) dla klucza masy, osobny od Q4301 '
       f'(procesor) — procesor nie może udać wciśnięcia. W uśpieniu (VDD5 = 0) zatkany: upływ ≤ 1 µA ({SP} p. 1, 6)')
     E('R5202', '10 kΩ 1 %', R06, '0603', 'Podciągnięcie START_N do VDD5: przycisk puszczony = 1 (klucz masy otwarty)')
 
@@ -154,7 +154,7 @@ def rysuj():
     a.tekst((3.0, 37.9), 'PROFET rozrusznika: STARTER_CMD × KILL_OK2 × ENDRV  ·  pompa: PROFET_PUMP × ENDRV  ·  [B/C] EN TLE9104: EN_REQ × KILL_OK2 × ENDRV', fontsize=7.5, fontweight='bold')
 
     # ===================== U5202 (74HCT10) + Q5202: klucz masy cewki przekaźnika =====================
-    K = a.ic('U5202', '74HCT10\n-Q100', (55, 19.0), (8, 8.5), KEY_PINY, odstep={'L': 1.6, 'R': 1.1, 'T': 2.5, 'B': 2.5})
+    K = a.ic('U5202', 'SN74ACT10\n-Q1', (55, 19.0), (8, 8.5), KEY_PINY, odstep={'L': 1.6, 'R': 1.1, 'T': 2.5, 'B': 2.5})
     ks = {'4': 'KILL_EN1', '5': 'STARTER_CMD', '1': 'START_N', '2': 'START_N', '13': 'START_N', '12': 'START_PRESSED',
           '3': 'START_PRESSED', '6': 'KEY_N', '9': 'KEY_N', '10': 'KEY_N', '11': 'KEY_N', '8': 'KEY_DRV', '14': 'VDD5', '7': 'GND'}
     for p, s_ in ks.items():
@@ -219,7 +219,7 @@ def rysuj():
     dw(a, 'R', 'R5201', (10.8, ys), (10.8, ys + 2.6), 'START_SW', 'VBAT_PROT', '20 kΩ', 'L', fs=6.8)
     a.zasilanie((10.8, ys + 2.6), 'VBAT_PROT')
     a.kropka((13.0, ys), 'START_SW')
-    dw(a, 'C', 'C5204', (13.0, ys), (13.0, ys - 2.4), 'START_SW', 'GND', '10 nF', 'R', fs=6.8)
+    dw(a, 'C', 'C5204', (13.0, ys), (13.0, ys - 2.4), 'START_SW', 'GND', '1 µF', 'R', fs=6.8)
     a.masa((13.0, ys - 2.4))
     a.kropka((15.6, ys), 'START_SW')
     dw(a, 'D', 'D5202', (15.6, ys + 2.6), (15.6, ys), 'WAKE_SW', 'START_SW', 'BAS16-Q', 'R', piny=('A', 'K'), fs=6.8)
@@ -231,7 +231,7 @@ def rysuj():
     A = {k: (round(v_.x, 3), round(v_.y, 3)) for k, v_ in e.absanchors.items() if k in ('drain', 'source', 'gate')}
     for lit, k, s_ in (('D', 'drain', 'START_SW'), ('S', 'source', 'START_N'), ('G', 'gate', 'VDD5')):
         a.pin('Q5201', lit, s_, A[k])
-    a.ax.text(A['drain'][0] + 0.2, ys - 0.9, 'Q5201 BSS138AK-Q', fontsize=7.2, va='top')
+    a.ax.text(A['drain'][0] + 0.2, ys - 0.9, 'Q5201 BVSS138L', fontsize=7.2, va='top')
     a.kreska([(9.0, ys), A['drain']], 'START_SW')
     g = A['gate']
     a.kreska([g, (g[0], g[1] + 0.8)], 'VDD5'); a.zasilanie((g[0], g[1] + 0.8), 'VDD5')

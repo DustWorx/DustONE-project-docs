@@ -2,24 +2,26 @@
 
 Decyzje Pawła 3.12.2026: dwa klucze na uzwojeniu wzbudzającym — tyrystor ogranicznika (TN3050H, wyzwalany
 łańcuchem TVS z kondensatora, bez zasilania ECU) i MOSFET ścieżki 1 kill (IPBE65R145CFD7A, bramka z VBAT przy
-włączonym PMIC); kondensator 1 µF + miejsce na drugi.
+włączonym PMIC); kondensator 1 µF + miejsce na drugi. Od 21.12.2026 (decyzja Pawła, krok BOM): 2 × 0,47 µF R76 raster 22,5 mm
+(AEC-Q200) = 0,94 µF ±5 %, opcja 1,88 µF (C3104 + C3105).
 Decyzje Pawła 8.12.2026 (uniwersalność — różne cewki, jedna naraz): blok liczony na obwiednię zamiast na Betę —
 prąd zwarcia uzwojenia wzbudzającego ≤ 3,5 A szczytu (ECU mierzy go sam i ostrzega powyżej, ECU-IGN-042), cewka WN o
 indukcyjności pierwotnej ≥ 3 µH (Z55); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
 izolacyjne (Z54). Beta: ładowanie fabrycznego kondensatora 0,8–2,3 V/µs → 0,8–2,3 A przy 1 µF (pojemność nieznana, Z45).
-Źródła: Littelfuse TPSMB-VR (TPSMB130A-VR: VBR 144–159 V przy 1 mA, VC 209 V przy 2,9 A, αT ≤ 0,108 %/K, AEC-Q101);
+Źródła: Bourns SMBJ-Q (SMBJ130A-Q: VBR 144–159 V przy 1 mA, VC 209 V przy 2,9 A, IR ≤ 1 µA, AEC-Q101; od 22.12.2026 zamiast Littelfuse TPSMB130A-VR o tych samych danych);
+  αT: Littelfuse TPSMB-VR ≤ 0,108 %/K (maks.), Bourns typowo 0,1 %/K — w obliczeniach 0,108 %/K (założenie Z63);
 ST TN3050H Rev 3 (IGT 10–50 mA, VGT ≤ 1,3 V w 25 °C; produkt.md 3.2); Infineon IPBE65R145CFD7A Rev 2.1
 (650 V, RDS(on) ≤ 145 mΩ przy VGS 10 V, VGS(th) 3,5–4,5 V, Qg 36 nC, VSD 1,1 V typ. przy 8,5 A);
 Vishay BYG23M (1000 V, 1,5 A, VF ≤ 1,7 V przy 1 A), S3M (1000 V, 3 A, VF ≤ 1,15 V przy 3 A, RθJA 47 K/W przy polu 8×8 mm,
 RθJL 13 K/W — Vishay 88713); TN3050H: VTO ≤ 0,88 V, RD ≤ 14 mΩ (Tj 150 °C), Rth(j-a) 45 K/W przy 1 cm² miedzi, Rth(j-c) 0,8 K/W
 (DS11813 Rev 3 s. 2–3); IPBE65R145CFD7A: RDS(on) 0,121 → 0,271 Ω typ. od 25 do 150 °C (× 2,24), Rth(j-c) ≤ 1,27 K/W, RthJA
-w karcie brak (Z54); KEMET R76 1 µF 630 V (27,5 mm): dU/dt 900 V/µs przy UR, × UR/U poniżej (karta F3034); Nexperia BC847B-Q.
+w karcie brak (Z54); KEMET R76PN34705050J 0,47 µF 630 V (22,5 mm, AEC-Q200): dU/dt 1500 V/µs przy UR, × UR/U poniżej, szczyt 705 A (karta producenta); Nexperia BC847B-Q.
 """
 import math
 
 # ---------------- 1. próg ogranicznika ----------------
-VBR_MIN, VBR_MAX, IT = 144.0, 159.0, 1e-3       # TPSMB130A-VR przy IT = 1 mA, 25 °C
-ALFA = 0.108e-2                                  # 1/K — maksymalny współczynnik temperaturowy VBR z karty
+VBR_MIN, VBR_MAX, IT = 144.0, 159.0, 1e-3       # SMBJ130A-Q przy IT = 1 mA, 25 °C
+ALFA = 0.108e-2                                  # 1/K — maks. Littelfuse TPSMB-VR; Bourns podaje typowo 0,1 %/K (Z63)
 RDYN = (209.0 - VBR_MAX) / 2.9                   # Ω — z VC przy Ipp (zachowawczo, cała różnica jako rezystancja)
 N_TVS, R_S, R_GK = 2, 22.0, 150.0
 IGT_25 = (10e-3, 50e-3); VGT_25 = (0.6, 1.3)     # TN3050H; minimum VGT przyjęte 0,6 V
@@ -35,7 +37,7 @@ def prog(tj, skrajny):
     return N_TVS * vbr + i * (N_TVS * RDYN + R_S) + vgt, i
 
 
-print('1. Próg ogranicznika (2 × TPSMB130A-VR + 22 Ω, R_GK 150 Ω, TN3050H)')
+print('1. Próg ogranicznika (2 × SMBJ130A-Q + 22 Ω, R_GK 150 Ω, TN3050H)')
 progi = {}
 for tj in (-40, 25, 125):
     lo, ilo = prog(tj, 'min'); hi, ihi = prog(tj, 'max')
@@ -50,8 +52,9 @@ print(f'   Najniższy próg {progi[-40][0]:.0f} V > szczyt fabryczny 259 V i kop
 
 # ---------------- 2. rozładowanie (ECU-IGN-026) ----------------
 R_DIS = 3 * 390e3
-C_MAX = 2 * 1e-6 * 1.10                          # C3101 + C3102 (obsadzony 1 µF), +10 %
-C_NOM = 1e-6
+C_MAX = 4 * 0.47e-6 * 1.05                       # C3101 + C3102 + opcja C3104 + C3105, +5 % (R76 ±5 %)
+C_NOM = 2 * 0.47e-6                              # C3101 ‖ C3102 (rew. K arkusza 3.1)
+C_MIN = C_NOM * 0.95                             # −5 % — najszybsze narastanie przy ładowaniu
 R_POM = 5 * 1.00e6                               # łańcuch pomiarowy kondensatora (arkusz 3.3) — dodatkowo, nie liczony do wymagania
 V0 = LIM_MAX
 t60 = R_DIS * 1.01 * C_MAX * math.log(V0 / 60)
@@ -59,7 +62,7 @@ print(f'\n2. Rozładowanie: R_dis = 3 × 390 kΩ = {R_DIS/1e6:.2f} MΩ, C ≤ {C
       f'{V0:.0f} V → 60 V w {t60:.2f} s (wymagane ≤ 5 s): {"OK" if t60 <= 5 else "ZA DŁUGO"}')
 r_par = 1 / (1 / R_DIS + 1 / R_POM)
 spadek = 1 - math.exp(-20e-3 / (r_par * C_NOM))
-print(f'   Spadek napięcia między ostatnim impulsem ładującym a iskrą przy kopnięciu (20 ms, 1 µF, oba łańcuchy): '
+print(f'   Spadek napięcia między ostatnim impulsem ładującym a iskrą przy kopnięciu (20 ms, 0,94 µF, oba łańcuchy): '
       f'{spadek*100:.1f} % (≈ {spadek*250:.0f} V przy 250 V)')
 print(f'   Moc łańcucha przy {V0:.0f} V: {V0**2/R_DIS*1e3:.0f} mW ({V0**2/R_DIS/3*1e3:.0f} mW na rezystor, {V0/3:.0f} V na rezystor)')
 
@@ -69,7 +72,7 @@ print(f'   Moc łańcucha przy {V0:.0f} V: {V0**2/R_DIS*1e3:.0f} mW ({V0**2/R_DI
 # kanał Q3103 przewodzi oba półokresy (w ujemnym dzieli prąd z S3M). Dawny model (do 8.12.2026): jeden półokres w STOP
 # (0,45 W przy 2,5 A) i ogranicznik w 3 z 4 półokresów — zaniżał straty.
 I_GRANICA = 3.5                                  # A — granica uniwersalna (decyzja Pawła 8.12.2026, ECU-IGN-042)
-I_BETA = 2.3                                     # A — Beta przy 1 µF (0,8–2,3 V/µs), Z45/Z46
+I_BETA = 2.3                                     # A — Beta: 0,8–2,3 V/µs zmierzone na fabrycznym kondensatorze, przeliczone na 1 µF (Z45/Z46)
 R_ON_HOT = 0.145 * 2.24                          # RDS(on) maks. przy 150 °C
 VTO, RD_THY = 0.88, 0.014
 f_max = 10000 / 60
@@ -100,13 +103,13 @@ for i_pk, opis in ((I_BETA, 'Beta przy 1 µF'), (I_GRANICA, 'granica uniwersalna
 
 # ---------------- 4. sterowanie bramki MOSFET-u kill (rew. C, 4.12.2026) ----------------
 print('\n4. Bramka MOSFET-u kill (IPBE65R145CFD7A) — rew. C: R3112 3,3 kΩ, C3110 4,7 nF, bazy 22 kΩ')
-R_G, VZ = 3.3e3, (14.2, 15.8)                    # BZX84-C15
+R_G, VZ = 3.3e3, (13.8, 15.6)                    # onsemi SZBZX84C15LT1G przy 5 mA
 C_GS, C_ISS_EF, QGD = 4.7e-9, 3.6e-9, 12e-9      # C_ISS_EF = Qg 36 nC / 10 V
 for vbat in (7.0, 12.0, 18.0, 35.0):
     vg = min(vbat - 0.1, VZ[1])
     i_run = (vbat - 0.1 - 0.2) / R_G
     p_z = max(0.0, (vbat - 0.1 - VZ[1]) / R_G) * VZ[1]
-    print(f'   VBAT {vbat:4.0f} V: VGS w STOP {vg:4.1f} V; prąd ściągania w RUN {i_run*1e3:5.2f} mA; Zener w STOP {p_z*1e3:3.0f} mW (BZX84 250 mW)')
+    print(f'   VBAT {vbat:4.0f} V: VGS w STOP {vg:4.1f} V; prąd ściągania w RUN {i_run*1e3:5.2f} mA; Zener w STOP {p_z*1e3:3.0f} mW (SZBZX84C15L 225 mW)')
 kill_hi = 3.234 - 0.25e-3 * 2.2e3                # VDD3_3 min − spadek na podciągnięciu przy obciążeniu 0,25 mA
 ib = (kill_hi - 0.8) / 22e3 - 0.7 / 100e3
 print(f'   Baza Q3106 z KILL_EN1 (≥ {kill_hi:.2f} V) przez 22 kΩ: {ib*1e6:.0f} µA → kolektor do {ib*200*1e3:.1f} mA (hFE ≥ 200) '
@@ -118,10 +121,10 @@ print(f'   Załączenie: τ = {tau_on*1e6:.0f} µs → VGS 5 V po {T_ON[12.0]*1e
 print(f'   Obciążenie KILL_EN1 bazą 22 kΩ: ≈ {(kill_hi-0.8)/22e3*1e6:.0f} µA (w kill_progi.py do 0,25 mA)')
 
 # ---------------- 6. zapas firmware ECU-IGN-041 — szczyt napięcia przy rozwartym ogranicznikiem ----------------
-print(f'\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V; I_zw ≤ {I_GRANICA} A, 1 µF')
+print(f'\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V; I_zw ≤ {I_GRANICA} A, C ≥ {C_MIN*1e6:.3f} µF (0,94 µF − 5 %)')
 U_PROJ = 600.0                                   # napięcie projektowe ECU-IGN-027 (decyzja Pawła 21.12.2026)
 V_FW, BLAD = 380.0, 0.038                        # próg i błąd pomiaru (dzielnik, odniesienie, próbkowanie) — pomiary_wn.py
-NARAST = I_GRANICA / C_NOM / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i 1 µF (z C3102: połowa)
+NARAST = I_GRANICA / C_MIN / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i najmniejszej C (z opcją C3104 + C3105: połowa)
 T_FILTR, T_SKAN, T_PRZERW = 4.7e-6, 5e-6, 2e-6   # filtr RC dzielnika (arkusz 3.3), okres próbkowania ADC1, obsługa przerwania
 for v in (12.0, 7.0):
     t = T_FILTR + T_SKAN + T_PRZERW + T_ON[v]
@@ -134,7 +137,7 @@ print('   Dawna wartość „≤ 410 V” w ECU-IGN-041 pomijała czas załącze
 # ---------------- 5. obwód rozładowania tyrystora (Z22) ----------------
 T_IMP = 20e-6                                    # zmierzony czas impulsu na cewce (wynik-pomiaru-wzbudzajacego.md)
 print('\n5. Obwód rozładowania (Z22)')
-for c in (0.47e-6, 1e-6, 2.2e-6):
+for c in (0.47e-6, C_NOM, 2 * C_NOM):
     L = (T_IMP / math.pi) ** 2 / c
     print(f'   C = {c*1e6:.2f} µF → L ≈ {L*1e6:5.1f} µH, szczyt prądu {LIM_MAX/math.sqrt(L/c):4.0f} A, '
           f'di/dt maks. {LIM_MAX/L/1e6:4.1f} A/µs (limit 200 A/µs)')
@@ -144,11 +147,13 @@ L_MIN = LIM_MAX / 200e6
 print(f'   Wymagane L ≥ {L_MIN*1e6:.1f} µH przy {LIM_MAX:.0f} V (200 A/µs); spełnione dla każdej C fabrycznej ≤ {(T_IMP/math.pi)**2/L_MIN*1e6:.0f} µF, '
       'jeśli impuls 20 µs jest półokresem drgań LC — bez dławika (decyzja Pawła 3.12.2026), pomiar na prototypie (Z22)')
 L_UNI = 600 / 200e6
-DUDT_C = 900e6 * 630 / 600 / 2                   # R76 przy 600 V, zapas 2×
+DUDT_C = 1500e6 * 630 / 600 / 2                  # R76PN34705050J przy 600 V, zapas 2× (każdy z dwóch niesie połowę prądu)
 print(f'   Uniwersalnie (Z55): cewka WN o indukcyjności pierwotnej ≥ {L_UNI*1e6:.0f} µH — 200 A/µs także przy 600 V (podwójna usterka); '
-      f'kondensator R76: przy L {L_UNI*1e6:.0f} µH i 1 µF dU/dt = {600/math.sqrt(L_UNI*1e-6)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego)')
-print(f'   Energia iskry: 1 µF → {0.5*1e-6*270**2*1e3:.0f}–{0.5*1e-6*LIM_MAX**2*1e3:.0f} mJ, z C3102 (2 µF) → '
-      f'{0.5*2e-6*270**2*1e3:.0f}–{0.5*2e-6*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
+      f'kondensator R76: przy L {L_UNI*1e6:.0f} µH i {C_NOM*1e6:.2f} µF dU/dt = {600/math.sqrt(L_UNI*C_NOM)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego); '
+      f'szczyt prądu {600/math.sqrt(L_UNI/C_NOM):.0f} A — {600/math.sqrt(L_UNI/C_NOM)/2:.0f} A na kondensator ≤ 705 A')
+assert 600 / math.sqrt(L_UNI * C_NOM) <= DUDT_C
+print(f'   Energia iskry: {C_NOM*1e6:.2f} µF → {0.5*C_NOM*270**2*1e3:.0f}–{0.5*C_NOM*LIM_MAX**2*1e3:.0f} mJ, z C3104 + C3105 ({2*C_NOM*1e6:.2f} µF) → '
+      f'{0.5*2*C_NOM*270**2*1e3:.0f}–{0.5*2*C_NOM*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
 
 # ---------------- 7. obwiednia cieplna (8.12.2026) ----------------
 # Otoczenie 50 °C (SYS-ENV-003), reszta ECU 0,86 W (produkt.md 9.2), granica złącza 130 °C (20 K poniżej 150 °C z kart).

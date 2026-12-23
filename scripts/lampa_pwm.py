@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Arkusz 5.3 — wyjście PWM jasności przedniej lampy LED (ECU-AUX-005) i odczyt zwrotny linii.
 
-Układ: PA2 (LAMP_PWM) → bramka Q5301 BSS138AK-Q (100 kΩ do masy); dren → R5302 1,0 kΩ (ERJ-P08, przeciwudarowy) → linia
+Układ: PA2 (LAMP_PWM) → bramka Q5301 BVSS138L (100 kΩ do masy); dren → R5302 1,0 kΩ (ERJ-P08, przeciwudarowy) → linia
 do lampy (LAMP_OUT, złącze 8.1); na linii D5301 PESD1IVN24-A do masy; odczyt: linia → 47,0 kΩ / 10,0 kΩ (jak arkusz 4.2,
 O-073) → PA3 (LAMP_FB), 470 pF przy pinie. Podciągnięcie linii — w lampie (interfejs produkt.md rozdz. 5).
 Wymagania: ECU-AUX-005 — otwarty dren bez podciągania w ECU, trwałe zwarcie linii do masy i do +B ≤ 18 V bez uszkodzenia,
 PWM 100 Hz – 5 kHz, odczyt w fazie włączenia i wyłączenia, DTC-OUT-07 po 200 ms niezgodności.
-Źródła: Nexperia BSS138AK-Q (VDS 60 V, VGS ±20 V, VGSth 0,8–1,5 V, RDSon ≤ 3,9 Ω przy 4,5 V — jak arkusz 4.3);
+Źródła: onsemi BVSS138LT1G (VDS 50 V, VGS ±20 V, VGSth 0,85–1,5 V, RDSon ≤ 3,5 Ω przy 5 V, ≤ 10 Ω przy 2,75 V — jak arkusz 4.3);
 Panasonic ERJ-P08 (1206, 0,66 W przy 70 °C, liniowo do 0 przy 155 °C, 500 V, AEC-Q200);
 Nexperia PESD1IVN24-A (SOD323, dwukierunkowa, VRWM 24 V, VBR ≥ 25,5 V, VCL ≤ 42 V przy 3,5 A 8/20 µs, Cd 14 pF typ.,
 30 kV IEC 61000-4-2, AEC-Q101, Tj ≤ 150 °C); ST DS12288 (PA3 TT_a: ≤ VDD + 0,3 V; jak PA4 w arkuszu 4.2).
@@ -15,7 +15,7 @@ import math
 
 R_S = 1.0e3            # R5302
 R_DZ, K_DZ = 57e3, 10 / 57
-RDS = 3.9 * 1.5        # Ω — BSS138AK-Q przy VGS 3,0 V i gorąco (zachowawczo 1,5 × wartość przy 4,5 V)
+RDS = 10.0 * 1.7       # Ω — BVSS138L: ≤ 10 Ω przy VGS 2,75 V (25 °C), zachowawczo × 1,7 na gorąco
 VDD_MIN = 3.0
 OFFSET_MAS = 0.3       # V — różnica mas ECU–lampa przy prądzie lampy 2–3 A (produkt.md rozdz. 5)
 PROG_LAMPY = 1.0       # V — próg stanu niskiego wejścia drivera lampy (interfejs)
@@ -28,7 +28,7 @@ for v, rpu in ((5.0, 10e3), (5.0, 22e3), (5.0, 4.7e3), (3.3, 4.7e3), (3.3, 10e3)
     ok = 'OK' if v_lo + OFFSET_MAS < PROG_LAMPY else 'ZA WYSOKO'
     print(f'   {v:.1f} V, {rpu/1e3:4.1f} kΩ          | {v_lo:4.2f} V (+{OFFSET_MAS} = {v_lo+OFFSET_MAS:4.2f} V) {ok:9s} | {v_hi:4.2f} V          '
           f'| {v_lo*K_DZ*1e3:4.0f} / {v_hi*K_DZ*1e3:4.0f} mV')
-print('   → interfejs lampy: podciągnięcie 10–22 kΩ do 5 V albo 4,7–22 kΩ do 3,3 V (przy 4,7 kΩ do 5 V niski poziom 1,18 V > 1 V)')
+print('   → interfejs lampy: podciągnięcie 10–22 kΩ do 5 V albo 4,7–22 kΩ do 3,3 V (przy 4,7 kΩ do 5 V niski poziom ok. 1,2 V > 1 V)')
 
 print('\n2. Zwarcia linii (ECU-AUX-005: trwale, do 18 V)')
 for vb in (14.5, 18.0):
@@ -38,13 +38,13 @@ for vb in (14.5, 18.0):
 for t in (70, 85, 105):
     p_dop = 0.66 * min(1.0, (155 - t) / (155 - 70))
     print(f'   ERJ-P08 dopuszczalnie przy {t} °C: {p_dop*1e3:4.0f} mW (wymagane {18**2/(R_S+RDS)**2*R_S*1e3:.0f} mW)')
-print(f'   do +B, tranzystor wyłączony: tylko dzielnik odczytu {18/R_DZ*1e3:.2f} mA; dren {18:.0f} V < 60 V')
+print(f'   do +B, tranzystor wyłączony: tylko dzielnik odczytu {18/R_DZ*1e3:.2f} mA; dren {18:.0f} V < 50 V (VDS BVSS138L)')
 print(f'   pin PA3 przy 18 V: {18*K_DZ:.2f} V ≤ 3,30 V (TT_a przy VDD 3,0 V) — ten sam dzielnik co 4.2 (scripts/wejscia_adc.py)')
 print('   do masy: tranzystor bez prądu (dren na potencjale źródła); w fazie wyłączenia odczyt niski = jak przerwa')
 
 print('\n3. ESD i impulsy (D5301 PESD1IVN24-A)')
 vcl = 42.0
-print(f'   zacisk ≤ {vcl:.0f} V: dren przez 1 kΩ ≤ {vcl:.0f} V < 60 V; prąd do drenu ≤ {vcl/R_S*1e3:.0f} mA')
+print(f'   zacisk ≤ {vcl:.0f} V: dren przez 1 kΩ ≤ {vcl:.0f} V < 50 V (VDS BVSS138L); prąd do drenu ≤ {vcl/R_S*1e3:.0f} mA')
 tau = (47e3 * 10e3 / 57e3) * 470e-12
 print(f'   pin PA3: filtr τ = 8,25 kΩ × 470 pF = {tau*1e6:.1f} µs — impuls ESD (~0,1 µs) do {vcl*K_DZ*(1-math.exp(-0.1e-6/tau)):.2f} V')
 print('   zwarcie do +B w czasie zrzutu obciążenia (35,5 V za TVS wejścia) — podwójna usterka, D5301 może się uszkodzić (zwarcie do masy linii,')

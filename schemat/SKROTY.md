@@ -452,7 +452,7 @@ Sieci w schemacie: **315** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `VBAT_F` | VBAT after Fuse (PTC) | Za PTC: ograniczenie prądu przy zwarciu w gałęzi logiki (decyzja Pawła 28.11.2026). | 1.1 |
 | `VBAT_IN` | VBAT INput | Wejście akumulatora za złączem: TVS ogranicza impulsy, gałąź mocy bez spadku na diodzie (produkt.md 4.4). | 1.1, 3.5, 4.4, 5.1, 5.4, 8.1 |
 | `VBAT_MCU` | VBAT pin of MCU (backup domain) | Zasilanie domeny podtrzymywanej (RTC, LSE, rejestry): 1,55–3,6 V (ST DS12712 Rev 1 tab. | 1.3, 2.1 |
-| `VBAT_PROT` | VBAT PROTected | Szyna logiki zasilana stale: R1101 z C1102–C1107 tłumi impulsy (scripts/ochrona_wejscia.py). | 1.1, 1.2, 3.1, 5.2, 6.1 |
+| `VBAT_PROT` | VBAT PROTected | Szyna logiki zasilana stale: R1101 z C1102–C1105 tłumi impulsy (scripts/ochrona_wejscia.py). | 1.1, 1.2, 3.1, 5.2, 6.1 |
 | `VBAT_SENSE` | VBAT SENSE | Napięcie akumulatora przez dzielnik do ADC PE15. | 2.2, 4.4 |
 | `VBAT_SW` | VBAT SWitched | B+ za kluczem Q4401 — tylko przy VDD3_3. | 4.4 |
 | `VBAT_SW_EN` | VBAT SWitch ENable | Bramka Q4402 z VDD3_3. | 4.4 |

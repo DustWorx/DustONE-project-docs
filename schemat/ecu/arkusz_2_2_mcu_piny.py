@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'J', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. J: uwagi i nazwy sieci)'
+REW, DATA = 'K', '2026-12-21'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -72,7 +72,7 @@ PINY = {
     '55': ('PD8', 'GEAR_POS', '4.2', 'pozycja biegu MLX90316 (ADC4_IN12)'),
     '56': ('PD9', 'PMIC_DIAG', '1.2', 'DIAG_OUT PMIC (ADC4_IN13)'),
     '57': ('PD10', 'STARTER_CMD', '5.2', 'PROFET przekaźnika rozrusznika (× komparator × ENDRV)'),
-    '58': ('PD11', 'TLE9104_EN_REQ', '5.5 [B/C]', 'TLE9104 EN — żądanie MCU'),
+    '58': ('PD11', 'TLE9104_EN_REQ', '5.2 [B/C]', 'TLE9104 EN — żądanie MCU (bramka 3 U5201)'),
     '59': ('PD12', 'PROFET_POSLIGHT', '5.1', 'PROFET — światła postojowe'),
     '60': ('PD13', 'PROFET2_IS', '5.1', 'PROFET 2 — prąd IS (ADC3_IN10)'),
     '61': ('PD14', 'VDD5_SENSE', '4.4', 'szyna VDD5 (ADC3_IN11)'),

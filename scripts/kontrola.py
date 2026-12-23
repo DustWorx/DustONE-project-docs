@@ -318,7 +318,8 @@ def generowane():
         return int(t) if t and t.strip() else 0
 
     zrodla = [os.path.join('schemat', 'ecu', n) for n in os.listdir(os.path.join('schemat', 'ecu')) if n.endswith('.py')]
-    zrodla += [os.path.join('schemat', 'lib', 'arkusz.py'), os.path.join('schemat', 'generuj.py'), os.path.join('schemat', 'kontrola_schematu.py')]
+    zrodla += [os.path.join('schemat', 'lib', 'arkusz.py'), os.path.join('schemat', 'generuj.py'), os.path.join('schemat', 'kontrola_schematu.py'),
+               os.path.join('schemat', 'dane', 'bom.py')]   # numery „(BOM)” w tabelach elementów
     # Tylko PDF: zawiera datę utworzenia, więc zmienia się przy każdym uruchomieniu generuj.py. Netlista powstaje w tym samym
     # uruchomieniu, ale jest deterministyczna — przy zmianie samych opisów nie zmienia treści i git nie widzi jej jako zmienionej.
     wynik = [os.path.join('schemat', 'wynik', 'ECU-schemat.pdf')]
@@ -383,6 +384,30 @@ def claude_md():
             bledy.append('CLAUDE.md: brak skryptu `%s` w tabeli narzędzi' % nazwa)
 
 
+def lista_materialowa():
+    """BOM (21.12.2026): każdy element arkusza ma numer producenta, arkusz zgodny z BOM, pliki w wynik/ aktualne."""
+    import subprocess
+    if not os.path.exists(os.path.join('scripts', 'bom.py')):
+        return
+    r = subprocess.run([sys.executable, os.path.join('scripts', 'bom.py'), '--sprawdz'], capture_output=True, text=True)
+    if r.returncode != 0:
+        for l in r.stdout.splitlines():
+            if l.strip().startswith('✗'):
+                bledy.append('scripts/bom.py: ' + l.strip()[2:])
+        if not any(l.strip().startswith('✗') for l in r.stdout.splitlines()):
+            bledy.append('scripts/bom.py --sprawdz: kod %d — %s' % (r.returncode, (r.stderr or r.stdout)[-300:]))
+
+
+def wytyczne_pcb():
+    """schemat/PCB.md: sekcja ze wskazówkami arkuszy aktualna (21.12.2026)."""
+    import subprocess
+    if not os.path.exists(os.path.join('scripts', 'wytyczne_pcb.py')):
+        return
+    r = subprocess.run([sys.executable, os.path.join('scripts', 'wytyczne_pcb.py'), '--sprawdz'], capture_output=True, text=True)
+    if r.returncode != 0:
+        bledy.append((r.stdout.strip().replace('✗ ', '') or r.stderr[-300:]))
+
+
 def main():
     if not os.path.exists(WYMAGANIA):
         print('Uruchom z katalogu głównego repozytorium (nie znaleziono %s).' % WYMAGANIA)
@@ -404,6 +429,8 @@ def main():
     wycofane_czesci()
     arkusze_schematu()
     generowane()
+    lista_materialowa()
+    wytyczne_pcb()
 
     print('LICZNIKI — wartości do wstawienia do dokumentów')
     for k, v in licz.items():

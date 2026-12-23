@@ -11,8 +11,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.4', 'Przełącznik zasilania HMI'
-REW, DATA = 'B', '2026-12-20'
-STATUS = 'SPRAWDZONY przez Pawła 20.12.2026 (rew. B: opis masy HMI)'
+REW, DATA = 'D', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SH = 'scripts/hmi_zasilanie.py'
 PUMD = ('Nexperia PUMD3 (NXP Rev. 11, AEC-Q101): SOT363, NPN (TR1) + PNP (TR2) z rezystorami R1 = 10 kΩ (7–13 kΩ) i R2/R1 0,8–1,2, '
         'VCEO 50 V, IO 100 mA, Ptot 300 mW, Tj ≤ 150 °C')
@@ -38,10 +38,10 @@ def rysuj():
       'Nexperia BUK6M61-60P (AEC-Q101, produkcja; tabela parametryczna 2024-09-02): P-MOSFET −60 V, RDS(on) ≤ 61 mΩ przy −10 V, ≤ 93 mΩ '
       'przy −4,5 V, VGS(th) typ. −2 V, VGS ±20 V, Ciss 1060 pF, Tj ≤ 175 °C. −60 V > 35,5 V (TVS wejścia); VGS −7 V przy 7 V — pełne '
       f'załączenie przy rozruchu; zwarcie kabla do zadziałania PTC ≈ 25–29 A, ~2,5 J (Z56) ({SH} p. 1, 5)')
-    E('F5401', 'PTC 0,5 A 60 V', 'MF-SM050/60-2 (jak F1101) — numer w O-063', 'SMD 7,3×5,4',
-      f'Bourns MF-SM050/60-2 (AEC-Q200): Ihold 0,5 A, Itrip 1,0 A (23 °C), Imax 40 A, Rmin 0,35 Ω, 60 V, −40…+85 °C. Ochrona zwarciowa kabla HMI '
+    E('F5401', 'PTC 0,5 A 60 V', 'MF-SM050-2 (jak F1101) — decyzja Pawła 23.12.2026', 'SMD, maks. 7,98×5,44',
+      f'Bourns MF-SM050-2 (AEC-Q200): Ihold 0,5 A, Itrip 1,0 A (23 °C), Imax 40 A, Rmin 0,35 Ω, 60 V, −40…+85 °C. Ochrona zwarciowa kabla HMI '
       f'(ECU-PWR-011); hold ~0,35 A przy 70 °C wobec 0,18–0,33 A HMI; ta sama część co F1101 ({SH} p. 5)')
-    E('D5401', 'BZX84-C15-Q', 'BZX84-C15-Q (AEC-Q101) — jak D3106', 'SOT23',
+    E('D5401', 'SZBZX84C15L', 'onsemi SZBZX84C15LT1G (AEC-Q101) — jak D3106', 'SOT23',
       f'Ogranicza VGS do −14,2…−15,8 V przy VBAT do 35,5 V (VGS ±20 V); poniżej 14 V nie przewodzi — w uśpieniu ≤ 0,14 µA ({SH} p. 1–2)')
     E('R5401', '2,2 MΩ 1 %', 'do doboru (O-063)', '0603',
       f'Bramka do masy: przełącznik załączony bez udziału procesora (ECU-PWR-011, uśpienie i reset); z Ciss τ = 2,3 ms — łagodny start '
@@ -67,7 +67,7 @@ def rysuj():
     a.kropka((g[0], yg), 'HMI_G')
     xz = 29.0
     a.kropka((xz, yv), 'VBAT_IN')
-    dw(a, 'Z', 'D5401', (xz, yg), (xz, yv), 'HMI_G', 'VBAT_IN', 'BZX84-C15-Q', 'R', piny=('A', 'K'))
+    dw(a, 'Z', 'D5401', (xz, yg), (xz, yv), 'HMI_G', 'VBAT_IN', 'SZBZX84C15L', 'R', piny=('A', 'K'))
     a.kreska([(xz, yg), (g[0], yg)], 'HMI_G'); a.kropka((xz, yg), 'HMI_G')
     dw(a, 'R', 'R5401', (g[0], yg), (g[0], yg - 4.5), 'HMI_G', 'GND', '2,2 MΩ', 'R')
     a.masa((g[0], yg - 4.5))

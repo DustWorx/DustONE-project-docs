@@ -24,7 +24,7 @@ Nexperia PNE20030EP Product data sheet 18.12.2019 (wersja -Q: 9.03.2023, AEC-Q10
   Qrr typ. 16 nC. Karta nie podaje VF przy 7,5 A — przyjęte ≤ 1,5 V (założenie Z52).
 Diodes SMCJ22CAQ (arkusz 1.1): VC 35,5 V przy 42,2 A — najwyższe napięcie VBAT przy impulsach.
 Infineon IAUC120N06S5L015 Rev. 1.0 (2022-07-12), AEC-Q101: 60 V, RDS(on) ≤ 2,13 mΩ (4,5 V), VGS(th) 1,2–2,2 V, VGS ±20 V, Qg ≤ 114 nC,
-  IDSS ≤ 1 µA (25 °C). Nexperia BZX84-C15-Q, AEC-Q101: VZ 13,8–15,6 V, IR ≤ 50 nA przy 10,5 V.
+  IDSS ≤ 1 µA (25 °C). onsemi SZBZX84C15LT1G, AEC-Q101: VZ 13,8–15,6 V przy 5 mA, IR ≤ 50 nA przy 10,5 V.
 ST DS12288 Rev 6 (STM32G474): PB12 TT_a (praca ≤ VDD + 0,3 V; graniczne 4,0 V), PE13, PD13, PE14 FT_a (praca ≤ 5,5 V);
   IINJ(PIN) −5 / 0 mA — dodatnie wstrzykiwanie niemożliwe (tab. 15). VDD ≥ 3,00 V (próg UV PMIC).
 """
@@ -35,7 +35,7 @@ VDD_MIN, VREF = 3.00, 3.30
 LSB = VREF / 4096
 
 # ---------- 1. Obwód IS: RA (IS → węzeł) + RB (węzeł → masa); węzeł → RF → pin ADC, CF przy pinie ----------
-RA, RB, RF, CF = 1.02e3, 180.0, 4.7e3, 33e-9
+RA, RB, RF, CF = 1.02e3, 180.0, 4.7e3, 33e-9   # CF: X7R 0603 od 22.12.2026 (wcześniej C0G) — ±10 % tol., ±15 % temp.
 I_SAT_MAX, I_FAULT, I_SAT_MIN6 = 15e-3, (4.4e-3, 10e-3), 4.1e-3
 I_OLOFF = (1.9e-3, 3.5e-3)
 K_NOM = 5450 * (1 - 0.04)             # kILIS przy 5,5–10 A, najmniejszy → największy IIS
@@ -66,8 +66,8 @@ p_rb = I_SAT_MAX ** 2 * RB
 print(f'   moc RB przy 15 mA: {p_rb * 1e3:.0f} mW → 0603')
 fg = 1 / (2 * math.pi * RF * CF)
 tau = RF * CF
-t_ust = 60e-6 + tau * math.log(4096 * 2)
-print(f'   filtr RF × CF: fg {fg:.0f} Hz, τ {tau * 1e6:.0f} µs; ustalenie do ½ kodu po zmianie DEN/DSEL ≤ {t_ust * 1e3:.2f} ms '
+t_ust = 60e-6 + 1.25 * tau * math.log(4096 * 2)   # C X7R do +25 % (tolerancja + temperatura)
+print(f'   filtr RF × CF: fg {fg:.0f} Hz, τ {tau * 1e6:.0f} µs (X7R: do {1.25*tau*1e6:.0f} µs); ustalenie do ½ kodu po zmianie DEN/DSEL ≤ {t_ust * 1e3:.2f} ms '
       f'(tsIS ≤ 60 µs + {math.log(8192):.1f} τ); RADC × CSENSE = {tau * 1e6:.0f} µs > 1 µs (tab. 24)')
 assert tau > 1e-6
 

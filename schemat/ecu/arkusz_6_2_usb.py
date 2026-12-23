@@ -10,8 +10,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '6.2', 'Komunikacja — USB z izolacją galwaniczną'
-REW, DATA = 'B', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 21.12.2026 (rew. B: nazwa pinu po angielsku)'
+REW, DATA = 'E', '2026-12-23'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SU = 'scripts/usb.py'
 TI = 'TI ISOUSB211-Q1 SLLSFW6B (07.2026)'
 ST = 'ST USBLC6-2SC6Y Doc ID 023201 Rev 2'
@@ -41,30 +41,33 @@ def c_pion(a, ref, x, y_od, y_do, siec, opis, gnd_usb=True, strona='L'):
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
-    E('J6201', 'gniazdo USB-C 2.0, 16 styków', 'do wyboru z obudową (uszczelnione IP67 albo z zaślepką) — krok BOM', 'SMT, poziome',
+    E('J6201', 'gniazdo USB-C 2.0, 16 styków, IP67', 'GCT USB4720-03-A (IP67 także bez wtyku, uszczelka LIM fabrycznie) — zatwierdzona przez Pawła 21.12.2026', 'SMT mid-mount, poziome',
       'Numeracja styków wg USB Type-C Rel. 2.x (A1–A12, B1–B12; wersja 16-stykowa bez linii SuperSpeed). produkt.md 2: złącze USB-C '
-      'uszczelnione albo z zaślepką IP67; −40…+85 °C (SYS-ENV-004)', status='—')
+      'uszczelnione albo z zaślepką IP67. Wybrane gniazdo IP67 (decyzja Pawła 21.12.2026) — obudowa bez zaślepki. Karta GCT: −30…+85 °C — '
+      'ODSTĘPSTWO od SYS-ENV-004 (−40 °C) przyjęte przez Pawła 21.12.2026 (gniazdo serwisowe; zamiennik −40 °C: Same Sky UJ20-C-G-MSMT-TR-68). '
+      'MSL 6 (PCN GCT): przed lutowaniem rozpływowym wygrzewanie wg karty; dwie blaszki masy na płytce środkowej')
     E('R6201', '5,1 kΩ 1 %', 'do doboru (O-063)', '0603', f'USB Type-C: Rd 5,1 kΩ ±10 % na CC1 (tryb urządzenia) — źródło włącza VBUS po wykryciu Rd ({SU} p. 6)')
     E('R6202', '5,1 kΩ 1 %', 'do doboru (O-063)', '0603', 'jw., CC2 (wtyk odwracalny)')
     E('U6201', 'USBLC6-2SC6Y', 'USBLC6-2SC6Y — zatwierdzony przez Pawła 12.12.2026', 'SOT23-6L',
       f'{ST}: AEC-Q101, Tj −40…+150 °C, 2 linie + VBUS, pojemność 2,5 pF typ., VBR ≥ 6 V, upływ ≤ 150 nA, ISO 10605 15 kV kontakt / '
       '25 kV powietrze. Piny: 1, 6 I/O1; 3, 4 I/O2; 5 VBUS; 2 GND. TME: na stanie (12.12.2026). Nie przeżyje VBUS > 6 V z zasilacza niezgodnego z USB')
     E('C6201', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', f'{TI} 8.2.2: 100 nF przy VBUS gniazda (przepięcia)')
-    E('C6202', '4,7 µF 16 V X7R', 'do doboru (O-063) — z krzywą DC-bias', '0805',
-      f'{TI} 8.2.2: VBUS łącznie ≥ 5 µF; USB 2.0 7.2.4.1: ≤ 10 µF; razem z C6201 i C6203 5,8 µF nominalnie ({SU} p. 3)')
-    E('C6203', '1 µF 16 V X7R', 'do doboru (O-063)', '0603', f'{TI} 8.5: 1 µF przy pinie VBUS1')
+    E('C6202', '4,7 µF 50 V X7R', 'Murata GCM32ER71H475KA55K (AEC-Q200; od 23.12.2026)', '1210',
+      f'{TI} 8.2.2: VBUS łącznie ≥ 5 µF; USB 2.0 7.2.4.1: ≤ 10 µF; razem z C6201 i C6203 7,0 µF nominalnie, 5,7–7,7 µF w skrajnych ({SU} p. 3). '
+      'Rew. C (21.12.2026): 1210 50 V zamiast 0805 16 V — przy 5 V traci kilka %, nie ~35 % (krok BOM, DC-bias do potwierdzenia krzywą producenta)')
+    E('C6203', '2,2 µF 50 V X7R', 'Murata GCM31CR71H225KA55K (AEC-Q200; od 23.12.2026)', '1206', f'{TI} 8.5: ≥ 1 µF przy pinie VBUS1. Rew. C: 2,2 µF 50 V 1206 zamiast 1 µF 16 V 0603 — suma VBUS ≥ 5 µF także przy tolerancji −10 % i DC-bias ({SU} p. 3, Z61)')
     E('U6202', 'ISOUSB211-Q1', 'ISOUSB211DPRQ1 — zatwierdzony przez Pawła 12.12.2026', 'SSOP-28 (DP), 10,3 × 7,5 mm',
       f'{TI}: motoryzacyjny, TA −40…+125 °C; izolacja 5000 V rms, VIOTM 8000 VPK, VIOSM 12800 VPK, CIO 1,2 pF, ±8 kV kontakt przez barierę; '
       'CMTI ≥ 100 kV/µs; LS/FS/HS, odbicie podciągania D+ przez barierę (sterowanie połączeniem z procesora); V1OK = strona 1 zasilona. '
       f'Pobór: strona 1 z VBUS ≤ 15,9 mA, strona 2 z VDD3_3 ≤ 15,9 mA (bez kabla ≤ 9,5 mA) ({SU} p. 2, 4). Dostępność -Q1 u 2 dystrybutorów — krok BOM')
     E('C6204', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', f'{TI} 8.5: 0,1 µF przy V3P3V1 (wyjście LDO 3,3 V strony 1)')
-    E('C6205', '2,2 µF 10 V X7R', 'do doboru (O-063)', '0603', f'{TI} 8.5: V1P8V1 — 2 µF + 0,1 µF + 10 nF, najmniejszy najbliżej pinów 4 i 11')
+    E('C6205', '2,2 µF 16 V X7R', 'do doboru (O-063)', '0805', f'{TI} 8.5: V1P8V1 — 2 µF + 0,1 µF + 10 nF, najmniejszy najbliżej pinów 4 i 11. Rew. C: 0805 16 V zamiast 0603 10 V — ≥ 2 µF po DC-bias przy 1,8 V')
     E('C6206', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'jw.')
     E('C6207', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'jw. (karta zaleca 0402 — 0603 przy montażu ręcznym, tuż przy pinie)')
     E('C6208', '100 nF 16 V X7R', 'do doboru (O-063)', '0603',
       f'{TI} 8.5: 0,1 µF przy V3P3V2. VBUS2, V3P3V2 i VCC2 w jednym węźle VDD3_3 (tryb 3,3 V — LDO zwarte), więc 1 µF dla VBUS2 '
       f'pominięty: szyna VDD3_3 ma limit 1–5 µF (kontrola 6) ({SU} p. 4)')
-    E('C6209', '2,2 µF 10 V X7R', 'do doboru (O-063)', '0603', f'{TI} 8.5: V1P8V2 — 2 µF + 0,1 µF + 10 nF, najmniejszy najbliżej pinów 18 i 25')
+    E('C6209', '2,2 µF 16 V X7R', 'do doboru (O-063)', '0805', f'{TI} 8.5: V1P8V2 — 2 µF + 0,1 µF + 10 nF, najmniejszy najbliżej pinów 18 i 25. Rew. C: 0805 16 V zamiast 0603 10 V')
     E('C6210', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'jw.')
     E('C6211', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'jw.')
 
@@ -96,7 +99,7 @@ def rysuj():
     # --- VBUS: szyna u góry, kondensatory do GND_USB w górę ----------------------------------
     YV = 31.0
     a.kreska([(XJ, Q['A4'][1]), (XJ, YV), (41.5, YV), (41.5, 25.25)], 'USB_VBUS')
-    for ref, x, opis in (('C6201', 13.0, '100 nF'), ('C6202', 28.0, '4,7 µF'), ('C6203', 38.5, '1 µF')):
+    for ref, x, opis in (('C6201', 13.0, '100 nF'), ('C6202', 28.0, '4,7 µF'), ('C6203', 38.5, '2,2 µF')):
         a.kropka((x, YV), 'USB_VBUS')
         c_pion(a, ref, x, YV, YV + 2.4, 'USB_VBUS', opis)
     a.kropka((16.0, YV), 'USB_VBUS')
@@ -223,7 +226,7 @@ def rysuj():
     U('U6201', '3', 'D− od gniazda (I/O2, przelotowo z pinem 4).'); U('U6201', '4', 'D− do izolatora (I/O2).')
     U('U6201', '5', 'VBUS — szyna diod sterujących i ochrona VBUS (karta: VBUS do linii zasilania USB).')
     U('U6201', '2', 'Masa ochrony = GND_USB, przy gnieździe — wyładowanie nie przechodzi przez barierę.')
-    U('U6202', '1', 'VBUS1 z kabla 4,25–5,5 V — wewnętrzne LDO 3,3 V strony 1; 1 µF przy pinie.')
+    U('U6202', '1', 'VBUS1 z kabla 4,25–5,5 V — wewnętrzne LDO 3,3 V strony 1; 2,2 µF przy pinie (karta: ≥ 1 µF).')
     U('U6202', '5', 'VCC1 z VBUS (2,4–5,5 V) — wewnętrzne LDO 1,8 V strony 1; w FS ≤ 0,55 mA.')
     U('U6202', '2', 'V3P3V1 — wyjście LDO 3,3 V strony 1, 0,1 µF.')
     U('U6202', '13', 'CDPENZ1 wysoko (V3P3V1) — bez ogłaszania CDP na stronie laptopa.')

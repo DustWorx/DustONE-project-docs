@@ -18,6 +18,10 @@ U = 5.0          # mm na jednostkę rysunku
 PROJEKT = 'ECU „Dust ONE”'
 
 
+
+# Numer z listy materiałowej dla elementów bez numeru na arkuszu — ustawia generuj.py (schemat/dane/bom.py).
+NUMER_BOM = None
+
 class BladSieci(Exception):
     pass
 
@@ -195,8 +199,10 @@ class Arkusz:
             ax.plot([0, w], [y, y], 'k', lw=0.6)
         ax.plot([120, 120], [0, 30], 'k', lw=0.6)
         ax.text(3, 35, PROJEKT + ' — schemat ECU', fontsize=11, va='center', weight='bold')
-        ax.text(3, 25, f'Arkusz {self.nr}: {self.tytul}', fontsize=10, va='center')
-        ax.text(3, 15, f'Status: {self.status}', fontsize=8, va='center',
+        t_tytul, t_status = f'Arkusz {self.nr}: {self.tytul}', f'Status: {self.status}'
+        # pole ma 117 mm — przy długim tekście mniejsza czcionka, żeby nie wchodził na rewizję i datę
+        ax.text(3, 25, t_tytul, fontsize=min(10, 10 * 58 / len(t_tytul)), va='center')
+        ax.text(3, 15, t_status, fontsize=min(8, 8 * 66 / len(t_status)), va='center',
                 color='#15803d' if self.status.startswith('SPRAWDZONY') else '#b45309')
         ax.text(3, 5, 'Źródło: schemat/ecu (rysunek = netlista), kontrola: schemat/kontrola_schematu.py', fontsize=6.5, va='center')
         ax.text(123, 25, f'Rewizja: {self.rewizja}', fontsize=8, va='center')
@@ -245,13 +251,14 @@ class Arkusz:
         import textwrap
         znaki = [8, 24, 34, 11, 150, 3]
         klucz = lambda kv: (kv[0][0], int(''.join(c for c in kv[0] if c.isdigit()) or 0))
-        wiersze = [[r, e['wartosc'], e['numer'], e['obudowa'], e['zrodlo'], e['status']]
+        nb = lambda r, e: (NUMER_BOM(r, e) if NUMER_BOM else None) or e['numer']
+        wiersze = [[r, e['wartosc'], nb(r, e), e['obudowa'], e['zrodlo'], e['status']]
                    for r, e in sorted(self.elementy.items(), key=klucz)]
         return [['\n'.join(textwrap.wrap(str(v), n)) or str(v) for v, n in zip(w, znaki)] for w in wiersze]
 
     def _strona_elementow(self, pdf):
         return self._strony_tabeli(pdf, 'elementy i źródła wartości',
-                                   'Wartości potwierdzone z kartami producentów (Claude); numery katalogowe — O-063. ⚠ = niepotwierdzone, arkusz nie idzie do przeglądu.',
+                                   'Wartości potwierdzone z kartami producentów (Claude); „(BOM)” = numer z listy materiałowej (schemat/dane/bom.py, ECU-BOM.csv). ⚠ = niepotwierdzone, arkusz nie idzie do przeglądu.',
                                    ['Ozn.', 'Wartość', 'Numer katalogowy', 'Obud.', 'Źródło wartości', 'St.'],
                                    self._komorki_elementow(), [0.05, 0.12, 0.17, 0.06, 0.57, 0.03],
                                    kolor=lambda w, c: c == 5 and w[5] == '⚠')
@@ -358,12 +365,12 @@ def strona_spisu(pdf, arkusze, data):
         n = a.liczba_stron()
         wiersze.append([a.nr, a.tytul, a.rewizja, a.data, a.status, f'{strona}–{strona + n - 1}'])
         strona += n
-    ax = fig.add_axes([12 / 420, 40 / 297, 370 / 420, 220 / 297]); ax.axis('off')
+    ax = fig.add_axes([12 / 420, 40 / 297, 386 / 420, 220 / 297]); ax.axis('off')
     t = ax.table(cellText=wiersze, colLabels=['Arkusz', 'Tytuł', 'Rew.', 'Data', 'Status', 'Strony'],
-                 colWidths=[0.07, 0.40, 0.06, 0.10, 0.29, 0.08], loc='upper left', cellLoc='left')
+                 colWidths=[0.05, 0.36, 0.04, 0.07, 0.42, 0.06], loc='upper left', cellLoc='left')
     t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 1.6)
     for (r, c), ce in t.get_celld().items():
-        ce.set_linewidth(0.5)
+        ce.set_linewidth(0.5); ce.PAD = 0.02
         if r == 0:
             ce.set_text_props(weight='bold')
         elif c == 4:

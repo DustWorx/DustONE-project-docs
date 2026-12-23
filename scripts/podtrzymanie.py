@@ -2,7 +2,7 @@
 """Domena podtrzymywana ECU — ogniwo CR2032 w gnieździe (arkusz schematu 1.3).
 
 Układ (decyzja Pawła 29.11.2026, zastępuje stabilizator TPS7B8133 + superkondensator z O-066):
-  ogniwo CR2032 (−40…+85 °C lub szerzej) w gnieździe ─ dioda BAS416-Q ─ R 1 kΩ ─┬─ VBAT procesora (pin 6)
+  ogniwo CR2032 (−40…+85 °C lub szerzej) w gnieździe ─ dioda SBAS116L ─ R 1 kΩ ─┬─ VBAT procesora (pin 6)
                                                                                ├─ 10 µF (podtrzymanie przy drganiach styku)
                                                                                └─ 100 nF przy pinie
 Ogniwo NIE jest ładowane: dioda blokuje prąd do ogniwa (wstrzykiwanie z VDD przy starcie — ST AN5093 2.1.3),
@@ -23,7 +23,7 @@ UZYTECZNE = 0.80                # ZAŁOŻENIE: część pojemności powyżej nap
                                 # (dioda zabiera do 0,9 V) — płaska charakterystyka Li-MnO2; do potwierdzenia pomiarem
 V_OGN_NOM, V_OGN_KON = 3.0, 2.45   # V — nominalne (karty); końcowe wynikające z VBAT min + VF maks.
 
-# --- Dioda BAS416-Q (Nexperia 18.04.2023; BAS416 02.10.2020 tab. 7: VF; NXP BAS416 26.01.2004: IR przy 150 °C) ---
+# --- Dioda onsemi SBAS116LT1G (BAS116LT1/D: VF ≤ 0,9 V przy 1 mA; IR ≤ 5 nA przy 75 V, ≤ 80 nA przy 150 °C) ---
 VF_MAX = 0.90                   # V przy 1 mA, 25 °C — górne ograniczenie także dla prądów µA
 VF_TYP = 0.35                   # V — szacunek przy µA (25 °C); tylko do wartości typowych
 
@@ -34,8 +34,8 @@ I_VBAT_PRZYDZIAL = 3.0e-6       # A — przydział (produkt.md 6.1)
 
 # --- Elementy węzła -------------------------------------------------------------------------------
 R_SZER = 1000.0                 # Ω
-C_PODTRZ, TOL_C = 10e-6, 0.20   # F — TDK CGA6P3X7S1H106 (jak C1102), 50 V: przy 3 V spadek od napięcia pomijalny
-IR_C = 50e6                     # Ω — TDK: IR ≥ 50 MΩ
+C_PODTRZ, TOL_C = 10e-6, 0.20   # F — Murata GCJ32EC71H106KA01L (jak C1102; karta: IR ≥ 500 Ω·F = 50 MΩ), 50 V: przy 3 V spadek od napięcia pomijalny
+IR_C = 50e6                     # Ω — Murata GCJ32EC71H106KA01-02B: IR ≥ 500 Ω·F → 50 MΩ przy 10 µF
 VDD = 3.3
 
 # --- Bilans uśpienia 12 V (produkt.md 6.1) ----------------------------------------------------------
