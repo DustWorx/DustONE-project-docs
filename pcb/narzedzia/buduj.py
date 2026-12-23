@@ -118,7 +118,8 @@ for d,t in LEDN.items():
 tekst('HV: OFF ≠ NO VOLTAGE',47.2,48.1,.8,just='R',gr=.12)
 tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
-tekst('DustWorx',68,15.9,1.6,S,gr=.28); tekst('Dust ONE ECU',68,18.2,1.3,S,gr=.2); tekst('PCB rev. A  2026-12',68,20.3,1.0,S)
+from logo import LOGO; f=pcbnew.FootprintLoad(L,'Logo_DustWorx'); f.SetFPID(pcbnew.LIB_ID('DustONE','Logo_DustWorx')); f.SetReference('LOGO1'); f.SetPosition(V(X0+LOGO[0],Y0+LOGO[1])); b.Add(f); f.Flip(f.GetPosition(),False); f.SetOrientationDegrees(180)   # odbicie góra–dół + 180° = logo czytelne od spodu
+tekst('Dust ONE ECU',60.4,19.7,1.2,S,gr=.18); tekst('PCB rev. A  2026-12',60.4,21.6,.8,S,gr=.12)
 tekst('HIGH VOLTAGE 400 V',41,39.8,1.4,S,gr=.22)
 for lay in (S,pcbnew.B_Fab):
     tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
