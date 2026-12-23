@@ -33,7 +33,7 @@ print(f'   Limit urządzenia nieskonfigurowanego USB 2.0: 100 mA — zapas {100 
 
 print('\n3. Pojemność na VBUS')
 c_vbus = 2.2e-6 + 4.7e-6 + 0.1e-6
-TOL, DCB = 0.10, 0.10      # tolerancja ±10 %; DC-bias przy 5,25 V dla X7R 50 V ≤ 10 % (Z61 — do potwierdzenia krzywą producenta)
+TOL, DCB = 0.10, 0.10      # tolerancja ±10 %; DC-bias przy 5,25 V dla X7R 50 V ≤ 10 % (scripts/dc_bias.py p. 3: typowo 5–6 %)
 c_min, c_max = c_vbus * (1 - TOL) * (1 - DCB), c_vbus * (1 + TOL)
 print(f'   C6203 2,2 µF 50 V 1206 (przy pinie VBUS1) + C6202 4,7 µF 50 V 1210 + C6201 100 nF (przy gnieździe) = {c_vbus*1e6:.1f} µF nominalnie')
 print(f'   skrajnie: {c_min*1e6:.2f} µF (−{TOL:.0%} tolerancja, −{DCB:.0%} DC-bias, Z61) … {c_max*1e6:.2f} µF (+{TOL:.0%}, bez napięcia)')

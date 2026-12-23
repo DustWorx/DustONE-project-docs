@@ -301,7 +301,7 @@ _G = [
     (['D3106', 'D5101', 'D5401'], 'SZBZX84C15LT1G', 'SZBZX84C15L'),
     (['D3501'], 'BZX84-C20-QR', 'BZX84-C20-Q'),
     (['D3504'], 'BZX84-C22-QR', 'BZX84-C22-Q'),
-    (['D5301'], 'PESD1IVN24-AX', 'PESD1IVN24-AX'),
+    (['D5301', 'D4201', 'D4202', 'D4203', 'D4204', 'D4205', 'D4206', 'D4311', 'D4321'], 'PESD1IVN24-AX', 'PESD1IVN24-AX'),
     (['D6101'], 'ESD2CAN24DBZRQ1', 'ESD2CAN24-Q1'),
     (['D3101'], 'BYG23MHM3_A/H', 'BYG23MHM3_A/H'),
     (['D3102'], 'S3MHE3_A/I', 'S3MHE3_A/I'),
@@ -381,7 +381,7 @@ for r in ['D9112', 'D9113', 'R9119', 'R9120', 'R9121', 'R9122']:
 for r in ['R3415', 'R3417']:
     _E[r] = 'BC'                                                        # 3.4 — już z arkusza, jawnie dla czytelności
 for r in ['C3104', 'C3105', 'R4110', 'R4111', 'R4112', 'R4113', 'Q4110', 'D4110', 'D4111', 'C4111',
-          'R4210', 'R4213', 'R4216', 'C4320', 'R4320', 'D4320', 'Q4320', 'R4321', 'R4322', 'C4321',
+          'R4210', 'R4213', 'R4216', 'D4321', 'R4323', 'R4320', 'D4320', 'Q4320', 'R4321', 'R4322', 'C4321',
           'C5113', 'C5123', 'C5133', 'C5143', 'C7105']:
     _E[r] = ''                                                          # opcje i pola rezerwowe
 ELEMENT_WARIANTY = _E
@@ -425,7 +425,7 @@ ZAMIENNIKI = {
     'R76PN34705050J': ('Mouser: 0 szt. (47 tyg.), TME od 100 szt. bez stanu', [
         ('R75PN34704030J', 'KEMET', 'z warunkiem', 'ten sam raster 22,5 mm, 630 V, ±5 %, AEC-Q200; 400 V/µs zamiast 1500 V/µs — zapas 3,4× przy progu ogranicznika 355 V, 1,2× przy podwójnej usterce i cewce 3 µH; Mouser 55 szt.'),
         ('R75PN347050H3J', 'KEMET', 'z warunkiem', 'jak wyżej, inna wersja wyprowadzeń; Newark 50 szt., LCSC 10 szt.')]),
-    'CGA5F4C0G2J472J085AA': ('Mouser 30 szt. (potrzeba 8), TME szpula 4000', [
+    'CGA5F4C0G2J472J085AA': ('Mouser 30 szt. (potrzeba 2), TME szpula 4000', [
         ('C1206C472JBGACAUTO', 'KEMET', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; Mouser 318 szt.'),
         ('GCM31C5C2J472JX03L', 'Murata', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; TME od 2000 szt.')]),
     'HV73V2BTTD1004D': ('Mouser: 0 szt. (7 tyg.), TME szpula 5000', [

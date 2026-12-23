@@ -162,7 +162,7 @@ Najważniejsze skróty funkcji:
 ## 6. Sieci
 
 <!-- SIECI-START -->
-Sieci w schemacie: **315** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
@@ -172,6 +172,7 @@ Sieci w schemacie: **315** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `ACC_VDD` | ACCelerometer VDD | Zasilanie AIS2IH za R7102 (0 Ω domyślnie, opcja filtra 100 Ω + C7105) — kontrola liczy ją do VDD3_3, C7105 jako opcję. | 7.1 |
 | `BKP_CELL` | BacKuP CELL | Plus ogniwa CR2032 domeny podtrzymywanej (RTC) — tylko do anody D1301. | 1.3 |
 | `BKP_D` | BacKuP Diode | Węzeł między diodą D1301 a rezystorem domeny podtrzymywanej. | 1.3 |
+| `CAM_D` | CAMshaft Drain | Dren przesuwnika Q4320 za rezystorem 1 kΩ [4T]. | 4.3 |
 | `CAM_IN` | CAMshaft INput | Przewód czujnika fazy wałka rozrządu z wiązki [4T]. | 4.3, 8.1 |
 | `CAM_PU` | CAMshaft Pull-Up | Węzeł podciągnięcia wejścia wałka [4T]. | 4.3 |
 | `CAM_SIG` | CAMshaft SIGnal | Sygnał fazy wałka do PD4 [4T]. | 2.2, 4.3 |
@@ -477,6 +478,7 @@ Sieci w schemacie: **315** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `VSOUT1` | Voltage Sensor OUTput 1 | Zasilanie czujników w wiązce z PMIC (5 V, ochrona zwarć). | 1.2, 4.1, 4.2, 4.3, 4.4, 8.1, 9.1 |
 | `VSOUT1_SENSE` | VSOUT1 SENSE | Napięcie VSOUT1 przez dzielnik do ADC PC2. | 2.2, 4.4 |
 | `WAKE_SW` | WAKE SWitch | Wybudzanie TJA1043 (6.1). | 5.2, 6.1 |
+| `WHEEL_D` | WHEEL Drain | Dren przesuwnika Q4310 za rezystorem 1 kΩ. | 4.3 |
 | `WHEEL_PU` | WHEEL Pull-Up | Między R4310 a diodą. | 4.3 |
 | `WHEEL_SPD` | WHEEL SPeeD | Impulsy koła do PE1 (aktywne niskim). | 2.2, 4.3 |
 | `WHEEL_SPD_G` | WHEEL SPeeD level shifter Gate | Bramka Q4310. | 4.3 |

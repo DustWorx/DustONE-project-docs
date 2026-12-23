@@ -406,7 +406,7 @@ W uśpieniu: INH niesterowane → IGN niski → PMIC w STANDBY, wszystkie szyny 
 
 **PMIC zamiast dwóch przetwornic, watchdoga i przełącznika obciążenia (decyzja Pawła 1.11.2026, O-018).** Powód: w poprzedniej topologii watchdog odcinał wyjścia tylko przez reakcję procesora na reset, nic niezależnego nie nadzorowało szyny 3,3 V, a przełącznik obciążenia był wspólny dla czujników w wiązce i kondycjonera wału (`firmware.md` B.1.3). PMIC daje sprzętowe ENDRV, nadzór wszystkich szyn i osobne, chronione zasilanie czujników. Arkusz kwalifikacji: rozdz. 4.5.
 
-**Koszt tej decyzji:** regulatory liniowe pracują z 6 V — ok. +0,2 W strat (szacunek, rozdz. 9.2); zapas bilansu uśpienia spada do 22 µA, a po dodaniu zasilania domeny podtrzymywanej (4.11.2026) do 9,5 µA (rozdz. 6.1); firmware obsługuje PMIC przez SPI i musi przejść stan DIAGNOSTIC w 512 ms przy każdym wybudzeniu (`firmware.md` A.4). Tętnienia przetwornicy wstępnej filtrują regulatory liniowe; filtr LC dla części analogowej procesora zostaje.
+**Koszt tej decyzji:** regulatory liniowe pracują z 6 V — straty układu w rozdz. 9.2; zapas bilansu uśpienia spada do 22 µA, a po dodaniu zasilania domeny podtrzymywanej (4.11.2026) do 9,5 µA (rozdz. 6.1); firmware obsługuje PMIC przez SPI i musi przejść stan DIAGNOSTIC w 512 ms przy każdym wybudzeniu (`firmware.md` A.4). Tętnienia przetwornicy wstępnej filtrują regulatory liniowe; filtr LC dla części analogowej procesora zostaje.
 
 **Zastąpiona topologia (18.10–1.11.2026):** dwie przetwornice z wejściami EN sterowanymi z INH, TPS3430-Q1, przełącznik obciążenia 5 V.
 
@@ -522,7 +522,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 **Bilans uśpienia po zamianie (rozdz. 6.1):** 58 − 10 (dwie przetwornice) + 75 = **≤ 123 µA**; z przełącznikiem zasilania HMI (3.11.2026) **≤ 128 µA**. *Poprawka 4.11.2026: suma bazowa wynosiła 58, nie 63 — błąd dodawania z 18.10.2026, sprawdzony skryptem.* Z zasilaniem domeny podtrzymywanej (4.11.2026) **≤ 140,5 µA**, zapas 9,5 µA. *29.11.2026: domena z ogniwa CR2032 — bez stabilizatora, domeny i superkondensatora w bilansie 12 V: ≤ 131,0 µA (rozdz. 6.1).*
 
-**Termika — szacunek:** regulatory liniowe pracują z 6 V zamiast osobnych przetwornic — około +0,2 W względem rozdz. 9.2. Do przeliczenia z drzewa zasilania przy schemacie.
+**Termika:** straty układu najgorzej 1,5 W (A) / 1,8 W (B/C), złącze ≤ 121 °C z płytą Al (rozdz. 9.2, 23.12.2026).
 
 **Alternatywy:**
 - **Infineon TLF35584** — przetwornica wstępna 3–40 V (lepsza przy 7 V), ale projektowany dla większych układów (LDO 600 mA, VQFN-48); poboru w uśpieniu przegląd produktu nie podaje. Odrzucony wstępnie.
@@ -563,7 +563,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 | 1 | Numer zamówieniowy | **Ogniwo jest elementem wymiennym — wymaganie zamiast numeru:** CR2032 Li-MnO2, 3 V, zakres pracy **co najmniej −40…+85 °C**, wersja bez blaszek. Spełniają: Murata **CR2032W** (−40…+125 °C), Panasonic **CR2032A** (−40…+125 °C), Maxell CR2032HR (−40…+125 °C), Murata CR2032X (−40…+85 °C). **Gniazdo:** SMD z zatrzaskiem ogniwa, **Renata SMTU2032-C** (zatrzask ogniwa) — decyzja Pawła 29.11.2026 | Murata CR2032W (XII 2019); Panasonic CR2032A (2024, stan II 2026); Maxell i Murata — strony serii |
 | 2 | Cykl życia | CR2032W: DigiKey 29.11.2026 — „po wyczerpaniu zapasu nie będzie sprzedawany przez DigiKey” (sygnał do obserwacji, nie NRND producenta); CR2032A: karta aktualna (II 2026). Gniazdo SMTU2032-C: Active (Future Electronics) | DigiKey, Future, Panasonic |
 | 3 | Kwalifikacja | Ogniwa: **bez AEC** (Panasonic: przeznaczenie m.in. motoryzacja, TPMS — bez deklaracji kwalifikacji); UL1642. Gniazdo: bez AEC; UL E218732 | karty; Farnell (opis Renata SMTU 2032) |
-| 4 | Temperatura | Ogniwa −40…+125 °C (CR2032W, CR2032A), gniazdo −40…+100 °C — obejmują SYS-ENV-003 (−40…+50 °C) i wnętrze obudowy ≤ 68 °C. **Zwykłe CR2032: Maxell −20…+85 °C, Panasonic −30…+85 °C — nie spełniają −40 °C** | karty Maxell CR2032, Panasonic CR-2032; Renata (strona serii SMTU) |
+| 4 | Temperatura | Ogniwa −40…+125 °C (CR2032W, CR2032A), gniazdo −40…+100 °C — obejmują SYS-ENV-003 (−40…+50 °C) i wnętrze obudowy ≤ 82 °C (rozdz. 9.2). **Zwykłe CR2032: Maxell −20…+85 °C, Panasonic −30…+85 °C — nie spełniają −40 °C** | karty Maxell CR2032, Panasonic CR-2032; Renata (strona serii SMTU) |
 | 5 | Zasilanie i pobór | 3 V, **210 mAh** do 2,0 V, 20 °C; samorozładowanie < 1 %/rok w temperaturze pokojowej. Pobór domeny STM32 (RTC + LSE): typ. 0,525 µA (3 V, 25 °C), 0,91 µA (85 °C); **maksimum karta nie podaje → przydział 3 µA**. Czas pracy ogniwa: **najgorzej 5,8 roku, typowo ponad 20 lat** (założenie: 80 % pojemności powyżej 2,45 V) | Murata, Panasonic; ST DS12712 Rev 1 tab. 37; `scripts/podtrzymanie.py` |
 | 6 | Piny sterujące i stan bez sterowania | Brak. Biegunowość: ogniwo włożone odwrotnie blokuje D1301 | arkusz 1.3 |
 | 7 | Zanik szyn | Ogniwo zasila domenę zawsze, gdy nie ma VDD (uśpienie, odłączony akumulator); przy VDD procesor przełącza domenę na VDD. Przerwa styku gniazda lub wymiana ogniwa bez VDD: C1302 10 µF podtrzymuje **najgorzej 1,4 s, typowo 19 s**, potem domena ginie (DTC-SYS-12, DTC-SYS-08) | `scripts/podtrzymanie.py` |
@@ -1017,7 +1017,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 
 **Stan 2.12.2026 (O-071):** fabrycznie przednia lampa jest zasilana z wyjścia AC regulatora, a strona DC na wolnych obrotach nie ładuje (12,5 V, z wentylatorem 12 V). Decyzja Pawła: regulator pełnookresowy DC, lampa z DC przez PROFET — bilans poniżej obowiązuje po wymianie regulatora i wymaga pomiaru mocy statora.
 
-**Moc uzwojenia ładującego — niezmierzona (Z33, korekta 26.11.2026).** Dawny zapis „typowo 150–200 W” nie miał źródła. Fabryczny reflektor Beta 2T to halogen 35 W, a wzmocnione statory do Beta 300 RR 2015 deklarują 100 W DC jako wyraźny wzrost względem fabrycznego — fabryczny daje więc prawdopodobnie < 100 W. Typowa jazda (~44 W) powinna się mieścić; **wentylator (~72 W) razem ze światłami prawdopodobnie przekracza moc ładowania** — różnicę pokrywa akumulator, a niskie napięcie wykrywają DTC-PWR-05/06. Samo ECU z HMI to < 4 W.
+**Moc uzwojenia ładującego — niezmierzona (Z33, korekta 26.11.2026).** Dawny zapis „typowo 150–200 W” nie miał źródła. Fabryczny reflektor Beta 2T to halogen 35 W, a wzmocnione statory do Beta 300 RR 2015 deklarują 100 W DC jako wyraźny wzrost względem fabrycznego — fabryczny daje więc prawdopodobnie < 100 W. Typowa jazda (~44 W) powinna się mieścić; **wentylator (~72 W) razem ze światłami prawdopodobnie przekracza moc ładowania** — różnicę pokrywa akumulator, a niskie napięcie wykrywają DTC-PWR-05/06. Samo ECU z HMI to najgorzej ok. 5,2 W z akumulatora (ECU A 2,9 W + HMI 2,3 W; wszystkie maksima naraz).
 
 ### 9.2 Straty cieplne w obudowie ECU (przebudowa 25.10.2026, MVP-A)
 
@@ -1025,22 +1025,23 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 |---|---|
 | **Blok AC-CDI** (prostownik, tyrystor, rezystor rozładowujący, ogranicznik, półokres ujemny) | **≤ 2,65 W w pracy przy granicy uniwersalnej 3,5 A** (Beta ~2,3 A: 1,8 W); w STOP i przy odcięciu obrotów Q3103 1,70 W zamiast ogranicznika — `scripts/blok_cdi.py` p. 3, model ostrożny od 8.12.2026 (ECU-IGN-042, Z46) |
 | PROFET ×4 (16.11.2026) | 0,36 W — szacunek ×4/3 |
-| PMIC TPS65381A-Q1 (przetwornica 6 V + regulatory liniowe, od 1.11.2026) | **~0,5 W — szacunek** z obciążeń wg Z18. **21.12.2026: bilans szyn z netlisty (`scripts/bilans_szyn.py`) daje najgorzej 1,4 W (A) / 1,7 W (B/C)** — część z przydziałów bez maksimum z karty (Z62); tabela obudów niżej do przeliczenia po wpisaniu maksimów |
+| PMIC TPS65381A-Q1 (przetwornica 6 V + regulatory liniowe, od 1.11.2026) | **najgorzej 1,5 W (A) / 1,8 W (B/C)** — bilans szyn z netlisty z maksimami z kart (`scripts/bilans_szyn.py`, 23.12.2026, Z62); wcześniejsze ~0,5 W było szacunkiem |
 | Logika (MCU, czujniki, CAN) | w PMIC |
 | *Drivery wtryskiwaczy* | *0 W w MVP-A (B/C: ~0,16 W)* |
-| **Razem MVP-A** | **~3,5 W przy 3,5 A** (Beta ~2,7 W) |
+| **Razem MVP-A** | **≤ 4,5 W przy 3,5 A** (Beta ≤ 3,7 W) — wszystkie maksima naraz |
 
 Dawna pozycja 4,8 W (driver cewki indukcyjnej VBG08H-E) wypadła razem z zapłonem indukcyjnym.
 
-| Wykonanie obudowy | Przyrost temp. | Wewnątrz przy 50 °C otoczenia (SYS-ENV-003, od 1.11.2026) |
+| Wykonanie obudowy (50 °C otoczenia, SYS-ENV-003; przeliczone 23.12.2026) | Wnętrze: Beta 3,7 W | Wnętrze: 3,5 A, 4,5 W |
 |---|---|---|
-| Aluminium + dobry kontakt termiczny (Rth ≈ 3 K/W) | ~7 °C | **~57 °C** ✅ |
-| Aluminium bez padów (Rth ≈ 8 K/W) | ~18 °C | **~68 °C** ✅ |
-| Tworzywo (Rth ≈ 20 K/W) | ~46 °C | **~96 °C** ⚠️ w granicach Grade 1 z marginesem, ale blisko limitu akcelerometru (Z17: 100 °C) |
+| **Tworzywo + płyta Al pod ECU, ≤ 7 K/W** (wybrane, Z54) | **≤ 76 °C** ✅ | **≤ 82 °C** ✅ (F1101 ≤ 82 °C, PTC i gniazdo CR2032 do +85 °C) |
+| Tworzywo + płyta Al, 5 K/W (typowo) | ~69 °C ✅ | ~73 °C ✅ |
+| Aluminium z kontaktem termicznym, 3 K/W | ~61 °C ✅ | ~64 °C ✅ |
+| Samo tworzywo, 20 K/W | ~124 °C ❌ | ~140 °C ❌ |
 
-**Decyzja Pawła 8.12.2026: obudowa z tworzywa, jak fabryczne CDI, z płytą aluminiową pod ECU połączoną z PCB przez podkładki.** Ciepło bloku CDI idzie z Q3102, Q3103 i D3102 przez przelotki i izolacyjną podkładkę (strefa WN — napięcie probiercze ≥ 2,2 kV = 2 × 600 V + 1 kV) do płyty. Granica prądu uzwojenia 3,86–4,79 A przy złączu ≤ 130 °C i otoczeniu 50 °C (`scripts/blok_cdi.py` p. 7, Z54); bez płyty 2,1 A — za mało nawet dla Bety. Tabela niżej opisuje obudowę bez płyty i zostaje jako odniesienie.
+**Decyzja Pawła 8.12.2026: obudowa z tworzywa, jak fabryczne CDI, z płytą aluminiową pod ECU połączoną z PCB przez podkładki.** Ciepło bloku CDI idzie z Q3102, Q3103 i D3102 przez przelotki i izolacyjną podkładkę (strefa WN — napięcie probiercze ≥ 2,2 kV = 2 × 600 V + 1 kV) do płyty. Granica prądu uzwojenia 3,73–4,55 A przy złączu ≤ 130 °C i otoczeniu 50 °C (`scripts/blok_cdi.py` p. 7, Z54); bez płyty 1,4 A — za mało nawet dla Bety. **Wymiar płyty:** ≤ 7 K/W to ok. 140 cm² powierzchni przy stojącym motocyklu (10 W/m²K) albo ok. 60 cm² w ruchu powietrza (25 W/m²K); pełny prąd uzwojenia występuje tylko na wysokich obrotach.
 
-**Wniosek po zmianie SYS-ENV-003 na +50 °C (1.11.2026):** aluminium z kontaktem termicznym daje duży zapas; tworzywo przestaje być wykluczone, ale jest graniczne wobec akcelerometru. Wybór obudowy — Paweł. Wcześniejszy wniosek „aluminium wymagane” wynikał z +85 °C, czyli klasy automotive zamiast temperatury miejsca montażu.
+**Wniosek (23.12.2026):** wybrana obudowa — tworzywo z płytą Al — mieści się przy płycie ≤ 7 K/W; samo tworzywo jest wykluczone. Najbliżej granicy jest bezpiecznik PTC F1101: prąd trzymania 0,24 A przy 82 °C wobec najgorszego poboru ECU A 0,24 A przy 12 V i 0,21 A przy 14 V (`scripts/ochrona_wejscia.py`) — F1101 na PCB z dala od bloku CDI i PMIC.
 
 ⚠️ **Ograniczenia bilansu:** uproszczona rezystancja cieplna obudowy (wymagany pełny łańcuch złącze→pad→interfejs→obudowa→otoczenie); straty bloku CDI to szacunek do pomiaru.
 
@@ -1083,10 +1084,10 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Szczelność | **IP6K7** (ISO 20653) — zanurzenie, przeprawy wodne. **Miejsce osłonięte: bez myjki ciśnieniowej i bez bezpośredniej strugi wody** (IP6K5 nie wymagane), zakaz w instrukcji (SYS-ENV-005, Z32, decyzja Pawła 26.11.2026) |
 | Próby środowiskowe | 30 cykli −40…+85 °C (próba od −18 °C), zanurzenie nagrzanej obudowy w wodzie lodowej (10 cykli), wilgotne gorąco z kondensacją przez membranę (SYS-ENV-014…016) |
 | Wyrównanie ciśnienia | **Membrana odpowietrzająca obowiązkowa** — czujnik ciśnienia atmosferycznego (KP464) w hermetycznej obudowie byłby bezużyteczny. Zapobiega też kondensacji przy zmianach temperatury. **Membrana i obudowa nieprzepuszczające światła** — KP464 jest czuły na światło powyżej 1 lx |
-| Odprowadzanie ciepła | Aluminium z kontaktem termicznym (pady lub pasta) z blokiem AC-CDI, PROFET-ami i PMIC — duży zapas. Tworzywo graniczne (~96 °C wewnątrz, Z17) — rozdz. 9.2. Wybór obudowy — Paweł |
+| Odprowadzanie ciepła | Obudowa z tworzywa z płytą Al pod ECU (decyzja Pawła 8.12.2026), płyta → otoczenie ≤ 7 K/W; pady z bloku AC-CDI, PROFET-ów i PMIC do płyty — rozdz. 9.2 |
 | Przepusty | J8101 (TE AMPSEAL 35, kątowe, z uszczelką kołnierza) przy jednej krawędzi płytki i J3101 (Molex MX150L 2 × 2) na innej krawędzi, przy strefie WN; uszczelnienie gniazd w ściance obudowy — w projekcie obudowy (20.12.2026); headery wlutowane + USB-C uszczelnione lub z zaślepką, IP67 |
 | Wibracje | Mocowanie PCB w kilku punktach, nie tylko na złączu; silikonowe tuleje w punktach montażu do ramy |
-| Temperatura | **−40…+50 °C otoczenia w miejscu montażu** (SYS-ENV-003, zmiana 1.11.2026 — decyzja Pawła; Z20), przechowywanie −40…+85 °C (SYS-ENV-004, zmiana 26.11.2026). Wnętrze ~57 °C (aluminium, dobry kontakt), ~68 °C (aluminium bez padów), ~96 °C (tworzywo) — rozdz. 9.2. Ochrona termiczna: ECU-SAF-020 |
+| Temperatura | **−40…+50 °C otoczenia w miejscu montażu** (SYS-ENV-003, zmiana 1.11.2026 — decyzja Pawła; Z20), przechowywanie −40…+85 °C (SYS-ENV-004, zmiana 26.11.2026). Wnętrze ≤ 82 °C (tworzywo z płytą Al ≤ 7 K/W, najgorszy przypadek), Beta ≤ 76 °C — rozdz. 9.2. Ochrona termiczna: ECU-SAF-020 |
 | Dostęp serwisowy | Otwarcie bez niszczenia uszczelnienia (uszczelka wymienna, nie klejona) — dostęp do złącza SWD i zworki triggera |
 | Montaż | Odporny na uderzenia; z dala od strumienia błota i gorąca wydechu |
 

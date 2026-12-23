@@ -18,7 +18,9 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 ## 3. Ciepło
 
 - **Blok CDI** (Q3101, Q3102, Q3103, D3102): przez przelotki i izolacyjną podkładkę do płyty aluminiowej pod ECU (decyzja Pawła 8.12.2026, Z54); napięcie probiercze podkładki ≥ 2,2 kV (ECU-IGN-027). Straty do 2,65 W przy 3,5 A (`scripts/blok_cdi.py` p. 7).
-- **PMIC TPS65381A-Q1 — nowe 21.12.2026:** bilans szyn z netlisty (`scripts/bilans_szyn.py`) daje najgorzej **1,4 W (A) – 1,7 W (B/C)** strat w PMIC i przetwornicy (regulatory liniowe 6,6 → 3,3 V i 5 V, VSOUT1 z akumulatora), a nie ~0,5 W szacunku z `produkt.md` 9.2. Pad termiczny HTSSOP-32 z pełną siecią przelotek do płaszczyzny masy i kontakt z płytą Al przez podkładkę jak blok CDI. Przydziały w bilansie (procesor 100 mA, pamięć 60 mA) do zastąpienia maksimami z kart (Z62).
+- **Płyta Al → otoczenie ≤ 7 K/W** (23.12.2026, Z54): straty całego ECU 4,5 W, wnętrze ≤ 82 °C (`produkt.md` 9.2).
+- **PMIC TPS65381A-Q1:** najgorzej **1,5 W (A) – 1,8 W (B/C)** strat w PMIC i przetwornicy (`scripts/bilans_szyn.py`, maksima z kart). Pad termiczny HTSSOP-32 z pełną siecią przelotek do płaszczyzny masy i kontakt z płytą Al przez podkładkę jak blok CDI (złącze ~104 °C; bez podkładki 121 °C).
+- **F1101 (PTC logiki)** — jak najdalej od bloku CDI i PMIC, bez pola miedzi do nich: prąd trzymania maleje z 0,50 A (23 °C) do 0,24 A (82 °C), tyle co najgorszy pobór ECU A przy 12 V; zadziałanie gasi silnik (`scripts/ochrona_wejscia.py`).
 - **PROFET-y** — pad zasilania (VS) to nie masa: izolujące pady termiczne. Q5101, Q5202, Q5401 na polach miedzi wg uwag arkuszy 5.1–5.4.
 - Termistory RT4401 (przy bloku CDI) i RT4402 (przy PROFET-ach) z polem miedzi do elementu, którego temperaturę mierzą.
 
@@ -37,7 +39,7 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 
 - **C3101 ‖ C3102** (2 × KEMET R76 0,47 µF 630 V, raster 22,5 mm, 26,5 × 13 × 22 mm) — stojąco, **klejone** (drgania); pola **C3104, C3105** na opcję 1,88 µF — te same footprinty, nieobsadzone. Strefa WN wokół wszystkich czterech.
 - Obsadzenie wariantowe (A / B / C) — wyłącznie wg `schemat/wynik/ECU-BOM.csv` (kolumny ilości); kod wariantu R4413 obsadzany razem ze stopniem zapłonu.
-- Kondensatory zależne od DC-bias (C1215, C3244, C6202, C6203, C6205, C6209) — tylko numery z BOM, bez zamienników o niższym napięciu znamionowym albo mniejszej obudowie (Z61).
+- Kondensatory zależne od DC-bias (C1215, C3244, C6202, C6203, C6205, C6209) — tylko numery z BOM, bez zamienników o niższym napięciu znamionowym albo mniejszej obudowie (`scripts/dc_bias.py`, Z61). Drugi kondensator przy C3244 nie jest potrzebny.
 - Punkty pomiarowe (propozycja do decyzji przy PCB): VBAT_PROT, VDD6, VDD5, VDD3_3, VSOUT1, GND, GND_IGN — pady Ø 1 mm poza strefą WN; CAP_HV tylko przez dzielnik pomiarowy (arkusz 3.3), bez pada.
 
 ## 6. Kontrola po narysowaniu
@@ -81,7 +83,7 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 ### Arkusz 3.1 — Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill
 
 - Dwa klucze na uzwojeniu wzbudzającym (decyzja Pawła 3.12.2026, O-072): Q3102 — ogranicznik ładowania, zasilany z kondensatora przez D3103/D3104 (działa bez firmware i bez zasilania ECU, ECU-IGN-034); Q3103 — ścieżka 1 kill. Usterka jednego klucza zostawia kill (ścieżka 2 + drugi klucz) i ograniczenie napięcia.
-- Ciepło (8.12.2026): przy granicy 3,5 A blok traci 2,65 W w pracy, Q3103 1,70 W w STOP (scripts/blok_cdi.py p. 3). Q3102, Q3103, D3102 oddają je przez przelotki i izolacyjną podkładkę do płyty Al pod ECU (obudowa z tworzywa — decyzja Pawła 8.12.2026, Z54); bez płyty granica 2,1 A — za mało nawet dla Bety.
+- Ciepło (8.12.2026): przy granicy 3,5 A blok traci 2,65 W w pracy, Q3103 1,70 W w STOP (scripts/blok_cdi.py p. 3). Q3102, Q3103, D3102 oddają je przez przelotki i izolacyjną podkładkę do płyty Al pod ECU (obudowa z tworzywa — decyzja Pawła 8.12.2026, Z54); bez płyty granica 1,4 A — za mało nawet dla Bety. Płyta → otoczenie ≤ 7 K/W (straty całego ECU 4,5 W, 23.12.2026).
 - Strefa WN (produkt.md 4.4.1): wszystko na GND_IGN, odstępy ≥ 3,0 mm (ECU-IGN-027, napięcie projektowe 600 V), pod strefą brak ścieżek logiki; sygnały KILL_EN1, EXC_CHG_EN, IGN_GATE przekraczają granicę przy NT3101. J3101.3 i J3101.4 — para skręcona do punktu mocowania cewki.
 - C3103 (1210) stoi między SNUB a GND_IGN: odstęp między polami 2,4 mm — górna granica z karty TDK; pod elementem żadnych ścieżek ani przelotek (IPC-2221B A6 dla 600 V: ≥ 1,8 mm).
 - **D3102:** Półokres ujemny uzwojenia (dodatek przyjęty 3.12.2026): bez niej uzwojenie w ujemnym półokresie rozwarte — kilowolty na D3101 i tyrystorach (Z37). 1000 V, 3 A, VF ≤ 1,15 V przy 3 A; dzieli prąd z diodą ciała Q3103 — zachowawczo ≤ 1,24 W przy 3,5 A, ≤ 0,72 W przy 2,3 A (Beta); pad na płytę Al (Z54) (scripts/blok_cdi.py)
@@ -136,12 +138,13 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 
 ### Arkusz 4.2 — Wejścia analogowe z wiązki
 
-- PCB: C4201, C4203, C4205, C4207, C4209, C4211 przy złączu; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).
+- PCB: D4201–D4206 (TVS) przy złączu, przed rezystorami, z najkrótszą drogą do masy; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).
 
 ### Arkusz 4.3 — Wejścia cyfrowe — kill, START, koło, wałek
 
 - Kill: progi okna (15 % i 62 % VDD5) realizują obie ścieżki na arkuszu 3.2 (TLV1822-Q1 i LM2903B-Q1, decyzja Pawła 3.12.2026): 0,70–0,83 V i 2,90–3,26 V z histerezą w całym zakresie temperatur (kill_progi.py); obciążenie KILL_IN — dzielniki ścieżek po 200 kΩ.
-- Powrót masy kill, START i koła wspólny z masą HMI — pin 21 złącza (decyzja Pawła 20.12.2026, jedno złącze AMPSEAL 35). Prąd HMI ≤ 1 A na przewodzie i stykach ≤ 0,25 Ω podnosi masę przycisków o ≤ 0,25 V: zapas STOP do dolnego progu 0,39 V, RUN do górnego 0,30 V; progi ścieżki 1 (0,70–0,83 / 2,90–3,26 V) mieszczą się w wymaganiu z przesunięciem (≥ 0,46 / ≥ 2,79 V) — scripts/kill_okno.py, kill_progi.py. START i koło: poziom niski ≤ 0,25 V wobec progu ok. 2 V.
+- PCB: D4311 (i D4321) przy złączu, przed R4313, z najkrótszą drogą do masy — ładunek ESD ma iść do masy, nie w stronę tranzystora (O-077).
+- Powrót masy kill, START i koła wspólny z masą HMI — pin 21 złącza (decyzja Pawła 20.12.2026, jedno złącze AMPSEAL 35). Prąd HMI ≤ 1 A na przewodzie i stykach ≤ 0,25 Ω podnosi masę przycisków o ≤ 0,25 V: zapas STOP do dolnego progu 0,39 V, RUN do górnego 0,30 V; progi ścieżki 1 (0,70–0,83 / 2,90–3,26 V) mieszczą się w wymaganiu z przesunięciem (≥ 0,46 / ≥ 2,79 V) — scripts/kill_okno.py, kill_progi.py. Poziom niski na pinie: START ≤ 0,25 V, koło ≤ 0,55 V (z R4313) wobec VIL 0,90 V.
 
 ### Arkusz 4.4 — Pomiary wewnętrzne
 

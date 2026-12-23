@@ -59,4 +59,5 @@ for vb in (12.6, 14.4):
     print(f'   VBAT {vb:4.1f} V: prąd początkowy ≤ {i:4.1f} A (PTC Rmin 0,35 Ω + RDS na gorąco 0,1 Ω + przewody 0,05 Ω; Imax PTC 40 A); '
           f'zadziałanie PTC ~{t*1e3:.0f} ms (skalowanie I²·t od 2,5 A/4 s); energia w Q5401 ≈ {i*i*0.1*t:.1f} J')
 print('   zwarcie płynie z gałęzi mocy (VBAT_IN) — D1102, F1101 i zasilanie logiki ECU poza obwodem (SYS-COM-008)')
-print('   Hold PTC: 0,5 A przy 23 °C, ~0,35 A przy 70 °C (krzywa MF-SM) wobec 0,18–0,33 A HMI (14,4–7 V)')
+print('   Hold PTC (karta Bourns MF-SM): 0,50 A przy 23 °C, 0,29 A przy 70 °C, 0,24 A przy 82 °C (najgorsze wnętrze) wobec HMI 0,16 A przy 14,4 V, '
+      '0,19 A przy 12 V — zapas do ok. 9,5 V; przy 7 V (0,33 A) tylko krótko, przy rozruchu')

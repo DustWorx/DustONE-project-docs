@@ -54,6 +54,11 @@ PROFET_N, PROFET_VCL, PROFET_RGND = 4, 35.0, 47.0
 PMIC_OV_MIN = 34.7                 # V — VBATP > 34,7–36,7 V → RESET (karta PMIC, produkt.md 4.5)
 PMIC_ABS = 40.0                    # V — maks. bezwzględne VBATP; TPS7B81 40 V zalecane
 PMIC_START = 5.8                   # V — praca pełna od 5,8 V przy starcie (produkt.md 4.5)
+PMIC_PRACA = 4.5                   # V — po starcie 3,3 V w regulacji do VBATP 4,5 V (karta R1.3)
+# Pobór najgorszy z bilans_szyn.py (23.12.2026, wszystkie maksima naraz) + 5 mA bramka Q3103 i dzielniki: przy 14 / 12 V i poniżej 7 V [A]
+I_MAKS = {'A': (0.208, 0.240, 0.357), 'B/C': (0.252, 0.287, 0.418)}
+# Prąd trzymania MF-SM050 [A] w funkcji temperatury otoczenia elementu — karta Bourns MF-SM, „Thermal Derating Chart”
+IHOLD = [(23, 0.50), (40, 0.42), (50, 0.38), (60, 0.33), (70, 0.29), (85, 0.23)]
 UA = 13.5                          # V — napięcie pracy w próbach ISO 7637-2
 
 
@@ -209,6 +214,26 @@ def main():
          f'{vc25:.2f} V ≥ {PMIC_START} V')
     if vc40 < PMIC_START:
         print(f'  RYZYKO PRZYJĘTE: przy niskiej temperaturze rozruch przy 7 V niegwarantowany ({vc40:.2f} V przy −40 °C)')
+
+    vc_p = 7.0 - (VF0_25 + RD * I_MAKS['A'][2]) - I_MAKS['A'][2] * (R_PTC_MAX + R_S)
+    vdd5 = vc_p - 0.46 * I_MAKS['A'][2] - 0.3
+    ocen('praca przy 7 V po starcie, najgorszy pobór', vc_p >= PMIC_PRACA and vdd5 >= 4.85,
+         f'{I_MAKS["A"][2]*1e3:.0f} mA → VBATP {vc_p:.2f} V ≥ {PMIC_PRACA} V, VDD5 bez spadku do {min(vdd5, 5.0):.2f} V (próg UV ≤ 4,85 V)')
+
+    if WYBOR == 'ptc':
+        print('\nPrąd trzymania PTC F1101 wobec temperatury wnętrza (zadziałanie = zgaśnięcie silnika):')
+        def ihold(t):
+            for (t0, i0), (t1, i1) in zip(IHOLD, IHOLD[1:]):
+                if t <= t1:
+                    return i0 + (t - t0) * (i1 - i0) / (t1 - t0)
+            return 0.0
+        def t_maks(i):
+            return max(t / 10 for t in range(230, 851) if ihold(t / 10) >= i)
+        for w, (i14, i12, _) in I_MAKS.items():
+            print(f'  {w}: najgorszy pobór {i14*1e3:.0f} mA przy 14 V, {i12*1e3:.0f} mA przy 12 V → wnętrze ≤ {t_maks(i14):.0f} °C / ≤ {t_maks(i12):.0f} °C')
+        # wnętrze z blok_cdi.py p. 7: 50 °C + 7 K/W × straty (4,5 W przy 3,5 A, 3,7 W w Becie)
+        for opis, t in (('Beta 2,3 A', 50 + 7 * 3.7), ('granica 3,5 A', 50 + 7 * 4.51)):
+            ocen(f'MVP-A, {opis}', ihold(t) >= I_MAKS['A'][1], f'wnętrze {t:.0f} °C → trzyma {ihold(t)*1e3:.0f} mA ≥ {I_MAKS["A"][1]*1e3:.0f} mA (12 V, wszystkie maksima naraz)')
 
     print('\nWynik:', 'OK — wszystkie kryteria spełnione' if ok else 'NIESPEŁNIONE kryteria')
     return 0 if ok else 1

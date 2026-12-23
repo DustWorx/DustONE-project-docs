@@ -58,7 +58,7 @@ VF_NA = (0.10, 0.30)            # ZAŁOŻENIE Z36: VF diody przy prądzie nA, 25
 TK_VF, TK_VF_BLAD = -0.002, 0.0005  # V/K — ZAŁOŻENIE Z36; firmware kompensuje −2 mV/K czujnikiem temperatury MCU
 V_OGN_SWIEZE = (3.00, 3.25)     # ZAŁOŻENIE Z36: napięcie świeżego ogniwa przy µA (plateau … pierwsze tygodnie)
 V_OGN_ZIMNO = 0.05              # ZAŁOŻENIE Z36: obniżenie napięcia ogniwa przy −40 °C i µA
-T_MIN, T_MAX, T_REF = -40.0, 68.0, 25.0
+T_MIN, T_MAX, T_REF = -40.0, 85.0, 25.0
 VF_UTRATA_ZIMNO = 0.60          # V — VF przy µA w −40 °C (uśpienie): utrata domeny przy ogniwie VBAT_MIN + VF
 
 

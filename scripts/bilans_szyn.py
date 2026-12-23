@@ -30,19 +30,19 @@ PRZEJSCIA = {'FB2101', 'R7102', 'R3250'}                                 # prąd
 
 # Pobór elementów czynnych: (ref, pin) albo ref → (mA, źródło). PRZYDZIAŁ = brak maksimum w zebranych kartach.
 POBORY = {
-    'U2101': (100.0, 'PRZYDZIAŁ: STM32G474 Run 170 MHz, wszystkie peryferia, Tj 125 °C — maks. z DS12288 tab. „Current consumption in Run mode” do wpisania; prądy wyjść I/O liczone przy obciążeniach'),
-    ('U2101', 'VDDA'): (5.0, 'PRZYDZIAŁ: VDDA — 5 ADC w ciągłej konwersji, komparatory, VREFBUF (DS12288)'),
+    'U2101': (119.0, 'ST DS12288 Rev 6 tab. 22: Run 170 MHz, Flash, bez peryferiów ≤ 56 mA (125 °C) + tab. 35 wszystkie peryferia 369 µA/MHz typ. × 170 MHz = 63 mA (używana część jest mniejsza)'),
+    ('U2101', 'VDDA'): (8.0, 'PRZYDZIAŁ: VDDA — 5 ADC w ciągłej konwersji (~0,7 mA każdy); DS12288 Rev 6: komparator ≤ 0,72 mA, DAC ≤ 0,67 mA, VREFBUF ≤ 0,08 mA'),
     'U6101': (65.0, 'NXP TJA1043 ICC Normal, bus dominant ≤ 65 mA (recesywny ≤ 9 mA); VIO ≤ 0,5 mA'),
     ('U6101', 'VIO'): (0.5, 'NXP TJA1043 IIO dominant ≤ 500 µA'),
     'U4101': (10.0, 'ADI MAX9926 ICC ≤ 10 mA (19-4283 Rev 5, tab. Electrical Characteristics)'),
-    'U7101': (60.0, 'PRZYDZIAŁ: S25FL128L — program/kasowanie 40 mA typ. (002-00124 Rev *M, tab. 4); maks. z tabeli DC do wpisania'),
+    'U7101': (50.0, 'Infineon S25FL128L 002-00124 Rev *M tab. 61–63: ICC2 programowanie ≤ 50 mA (−40…+125 °C); odczyt ≤ 35 mA, kasowanie ≤ 35 mA'),
     'U7103': (3.5, 'Infineon KP464 — pobór ≤ 3,5 mA (karta, product brief)'),
     'U7102': (0.2, 'PRZYDZIAŁ: ST AIS2IH tryb wysokiej wydajności ≤ ~0,2 mA (DS12421)'),
     'U3201': (0.02, 'TI TLV1822-Q1 5 µA/kanał typ., wykres ≤ 8 µA/kanał (SNOSDC9C)'),
     'U3406': (0.02, 'TI TLV1822-Q1 jw.'),
     'U3202': (0.8, 'TI LM2903B-Q1 całkowity prąd zasilania 0,6–0,8 mA (SLCS141M)'),
-    'U5501': (10.0, 'PRZYDZIAŁ: TLE9104SH IDD — maks. z karty Rev 1.31 tab. 5 do wpisania'),
-    ('U5501', 'VIO'): (1.0, 'PRZYDZIAŁ: TLE9104SH IVIO'),
+    'U5501': (10.0, 'Infineon TLE9104SH Rev 1.31 tab. 5-1 P_5.1.3: IDD(on) ≤ 10 mA'),
+    ('U5501', 'VIO'): (1.0, 'PRZYDZIAŁ: TLE9104SH — karta nie podaje prądu VIO (zasila tylko wyjście SPI)'),
     'U6202': (15.85, 'TI ISOUSB211-Q1 strona 2 ≤ 15,3 mA + VCC2 ≤ 0,55 mA (produkt.md 6, scripts/usb.py)'),
     'U1201': (0.0, 'PMIC — źródło szyn (piny wyjść i sprzężenia)'),
     'Q9101': (1.0, 'PRZYDZIAŁ: ładowanie C9101 przez R9106 (szczyt 10 mA, τ 34 µs na ramkę CAN) — średnio ≤ 1 mA'),
@@ -57,7 +57,7 @@ POBORY = {
 # 74HCT / AHCT z wejściami sterowanymi z 3,3 V: dodatkowy prąd na wejście przy VI = VCC − 2,1 V (ΔICC).
 for r in ('U3241', 'U3242', 'U3401', 'U3402', 'U3403', 'U3404', 'U3405'):
     POBORY[r] = (2.7, 'TI SN74AHCT1G08-Q1: ICC ≤ 10 µA + ΔICC 1,35 mA na wejście na poziomie TTL × 2 wejścia')
-POBORY['U5201'] = (4.5, 'PRZYDZIAŁ: Nexperia 74HCT11-Q100 ΔICC ≤ 0,5 mA na wejście × 9 wejść (karta, tab. Static characteristics)')
+POBORY['U5201'] = (4.5, 'Nexperia 74HCT11-Q100: ΔICC ≤ 490 µA na wejście (−40…+125 °C) × 9 wejść + ICC ≤ 40 µA')
 POBORY['U5202'] = (3.3, 'TI SN74ACT10-Q1 SCAS784C: ICC ≤ 80 µA + ΔICC ≤ 1,6 mA × 2 wejścia z 3,3 V (KILL_EN1, STARTER_CMD); pozostałe z 5 V')
 
 
@@ -87,7 +87,8 @@ def main():
         sz = szyna(s)
         if not sz or r in PRZEJSCIA:
             continue
-        if r[0] == 'C' or (r, sz) in policzone:
+        # rezystor liczony raz na szynę; układ — raz na pozycję POBORY (VDD i VDDA procesora to dwie pozycje na VDD3_3)
+        if r[0] == 'C' or (r[0] == 'R' and (r, sz) in policzone):
             continue
         war = warianty(r)
         if not war:
@@ -143,7 +144,8 @@ def main():
         p_out6 = 6.6 * (i3 + i5 + i6)
         p_buck = p_out6 * (1 / 0.85 - 1)
         print(f'   {w}: regulatory liniowe {p_lin:.2f} W (VDD3 {(6.6-3.3)*i3:.2f}, VDD5 {(6.6-5.0)*i5:.2f}, VSOUT1 {(16-5.0)*iv:.2f}) + '
-              f'przetwornica 6 V {p_buck:.2f} W = {p_lin + p_buck:.2f} W; z akumulatora 12 V {(p_out6/0.85 + 16*iv)/12*1e3:.0f} mA')
+              f'przetwornica 6 V {p_buck:.2f} W = {p_lin + p_buck:.2f} W; z akumulatora {(p_out6/0.85/12 + iv)*1e3:.0f} mA przy 12 V, '
+              f'{(p_out6/0.85/14 + iv)*1e3:.0f} mA przy 14 V, {(i3 + i5 + i6 + iv)*1e3:.0f} mA poniżej 7 V (przetwornica przewodzi ciągle)')
     przydzialy = sorted({r for (_, r, _, _, _, zr) in wiersze if zr.startswith('PRZYDZIAŁ')})
     print(f'\nPozycje z przydziałem (do potwierdzenia kartą): {", ".join(przydzialy)}')
     for b in bledy:

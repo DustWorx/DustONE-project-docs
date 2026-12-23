@@ -156,13 +156,16 @@ print(f'   Energia iskry: {C_NOM*1e6:.2f} µF → {0.5*C_NOM*270**2*1e3:.0f}–{
       f'{0.5*2*C_NOM*270**2*1e3:.0f}–{0.5*2*C_NOM*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
 
 # ---------------- 7. obwiednia cieplna (8.12.2026) ----------------
-# Otoczenie 50 °C (SYS-ENV-003), reszta ECU 0,86 W (produkt.md 9.2), granica złącza 130 °C (20 K poniżej 150 °C z kart).
+# Otoczenie 50 °C (SYS-ENV-003), reszta ECU: PMIC 1,5 W (najgorzej, scripts/bilans_szyn.py, 23.12.2026; wcześniej 0,5 W szacunku) + PROFET 0,36 W
+# (produkt.md 9.2), granica złącza 130 °C (20 K poniżej 150 °C z kart).
 # Obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez izolacyjne podkładki (decyzja Pawła 8.12.2026):
 # złącze → płyta: Rth(j-c) z karty + przelotki pod padem + podkładka; płyta → otoczenie — Z54 (do sprawdzenia na prototypie).
-T_OT, P_ECU, TJ_DOP = 50.0, 0.86, 130.0
+P_PMIC, P_PROFET = 1.50, 0.36
+T_PTC = 85.0     # °C — Bourns MF-SM: zakres pracy F1101, F5401 do +85 °C (wnętrze przyjęte jak płyta)
+T_OT, P_ECU, TJ_DOP = 50.0, P_PMIC + P_PROFET, 130.0
 WARIANTY = {  # opis: (tyrystor, S3M, MOSFET → płyta lub otoczenie wnętrza [K/W], płyta/obudowa → otoczenie [K/W])
     'tworzywo bez płyty (karty: 45 / 47 / 45 K/W, obudowa 20 K/W)': (45, 47, 45, 20),
-    'płyta Al — ostrożnie (20 / 35 / 20 K/W, płyta 8 K/W)': (20, 35, 20, 8),
+    'płyta Al — ostrożnie (20 / 35 / 20 K/W, płyta 7 K/W)': (20, 35, 20, 7),     # do 23.12.2026: 8 K/W — wnętrze 86 °C, ponad zakres PTC
     'płyta Al — typowo (15 / 30 / 15 K/W, płyta 5 K/W)': (15, 30, 15, 5),
 }
 
@@ -182,5 +185,16 @@ for opis, (rt, rs, rm, rp) in WARIANTY.items():
         lo, hi = (m, hi) if tj_maks(m, rt, rs, rm, rp) <= TJ_DOP else (lo, m)
     print(f'   {opis:62s}: {lo:4.2f} A; przy {I_GRANICA} A złącze {tj_maks(I_GRANICA, rt, rs, rm, rp):5.1f} °C, '
           f'przy {I_BETA} A {tj_maks(I_BETA, rt, rs, rm, rp):5.1f} °C')
+for opis, (rt, rs, rm, rp) in WARIANTY.items():
+    if 'płyta Al' not in opis:
+        continue
+    thy, s3m, ciala, _m = straty(I_GRANICA)
+    t_pl = T_OT + rp * (thy + max(s3m, ciala) + P_RESZTA + P_ECU)
+    # TPS65381A-Q1: RθJA 26,3 K/W (karta, płytka JEDEC) wobec powietrza w obudowie ~ temperatura płyty; z podkładką do płyty przyjęte ≤ 15 K/W
+    print(f'   PMIC {P_PMIC:.1f} W, {opis.split(" (")[0]}: płyta {t_pl:.0f} °C → złącze {t_pl + 15*P_PMIC:.0f} °C z podkładką do płyty, '
+          f'{t_pl + 26.3*P_PMIC:.0f} °C bez podkładki (≤ {TJ_DOP:.0f} °C; karta 150 °C)')
+    assert t_pl + 26.3 * P_PMIC <= TJ_DOP, 'PMIC za gorący'
+    assert t_pl <= T_PTC, 'wnętrze ponad zakres pracy PTC'
+assert all(tj_maks(I_GRANICA, *w) <= TJ_DOP for o, w in WARIANTY.items() if 'płyta Al' in o), 'granica prądu uzwojenia nie mieści się cieplnie'
 print(f'   Granica {I_GRANICA} A mieści się z płytą Al w obu wariantach; bez płyty — nie (ani Beta w tworzywie).')
 

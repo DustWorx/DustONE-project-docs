@@ -94,11 +94,12 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 
 | Skrypt | Do czego |
 |---|---|
-| `ochrona_wejscia.py` | (1.1) Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch od 7 V |
+| `ochrona_wejscia.py` | (1.1) Ochrona wejścia 12 V: impulsy ISO 7637-2, zrzut 35 V, −14 V, rozruch i praca od 7 V, prąd trzymania PTC F1101 wobec temperatury wnętrza |
 | `bufor_vbat.py` | (1.1) Bufor VBAT_PROT: 6 × MLCC wobec kondensatora hybrydowego i 4 × MLCC — impuls 2a, SYS-ENV-009, bilans uśpienia, koszt (22.12.2026) |
-| `esd_wejscia.py` | O-077: napięcie resztkowe ESD (8 kV, 150 pF i 330 pF) na drenach przesuwników START_SW, WHEEL_SW, CAM_IN po kondensatorze przy złączu, wobec VDS 50 V; stałe czasowe wejść (koło, wałek, START) |
+| `esd_wejscia.py` | (4.2, 4.3, 5.2) O-077: wyładowanie ±8 kV (150 pF i 330 pF) na wejściach z wiązki — START_SW, koło i wałek (TVS + 1 kΩ), wejścia analogowe (TVS), kill; ładunek liczony z pojemnością malejącą pod napięciem; błąd = kod 1 |
+| `dc_bias.py` | Z61: pojemność MLCC X7R/X7S pod napięciem pracy (C3244, VDD5, VDD3_3, VBUS izolatora, VBAT_PROT, VDD6) wobec wymagań; funkcji `zachowana()` używa `esd_wejscia.py`; błąd = kod 1 |
 | `podtrzymanie.py` | (1.3) Domena podtrzymywana z ogniwa CR2032, bilans uśpienia |
-| `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie, straty, klucz kill, prąd uzwojenia |
+| `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie, straty, klucz kill, prąd uzwojenia, obwiednia cieplna z płytą Al (złącza, PMIC, PTC) |
 | `bramka_tyrystora.py` | (3.2) Impuls bramki tyrystora — najgorszy przypadek |
 | `kill_progi.py` | (3.2) Progi okna kill obu ścieżek |
 | `pomiary_wn.py` | (3.3) Dzielniki pomiarowe WN: kondensator i uzwojenie wzbudzające |

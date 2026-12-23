@@ -21,6 +21,8 @@ ROZW = {
     'CAM_IN': ('CAMshaft INput', 'Przewód czujnika fazy wałka rozrządu z wiązki [4T].'),
     'CAM_PU': ('CAMshaft Pull-Up', 'Węzeł podciągnięcia wejścia wałka [4T].'),
     'CAM_SIG': ('CAMshaft SIGnal', 'Sygnał fazy wałka do PD4 [4T].'),
+    'CAM_D': ('CAMshaft Drain', 'Dren przesuwnika Q4320 za rezystorem 1 kΩ [4T].'),
+    'WHEEL_D': ('WHEEL Drain', 'Dren przesuwnika Q4310 za rezystorem 1 kΩ.'),
     'CAM_SIG_G': ('CAMshaft SIGnal Gate', 'Bramka tranzystora przesuwnika Q4320 [4T].'),
     'CANH': ('CAN High', ''), 'CANL': ('CAN Low', ''),
     'CAN_EN': ('CAN ENable', 'Wejście EN transceivera TJA1043 (wybór trybu) z PE2.'),

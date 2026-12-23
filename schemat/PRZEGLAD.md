@@ -50,13 +50,13 @@ Pomiary kondensatora i uzwojenia WN (PC0, PC4) mają dwa dolne rezystory równol
 
 | Szyna | A | B / C | Limit TPS65381A-Q1 |
 |---|---|---|---|
-| VDD3_3 | ≤ 197 mA | ≤ 197 mA | 300 mA |
-| VDD5 | ≤ 120 mA | ≤ 141 mA | 300 mA |
+| VDD3_3 | ≤ 214 mA | ≤ 215 mA | 300 mA |
+| VDD5 | ≤ 119 mA | ≤ 140 mA | 300 mA |
 | VSOUT1 | ≤ 19 mA | ≤ 39 mA | 100 mA; cieplnie ≤ 50 mA przy 16 V |
 | VDD6 (bezpośrednio) | 0 | ≤ 21 mA | 1,3 A |
-| **Straty PMIC + przetwornicy** | **≤ 1,4 W** | **≤ 1,7 W** | `produkt.md` 9.2: ~0,5 W (szacunek) |
+| **Straty PMIC + przetwornicy** | **≤ 1,5 W** | **≤ 1,8 W** | złącze ≤ 121 °C z płytą Al (`scripts/blok_cdi.py` p. 7) |
 
-Limity szyn mają zapas. **Straty PMIC są do 3× wyższe niż szacunek w bilansie cieplnym** — połowa pochodzi z przydziałów bez maksimum z karty (procesor 100 mA, pamięć 60 mA, TLE9104, 74HCT — Z62). Skutek: wytyczne PCB (pad termiczny PMIC do płyty Al) i przeliczenie bilansu cieplnego obudowy po wpisaniu maksimów z kart.
+Limity szyn mają zapas. **23.12.2026 — maksima z kart zamiast przydziałów (Z62):** procesor 119 mA, pamięć 50 mA. Straty PMIC są 3× wyższe niż dawny szacunek, więc bilans cieplny obudowy przeliczony (`produkt.md` 9.2): ECU 4,5 W, płyta Al ≤ 7 K/W zamiast 8 K/W, F1101 z dala od źródeł ciepła.
 
 **9. Lista materiałowa.** Każdy element ma numer producenta (`wynik/ECU-BOM.csv`); numer na arkuszu zgodny z BOM, oznaczenia zgodne z netlistą (23.12.2026). Etap BOM zamknięty 23.12.2026 (O-063).
 
@@ -68,5 +68,6 @@ Limity szyn mają zapas. **Straty PMIC są do 3× wyższe niż szacunek w bilans
 |---|---|---|
 | O-057 | Niezależny przegląd ludzki toru energii, odcięcia i synchronizacji | inżynier (w toku) |
 | O-076 | Rozwarty dolny rezystor — wdrożone (p. 6), arkusze sprawdzone 23.12.2026; diagnostyka rozwarcia w firmware | Claude → Paweł |
-| Z61 | Krzywe DC-bias kondensatorów (C1215, C3244, C6202, C6203, C6205, C6209) | Claude, przed zamówieniem PCB |
-| Z62 | Maksima poboru z kart zamiast przydziałów; przeliczenie strat PMIC i bilansu cieplnego obudowy | Claude |
+| Z61 | DC-bias kondensatorów — policzone 23.12.2026 (`scripts/dc_bias.py`), wymagania spełnione; zostaje pomiar C3244 i C1215 | prototyp |
+| Z62 | Maksima poboru — wpisane 23.12.2026, bilans cieplny przeliczony; zostaje pomiar prądów szyn | prototyp |
+| O-077 | ESD wejść z wiązki — poprawione 23.12.2026 (TVS na kole i wejściach analogowych); arkusze 4.2 F i 4.3 H sprawdzone; zostaje próba ±8 kV | prototyp |

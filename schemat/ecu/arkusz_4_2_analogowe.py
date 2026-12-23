@@ -12,14 +12,18 @@ przerwy VSS przy rezystorze do masy ≤ 10 kΩ, przerwy VDD przy rezystorze do m
 Rew. C 21.12.2026 (decyzja Pawła, O-076): na pinach TT_a (PC1, PD8, PA4, PB13) dolny rezystor dzielnika = 2 × 20,0 kΩ równolegle —
 rozwarcie jednego daje na pinie ≤ 1,5 V zamiast napięcia źródła (scripts/wejscia_adc.py p. 5). Numery ERA-V poprawione na
 kod czterocyfrowy producenta (ERA-3VEB4702V, -1002V, -2002V, -5601V, ERA-6VEB2201V; trzycyfrowe nie istnieją w serii ERA-V).
+Rew. F 23.12.2026 (decyzja Pawła, O-077): dioda TVS D4201–D4206 zamiast 4,7 nF 630 V przy złączu — przy rozwartym przewodzie cały ładunek
+wyładowania szedł przez 47 kΩ na pin (8–17 V); TVS odprowadza go do masy (scripts/esd_wejscia.py p. 3).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.2', 'Wejścia analogowe z wiązki'
-REW, DATA = 'E', '2026-12-23'
+REW, DATA = 'F', '2026-12-23'
 STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+TVS = 'Nexperia PESD1IVN24-A (AEC-Q101): SOD323, dwukierunkowa, VRWM 24 V, VBR ≥ 25,5 V, VCL ≤ 42 V przy 3,5 A (8/20 µs), ≤ 17 pF, 30 kV IEC 61000-4-2, IRM ≤ 50 nA'
+SE = 'scripts/esd_wejscia.py'
 ERA3V = 'Panasonic ERA-3V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 1C, 0,125 W przy 85 °C)'
 ERA3A = 'Panasonic ERA-3A (0,1 %, ±25 ppm/K, AEC-Q200, 0,1 W przy 85 °C)'
 ERA6V = 'Panasonic ERA-6V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 2, 0,25 W przy 85 °C)'
@@ -44,8 +48,10 @@ def rysuj():
     E = a.element
     for i, (wez, pin, etk, cel, rodzaj, opis_r, opis_cp) in enumerate(KANALY):
         nc, nr = 4201 + 2 * i, 4201 + 3 * i
-        E(f'C{nc}', '4,7 nF 630 V C0G', 'do doboru (O-063)', '1206',
-          'ESD na przewodzie (IEC 61000-4-2, 8 kV, 150 pF): 8 kV × 150 pF / 4,7 nF = 255 V — jak C4101 (630 V C0G; zostaje 4,7 nF — wyjścia czujników analogowych, np. ciśnienia, mogą nie znosić 100 nF obciążenia)')
+        dt = f'D{4201 + i}'
+        E(dt, 'PESD1IVN24-A', 'PESD1IVN24-AX (jak D5301) — decyzja Pawła 23.12.2026', 'SOD323',
+          f'{TVS}. ESD ±8 kV przy odpiętym czujniku: pin ≤ 1 V, bez TVS 8–17 V przy 4,7 nF ({SE} p. 3). Zwarcie przewodu do 18 V: nie przewodzi; '
+          'upływ × 2,2 kΩ ≤ 0,1 mV — bez wpływu na pomiar')
         if rodzaj == 'pu':
             if wez == 'CLT_IN':
                 E(f'R{nr}', '2,2 kΩ 0,1 %', 'ERA-6VEB2201V — dostępność O-063', '0805',
@@ -74,12 +80,12 @@ def rysuj():
         if r2:
             for ref in (f'R{nr + 2}', r2):
                 E(ref, '20,0 kΩ 0,1 %', 'ERA-3AEB203V — dostępność O-063', '0603',
-                  f'{ERA3A}. Za 47 kΩ i kondensatorem — bez udziału w ESD z wiązki. Dolny rezystor dzielnika, jeden z dwóch równoległych (2 × 20 k = 10 k, decyzja Pawła 21.12.2026, O-076): '
+                  f'{ERA3A}. Za TVS i 47 kΩ — bez udziału w ESD z wiązki. Dolny rezystor dzielnika, jeden z dwóch równoległych (2 × 20 k = 10 k, decyzja Pawła 21.12.2026, O-076): '
                   f'rozwarcie jednego → 47 k / 20 k, pin ≤ 1,5 V przy 5 V na wejściu (bez rozwarcia {SA} p. 5), odczyt × 1,70 — '
                   'wykrywalność w firmware wg czujnika (O-076). Ta sama seria co dzielnik VSOUT1 (arkusz 4.4) — pomiar stosunkowy')
         else:
             E(f'R{nr + 2}', '10,0 kΩ 0,1 %', 'ERA-3AEB103V — dostępność O-063', '0603',
-              f'{ERA3A}. Za 47 kΩ i kondensatorem — bez udziału w ESD z wiązki. Dolny rezystor dzielnika; ta sama seria co dzielnik VSOUT1 (arkusz 4.4) — pomiar stosunkowy, błędy się znoszą. '
+              f'{ERA3A}. Za TVS i 47 kΩ — bez udziału w ESD z wiązki. Dolny rezystor dzielnika; ta sama seria co dzielnik VSOUT1 (arkusz 4.4) — pomiar stosunkowy, błędy się znoszą. '
               'Pin FT_a: rozwarcie → ≤ 5 V ≤ 5,5 V (O-076 — bez drugiego rezystora)')
         tau = '8,3 ms (fg ≈ 19 Hz)' if opis_cp == '1 µF' else '0,83 ms (fg ≈ 190 Hz)'
         E(f'C{nc + 1}', f'{opis_cp} 16 V X7R', 'do doboru (O-063)', '0603',
@@ -89,7 +95,7 @@ def rysuj():
         a.zewnetrzna((x0, y), wez, etk, 'left')
         a.kreska([(x0, y), (x0 + 8.5, y)], wez)
         a.kropka((x0 + 2.5, y), wez)
-        a.dwojnik('C', f'C{nc}', (x0 + 2.5, y), (x0 + 2.5, y - 3), wez, 'GND', '4,7 nF', strona='right')
+        a.dwojnik('TVS', dt, (x0 + 2.5, y), (x0 + 2.5, y - 3), wez, 'GND', 'PESD1IVN24-A', strona='right')
         a.masa((x0 + 2.5, y - 3))
         a.kropka((x0 + 6, y), wez)
         if rodzaj == 'pu':
@@ -127,7 +133,7 @@ def rysuj():
         'TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach; R4210, R4213, R4216 nieobsadzone — wejście uniwersalne dla czujników 0–5 V.',
         'Pojedyncza usterka (O-076, decyzja Pawła 21.12.2026): na pinach TT_a dolny rezystor = 2 × 20,0 kΩ (R4203 ∥ R4219, R4209 ∥ R4220, R4212 ∥ R4221, '
         'R4218 ∥ R4222). Rozwarcie jednego: pin ≤ 1,5 V przy 5 V na wejściu (granica 4,0 V), odczyt × 1,70. Piny FT_a (PE12, PE8): jeden 10 kΩ — rozwarcie ≤ 5 V ≤ 5,5 V.',
-        'PCB: C4201, C4203, C4205, C4207, C4209, C4211 przy złączu; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).',
+        'PCB: D4201–D4206 (TVS) przy złączu, przed rezystorami, z najkrótszą drogą do masy; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).',
     ]
     for s, t in [('CLT_IN', 'Przewód czujnika temperatury cieczy (NTC do masy czujników).'),
                  ('IAT_IN', 'Przewód czujnika temperatury powietrza (NTC do masy czujników) [B/C].'),

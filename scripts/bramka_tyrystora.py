@@ -10,7 +10,7 @@ BC807-40Q-7-F (Diodes, AEC-Q101): VCEO −45 V, IC −500 mA, ICM −1 A, hFE 25
 K_ZIMNO = 2.5            # Z43
 IGT_MAX, VGT = 0.050, {'zimno': 1.5, 'gorąco': 0.8}   # VGT przy −40 °C przyjęte 1,5 V (karta: ≤ 1,3 V przy 25 °C)
 VDD5 = {'zimno': 4.50, 'gorąco': 5.20}                 # 4,50 V — dolna granica pracy (O-044)
-R_ISO, C_ZB_EF = 100.0, 10e-6                          # zbiornik 22 µF 16 V X7R 1210 (od 22.12.2026) — efektywnie ≥ 10 µF przy 5 V (−10 % tol., −30 % DC-bias, −15 % temp.)
+R_ISO, C_ZB_EF = 100.0, 10e-6                          # zbiornik 22 µF 16 V X7R 1210 (od 22.12.2026) — efektywnie ≥ 12,4 µF przy 5 V (−10 % tol., −26 % DC-bias z marginesem, −15 % temp.; scripts/dc_bias.py), przyjęte 10 µF
 C_C, R_S, R_GK, R_E = 1.0e-6, 8.2, 150.0, 470.0
 TOL_RS = 0.05                                          # R3249 ERJ-P08J8R2V ±5 % (ERJ-P08 w 1 % dopiero od 10 Ω; 21.12.2026)
 VCE_SAT = {'zimno': 0.30, 'gorąco': 0.15}
@@ -34,6 +34,6 @@ print(f'Spadek VDD5 bez zbiornika (ładunek z 3,51 µF szyny): {C_C*5.4/3.51e-6:
 q = C_C * (VDD5['zimno'] - VCE_SAT['zimno'] + 0.7)
 v_min = VCE_SAT['zimno'] + VGT['zimno'] + (wym + VGT['zimno'] / R_GK) * R_S * (1 + TOL_RS)
 c_min = q / 2 / (VDD5['zimno'] - q * F_MAX * R_ISO - v_min)
-print(f'C3244: wymagane efektywnie ≥ {c_min*1e6:.1f} µF (przyjęte {C_ZB_EF*1e6:.0f} µF; 22 µF 16 V X7R — DC-bias, Z61)')
+print(f'C3244: wymagane efektywnie ≥ {c_min*1e6:.1f} µF (przyjęte {C_ZB_EF*1e6:.0f} µF; 22 µF 16 V X7R: najmniej 12,4 µF wg scripts/dc_bias.py)')
 assert C_ZB_EF >= c_min, 'C3244 za mały'
 print(f'R3249 10 Ω 1 % zamiast 8,2 Ω 5 %: na zimno {((VDD5["zimno"] - q*F_MAX*R_ISO - q/C_ZB_EF/2 - VCE_SAT["zimno"] - VGT["zimno"]) / (10*1.01) - VGT["zimno"]/R_GK)*1e3:.0f} mA < {wym*1e3:.0f} mA — odrzucone')

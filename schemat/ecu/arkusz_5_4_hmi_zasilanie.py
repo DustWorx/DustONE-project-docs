@@ -11,7 +11,7 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.4', 'Przełącznik zasilania HMI'
-REW, DATA = 'D', '2026-12-23'
+REW, DATA = 'E', '2026-12-23'
 STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 SH = 'scripts/hmi_zasilanie.py'
 PUMD = ('Nexperia PUMD3 (NXP Rev. 11, AEC-Q101): SOT363, NPN (TR1) + PNP (TR2) z rezystorami R1 = 10 kΩ (7–13 kΩ) i R2/R1 0,8–1,2, '
@@ -40,7 +40,7 @@ def rysuj():
       f'załączenie przy rozruchu; zwarcie kabla do zadziałania PTC ≈ 25–29 A, ~2,5 J (Z56) ({SH} p. 1, 5)')
     E('F5401', 'PTC 0,5 A 60 V', 'MF-SM050-2 (jak F1101) — decyzja Pawła 23.12.2026', 'SMD, maks. 7,98×5,44',
       f'Bourns MF-SM050-2 (AEC-Q200): Ihold 0,5 A, Itrip 1,0 A (23 °C), Imax 40 A, Rmin 0,35 Ω, 60 V, −40…+85 °C. Ochrona zwarciowa kabla HMI '
-      f'(ECU-PWR-011); hold ~0,35 A przy 70 °C wobec 0,18–0,33 A HMI; ta sama część co F1101 ({SH} p. 5)')
+      f'(ECU-PWR-011); prąd trzymania z karty 0,29 A przy 70 °C, 0,24 A przy 82 °C wobec 0,16–0,19 A HMI (14,4–12 V); ta sama część co F1101 ({SH} p. 5)')
     E('D5401', 'SZBZX84C15L', 'onsemi SZBZX84C15LT1G (AEC-Q101) — jak D3106', 'SOT23',
       f'Ogranicza VGS do −14,2…−15,8 V przy VBAT do 35,5 V (VGS ±20 V); poniżej 14 V nie przewodzi — w uśpieniu ≤ 0,14 µA ({SH} p. 1–2)')
     E('R5401', '2,2 MΩ 1 %', 'do doboru (O-063)', '0603',
