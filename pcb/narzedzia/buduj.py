@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Buduje DustONE-ECU.kicad_pcb / .kicad_pro / .kicad_dru z netlisty, BOM i rozmieszczenia uklad_v2.txt."""
+from sciezki import *
+import pcbnew, json, sys, math
+from przypisanie import *; import uklad as U; from eksport import geom; from rysuj import tr
+D=PROJ; L=D+'/DustONE.pretty'; MM=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(MM(x),MM(y)); X0,Y0=60.0,40.0   # przesunięcie na arkuszu
+P={l.split()[0]:(float(l.split()[1]),float(l.split()[2]),float(l.split()[3]),l.split()[4]) for l in open(NARZ+'/uklad_v2.txt')}
+b=pcbnew.BOARD(); ds=b.GetDesignSettings(); b.SetCopperLayerCount(4)
+F,B,I1,I2=pcbnew.F_Cu,pcbnew.B_Cu,pcbnew.In1_Cu,pcbnew.In2_Cu
+b.SetLayerName(I1,'In1.GND'); b.SetLayerName(I2,'In2.PWR'); ds.SetBoardThickness(MM(1.6)); ds.SetAuxOrigin(V(X0,Y0+U.H)); ds.SetGridOrigin(V(X0,Y0+U.H))
+nety={}
+for s in sorted(set(siec.values())):
+    if s=='NC': continue
+    n=pcbnew.NETINFO_ITEM(b,s); b.Add(n); nety[s]=n
+ilA={}
+for r,l in mpn.items():
+    ilA[r]=l[0]
+import csv
+A={}
+for w in csv.DictReader(open(REPO+'/schemat/wynik/ECU-BOM.csv',encoding='utf-8-sig'),delimiter=';'):
+    for o in re.split(r'[ ,]+',w['Oznaczenia'].strip()):
+        if o not in DBOM.WARTOSC_WARIANTU or DBOM.WARTOSC_WARIANTU[o]['A']==w['Numer producenta']: A[o]=w
+import importlib.util
+OPIS_LED={}
+def tekst(t,x,y,h=1.0,lay=pcbnew.F_SilkS,kat=0,gr=.15,just=None):
+    q=pcbnew.PCB_TEXT(b); q.SetText(t); q.SetPosition(V(X0+x,Y0+y)); q.SetLayer(lay); q.SetTextSize(pcbnew.VECTOR2I(MM(h),MM(h))); q.SetTextThickness(MM(gr)); q.SetTextAngleDegrees(kat)
+    if lay in (pcbnew.B_SilkS,): q.SetMirrored(True)
+    if just=='L': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+    if just=='R': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+    b.Add(q); return q
+blad=[]; UU=pickle.load(open(TMP+'/uuid.pkl','rb'))
+for r in sorted(el):
+    x,y,rot,s=P[r]; f=pcbnew.FootprintLoad(L,fp(r)); f.SetFPID(pcbnew.LIB_ID('DustONE',fp(r))); f.SetReference(r); f.SetValue(re.sub(r'\s+',' ',el[r]['wartosc'])); b.Add(f)
+    f.SetPosition(V(X0+x,Y0+y))
+    if s=='B': f.Flip(f.GetPosition(),True); f.SetOrientationDegrees(0) if False else None
+    f.Rotate(f.GetPosition(),pcbnew.EDA_ANGLE(rot,pcbnew.DEGREES_T))
+    w=A.get(r); f.SetProperty('Warianty',opis_wariantu(r))
+    if w: f.SetProperty('MPN',w['Numer producenta']); f.SetProperty('Producent',w['Producent'])
+    m={}
+    for p in pins[r]:
+        for q in pole(r,p): m[q]=siec[(r,p)]
+    for pd in f.Pads():
+        n=m.get(pd.GetNumber())
+        if n and n!='NC': pd.SetNet(nety[n])
+    # kontrola: położenie pól jak w programie rozmieszczającym
+    g={}
+    for q in geom(fp(r))[2]: g.setdefault(q[0],[]).append(tr(q[1],q[2],x,y,rot,s))
+    for pd in f.Pads():
+        if pd.GetNumber() in g and pd.GetNumber():
+            c=pd.GetBoundingBox().GetCenter(); cx,cy=c.x/1e6-X0,c.y/1e6-Y0
+            if min(math.hypot(cx-a,cy-c2) for a,c2 in g[pd.GetNumber()])>.02: blad.append((r,pd.GetNumber(),s,rot)); break
+    bb=geom(fp(r))[0][0]; duzy=(bb[2]-bb[0])*(bb[3]-bb[1])>17 and r[0] not in 'RC' or r[0] in 'JUL' 
+    f.Reference().SetVisible(duzy)
+    if duzy: 
+        f.Reference().SetTextSize(pcbnew.VECTOR2I(MM(.8),MM(.8))); f.Reference().SetTextThickness(MM(.12)); f.Reference().SetPosition(f.GetPosition()); f.Reference().SetTextAngleDegrees(0)
+    f.Value().SetVisible(False)
+    for g_ in f.GraphicalItems():      # opis na warstwie montażowej: jeden, mieszczący się w elemencie
+        if isinstance(g_,pcbnew.FP_TEXT) and 'REFERENCE' in g_.GetText():
+            if duzy: g_.SetVisible(False)
+            else:
+                h_=min(.7,max(.35,max(bb[2]-bb[0],bb[3]-bb[1])/len(r)/1.15)); g_.SetTextSize(pcbnew.VECTOR2I(MM(h_),MM(h_))); g_.SetTextThickness(MM(h_*.15)); g_.SetPosition(f.GetPosition())
+    f.SetPath(pcbnew.KIID_PATH('/'+UU[r][0]+'/'+UU[r][1]))
+print('niezgodne pola:',blad[:10],len(blad))
+for i,(x,y) in enumerate(U.OTWORY):
+    f=pcbnew.FootprintLoad(L,'MountingHole_M3_3.2mm'); f.SetFPID(pcbnew.LIB_ID('DustONE','MountingHole_M3_3.2mm')); f.SetReference(f'H{i+1}'); f.SetValue('M3'); f.SetPosition(V(X0+x,Y0+y)); f.Reference().SetVisible(False); f.Value().SetVisible(False); b.Add(f)
+# --- obrys z wycięciem na USB
+xu=U.STALE['J6201'][0]; R=2.0; W,H=U.W,U.H
+pts=[(R,0),(xu-4.95,0),(xu-4.85,.75),(xu-4.525,1.0),(xu-4.525,4.55),(xu-4.775,4.70),(xu-4.775,4.93),(xu-4.675,5.03),(xu+4.675,5.03),(xu+4.775,4.93),(xu+4.775,4.70),(xu+4.525,4.55),(xu+4.525,1.0),(xu+4.85,.75),(xu+4.95,0),(W-R,0)]
+def seg(a,c):
+    s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_SEGMENT); s.SetStart(V(X0+a[0],Y0+a[1])); s.SetEnd(V(X0+c[0],Y0+c[1])); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(.1)); b.Add(s)
+def luk(a,m,c):
+    s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_ARC); s.SetArcGeometry(V(X0+a[0],Y0+a[1]),V(X0+m[0],Y0+m[1]),V(X0+c[0],Y0+c[1])); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(.1)); b.Add(s)
+for a,c in zip(pts,pts[1:]): seg(a,c)
+k=R*(1-math.sqrt(.5))
+luk((W-R,0),(W-k,k),(W,R)); seg((W,R),(W,H-R)); luk((W,H-R),(W-k,H-k),(W-R,H)); seg((W-R,H),(R,H)); luk((R,H),(k,H-k),(0,H-R)); seg((0,H-R),(0,R)); luk((0,R),(k,k),(R,0))
+# --- strefy miedzi i obszary zakazane
+def strefa_cu(net,lays,poly,name,prio=0,clr=.2,zakaz=False,wh=None):
+    z=pcbnew.ZONE(b); ls=pcbnew.LSET()
+    for l in lays: ls.addLayer(l)
+    z.SetLayerSet(ls); o=z.Outline(); o.NewOutline()
+    for x,y in poly: o.Append(MM(X0+x),MM(Y0+y))
+    z.SetZoneName(name)
+    if zakaz: z.SetIsRuleArea(True); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowCopperPour(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    else: z.SetNet(nety[net]); z.SetAssignedPriority(prio); z.SetLocalClearance(MM(clr)); z.SetMinThickness(MM(.2)); z.SetThermalReliefGap(MM(.25)); z.SetThermalReliefSpokeWidth(MM(.4)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    b.Add(z); return z
+e=.4
+LV=[(56.5,22.4),(W-e,22.4),(W-e,H-e),(e,H-e),(e,60.4),(27.4,60.4),(27.4,49.3),(50.8,49.3),(50.8,47.6),(56.5,47.6)]
+WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),(0,60.2)]
+strefa_cu('GND',[I1],LV,'GND_plaszczyzna')
+strefa_cu('GND_USB',[I1,B],[(59,e),(W-e,e),(W-e,13.9),(59,13.9)],'GND_USB')
+strefa_cu(None,[F,I1,I2,B],[(55.9,14.25),(W,14.25),(W,22.15),(55.9,22.15)],'BARIERA_USB_8mm',zakaz=True)
+strefa_cu(None,[I1,I2],WNO,'STREFA_WN_bez_warstw_wewnetrznych',zakaz=True)
+def prost(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
+def bez_elementow(poly,name):
+    z=strefa_cu(None,[B],poly,name,zakaz=True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowCopperPour(False); z.SetDoNotAllowFootprints(True)
+bez_elementow(prost(*U.PAS),'POLE_STYKU_Z_PLYTA_AL_bez_elementow')
+a,c,cx,cy=U.CIEPLO['Q3501']; x,y,_,_=P['Q3501']; Q35=(x+cx-a,y+cy-c,x+cx+a,y+cy+c); bez_elementow(prost(*Q35),'POLE_STYKU_Q3501_tylko_B_C')
+for r in ('J8101','J3101'):
+    x,y,rot,_=P[r]
+    for n,q in enumerate(geom(fp(r))[1]):
+        p=[tr(q[0],q[1],x,y,rot,'F'),tr(q[2],q[3],x,y,rot,'F')]; bez_elementow(prost(min(p[0][0],p[1][0]),min(p[0][1],p[1][1]),max(p[0][0],p[1][0]),max(p[0][1],p[1][1])),f'LUTOWANIE_{r}_{n+1}_3mm')
+def ramka(x0,y0,x1,y1,lay,w=.15):
+    q=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_RECT); q.SetStart(V(X0+x0,Y0+y0)); q.SetEnd(V(X0+x1,Y0+y1)); q.SetLayer(lay); q.SetWidth(MM(w)); b.Add(q)
+for lay in (pcbnew.B_SilkS,pcbnew.B_Fab): ramka(*U.PAS,lay); ramka(*Q35,lay)
+# --- opisy
+LEDN={'D9104':'USB'}
+for d in U.LED+['D9112']:
+    n=[s for s in pins[d].values() if s.startswith('LED')]; LEDN[d]=(n[0].replace('LED_','').replace('_A','').replace('_K','') if n else d)
+LEDN.update({'D9105':'CAN','D9106':'EN','D9107':'KILL1','D9108':'KILL2'}); print(LEDN)
+for d,t in LEDN.items():
+    x,y,rot,s=P[d]
+    if d!='D9112': tekst(t,x-1.9,y,.8,just='R',gr=.12)
+tekst('HV: OFF ≠ NO VOLTAGE',47.2,48.1,.8,just='R',gr=.12)
+tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
+S=pcbnew.B_SilkS
+tekst('DustWorx',68,15.9,1.6,S,gr=.28); tekst('Dust ONE ECU',68,18.2,1.3,S,gr=.2); tekst('PCB rev. A  2026-12',68,20.3,1.0,S)
+tekst('HIGH VOLTAGE 400 V',41,39.8,1.4,S,gr=.22)
+for lay in (S,pcbnew.B_Fab): tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
+pcbnew.SaveBoard(D+'/DustONE-ECU.kicad_pcb',b)
+b=pcbnew.LoadBoard(D+'/DustONE-ECU.kicad_pcb') if False else b
+# --- klasy sieci i reguły
+wnet=[s for s in nety if WN.match(s)]; wn2=[s for s in nety if s in WN2]
+moc=[s for s in nety if s in ('VBAT_IN','GND_FW','HMI_PWR','HMI_SW') or re.match(r'^(OUT\d|LAMP_OUT|INJ\d_OUT)$',s)]
+zas=[s for s in nety if s in ('VBAT_D','VBAT_F','VBAT_PROT','VDD6','VDD5','VDD3_3','VSOUT1','PMIC_SDN6','VDD5_IGN','VDDA','GND','GND_IGN','VDD6_ESR','IGN_GATE')]
+usb=[s for s in nety if s in ('GND_USB','LED_USB_A') or s.startswith('USB_') and s not in ('USB_DM','USB_DP','USB_DET','USB_V1P8V2')]
+def kl(n,c,t,vd,vh,kol): return dict(bus_width=12,clearance=c,diff_pair_gap=.2,diff_pair_via_gap=.25,diff_pair_width=.2,line_style=0,microvia_diameter=.3,microvia_drill=.1,name=n,pcb_color=kol,schematic_color='rgba(0, 0, 0, 0.000)',track_width=t,via_diameter=vd,via_drill=vh,wire_width=6)
+pro={'board':{'design_settings':{'defaults':{'board_outline_line_width':.1,'copper_line_width':.2,'silk_line_width':.12,'silk_text_size_h':.8,'silk_text_size_v':.8,'silk_text_thickness':.12},
+  'rules':{'min_clearance':.15,'min_track_width':.15,'min_via_diameter':.5,'min_through_hole_diameter':.25,'min_via_annular_width':.1,'min_copper_edge_clearance':.3,'min_hole_clearance':.25,'min_hole_to_hole':.25,'min_silk_clearance':0.0,'min_text_height':.7,'min_text_thickness':.1,'solder_mask_clearance':0.0,'solder_mask_min_width':0.0,'solder_mask_to_copper_clearance':0.0,'use_height_for_length_calcs':True},
+  'rule_severities':{'courtyards_overlap':'error','silk_overlap':'ignore','silk_over_copper':'ignore','silk_edge_clearance':'ignore','lib_footprint_issues':'ignore','lib_footprint_mismatch':'ignore','text_thickness':'ignore','text_height':'ignore','unconnected_items':'warning','extra_footprint':'ignore','missing_footprint':'error','net_conflict':'error','footprint_type_mismatch':'ignore','npth_inside_courtyard':'ignore','pth_inside_courtyard':'ignore','starved_thermal':'warning'},
+  'track_widths':[0.0,.15,.2,.3,.5,1.0,2.0,3.0],'via_dimensions':[{'diameter':0.0,'drill':0.0},{'diameter':.5,'drill':.25},{'diameter':.6,'drill':.3},{'diameter':.8,'drill':.4}]}},
+ 'meta':{'filename':'DustONE-ECU.kicad_pro','version':1},
+ 'net_settings':{'classes':[kl('Default',.15,.2,.6,.3,'rgba(0, 0, 0, 0.000)'),kl('MOC',.2,2.0,.8,.4,'rgb(194, 90, 0)'),kl('WN',3.0,.8,.8,.4,'rgb(220, 0, 0)'),kl('WN_250V',1.5,.5,.8,.4,'rgb(220, 0, 120)'),kl('ZASILANIE',.15,.5,.6,.3,'rgb(0, 120, 60)'),kl('USB_IZO',.15,.2,.6,.3,'rgb(0, 90, 160)')],
+   'meta':{'version':3},'net_colors':None,'netclass_assignments':None,
+   'netclass_patterns':[{'netclass':'WN','pattern':s} for s in wnet]+[{'netclass':'WN_250V','pattern':s} for s in wn2]+[{'netclass':'MOC','pattern':s} for s in moc]+[{'netclass':'ZASILANIE','pattern':s} for s in zas]+[{'netclass':'USB_IZO','pattern':s} for s in usb]},
+ 'libraries':{'pinned_footprint_libs':['DustONE'],'pinned_symbol_libs':['DustONE']},'pcbnew':{'last_paths':{},'page_layout_descr_file':''},'schematic':{'legacy_lib_dir':'','legacy_lib_list':[]},'sheets':[],'text_variables':{}}
+json.dump(pro,open(D+'/DustONE-ECU.kicad_pro','w'),indent=1)
+open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
+# ECU-IGN-027: odstęp strefy WN (600 V, IPC-2221B B2) >= 3,0 mm; pola jednego elementu wg karty obudowy, najmniej 1,8 mm (A6)
+(rule "WN do wszystkiego 3,0 mm" (condition "A.NetClass == 'WN'") (constraint clearance (min 3.0mm)))
+(rule "WN w obrebie jednego elementu 1,8 mm" (condition "A.NetClass == 'WN' && A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent") (constraint clearance (min 1.8mm)))
+(rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
+(rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))
+(rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))
+''')
+open(D+'/fp-lib-table','w').write('(fp_lib_table\n  (version 7)\n  (lib (name "DustONE")(type "KiCad")(uri "${KIPRJMOD}/DustONE.pretty")(options "")(descr "Dust ONE — footprinty ECU"))\n)\n')
+print('elementy',len(b.GetFootprints()),'sieci',b.GetNetCount(),'WN',len(wnet),'moc',moc,'usb',usb)
+# --- wypełnienie płaszczyzn (projekt z klasami sieci i regułami musi już istnieć)
+b2=pcbnew.LoadBoard(D+'/DustONE-ECU.kicad_pcb'); pcbnew.ZONE_FILLER(b2).Fill(b2.Zones()); pcbnew.SaveBoard(D+'/DustONE-ECU.kicad_pcb',b2)
+prl=D+'/DustONE-ECU.kicad_prl'
+if os.path.exists(prl): os.remove(prl)

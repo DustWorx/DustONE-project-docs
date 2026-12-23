@@ -31,14 +31,14 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 79 |
 | Identyfikatory testów | 228 |
-| Pozycje otwarte | 76 |
+| Pozycje otwarte | 77 |
 | Założenia (3 obalone, 1 wycofane, 9 potwierdzonych, 50 niepotwierdzonych) | 63 |
 
 ---
 
 ## Gdzie jesteśmy i co dalej
 
-**Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak** (tabela arkuszy: `schemat/README.md`, słownik skrótów i nazw sieci: `schemat/SKROTY.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
+**Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 21, do przeglądu: 3); do narysowania: brak** (tabela arkuszy: `schemat/README.md`, słownik skrótów i nazw sieci: `schemat/SKROTY.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
 
 **Lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` (do zakupu: 132 pozycje, 447 szt. na ECU A, zamienniki dla 23 pozycji o słabej dostępności) i `ECU-BOM.csv` (pełna, A/B/C) — generuje `scripts/bom.py` z arkuszy i `schemat/dane/bom.py`. Koszty i zakup prowadzi Paweł; kolejne zamienniki na jego pytanie. **Przegląd całego schematu** (`schemat/PRZEGLAD.md`) i **wytyczne PCB** (`schemat/PCB.md`) — 21.12.2026. **Schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (4.2 rew. F, 4.3 rew. H — O-077). Kolejność dalej: PCB (Paweł) wg `schemat/PCB.md`; przed zamówieniem płytki niezależny przegląd ludzki toru energii, odcięcia i synchronizacji (O-057) — w toku u inżyniera. Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
 
@@ -60,6 +60,7 @@ Każdy plik odpowiada na jedno pytanie.
 
 | Katalog | Zawartość |
 |---|---|
+| [`pcb/`](pcb/README.md) | Projekt KiCad płytki ECU (footprinty, schemat połączeń, płytka, reguły) i narzędzia, z których powstaje |
 | `diagrams/` | Architektura systemu, łańcuch odcięcia zapłonu, zatrzask K4 — źródło Mermaid i render PNG |
 | `measurements/` | Procedury pomiarowe do wykonania na sprzęcie i ich wyniki |
 | `audit/` | Otrzymane raporty audytowe w formie dostarczonej |

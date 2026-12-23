@@ -154,8 +154,6 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 153;Micro Crystal;CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA;kwarc 32,768 kHz CL 7 pF;1;1;1;Y2102;2.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;"ABS07AIG-32.768KHZ-7-T (Abracon; 1:1) | ABS07AIG-32.768KHZ-7-1-T (Abracon; 1:1)"
 
 ;NIEOBSADZONE (DNP);numer dla opcji;wartość;;;;oznaczenie;arkusz
-;;R76PN34705050J;DNP (0,47 µF 630 V PP);0;0;0;C3104;3.1
-;;R76PN34705050J;DNP (0,47 µF 630 V PP);0;0;0;C3105;3.1
 ;;AC0603JRNPO9BN101;100 pF 50 V C0G;0;0;0;C4111;4.1
 ;;GCM188R71H102KA37D;1 nF 16 V X7R;0;0;0;C4321;4.3
 ;;GCM188R71H473KA55D;47 nF 50 V X7R [nieobsadzony];0;0;0;C5113;5.1

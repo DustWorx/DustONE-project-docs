@@ -1,0 +1,444 @@
+{
+ "board": {
+  "design_settings": {
+   "defaults": {
+    "board_outline_line_width": 0.1,
+    "copper_line_width": 0.2,
+    "silk_line_width": 0.12,
+    "silk_text_size_h": 0.8,
+    "silk_text_size_v": 0.8,
+    "silk_text_thickness": 0.12
+   },
+   "rules": {
+    "min_clearance": 0.15,
+    "min_track_width": 0.15,
+    "min_via_diameter": 0.5,
+    "min_through_hole_diameter": 0.25,
+    "min_via_annular_width": 0.1,
+    "min_copper_edge_clearance": 0.3,
+    "min_hole_clearance": 0.25,
+    "min_hole_to_hole": 0.25,
+    "min_silk_clearance": 0.0,
+    "min_text_height": 0.7,
+    "min_text_thickness": 0.1,
+    "solder_mask_clearance": 0.0,
+    "solder_mask_min_width": 0.0,
+    "solder_mask_to_copper_clearance": 0.0,
+    "use_height_for_length_calcs": true
+   },
+   "rule_severities": {
+    "courtyards_overlap": "error",
+    "silk_overlap": "ignore",
+    "silk_over_copper": "ignore",
+    "silk_edge_clearance": "ignore",
+    "lib_footprint_issues": "ignore",
+    "lib_footprint_mismatch": "ignore",
+    "text_thickness": "ignore",
+    "text_height": "ignore",
+    "unconnected_items": "warning",
+    "extra_footprint": "ignore",
+    "missing_footprint": "error",
+    "net_conflict": "error",
+    "footprint_type_mismatch": "ignore",
+    "npth_inside_courtyard": "ignore",
+    "pth_inside_courtyard": "ignore",
+    "starved_thermal": "warning"
+   },
+   "track_widths": [
+    0.0,
+    0.15,
+    0.2,
+    0.3,
+    0.5,
+    1.0,
+    2.0,
+    3.0
+   ],
+   "via_dimensions": [
+    {
+     "diameter": 0.0,
+     "drill": 0.0
+    },
+    {
+     "diameter": 0.5,
+     "drill": 0.25
+    },
+    {
+     "diameter": 0.6,
+     "drill": 0.3
+    },
+    {
+     "diameter": 0.8,
+     "drill": 0.4
+    }
+   ]
+  }
+ },
+ "meta": {
+  "filename": "DustONE-ECU.kicad_pro",
+  "version": 1
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "bus_width": 12,
+    "clearance": 0.15,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "Default",
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 0.2,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "MOC",
+    "pcb_color": "rgb(194, 90, 0)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 2.0,
+    "via_diameter": 0.8,
+    "via_drill": 0.4,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 3.0,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "WN",
+    "pcb_color": "rgb(220, 0, 0)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.8,
+    "via_diameter": 0.8,
+    "via_drill": 0.4,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 1.5,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "WN_250V",
+    "pcb_color": "rgb(220, 0, 120)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.5,
+    "via_diameter": 0.8,
+    "via_drill": 0.4,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 0.15,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "ZASILANIE",
+    "pcb_color": "rgb(0, 120, 60)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.5,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 0.15,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "USB_IZO",
+    "pcb_color": "rgb(0, 90, 160)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   }
+  ],
+  "meta": {
+   "version": 3
+  },
+  "net_colors": null,
+  "netclass_assignments": null,
+  "netclass_patterns": [
+   {
+    "netclass": "WN",
+    "pattern": "CAP_HV"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "CAP_V_SENSE_D1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "CAP_V_SENSE_D2"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "CAP_V_SENSE_D3"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "CAP_V_SENSE_D4"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "COIL_OUT"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_HOT"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_V_SENSE_D1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_V_SENSE_D2"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_V_SENSE_D3"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_V_SENSE_D4"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "LED_HV_1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "LED_HV_2"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "LED_HV_3"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "LIM_T1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "LIM_T2"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "RDIS_1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "RDIS_2"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "SNUB"
+   },
+   {
+    "netclass": "WN_250V",
+    "pattern": "TCI_F1"
+   },
+   {
+    "netclass": "WN_250V",
+    "pattern": "TCI_Z1"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "GND_FW"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "HMI_PWR"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "HMI_SW"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "INJ1_OUT"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "INJ2_OUT"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "LAMP_OUT"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT1"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT2"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT3"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT4"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT5"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT6"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT7"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "OUT8"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "VBAT_IN"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "GND"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "GND_IGN"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "IGN_GATE"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "PMIC_SDN6"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VBAT_D"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VBAT_F"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VBAT_PROT"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD3_3"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD5"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD5_IGN"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD6"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDDA"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VSOUT1"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "GND_USB"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "LED_USB_A"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_CC1"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_CC2"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_UDM"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_UDP"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_V1P8V1"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_V3P3V1"
+   },
+   {
+    "netclass": "USB_IZO",
+    "pattern": "USB_VBUS"
+   }
+  ]
+ },
+ "libraries": {
+  "pinned_footprint_libs": [
+   "DustONE"
+  ],
+  "pinned_symbol_libs": [
+   "DustONE"
+  ]
+ },
+ "pcbnew": {
+  "last_paths": {},
+  "page_layout_descr_file": ""
+ },
+ "schematic": {
+  "legacy_lib_dir": "",
+  "legacy_lib_list": []
+ },
+ "sheets": [],
+ "text_variables": {}
+}

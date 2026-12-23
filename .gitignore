@@ -44,3 +44,10 @@ obj/
 ~$*.docx
 ~$*.xlsx
 *.tmp
+
+# KiCad — pliki lokalne i robocze
+*.kicad_prl
+*-backups/
+fp-info-cache
+pcb/narzedzia/.robocze/
+pcb/narzedzia/sa

@@ -1,0 +1,7 @@
+(version 1)
+# ECU-IGN-027: odstęp strefy WN (600 V, IPC-2221B B2) >= 3,0 mm; pola jednego elementu wg karty obudowy, najmniej 1,8 mm (A6)
+(rule "WN do wszystkiego 3,0 mm" (condition "A.NetClass == 'WN'") (constraint clearance (min 3.0mm)))
+(rule "WN w obrebie jednego elementu 1,8 mm" (condition "A.NetClass == 'WN' && A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent") (constraint clearance (min 1.8mm)))
+(rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
+(rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))
+(rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))

@@ -321,7 +321,6 @@ _G = [
     (['Y2101'], 'ABM8AIG-8.000MHZ-8-V1R-T', 'ABM8AIG-8.000MHZ-8-V1R-T'),
     (['Y2102'], 'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA', 'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA'),
     (['C3101', 'C3102'], 'R76PN34705050J', 'R76PN34705050J'),
-    (['C3104', 'C3105'], 'R76PN34705050J', None),
     (['RT4401', 'RT4402'], 'NTCGS163JF103FT8', 'NTCGS163JF103FT8'),
     (['C1102', 'C1209', 'C1302'], 'GCJ32EC71H106KA01L', 'GCJ32EC71H106KA01L'),
     (['C3103'], 'CGA6M1C0G3A472J200AE', 'CGA6M1C0G3A472J200AE'),
@@ -380,7 +379,7 @@ for r in ['D9112', 'D9113', 'R9119', 'R9120', 'R9121', 'R9122']:
     _E[r] = 'A'                                                         # dioda HV — węzeł CAP_HV istnieje tylko w A
 for r in ['R3415', 'R3417']:
     _E[r] = 'BC'                                                        # 3.4 — już z arkusza, jawnie dla czytelności
-for r in ['C3104', 'C3105', 'R4110', 'R4111', 'R4112', 'R4113', 'Q4110', 'D4110', 'D4111', 'C4111',
+for r in ['R4110', 'R4111', 'R4112', 'R4113', 'Q4110', 'D4110', 'D4111', 'C4111',
           'R4210', 'R4213', 'R4216', 'D4321', 'R4323', 'R4320', 'D4320', 'Q4320', 'R4321', 'R4322', 'C4321',
           'C5113', 'C5123', 'C5133', 'C5143', 'C7105']:
     _E[r] = ''                                                          # opcje i pola rezerwowe

@@ -17,8 +17,8 @@ SAM = 'Murata GCJ32EC71H106KA01L (X7S, miękkie wyprowadzenia, AEC-Q200; karta: 
 SKRYPT = 'scripts/ochrona_wejscia.py'
 
 
-REW, DATA = 'K', '2026-12-23'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'L', '2026-12-23'
+STATUS = 'DO PRZEGLĄDU — rew. L: tylko nazwy pinów D1102 (A/K zamiast 1/2)'
 
 
 def rysuj():
@@ -53,7 +53,7 @@ def rysuj():
     a.kreska([(35, Y), (35, Y + 6)], 'VBAT_IN')
     a.zewnetrzna((35, Y + 6), 'VBAT_IN', '5.1 PROFET-y (gałąź mocy, przed diodą)', 'left')
     # gałąź logiki: dioda → PTC → R
-    a.dwojnik('D', 'D1102', (39, Y), (43, Y), 'VBAT_IN', 'VBAT_D', 'PMEG100T20ELP-Q')
+    a.dwojnik('D', 'D1102', (39, Y), (43, Y), 'VBAT_IN', 'VBAT_D', 'PMEG100T20ELP-Q', piny=('A', 'K'))
     a.dwojnik('F', 'F1101', (43, Y), (47, Y), 'VBAT_D', 'VBAT_F', 'PTC 0,5 A')
     a.dwojnik('R', 'R1101', (47, Y), (51, Y), 'VBAT_F', 'VBAT_PROT', '1,0 Ω')
     a.kreska([(51, Y), (74, Y)], 'VBAT_PROT')

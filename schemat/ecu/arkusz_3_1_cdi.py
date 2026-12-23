@@ -4,11 +4,11 @@ Decyzje Pawła 3.12.2026 (O-072): dwa osobne klucze na uzwojeniu wzbudzającym �
 łańcuchem TVS z kondensatora, bez firmware i bez zasilania ECU) i MOSFET ścieżki 1 kill (bramka z VBAT tylko przy włączonym
 PMIC; procesor może tylko dodatkowo zwierać); kondensator 1 µF + miejsce na drugi; dioda na ujemny półokres i osobna masa
 cewki — dodatki przyjęte. Rew. E 8.12.2026 (decyzje Pawła, uniwersalność — tylko opisy): obwiednia zamiast Bety — prąd uzwojenia
-≤ 3,5 A (ECU mierzy i ostrzega, ECU-IGN-042), cewka WN ≥ 3 µH (Z55), C3102 = opcja 2 µF (od rew. K: C3101 ‖ C3102 = 0,94 µF, opcja C3104 + C3105); obudowa z tworzywa + płyta Al (Z54).
+≤ 3,5 A (ECU mierzy i ostrzega, ECU-IGN-042), cewka WN ≥ 3 µH (Z55), C3102 = opcja 2 µF (od rew. K: C3101 ‖ C3102 = 0,94 µF; opcja C3104 + C3105 usunięta w rew. R); obudowa z tworzywa + płyta Al (Z54).
 Rew. F/G 18–19.12.2026: tylko opis J3101 — ECU-IGN-027 zmienione decyzją Pawła (od 19.12: znamionowe ≥ 500 V, probiercze ≥ 1 kV AC).
 Rew. H 20.12.2026: tylko opis J3101 — wtyk i styki na przewód 18–22 AWG (decyzja Pawła 20.12.2026), status gniazda, narzędzia.
 Rew. K 21.12.2026 (decyzja Pawła, krok BOM): kondensator 2 × 0,47 µF R76 raster 22,5 mm (AEC-Q200) zamiast 1 × 1 µF 27,5 mm
-(bez AEC-Q200) — C3101 + C3102 obsadzone = 0,94 µF; opcja 1,88 µF: C3104 + C3105.
+(bez AEC-Q200) — C3101 + C3102 = 0,94 µF; opcja 1,88 µF usunięta (rew. R, decyzja Pawła 23.12.2026: mniejsza płytka).
 Ładowanie półokresem jak fabrycznie: czarno-czerwony do masy zapłonu, jedna dioda WN (decyzja 2.12.2026).
 Obliczenia: scripts/blok_cdi.py. Źródła w tabeli elementów.
 """
@@ -18,8 +18,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'P', '2026-12-23'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'R', '2026-12-23'
+STATUS = 'DO PRZEGLĄDU — rew. R: usunięte puste pola C3104 i C3105'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / Diodes BC807-40Q-7-F (AEC-Q101)'
@@ -86,18 +86,14 @@ def rysuj():
     R76 = 'KEMET R76PN34705050J (R76, AEC-Q200, raster 22,5 mm) — decyzja Pawła 21.12.2026'
     E('C3101', '0,47 µF 630 V PP', R76, 'THT',
       'Kondensator zapłonowy = C3101 ‖ C3102, 0,94 µF ±5 % (decyzja Pawła 21.12.2026: dwa w rastrze 22,5 mm zamiast jednego 1 µF 27,5 mm — '
-      'KEMET kwalifikuje R76 do AEC-Q200 tylko do rastra 22,5 mm). Energia iskry 34–59 mJ; z opcją C3104 + C3105 (1,88 µF) 68–118 mJ (ECU-IGN-025). '
+      'KEMET kwalifikuje R76 do AEC-Q200 tylko do rastra 22,5 mm). Energia iskry 34–59 mJ (ECU-IGN-025). '
       'Karta (Yageo/KEMET R76PN34705050J): 630 V DC, −55…+110 °C, znamionowo 85 °C (powyżej obniżenie napięcia), dU/dt ≤ 1500 V/µs, szczyt 705 A, '
       '26,5 × 13 × 22 mm. 630 V > 380 V (zapas firmware) i ≥ szczyt pojedynczej usterki (blok_cdi.py p. 6); narastanie przy rozładowaniu: z cewką ≥ 3 µH (Z55) '
       '357 V/µs przy 600 V ≤ połowa dopuszczalnego; stojąco, klejony (drgania); polipropylen impulsowy, podwójnie metalizowany')
     E('C3102', '0,47 µF 630 V PP', R76, 'THT', 'Druga połowa kondensatora zapłonowego (C3101 ‖ C3102 = 0,94 µF) — jak C3101')
-    for r in ('C3104', 'C3105'):
-        E(r, 'DNP (0,47 µF 630 V PP)', 'jak C3101', 'THT',
-          'Opcja 1,88 µF (4 × 0,47 µF) dla cewek wymagających większej energii (8.12.2026; zmiana 21.12.2026 z 1 µF na 2 × 0,47 µF); '
-          'łańcuch R3104–R3106 policzony dla ≤ 2,2 µF; pomiar prądu uzwojenia bierze C z konfiguracji (ECU-IGN-042)', status='—')
     for r in ('R3104', 'R3105', 'R3106'):
         E(r, '390 kΩ 1 % 0,33 W, 800 V', 'KOA HV73V2BTTD3903F (HV73V2B, AEC-Q200, 800 V) — dostępność O-063', '1206',
-          'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w ≤ 4,6 s przy ≤ 2,2 µF (opcja 1,88 µF + 5 %); 118 V i 36 mW na rezystor; '
+          'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w ≤ 2,1 s przy 0,94 µF + 5 %; 118 V i 36 mW na rezystor; '
           'rozładowuje kondensator także przy rozpiętym złączu cewki (' + BC + ')')
     E('Q3101', 'TN3050H-12GY-TR', TN, 'D²PAK',
       'Tyrystor zapłonowy: VDRM 1200 V, odporność 1000 V/µs, 200 A/µs; impuls bramki z arkusza 3.2 (IGN_GATE)')
@@ -222,18 +218,13 @@ def rysuj():
     a.dwojnik('C', 'C3101', (x1, YC), (x2, YC), 'CAP_HV', 'COIL_OUT', '0,47 µF 630 V')
     a.kreska([(x2, YC), J['3']], 'COIL_OUT')
     a.kropka((58.0, YC), 'CAP_HV'); a.kropka((59.0, YC), 'CAP_HV')
-    # bank równoległy (rew. K): C3102 obsadzony, C3104 i C3105 — opcja 1,88 µF
+    # C3102 równolegle do C3101
     yhv, yco, xr = YC - 1.9, YC - 4.9, 69.2
-    a.kreska([(59.0, YC), (59.0, yhv), (66.0, yhv)], 'CAP_HV')
+    a.kreska([(59.0, YC), (59.0, yhv), (60.0, yhv)], 'CAP_HV')
     a.kreska([(60.0, yco), (xr, yco), (xr, YC)], 'COIL_OUT'); a.kropka((xr, YC), 'COIL_OUT')
     a.kreska([(xr, yco), (xr, yco - 2.0)], 'COIL_OUT'); a.kropka((xr, yco), 'COIL_OUT')
     a.zewnetrzna((xr, yco - 2.0), 'COIL_OUT', '3.5 [B/C]', 'left')
-    for xc, ref, opis in ((60.0, 'C3102', '0,47 µF'), (63.0, 'C3104', 'DNP'), (66.0, 'C3105', 'DNP')):
-        a.dwojnik('C', ref, (xc, yhv), (xc, yco), 'CAP_HV', 'COIL_OUT', opis, strona='left')
-        if xc < 66.0:
-            a.kropka((xc, yhv), 'CAP_HV')
-        if xc > 60.0:
-            a.kropka((xc, yco), 'COIL_OUT')
+    a.dwojnik('C', 'C3102', (60.0, yhv), (60.0, yco), 'CAP_HV', 'COIL_OUT', '0,47 µF', strona='right')
     yr = YC + 2.5
     a.kreska([(58.0, YC), (58.0, yr)], 'CAP_HV')
     a.dwojnik('R', 'R3104', (58.0, yr), (61.3, yr), 'CAP_HV', 'RDIS_1', '390 kΩ')
@@ -339,7 +330,7 @@ def rysuj():
         'przekraczają granicę przy NT3101. J3101.3 i J3101.4 — para skręcona do punktu mocowania cewki.',
         'C3103 (1210) stoi między SNUB a GND_IGN: odstęp między polami 2,4 mm — górna granica z karty TDK; pod elementem żadnych ścieżek ani przelotek (IPC-2221B A6 dla 600 V: ≥ 1,8 mm).',
         'Bez dławika i bez miejsca na niego (decyzja Pawła 3.12.2026): narastanie prądu tyrystora ogranicza uzwojenie pierwotne cewki, jak w fabrycznym CDI — '
-        'dla dowolnej cewki wymagane ≥ 3 µH (Z55; Beta ~40 µH, Z22). Procesor zwiera uzwojenie (EXC_CHG_EN niski) przy napięciu kondensatora > 380 V i na czas odcięcia obrotów (ECU-IGN-041, decyzja Pawła 3.12.2026). C3101 ‖ C3102 = 0,94 µF (2 × R76 0,47 µF, raster 22,5 mm, AEC-Q200 — decyzja Pawła 21.12.2026); C3104, C3105 nieobsadzone — opcja 1,88 µF dla cewek wymagających większej energii.',
+        'dla dowolnej cewki wymagane ≥ 3 µH (Z55; Beta ~40 µH, Z22). Procesor zwiera uzwojenie (EXC_CHG_EN niski) przy napięciu kondensatora > 380 V i na czas odcięcia obrotów (ECU-IGN-041, decyzja Pawła 3.12.2026). C3101 ‖ C3102 = 0,94 µF (2 × R76 0,47 µF, raster 22,5 mm, AEC-Q200 — decyzja Pawła 21.12.2026).',
     ]
     for siec, t in [('EXC_HOT', 'Uzwojenie wzbudzające, czerwono-biały — ładowanie dodatnim półokresem, jak fabrycznie.'),
                     ('GND_IGN', 'Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów, źródło Q3103; z GND tylko przez NT3101.'),

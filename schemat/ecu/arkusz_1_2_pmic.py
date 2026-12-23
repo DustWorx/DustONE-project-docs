@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
-REW, DATA = 'I', '2026-12-23'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'J', '2026-12-23'
+STATUS = 'DO PRZEGLĄDU — rew. J: tylko nazwy pinów D1201 (A/K zamiast 1/2)'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 
@@ -100,7 +100,7 @@ def rysuj():
     # --- przetwornica VDD6 -----------------------------------------------------------------
     ys, yv = y('28'), y('27')
     a.pin('U1201', '28', 'PMIC_SDN6', P['28']); a.kreska([P['28'], (51, ys)], 'PMIC_SDN6'); a.kropka((51, ys), 'PMIC_SDN6')
-    a.dwojnik('D', 'D1201', (51, ys + 3), (51, ys), 'GND', 'PMIC_SDN6', 'SS3H10', strona='right')
+    a.dwojnik('D', 'D1201', (51, ys + 3), (51, ys), 'GND', 'PMIC_SDN6', 'PMEG100T30ELP-Q', strona='right', piny=('A', 'K'))
     a.masa((51, ys + 3), gora=True)
     a.dwojnik('L', 'L1201', (52.5, ys), (57, ys), 'PMIC_SDN6', 'VDD6', '33 µH')
     a.kreska([(51, ys), (52.5, ys)], 'PMIC_SDN6')

@@ -3,7 +3,7 @@
 Decyzje Pawła 3.12.2026: dwa klucze na uzwojeniu wzbudzającym — tyrystor ogranicznika (TN3050H, wyzwalany
 łańcuchem TVS z kondensatora, bez zasilania ECU) i MOSFET ścieżki 1 kill (IPBE65R145CFD7A, bramka z VBAT przy
 włączonym PMIC); kondensator 1 µF + miejsce na drugi. Od 21.12.2026 (decyzja Pawła, krok BOM): 2 × 0,47 µF R76 raster 22,5 mm
-(AEC-Q200) = 0,94 µF ±5 %, opcja 1,88 µF (C3104 + C3105).
+(AEC-Q200) = 0,94 µF ±5 %; opcja 1,88 µF (C3104 + C3105) usunięta 23.12.2026 (decyzja Pawła: mniejsza płytka).
 Decyzje Pawła 8.12.2026 (uniwersalność — różne cewki, jedna naraz): blok liczony na obwiednię zamiast na Betę —
 prąd zwarcia uzwojenia wzbudzającego ≤ 3,5 A szczytu (ECU mierzy go sam i ostrzega powyżej, ECU-IGN-042), cewka WN o
 indukcyjności pierwotnej ≥ 3 µH (Z55); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
@@ -52,7 +52,7 @@ print(f'   Najniższy próg {progi[-40][0]:.0f} V > szczyt fabryczny 259 V i kop
 
 # ---------------- 2. rozładowanie (ECU-IGN-026) ----------------
 R_DIS = 3 * 390e3
-C_MAX = 4 * 0.47e-6 * 1.05                       # C3101 + C3102 + opcja C3104 + C3105, +5 % (R76 ±5 %)
+C_MAX = 2 * 0.47e-6 * 1.05                       # C3101 ‖ C3102, +5 % (R76 ±5 %)
 C_NOM = 2 * 0.47e-6                              # C3101 ‖ C3102 (rew. K arkusza 3.1)
 C_MIN = C_NOM * 0.95                             # −5 % — najszybsze narastanie przy ładowaniu
 R_POM = 5 * 1.00e6                               # łańcuch pomiarowy kondensatora (arkusz 3.3) — dodatkowo, nie liczony do wymagania
@@ -124,7 +124,7 @@ print(f'   Obciążenie KILL_EN1 bazą 22 kΩ: ≈ {(kill_hi-0.8)/22e3*1e6:.0f} 
 print(f'\n6. Zapas firmware (ECU-IGN-041): Q3102 rozwarty, procesor zwiera uzwojenie przy 380 V; I_zw ≤ {I_GRANICA} A, C ≥ {C_MIN*1e6:.3f} µF (0,94 µF − 5 %)')
 U_PROJ = 600.0                                   # napięcie projektowe ECU-IGN-027 (decyzja Pawła 21.12.2026)
 V_FW, BLAD = 380.0, 0.038                        # próg i błąd pomiaru (dzielnik, odniesienie, próbkowanie) — pomiary_wn.py
-NARAST = I_GRANICA / C_MIN / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i najmniejszej C (z opcją C3104 + C3105: połowa)
+NARAST = I_GRANICA / C_MIN / 1e6                 # V/µs — narastanie ładowania przy I_zw 3,5 A i najmniejszej C
 T_FILTR, T_SKAN, T_PRZERW = 4.7e-6, 5e-6, 2e-6   # filtr RC dzielnika (arkusz 3.3), okres próbkowania ADC1, obsługa przerwania
 for v in (12.0, 7.0):
     t = T_FILTR + T_SKAN + T_PRZERW + T_ON[v]
@@ -152,8 +152,7 @@ print(f'   Uniwersalnie (Z55): cewka WN o indukcyjności pierwotnej ≥ {L_UNI*1
       f'kondensator R76: przy L {L_UNI*1e6:.0f} µH i {C_NOM*1e6:.2f} µF dU/dt = {600/math.sqrt(L_UNI*C_NOM)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego); '
       f'szczyt prądu {600/math.sqrt(L_UNI/C_NOM):.0f} A — {600/math.sqrt(L_UNI/C_NOM)/2:.0f} A na kondensator ≤ 705 A')
 assert 600 / math.sqrt(L_UNI * C_NOM) <= DUDT_C
-print(f'   Energia iskry: {C_NOM*1e6:.2f} µF → {0.5*C_NOM*270**2*1e3:.0f}–{0.5*C_NOM*LIM_MAX**2*1e3:.0f} mJ, z C3104 + C3105 ({2*C_NOM*1e6:.2f} µF) → '
-      f'{0.5*2*C_NOM*270**2*1e3:.0f}–{0.5*2*C_NOM*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
+print(f'   Energia iskry: {C_NOM*1e6:.2f} µF → {0.5*C_NOM*270**2*1e3:.0f}–{0.5*C_NOM*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
 
 # ---------------- 7. obwiednia cieplna (8.12.2026) ----------------
 # Otoczenie 50 °C (SYS-ENV-003), reszta ECU: PMIC 1,5 W (najgorzej, scripts/bilans_szyn.py, 23.12.2026; wcześniej 0,5 W szacunku) + PROFET 0,36 W

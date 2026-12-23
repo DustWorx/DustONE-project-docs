@@ -13,11 +13,11 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 - Masy: **GND** (logika i moc), **GND_IGN** (zapłon), **GND_USB** (strona laptopa izolatora USB), masa czujników i powrót przycisków — osobne piny złącza, łączone **w jednym punkcie przy złączach**. GND_IGN z GND tylko przez **NT3101** (zwora miedzi, arkusz 3.1). GND_USB nie łączy się z GND — bariera ISOUSB211 (arkusz 6.2) musi zostać nieprzerwana: pod izolatorem i między stronami brak miedzi wewnętrznych warstw (odstęp wg karty ISOUSB211-Q1).
 - **Strefa WN** (blok CDI 3.1, pomiary 3.3, dioda HV 9.1, łańcuch R3104–R3106): odstęp **≥ 3,0 mm** po powierzchni (IPC-2221B B2 dla 600 V, ECU-IGN-027), warstwy wewnętrzne wycięte pod strefą, pod nią żadnych ścieżek logiki; sygnały KILL_EN1, EXC_CHG_EN, IGN_GATE przekraczają granicę w jednym miejscu, przy NT3101. W B/C ta sama strefa obejmuje kolektor IGBT Q3501 (COIL_OUT).
 - **Strefa mocy** — PROFET-y i masa mocy przy złączu głównym. **Strefa analogowa i VR** — po przeciwnej stronie płytki niż strefa WN.
-- Filtry i TVS każdej linii z wiązki **przy złączu**, zanim sygnał wejdzie głębiej w płytkę.
+- Filtry i TVS każdej linii z wiązki **przy złączu**, zanim sygnał wejdzie głębiej w płytkę: pierwszy rząd za J8101, na górze. **Na spodzie 3 mm bez elementów wokół lutowanych pinów J8101 i J3101** (lutowanie ręczne i selektywne).
 
 ## 3. Ciepło
 
-- **Blok CDI** (Q3101, Q3102, Q3103, D3102): przez przelotki i izolacyjną podkładkę do płyty aluminiowej pod ECU (decyzja Pawła 8.12.2026, Z54); napięcie probiercze podkładki ≥ 2,2 kV (ECU-IGN-027). Straty do 2,65 W przy 3,5 A (`scripts/blok_cdi.py` p. 7).
+- **Blok CDI** (Q3101, Q3102, Q3103, D3102): przez przelotki i izolacyjną podkładkę do płyty aluminiowej pod ECU (decyzja Pawła 8.12.2026, Z54); napięcie probiercze podkładki ≥ 2,2 kV (ECU-IGN-027). Straty do 2,65 W przy 3,5 A (`scripts/blok_cdi.py` p. 7). **Pole styku z płytą Al (23.12.2026): jeden prostokąt 20,5 × 77,6 mm na spodzie, bez elementów** — wspólny dla bloku CDI, PMIC, PROFET-ów i TLE9104 (`pcb/README.md`).
 - **Płyta Al → otoczenie ≤ 7 K/W** (23.12.2026, Z54): straty całego ECU 4,5 W, wnętrze ≤ 82 °C (`produkt.md` 9.2).
 - **PMIC TPS65381A-Q1:** najgorzej **1,5 W (A) – 1,8 W (B/C)** strat w PMIC i przetwornicy (`scripts/bilans_szyn.py`, maksima z kart). Pad termiczny HTSSOP-32 z pełną siecią przelotek do płaszczyzny masy i kontakt z płytą Al przez podkładkę jak blok CDI (złącze ~104 °C; bez podkładki 121 °C).
 - **F1101 (PTC logiki)** — jak najdalej od bloku CDI i PMIC, bez pola miedzi do nich: prąd trzymania maleje z 0,50 A (23 °C) do 0,24 A (82 °C), tyle co najgorszy pobór ECU A przy 12 V; zadziałanie gasi silnik (`scripts/ochrona_wejscia.py`).
@@ -37,15 +37,15 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 
 ## 5. Elementy wymagające uwagi przy montażu
 
-- **C3101 ‖ C3102** (2 × KEMET R76 0,47 µF 630 V, raster 22,5 mm, 26,5 × 13 × 22 mm) — stojąco, **klejone** (drgania); pola **C3104, C3105** na opcję 1,88 µF — te same footprinty, nieobsadzone. Strefa WN wokół wszystkich czterech.
+- **C3101 ‖ C3102** (2 × KEMET R76 0,47 µF 630 V, raster 22,5 mm, 26,5 × 13 × 22 mm) — stojąco, **klejone** (drgania). Strefa WN wokół obu.
 - Obsadzenie wariantowe (A / B / C) — wyłącznie wg `schemat/wynik/ECU-BOM.csv` (kolumny ilości); kod wariantu R4413 obsadzany razem ze stopniem zapłonu.
 - Kondensatory zależne od DC-bias (C1215, C3244, C6202, C6203, C6205, C6209) — tylko numery z BOM, bez zamienników o niższym napięciu znamionowym albo mniejszej obudowie (`scripts/dc_bias.py`, Z61). Drugi kondensator przy C3244 nie jest potrzebny.
 - Punkty pomiarowe (propozycja do decyzji przy PCB): VBAT_PROT, VDD6, VDD5, VDD3_3, VSOUT1, GND, GND_IGN — pady Ø 1 mm poza strefą WN; CAP_HV tylko przez dzielnik pomiarowy (arkusz 3.3), bez pada.
 
 ## 6. Kontrola po narysowaniu
 
-1. Eksport netlisty z Autodesk → porównanie z `wynik/ECU-netlista.csv` (każda sieć, każdy pin).
-2. Odstępy WN ≥ 3,0 mm — reguła DRC dla klasy sieci CAP_HV, EXC_HOT, COIL_OUT, SNUB, RDIS_1, RDIS_2, LIM_*, CAP_V_SENSE_D1…D4, EXC_V_SENSE_D1…D4, LED_HV_*. Wyjątek (ECU-IGN-027 „wg karty obudowy”): pola jednego elementu WN — wg karty obudowy, najmniej 1,8 mm przy 600 V (IPC-2221B A6); C3103 (1210): 2,4 mm.
+1. `pcb/narzedzia/sprawdz.py --drc`: netlista `wynik/ECU-netlista.csv` = schemat KiCad = płytka (każdy pin) i DRC.
+2. Odstępy WN ≥ 3,0 mm — reguła DRC dla klasy sieci CAP_HV, EXC_HOT, COIL_OUT, SNUB, RDIS_1, RDIS_2, LIM_*, CAP_V_SENSE_D1…D4, EXC_V_SENSE_D1…D4, LED_HV_1…3. TCI_Z1 i TCI_F1 (B/C, ok. 200 V): ≥ 1,5 mm (od 23.12.2026). LIM_G jest na potencjale bramki — bez wymogu 3 mm. Wyjątek (ECU-IGN-027 „wg karty obudowy”): pola jednego elementu WN — wg karty obudowy, najmniej 1,8 mm przy 600 V (IPC-2221B A6); C3103 (1210): 2,4 mm.
 3. Lista elementów z PCB → porównanie z `wynik/ECU-BOM.csv` (oznaczenia, obudowy, obsadzenie A/B/C).
 
 ## 7. Wskazówki z arkuszy
