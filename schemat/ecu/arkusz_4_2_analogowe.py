@@ -3,7 +3,7 @@
 Decyzje Pawła 5.12.2026: dzielnik samoograniczający 47 kΩ / 10 kΩ na każdym wejściu z wiązki (O-073); czujnik cieczy Bety
 TDK B57301K0103A001; w A bez czujnika powietrza; podział dawnego 4.2 na 4.2 (wiązka) i 4.4 (pomiary wewnętrzne).
 Rew. B 8.12.2026 (decyzje Pawła, uniwersalność): jeden R_PU dla wszystkich motocykli — ciecz 2,2 kΩ, powietrze 5,6 kΩ, krzywa czujnika
-w aplikacji (ECU-SEN-004/005); TPS używany także w A, gdy motocykl go ma (ECU-IGN-020); R4210, R4213, R4216 nieobsadzone we wszystkich wariantach.
+w aplikacji (ECU-SEN-004/005); TPS używany także w A, gdy motocykl go ma (ECU-IGN-020); R4210, R4213, R4216 nieobsadzone we wszystkich wariantach (usunięte w rew. G).
 Obliczenia: scripts/wejscia_adc.py (napięcie na pinie przy zwarciu do 18 V), scripts/wejscia_ntc.py (R_PU, błąd ±3 °C).
 Źródła: ST DS12288 Rev 6 tab. 12, 14, 15, 17 (typy pinów, VIN, IINJ); Panasonic ERA-V (ERA-3V 0603 0,125 W przy 85 °C, ERA-6V 0805
 0,25 W, ±25 ppm/K, AEC-Q200, odporność ESD AEC-Q200-002 HBM klasa 1C / 2); TDK K301-A001 (B57301K0103A001: R25 9959 Ω,
@@ -14,14 +14,15 @@ rozwarcie jednego daje na pinie ≤ 1,5 V zamiast napięcia źródła (scripts/w
 kod czterocyfrowy producenta (ERA-3VEB4702V, -1002V, -2002V, -5601V, ERA-6VEB2201V; trzycyfrowe nie istnieją w serii ERA-V).
 Rew. F 23.12.2026 (decyzja Pawła, O-077): dioda TVS D4201–D4206 zamiast 4,7 nF 630 V przy złączu — przy rozwartym przewodzie cały ładunek
 wyładowania szedł przez 47 kΩ na pin (8–17 V); TVS odprowadza go do masy (scripts/esd_wejscia.py p. 3).
+Rew. G 23.12.2026 (decyzja Pawła): usunięte puste pola R4210, R4213, R4216 (rezystory do masy TPS, ciśnienia i prądu akumulatora).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.2', 'Wejścia analogowe z wiązki'
-REW, DATA = 'F', '2026-12-23'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'G', '2026-12-23'
+STATUS = 'DO PRZEGLĄDU — rew. G: usunięte puste pola R4210, R4213 i R4216'
 TVS = 'Nexperia PESD1IVN24-A (AEC-Q101): SOD323, dwukierunkowa, VRWM 24 V, VBR ≥ 25,5 V, VCL ≤ 42 V przy 3,5 A (8/20 µs), ≤ 17 pF, 30 kV IEC 61000-4-2, IRM ≤ 50 nA'
 SE = 'scripts/esd_wejscia.py'
 ERA3V = 'Panasonic ERA-3V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 1C, 0,125 W przy 85 °C)'
@@ -36,9 +37,9 @@ KANALY = [
     ('CLT_IN', 'CLT_NTC', '8 NTC cieczy', '2.2 PC1 (16)', 'pu', '2,2 kΩ', '1 µF'),
     ('IAT_IN', 'IAT_NTC', '8 NTC powietrza [B/C]', '2.2 PE12 (43)', 'pu', '5,6 kΩ', '1 µF'),
     ('GEAR_IN', 'GEAR_POS', '8 czujnik biegu', '2.2 PD8 (55)', 'pd', '10 kΩ', '100 nF'),
-    ('TPS_W', 'TPS_IN', '8 TPS', '2.2 PA4 (26)', 'pd', 'nieobs.', '100 nF'),
-    ('PRESS_W', 'PRESS_IN', '8 ciśnienie', '2.2 PE8 (39)', 'pd', 'nieobs.', '100 nF'),
-    ('IBAT_W', 'IBAT_SENSE', '8 prąd akum.', '2.2 PB13 (52)', 'pd', 'nieobs.', '100 nF'),
+    ('TPS_W', 'TPS_IN', '8 TPS', '2.2 PA4 (26)', 'pd', None, '100 nF'),
+    ('PRESS_W', 'PRESS_IN', '8 ciśnienie', '2.2 PE8 (39)', 'pd', None, '100 nF'),
+    ('IBAT_W', 'IBAT_SENSE', '8 prąd akum.', '2.2 PB13 (52)', 'pd', None, '100 nF'),
 ]
 POZ = [(11, 31.0), (11, 19.0), (11, 7.0), (50, 31.0), (50, 19.0), (50, 7.0)]
 
@@ -63,16 +64,11 @@ def rysuj():
                   f'{ERA3V}. Podciągnięcie NTC powietrza z VSOUT1, jedno dla wszystkich motocykli; błąd ECU ≤ ±2,9 K w −20…+80 °C dla NTC 10 kΩ '
                   f'i NTC 2,5 kΩ (KTM, Z50) — ECU-SEN-005 ({SN}); 2,7 kΩ dawało ±5,3 K przy −20 °C dla NTC 10 kΩ. Zwarcie do 18 V: 30 mW. '
                   'W A obsadzony bez czujnika: wejście czyta przerwę, firmware w konfiguracji A jej nie zgłasza')
-        else:
+        elif opis_r:
             if wez == 'GEAR_IN':
                 E(f'R{nr}', '10,0 kΩ 0,1 %', 'ERA-3VEB1002V — dostępność O-063', '0603',
                   f'{ERA3V}. Rezystor do masy dla diagnostyki MLX90316: przerwa VSS → 4 % VDD przy RL ≤ 10 kΩ, przerwa VDD → 0–1 % VDD '
                   '(karta rev 011 s. 10–11); obciążenie wyjścia 10 k ∥ 57 k = 8,5 kΩ ≥ 1 kΩ. Zwarcie do 18 V: 32 mW')
-            else:
-                E(f'R{nr}', 'nieobsadzony', 'nie obsadzać — pole rezerwowe', '0603',
-                  'Nieobsadzony we wszystkich wariantach (8.12.2026): przerwę przewodu wykrywa dzielnik 47 k + 10 k, który ściąga wejście do 0 V, '
-                  'poniżej zakresu czujnika 0,5–4,5 V → usterka w firmware. Rezystor do masy pogarszałby liniowość TPS potencjometrycznego. '
-                  'Pole tylko dla czujnika, którego własna diagnostyka wymaga obciążenia (np. Melexis: ≤ 10 kΩ, jak R4207)')
         E(f'R{nr + 1}', '47,0 kΩ 0,1 %', 'ERA-3VEB4702V — dostępność O-063', '0603',
           f'{ERA3V}. Dzielnik samoograniczający 47 k / 10 k (decyzja Pawła 5.12.2026, O-073): 18 V → ≤ 3,26 V na pinie '
           f'(TT: ≤ 3,30 V przy VDD 3,00 V; bez zasilania ≤ 4,0 V) — {SA}; przy 18 V 14,8 V i 4,7 mW na rezystorze')
@@ -97,11 +93,12 @@ def rysuj():
         a.kropka((x0 + 2.5, y), wez)
         a.dwojnik('TVS', dt, (x0 + 2.5, y), (x0 + 2.5, y - 3), wez, 'GND', 'PESD1IVN24-A', strona='right')
         a.masa((x0 + 2.5, y - 3))
-        a.kropka((x0 + 6, y), wez)
+        if opis_r:
+            a.kropka((x0 + 6, y), wez)
         if rodzaj == 'pu':
             a.dwojnik('R', f'R{nr}', (x0 + 6, y + 4), (x0 + 6, y), 'VSOUT1', wez, opis_r, strona='right')
             a.zasilanie((x0 + 6, y + 4), 'VSOUT1')
-        else:
+        elif opis_r:
             a.dwojnik('R', f'R{nr}', (x0 + 6, y), (x0 + 6, y - 4), wez, 'GND', opis_r, strona='left')
             a.masa((x0 + 6, y - 4))
         a.dwojnik('R', f'R{nr + 1}', (x0 + 8.5, y), (x0 + 12.0, y), wez, pin, '47,0 kΩ 0,1 %')
@@ -130,7 +127,8 @@ def rysuj():
         'krzywa wybierana w aplikacji. Krzywa czujników KTM — założenie Z50; fałsz zmienia tylko tabelę w aplikacji. Czujnik Bety ma Top,max 110 °C.',
         'MLX90316: pobór 8,5–11 mA w trybie wolnym, 13,5–16 mA w szybkim — budżet VSOUT1 (Z28) przewiduje ≤ 12 mA, więc tylko tryb wolny. '
         'Zakres wyjścia czujnika programować z marginesem nad 4 % (przerwa VSS) — progi usterek w firmware per czujnik. Wykonalność mechaniczna — O-031.',
-        'TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach; R4210, R4213, R4216 nieobsadzone — wejście uniwersalne dla czujników 0–5 V.',
+        'TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach — wejście uniwersalne dla czujników 0–5 V. Bez rezystora do masy przy złączu: przerwę '
+        'przewodu wykrywa dzielnik 47 k + 10 k (wejście 0 V, poniżej zakresu 0,5–4,5 V → usterka w firmware). Czujnik wymagający obciążenia ≤ 10 kΩ — tylko wejście biegu (R4207).',
         'Pojedyncza usterka (O-076, decyzja Pawła 21.12.2026): na pinach TT_a dolny rezystor = 2 × 20,0 kΩ (R4203 ∥ R4219, R4209 ∥ R4220, R4212 ∥ R4221, '
         'R4218 ∥ R4222). Rozwarcie jednego: pin ≤ 1,5 V przy 5 V na wejściu (granica 4,0 V), odczyt × 1,70. Piny FT_a (PE12, PE8): jeden 10 kΩ — rozwarcie ≤ 5 V ≤ 5,5 V.',
         'PCB: D4201–D4206 (TVS) przy złączu, przed rezystorami, z najkrótszą drogą do masy; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).',

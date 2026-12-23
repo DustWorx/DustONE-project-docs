@@ -273,7 +273,7 @@ Jedna płytka dla A/B/C (rozdz. 1); różnią się obsadzeniem i obudową.
 | Wejścia NTC z wiązki (arkusz 4.2) — R_PU | **jednakowo we wszystkich wariantach (8.12.2026):** PC1 ciecz 2,2 kΩ, PE12 powietrze 5,6 kΩ; w A czujnika powietrza brak | jak A | jak A | 0,1 %; krzywa czujnika wybierana w aplikacji; `scripts/wejscia_ntc.py` |
 | Driver wtrysku TLE9104SH | — | ✔ | ✔ | EN = komparator ścieżki 2 × ENDRV, RESN = komparator ścieżki 1 (decyzja Pawła 1.11.2026) |
 | Kanał PROFET pompy paliwa (× ENDRV) | aux | ✔ | ✔ | — |
-| TPS (PA4) | dzielnik obsadzony, bez czujnika | ✔ | ✔ | ECU-SEN-003; rezystor do masy R4210 wg karty czujnika przy etapie B/C |
+| TPS (PA4) | dzielnik obsadzony, bez czujnika | ✔ | ✔ | ECU-SEN-003; bez rezystora do masy przy złączu (puste pole R4210 usunięte 23.12.2026): przerwę przewodu wykrywa dzielnik 47 k + 10 k; czujnik wymagający obciążenia ≤ 10 kΩ — tylko wejście biegu (R4207) |
 | Ciśnienie (PE8) | — | rezerwa | rezerwa | O-060 |
 | Dioda serwisowa HV z łańcuchem (arkusz 9.1: D9112, D9113, R9119–R9122) | ✔ | — | — | węzeł CAP_HV tylko w A (21.12.2026, krok BOM) |
 | Pozostałe: PMIC, procesor, CAN, USB, PROFET-y, czujniki wspólne, HMI | ✔ | ✔ | ✔ | — |

@@ -138,6 +138,7 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 
 ### Arkusz 4.2 — Wejścia analogowe z wiązki
 
+- TPS, ciśnienie, prąd akumulatora: dzielniki obsadzone we wszystkich wariantach — wejście uniwersalne dla czujników 0–5 V. Bez rezystora do masy przy złączu: przerwę przewodu wykrywa dzielnik 47 k + 10 k (wejście 0 V, poniżej zakresu 0,5–4,5 V → usterka w firmware). Czujnik wymagający obciążenia ≤ 10 kΩ — tylko wejście biegu (R4207).
 - PCB: D4201–D4206 (TVS) przy złączu, przed rezystorami, z najkrótszą drogą do masy; rezystory 47 kΩ przy granicy strefy złącza; R i C dzielników tuż przy pinach procesora; ścieżki z wiązki z dala od strefy WN i VR (produkt.md 4.4).
 
 ### Arkusz 4.3 — Wejścia cyfrowe — kill, START, koło, wałek

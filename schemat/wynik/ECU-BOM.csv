@@ -171,9 +171,6 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 ;;AC0805FR-0722KL;22 kΩ 1 % 0,125 W;0;0;0;R4111;4.1
 ;;AC0603FR-0710KL;10 kΩ 1 %;0;0;0;R4112;4.1
 ;;ERJ-3GEY0R00V;0 Ω;0;0;0;R4113;4.1
-;;;nieobsadzony;0;0;0;R4210;4.2
-;;;nieobsadzony;0;0;0;R4213;4.2
-;;;nieobsadzony;0;0;0;R4216;4.2
 ;;ERJ-6ENF2201V;2,2 kΩ 1 % 0,125 W;0;0;0;R4320;4.3
 ;;AC0603FR-0710KL;10 kΩ 1 %;0;0;0;R4321;4.3
 ;;AC0603FR-0710KL;10 kΩ 1 %;0;0;0;R4322;4.3

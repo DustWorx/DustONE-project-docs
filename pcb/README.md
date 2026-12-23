@@ -7,7 +7,7 @@
 | Cecha | Wartość |
 |---|---|
 | Wymiary | 80 × 112 mm, 4 warstwy, 1,6 mm; 5 otworów M3 |
-| Elementy | 539 (wszystkie warianty A/B/C na jednej płytce), góra 176, spód 363 |
+| Elementy | 536 (wszystkie warianty A/B/C na jednej płytce), góra 176, spód 360 |
 | J8101 | krótszy bok, dół |
 | J3101, J6201 (USB) | przeciwny krótszy bok — oba złącza zapłonu i główne na jednym boku wymagałyby 126 mm szerokości (76,9 + 47,0 mm) |
 | **Pole styku z płytą Al** | jeden prostokąt na spodzie, **20,5 × 77,6 mm**, przy lewej krawędzi (patrząc z góry), od 16,4 mm do 94 mm od boku z USB; w nim leżą Q3103, Q3102, D3102, Q3101, U5501, U1201, U5101–U5104; bez elementów — reguła w płytce i ramka na opisie. Płyta albo żebro obudowy dotyka tylko tego pola; pozostałe elementy na spodzie mają do 2,2 mm wysokości. Podkładka izolacyjna ≥ 2,2 kV |
@@ -20,7 +20,7 @@
 
 ## Obsadzenie wariantów w KiCad
 
-Czerwony X na symbolu = „Do not populate”: **element nieobsadzony w ECU A**. Pole i ścieżki na płytce zostają (jedna płytka dla A, B i C). Pole „Warianty” (symbol i footprint): `A B C`, `tylko A`, `tylko B/C`, `opcja - puste`. Źródło: `schemat/dane/bom.py`, tak jak w BOM. Stan 23.12.2026: 447 obsadzonych w A, 68 tylko B/C, 24 opcje puste we wszystkich wariantach. Pliki montażowe (etap 3) osobno dla każdego wariantu.
+Czerwony X na symbolu = „Do not populate”: **element nieobsadzony w ECU A**. Pole i ścieżki na płytce zostają (jedna płytka dla A, B i C). Pole „Warianty” (symbol i footprint): `A B C`, `tylko A`, `tylko B/C`, `opcja - puste`. Źródło: `schemat/dane/bom.py`, tak jak w BOM. Stan 23.12.2026: 447 obsadzonych w A, 68 tylko B/C, 21 opcji pustych we wszystkich wariantach. Pliki montażowe (etap 3) osobno dla każdego wariantu.
 
 ## Zasady rozmieszczenia
 
