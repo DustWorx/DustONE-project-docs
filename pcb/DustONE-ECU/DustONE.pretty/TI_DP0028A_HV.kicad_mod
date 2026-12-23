@@ -42,4 +42,9 @@
   (pad "26" smd roundrect (at 4.875 -2.925) (size 1.65 0.45) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
   (pad "27" smd roundrect (at 4.875 -3.575) (size 1.65 0.45) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
   (pad "28" smd roundrect (at 4.875 -4.225) (size 1.65 0.45) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
+  (model "${KIPRJMOD}/3d/TI_DP0028A.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )

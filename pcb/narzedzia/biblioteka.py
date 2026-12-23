@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Biblioteka footprintów DustONE.pretty: własne z kart producentów + kopie użytych footprintów z bibliotek KiCad 7."""
+"""Biblioteka footprintów DustONE.pretty: własne z kart producentów + kopie użytych footprintów z bibliotek KiCad 7.
+--modele: tylko wpisanie modeli 3D (tabela MODELE) do footprintów i do istniejącej płytki."""
 from sciezki import *
-import os, shutil, re
+import os, shutil, re, sys
 OUT=PROJ+'/DustONE.pretty'; LIB='/usr/share/kicad/footprints'
 def pad(n,x,y,w,h,ksz='smd roundrect',lay='"F.Cu" "F.Paste" "F.Mask"',extra=''):
     rr=' (roundrect_rratio %.3f)'%min(0.25,0.25/min(w,h)) if 'roundrect' in ksz else ''
@@ -63,7 +64,7 @@ def wlasne():
     # Q3103 Infineon PG-TO263-7-11 (IPBE65R145CFD7A)
     P=[pad(i+1,-3.81+1.27*i,8.1-2.0,.8,4.7) for i in range(7)]+[pad(8,0,-3.9,10.8,8.5,'smd rect','"F.Cu" "F.Mask"')]
     P+=[pad('',x,y,5,3.9,'smd rect','"F.Paste"') for x in (-2.7,2.7) for y in (-6.0,-1.8)]
-    zapisz('Infineon_PG-TO263-7-11','Infineon PG-TO263-7-11 (IPBE65R145CFD7A), odstep tab-nozki 3,4 mm, footprint producenta',P,pr(-5.1,-7.3,5.1,2.0),pr(-5.65,-8.4,5.65,8.7),pin1=(-4.7,8.2))
+    zapisz('Infineon_PG-TO263-7-11','Infineon PG-TO263-7-11 (IPBE65R145CFD7A), odstep tab-nozki 3,4 mm, footprint producenta',P,pr(-5,-6.35,5,2.9),pr(-5.65,-8.4,5.65,8.7),pin1=(-4.7,8.2))
     # U6202 TI DP0028A — opcja HV, odstęp 8,1 mm
     P=[pad(i+1,-4.875,-4.225+.65*i,1.65,.45) for i in range(14)]+[pad(15+i,4.875,4.225-.65*i,1.65,.45) for i in range(14)]
     zapisz('TI_DP0028A_HV','TI DP0028A SSOP-28 (ISOUSB211-Q1), pola HV: odstep 8,1 mm',P,pr(-3.75,-5.15,3.75,5.15),pr(-5.95,-5.4,5.95,5.4),pin1=(-5.4,-4.95))
@@ -94,7 +95,30 @@ Z_KICAD={ # nazwa → biblioteka KiCad
  'HTSSOP-32-1EP_6.1x11mm_P0.65mm_EP5.2x11mm_Mask4.11x4.36mm':'Package_SO','QSOP-16_3.9x4.9mm_P0.635mm':'Package_SO','TSSOP-14_4.4x5mm_P0.65mm':'Package_SO','SOIC-14_3.9x8.7mm_P1.27mm':'Package_SO','SOIC-8_3.9x4.9mm_P1.27mm':'Package_SO',
  'SOIC-8_5.23x5.23mm_P1.27mm':'Package_SO','LQFP-100_14x14mm_P0.5mm':'Package_QFP','LGA-12_2x2mm_P0.5mm':'Package_LGA','Crystal_SMD_3225-4Pin_3.2x2.5mm':'Crystal','Crystal_SMD_3215-2Pin_3.2x1.5mm':'Crystal',
  'PinHeader_2x05_P1.27mm_Vertical_SMD':'Connector_PinHeader_1.27mm','BatteryHolder_Renata_SMTU2032-LF_1x2032':'Battery','Fuse_Bourns_MF-SM_7.98x5.44mm':'Fuse'}
-if __name__=='__main__':
+# modele 3D dla obudów, których model wskazany w footprincie nie istnieje w bibliotece KiCad: plik, przesunięcie, skala, obrót
+K3='${KICAD7_3DMODEL_DIR}/'; P3='${KIPRJMOD}/3d/'; _0,_1=(0,0,0),(1,1,1)
+MODELE={
+ 'SOIC-8_5.23x5.23mm_P1.27mm':(K3+'Package_SO.3dshapes/SOIC-8_5.3x5.3mm_P1.27mm.step',_0,_1,_0),'Infineon_PG-TDSON-8_6.15x5.15mm':(K3+'Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step',_0,_1,_0),
+ 'Infineon_PG-TO263-7-11':(K3+'Package_TO_SOT_SMD.3dshapes/TO-263-7_TabPin8.step',(0,1.73,0),_1,(0,0,-90)),'D_SMA_WN_gap1.9':(K3+'Diode_SMD.3dshapes/D_SMA.step',_0,_1,_0),
+ 'C_1210_WN_gap2.4':(K3+'Capacitor_SMD.3dshapes/C_1210_3225Metric.step',_0,(1,1,.8),_0),   # CGA6M: grubość 2,0 mm, model KiCad 2,5
+ 'R_Shunt_Vishay_WSR2_WSR3':(P3+'Vishay_WSR3.step',_0,_1,_0),'BatteryHolder_Renata_SMTU2032-LF_1x2032':(P3+'BatteryHolder_Renata_SMTU2032-LF.step',_0,_1,_0),'Fuse_Bourns_MF-SM_7.98x5.44mm':(P3+'Fuse_Bourns_MF-SM050.step',_0,_1,_0),
+ 'Infineon_PG-TSDSO-14-22':(P3+'Infineon_PG-TSDSO-14-22.step',_0,_1,_0),'TI_DP0028A_HV':(P3+'TI_DP0028A.step',_0,_1,_0),
+ **{n:(P3+n+'.step',_0,_1,_0) for n in ('TE_AMPSEAL_1-776163-1_35_Horizontal','Molex_MX150L_19427-0032_2x2_Horizontal','GCT_USB4720-03-A','C_Film_L26.5mm_W13.0mm_P22.50mm','TDK_SPM7054VC','Infineon_PG-DSO-20-88','Infineon_PG-DFN-8-1')}}
+def wpisz_modele():
+    """wpis (model …) w footprintach biblioteki i w istniejącej płytce, jako tekst"""
+    def blok(n,wc): f,o,s,r=MODELE[n]; x=lambda v:' '.join(f'{q:g}' for q in v); return ''.join(wc+l+'\n' for l in (f'(model "{f}"',f'  (offset (xyz {x(o)}))',f'  (scale (xyz {x(s)}))',f'  (rotate (xyz {x(r)}))',')'))
+    def zmien(b,n,wc): return re.sub(r'^'+wc+r'\(model .*?^'+wc+r'\)\n','',b,flags=re.M|re.S)+blok(n,wc)
+    for n in MODELE:
+        p=f'{OUT}/{n}.kicad_mod'; t=open(p,encoding='utf-8').read().rstrip(); assert t.endswith('\n)'); open(p,'w',encoding='utf-8',newline='\n').write(zmien(t[:-1],n,'  ')+')\n')
+    p=PROJ+'/DustONE-ECU.kicad_pcb'
+    if not os.path.exists(p): return
+    cz=re.split(r'(?=^  \(footprint )',open(p,encoding='utf-8',newline='').read(),flags=re.M); k=0
+    for i in range(1,len(cz)):
+        n=cz[i].split('"')[1].split(':')[1]
+        if n in MODELE: j=cz[i].index('\n  )\n')+1; cz[i]=zmien(cz[i][:j],n,'    ')+cz[i][j:]; k+=1
+    open(p,'w',encoding='utf-8',newline='').write(''.join(cz)); print('modele 3D: footprintów',len(MODELE),'elementów na płytce',k)
+if __name__=='__main__' and '--modele' in sys.argv: wpisz_modele()
+elif __name__=='__main__':
     wlasne()
     for n,l in Z_KICAD.items(): shutil.copy(f'{LIB}/{l}.pretty/{n}.kicad_mod',OUT)
-    print(len(os.listdir(OUT)),'footprintów')
+    wpisz_modele(); print(len(os.listdir(OUT)),'footprintów')

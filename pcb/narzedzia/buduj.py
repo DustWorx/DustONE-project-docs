@@ -28,6 +28,7 @@ def tekst(t,x,y,h=1.0,lay=pcbnew.F_SilkS,kat=0,gr=.15,just=None):
     if just=='L': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
     if just=='R': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
     b.Add(q); return q
+OP={l.split()[0]:tuple(map(float,l.split()[1:])) for l in open(NARZ+'/opisy.txt',encoding='utf-8') if l[0]!='#'} if os.path.exists(NARZ+'/opisy.txt') else {}
 blad=[]; UU=pickle.load(open(TMP+'/uuid.pkl','rb'))
 for r in sorted(el):
     x,y,rot,s=P[r]; f=pcbnew.FootprintLoad(L,fp(r)); f.SetFPID(pcbnew.LIB_ID('DustONE',fp(r))); f.SetReference(r); f.SetValue(re.sub(r'\s+',' ',el[r]['wartosc'])); b.Add(f)
@@ -53,6 +54,8 @@ for r in sorted(el):
     f.Reference().SetVisible(duzy)
     if duzy: 
         f.Reference().SetTextSize(pcbnew.VECTOR2I(MM(.8),MM(.8))); f.Reference().SetTextThickness(MM(.12)); f.Reference().SetPosition(f.GetPosition()); f.Reference().SetTextAngleDegrees(0)
+        if r in OP:   # położenia z opisy.py: nic na polach i na innych opisach
+            ox,oy,ok,oh=OP[r]; f.Reference().SetPosition(V(X0+ox,Y0+oy)); f.Reference().SetTextAngleDegrees(ok); f.Reference().SetTextSize(pcbnew.VECTOR2I(MM(oh),MM(oh))); f.Reference().SetTextThickness(MM(oh*.15))
     f.Value().SetVisible(False)
     for g_ in f.GraphicalItems():      # opis na warstwie montażowej: jeden, mieszczący się w elemencie
         if isinstance(g_,pcbnew.FP_TEXT) and 'REFERENCE' in g_.GetText():

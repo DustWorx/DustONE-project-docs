@@ -22,4 +22,9 @@
   (pad "6" smd roundrect (at 0.4 -2.26) (size 0.36 1.48) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
   (pad "7" smd roundrect (at -0.4 -2.26) (size 0.36 1.48) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
   (pad "8" smd roundrect (at -1.2 -2.26) (size 0.36 1.48) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.250))
+  (model "${KIPRJMOD}/3d/Infineon_PG-DFN-8-1.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )

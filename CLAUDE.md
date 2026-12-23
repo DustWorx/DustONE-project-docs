@@ -35,7 +35,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Niepewność zaznaczać wprost**, twierdzenia sprawdzać w kartach katalogowych i normach, podawać źródło. Paweł weryfikuje.
 - **Progi automatycznych działań ECU** (progi, czasy, kryteria): przed zapisaniem przejść przez realne sytuacje jazdy; to propozycja do akceptacji Pawła, nigdy samodzielna decyzja; każde takie wymaganie ma test negatywny.
 - **Budżety i bilanse liczy skrypt**, nie proza.
-- **Płytka** (`pcb/`, od 23.12.2026): projektuje Claude w KiCad, bez autoroutera; etapy i zasady w `pcb/README.md`; po każdej zmianie sieci lub footprintu uruchomić narzędzia z `pcb/narzedzia/` i `sprawdz.py --drc`.
+- **Płytka** (`pcb/`, od 23.12.2026): projektuje Claude w KiCad, bez autoroutera; etapy i zasady w `pcb/README.md`; po każdej zmianie sieci lub footprintu uruchomić narzędzia z `pcb/narzedzia/` i `sprawdz.py --drc`; po przestawieniu elementów także `opisy.py` (żaden opis na polu lutowniczym ani na innym opisie — uwaga Pawła 23.12.2026).
 - **Schemat** (`schemat/`): Paweł przegląda arkusze PDF; sprawdza poprawność połączeń z listą pin po pinie. **Po każdej zmianie arkuszy wysyłać cały `schemat/wynik/ECU-schemat.pdf`**, nie wycinki. Zmieniony arkusz: nowa rewizja i `STATUS` zaczynający się od „DO PRZEGLĄDU”, krótki (mieści się w tabliczce). **Wartości elementów potwierdza Claude z kartami producentów** (dokument, rewizja, tabela lub rozdział w kolumnie „źródło”) — Paweł nie sprawdza kart (decyzja 28.11.2026). Arkusz z wartością ⚠ nie idzie do przeglądu.
 - **Normy** (AUTOSAR, ISO 26262, ISO 16750, ISO 20653, IPC-2221B, AEC) — jako dobra praktyka dostosowana do wyrobu, nie 1:1.
 - **Bezpieczeństwo nie zależy od firmware** — odcięcia sprzętowe jako podstawa.
