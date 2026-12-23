@@ -1,5 +1,5 @@
 from sciezki import *
-import pcbnew, sys
+import pcbnew, sys, math
 from przypisanie import *
 import uklad as U
 L=PROJ+'/DustONE.pretty'; cache={}
@@ -43,8 +43,11 @@ def main(wy,start=None):
         print(r,bok,z,fix,int(st is not None),*(st[:3] if st else (0,0,0)),int(bool(st) and st[3]=='B'),len(F),len(B),len(pads),klasy[fp(r)],ark[el[r]['arkusz']],*(U.OBSZAR.get(r) or (-1,-1,-1,-1)),file=o)
         for q in F+B: print(*[f'{v:.3f}' for v in q],file=o)
         for q in pads: print(f'{q[1]:.3f} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f}',nid.get(m.get(q[0]),-1),q[5],file=o)
-    for i,(x,y) in enumerate(U.OTWORY):
-        print(f'H{i+1}',0,3,1,1,x,y,0,0,1,1,1,-1,-1,-1,-1,-1,-1,file=o); print('-3.25 -3.25 3.25 3.25\n-3.25 -3.25 3.25 3.25\n0 0 3.2 3.2 -1 1',file=o)
+    for i,(x,y,rw) in enumerate(U.OTWORY):   # koło jako 8 prostokątów; pole = podkładka śruby (odstęp WN liczony od niej)
+        k=[(rw*math.cos(a*math.pi/16),rw*math.sin((a+1)*math.pi/16)) for a in range(8)]
+        print(f'H{i+1}',0,3,1,1,x,y,0,0,8,8,1,-1,-1,-1,-1,-1,-1,file=o)
+        for w,h in k+k: print(f'{-w:.3f} {-h:.3f} {w:.3f} {h:.3f}',file=o)
+        print(0,0,2*U.PODKLADKA,2*U.PODKLADKA,-1,1,file=o)
     for i,(x0,y0,x1,y1,b) in enumerate(U.ZAKAZ):
         w,h=(x1-x0)/2,(y1-y0)/2; f=b=='F'
         print(f'K{i+1}',0,3,1,1,x0+w,y0+h,0,0,int(f),int(not f),0,-1,-1,-1,-1,-1,-1,file=o); print(-w,-h,w,h,file=o)

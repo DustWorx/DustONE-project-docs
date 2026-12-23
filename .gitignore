@@ -49,5 +49,7 @@ obj/
 *.kicad_prl
 *-backups/
 fp-info-cache
+.history/
+~*.lck
 pcb/narzedzia/.robocze/
 pcb/narzedzia/sa

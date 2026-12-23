@@ -80,7 +80,12 @@ def wlasne():
     zapisz('NetTie_2.0mm','Zwora miedzi GND - GND_IGN (NT3101)',[pad(1,-1.25,0,1.5,2,'smd rect','"F.Cu"'),pad(2,1.25,0,1.5,2,'smd rect','"F.Cu"')],pr(-2,-1,2,1),pr(-2.1,-1.1,2.1,1.1),'exclude_from_pos_files exclude_from_bom',
         extra='  (net_tie_pad_groups "1, 2")\n  (fp_poly (pts (xy -1 -1) (xy 1 -1) (xy 1 1) (xy -1 1)) (stroke (width 0) (type solid)) (fill solid) (layer "F.Cu"))')
     zapisz('MountingHole_M4_4.3mm','Otwor montazowy M4, niemetalizowany; zakaz miedzi 8,5 mm',[npth(0,0,4.3)],pr(-4.25,-4.25,4.25,4.25),pr(-4.25,-4.25,4.25,4.25),'exclude_from_pos_files exclude_from_bom',kurtB=pr(-4.25,-4.25,4.25,4.25))
-    zapisz('MountingHole_M3_3.2mm','Otwor montazowy M3, niemetalizowany; zakaz miedzi 6,5 mm',[npth(0,0,3.2)],pr(-3.25,-3.25,3.25,3.25),pr(-3.25,-3.25,3.25,3.25),'exclude_from_pos_files exclude_from_bom',kurtB=pr(-3.25,-3.25,3.25,3.25))
+    for d in (10,9):   # otwór M3: obrys montażowy = strefa bez elementów po obu stronach, kółko na opisie = podkładka Ø 7 mm
+        kolo=lambda r,w,lay: f'  (fp_circle (center 0 0) (end {r:.4g} 0) (stroke (width {w}) (type solid)) (fill none) (layer "{lay}"))'
+        open(f'{OUT}/MountingHole_M3_wolne_{d}mm.kicad_mod','w',encoding='utf-8',newline='\n').write('\n'.join([f'(footprint "MountingHole_M3_wolne_{d}mm" (version 20221018) (generator DustONE)','  (layer "F.Cu")',
+         f'  (descr "Otwor montazowy M3, niemetalizowany; bez elementow po obu stronach w kole {d} mm; podkladka 7 mm")','  (attr exclude_from_pos_files exclude_from_bom)',
+         f'  (fp_text reference "REF**" (at 0 {-d/2-1:.4g}) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',f'  (fp_text value "M3" (at 0 {d/2+1:.4g}) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+         *[kolo(3.5,.12,s) for s in ('F.SilkS','B.SilkS','F.Fab','B.Fab')],*[kolo(d/2,.05,s) for s in ('F.CrtYd','B.CrtYd')],npth(0,0,3.2),')'])+'\n')
 Z_KICAD={ # nazwa → biblioteka KiCad
  'R_0603_1608Metric':'Resistor_SMD','C_0603_1608Metric':'Capacitor_SMD','R_0805_2012Metric':'Resistor_SMD','C_0805_2012Metric':'Capacitor_SMD','R_1206_3216Metric':'Resistor_SMD','C_1206_3216Metric':'Capacitor_SMD',
  'C_1210_3225Metric':'Capacitor_SMD','R_2010_5025Metric':'Resistor_SMD','L_0603_1608Metric':'Inductor_SMD','LED_0603_1608Metric':'LED_SMD','R_Shunt_Vishay_WSR2_WSR3':'Resistor_SMD',

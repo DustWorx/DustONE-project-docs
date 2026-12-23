@@ -18,7 +18,7 @@ SKRYPT = 'scripts/ochrona_wejscia.py'
 
 
 REW, DATA = 'L', '2026-12-23'
-STATUS = 'DO PRZEGLĄDU — rew. L: tylko nazwy pinów D1102 (A/K zamiast 1/2)'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 
 
 def rysuj():

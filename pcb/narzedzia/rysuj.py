@@ -21,7 +21,7 @@ def main(plik,wy,dpi=110,strony='FB'):
         for r,(x,y,rot,s) in P.items():
             if r[0]=='K': continue
             if r[0]=='H':
-                a.add_patch(Circle((x,y),1.6,fc='white',ec='k',lw=1)); a.add_patch(Circle((x,y),3.2,fill=False,ec='#888',lw=.6,ls=':')); continue
+                a.add_patch(Circle((x,y),1.6,fc='white',ec='k',lw=1)); a.add_patch(Circle((x,y),U.PODKLADKA,fill=False,ec='#888',lw=.6)); a.add_patch(Circle((x,y),U.OTWORY[int(r[1:])-1][2],fill=False,ec='#c0f',lw=.6,ls=':')); continue
             F,B,pads=geom(fp(r)); kol=KOL[el[r]['arkusz']]
             if s==side:
                 for q in F:

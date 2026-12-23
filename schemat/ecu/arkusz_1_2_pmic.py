@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '1.2', 'Zasilanie — PMIC TPS65381A-Q1'
 REW, DATA = 'J', '2026-12-23'
-STATUS = 'DO PRZEGLĄDU — rew. J: tylko nazwy pinów D1201 (A/K zamiast 1/2)'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 K = 'TPS65381A-Q1 SLVSDJ1A'
 L = 'TI SLVA611A tab. 1'
 

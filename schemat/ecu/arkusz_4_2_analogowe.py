@@ -22,7 +22,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '4.2', 'Wejścia analogowe z wiązki'
 REW, DATA = 'G', '2026-12-23'
-STATUS = 'DO PRZEGLĄDU — rew. G: usunięte puste pola R4210, R4213 i R4216'
+STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
 TVS = 'Nexperia PESD1IVN24-A (AEC-Q101): SOD323, dwukierunkowa, VRWM 24 V, VBR ≥ 25,5 V, VCL ≤ 42 V przy 3,5 A (8/20 µs), ≤ 17 pF, 30 kV IEC 61000-4-2, IRM ≤ 50 nA'
 SE = 'scripts/esd_wejscia.py'
 ERA3V = 'Panasonic ERA-3V (0,1 %, ±25 ppm/K, AEC-Q200, anti-ESD HBM 1C, 0,125 W przy 85 °C)'

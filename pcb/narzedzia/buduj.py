@@ -24,7 +24,7 @@ import importlib.util
 OPIS_LED={}
 def tekst(t,x,y,h=1.0,lay=pcbnew.F_SilkS,kat=0,gr=.15,just=None):
     q=pcbnew.PCB_TEXT(b); q.SetText(t); q.SetPosition(V(X0+x,Y0+y)); q.SetLayer(lay); q.SetTextSize(pcbnew.VECTOR2I(MM(h),MM(h))); q.SetTextThickness(MM(gr)); q.SetTextAngleDegrees(kat)
-    if lay in (pcbnew.B_SilkS,): q.SetMirrored(True)
+    if lay in (pcbnew.B_SilkS,pcbnew.B_Fab): q.SetMirrored(True)
     if just=='L': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
     if just=='R': q.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
     b.Add(q); return q
@@ -61,8 +61,8 @@ for r in sorted(el):
                 h_=min(.7,max(.35,max(bb[2]-bb[0],bb[3]-bb[1])/len(r)/1.15)); g_.SetTextSize(pcbnew.VECTOR2I(MM(h_),MM(h_))); g_.SetTextThickness(MM(h_*.15)); g_.SetPosition(f.GetPosition())
     f.SetPath(pcbnew.KIID_PATH('/'+UU[r][0]+'/'+UU[r][1]))
 print('niezgodne pola:',blad[:10],len(blad))
-for i,(x,y) in enumerate(U.OTWORY):
-    f=pcbnew.FootprintLoad(L,'MountingHole_M3_3.2mm'); f.SetFPID(pcbnew.LIB_ID('DustONE','MountingHole_M3_3.2mm')); f.SetReference(f'H{i+1}'); f.SetValue('M3'); f.SetPosition(V(X0+x,Y0+y)); f.Reference().SetVisible(False); f.Value().SetVisible(False); b.Add(f)
+for i,(x,y,rw) in enumerate(U.OTWORY):
+    fh=f'MountingHole_M3_wolne_{2*rw:g}mm'; f=pcbnew.FootprintLoad(L,fh); f.SetFPID(pcbnew.LIB_ID('DustONE',fh)); f.SetReference(f'H{i+1}'); f.SetValue('M3'); f.SetPosition(V(X0+x,Y0+y)); f.Reference().SetVisible(False); f.Value().SetVisible(False); b.Add(f)
 # --- obrys z wycięciem na USB
 xu=U.STALE['J6201'][0]; R=2.0; W,H=U.W,U.H
 pts=[(R,0),(xu-4.95,0),(xu-4.85,.75),(xu-4.525,1.0),(xu-4.525,4.55),(xu-4.775,4.70),(xu-4.775,4.93),(xu-4.675,5.03),(xu+4.675,5.03),(xu+4.775,4.93),(xu+4.775,4.70),(xu+4.525,4.55),(xu+4.525,1.0),(xu+4.85,.75),(xu+4.95,0),(W-R,0)]
@@ -87,7 +87,7 @@ e=.4
 LV=[(56.5,22.4),(W-e,22.4),(W-e,H-e),(e,H-e),(e,60.4),(27.4,60.4),(27.4,49.3),(50.8,49.3),(50.8,47.6),(56.5,47.6)]
 WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),(0,60.2)]
 strefa_cu('GND',[I1],LV,'GND_plaszczyzna')
-strefa_cu('GND_USB',[I1,B],[(59,e),(W-e,e),(W-e,13.9),(59,13.9)],'GND_USB')
+strefa_cu('GND_USB',[I1,B],[(57.5,e),(W-e,e),(W-e,13.9),(57.5,13.9)],'GND_USB')
 strefa_cu(None,[F,I1,I2,B],[(55.9,14.25),(W,14.25),(W,22.15),(55.9,22.15)],'BARIERA_USB_8mm',zakaz=True)
 strefa_cu(None,[I1,I2],WNO,'STREFA_WN_bez_warstw_wewnetrznych',zakaz=True)
 def prost(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
@@ -102,6 +102,8 @@ for r in ('J8101','J3101'):
 def ramka(x0,y0,x1,y1,lay,w=.15):
     q=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_RECT); q.SetStart(V(X0+x0,Y0+y0)); q.SetEnd(V(X0+x1,Y0+y1)); q.SetLayer(lay); q.SetWidth(MM(w)); b.Add(q)
 for lay in (pcbnew.B_SilkS,pcbnew.B_Fab): ramka(*U.PAS,lay); ramka(*Q35,lay)
+for i,(x,y,rw) in enumerate(U.OTWORY):   # pod łbem śruby i podkładką bez ścieżek, przelotek i wylewek
+    strefa_cu(None,[F,B],[(x+4*math.cos(k*math.pi/16),y+4*math.sin(k*math.pi/16)) for k in range(32)],f'OTWOR_H{i+1}_bez_miedzi',zakaz=True)
 # --- opisy
 LEDN={'D9104':'USB'}
 for d in U.LED+['D9112']:
@@ -115,7 +117,9 @@ tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
 tekst('DustWorx',68,15.9,1.6,S,gr=.28); tekst('Dust ONE ECU',68,18.2,1.3,S,gr=.2); tekst('PCB rev. A  2026-12',68,20.3,1.0,S)
 tekst('HIGH VOLTAGE 400 V',41,39.8,1.4,S,gr=.22)
-for lay in (S,pcbnew.B_Fab): tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
+for lay in (S,pcbnew.B_Fab):
+    tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
+    for n,(q,h) in enumerate((('HEATSINK',1.2),('CONTACT',1.2),('Q3501 (B/C)',.8),('KEEP FREE',.8))): tekst(q,(Q35[0]+Q35[2])/2,Q35[1]+2.4+1.85*n,h,lay)
 pcbnew.SaveBoard(D+'/DustONE-ECU.kicad_pcb',b)
 b=pcbnew.LoadBoard(D+'/DustONE-ECU.kicad_pcb') if False else b
 # --- klasy sieci i reguły
@@ -138,6 +142,7 @@ open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
 # ECU-IGN-027: odstęp strefy WN (600 V, IPC-2221B B2) >= 3,0 mm; pola jednego elementu wg karty obudowy, najmniej 1,8 mm (A6)
 (rule "WN do wszystkiego 3,0 mm" (condition "A.NetClass == 'WN'") (constraint clearance (min 3.0mm)))
 (rule "WN w obrebie jednego elementu 1,8 mm" (condition "A.NetClass == 'WN' && A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent") (constraint clearance (min 1.8mm)))
+(rule "WN do podkladki sruby M3 3,0 mm (podkladka 7 mm, otwor 3,2 mm)" (condition "A.NetClass == 'WN' && (B.Parent == 'H1' || B.Parent == 'H2' || B.Parent == 'H3' || B.Parent == 'H4' || B.Parent == 'H5')") (constraint physical_hole_clearance (min 4.9mm)))
 (rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
 (rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))
 (rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))
