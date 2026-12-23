@@ -33,6 +33,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Decyzje podejmuje Paweł** — **wszystkie pytania** w oknie wyboru z opcjami (nie w tekście odpowiedzi), opcja zalecana oznaczona; każde pytanie zrozumiałe samo w sobie. Własne dodatki Claude wypisuje osobno do akceptacji („Moje dodatki — sprzeciw?”).
 - **Tłumaczenie:** Paweł jest elektronikiem — sprzętu nie objaśniać. Firmware, pojęcia ECU i specyfikę motorsportu objaśniać prosto, z przykładem, zwłaszcza gdy prosi „wytłumacz”.
 - **Niepewność zaznaczać wprost**, twierdzenia sprawdzać w kartach katalogowych i normach, podawać źródło. Paweł weryfikuje.
+- **Zadania w tle:** gdy polecenie zostaje uruchomione w tle, od razu napisać Pawłowi, co to jest, po co i ile mniej więcej potrwa; po zakończeniu podać wynik (uwaga Pawła 23.12.2026).
 - **Progi automatycznych działań ECU** (progi, czasy, kryteria): przed zapisaniem przejść przez realne sytuacje jazdy; to propozycja do akceptacji Pawła, nigdy samodzielna decyzja; każde takie wymaganie ma test negatywny.
 - **Budżety i bilanse liczy skrypt**, nie proza.
 - **Płytka** (`pcb/`, od 23.12.2026): projektuje Claude w KiCad, bez autoroutera; etapy i zasady w `pcb/README.md`; po każdej zmianie sieci lub footprintu uruchomić narzędzia z `pcb/narzedzia/` i `sprawdz.py --drc`; po przestawieniu elementów także `opisy.py` (żaden opis na polu lutowniczym ani na innym opisie — uwaga Pawła 23.12.2026).
