@@ -32,6 +32,15 @@
 
 **Do oceny Pawła:** logika kill switcha i szerokie odgałęzienia miały być rysowane ręcznie jako obwody krytyczne, a poprowadził je program. Sprawdzone: zgodność z netlistą, odstępy i sąsiedztwo z innymi sygnałami (najdłużej INH_IGN obok SPI2_MISO, 18,7 mm na In2).
 
+**Odstęp między ścieżką 1 i 2 kill switcha:** najmniej 0,17 mm między ścieżkami i przelotkami (pól lutowniczych nie mierzono), cztery miejsca poniżej 0,9 mm. Skutek zwarcia, z logiki arkusza 3.2 (analiza, bez próby na sprzęcie):
+
+| Zwarcie | Skutek |
+|---|---|
+| KILL_EN1–KILL_OK2 | oba wyjścia z otwartym drenem/kolektorem — STOP z dowolnej ścieżki ściąga oba; w czasie jazdy zwarcia nie widać |
+| KILL_EN1–KILL_QB2 | przy RUN Q3221 przewodzi, obie ścieżki w stanie STOP |
+| KILL_S1–KILL_QB2 | przy RUN ścieżka 1 w stanie STOP; przy STOP blokuje ścieżka 2 |
+| KILL_A1–KILL_OK2 | przy RUN ścieżka 2 w stanie STOP; przy STOP blokuje ścieżka 2 |
+
 **Dlaczego 6 warstw:** na 4 warstwach zostawało 212 kolizji na 958 połączeń, a zamiany miejsc rezystorów i pinów procesora niewiele zmieniały; z jedną warstwą sygnałową więcej program schodzi do zera.
 
 **Ręcznie narysowane** (`miedz.py`, 75 sieci): tor 400 V i masa zapłonu, bramka tyrystora i IGBT, wejście 12 V i pola PROFET-ów do złącza, PMIC z przetwornicą, kwarce, czujnik wału VR, CANH/CANL, USB od gniazda do izolatora. **Z programu** (`trasy.cpp`): pozostałe sygnały, w tym logika kill switcha i USB między izolatorem a procesorem (40,2 i 40,8 mm), a także szerokie odcinki do diod gaszących, wtryskiwaczy, lampy i przełącznika HMI (1,2 mm; lista w `trasy_moc.txt`).
