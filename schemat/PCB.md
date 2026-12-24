@@ -4,8 +4,8 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 
 ## 1. Płytka i warstwy
 
-- **4 warstwy, 1,6 mm, miedź 35 µm** (O-036, `produkt.md` 4.4): sygnał / masa / zasilanie / sygnał. Ciągła płaszczyzna masy pod procesorem i torem VR.
-- Prądy PROFET (do 6 A na kanał) i zasilania — szerokie pola na obu warstwach zewnętrznych z przelotkami równoległymi; szerokości z IPC-2152 dla przyrostu ≤ 20 K.
+- **6 warstw, 1,6 mm, miedź 35 µm** (O-036, decyzja Pawła 24.12.2026, `produkt.md` 4.4): sygnał / masa / zasilanie i sygnały / sygnały / masa / sygnał. Dwie ciągłe płaszczyzny masy pod procesorem i torem VR. (Uwaga arkusza 5.1 niżej wspomina jeszcze 4 warstwy — wartość RthJA dotyczy płytki 2s2p z karty; więcej warstw jej nie pogarsza.)
+- Prądy PROFET (do 6 A na kanał) i zasilania — szerokie pola na warstwach zewnętrznych i In2 z przelotkami równoległymi; opór, spadki i nagrzewanie liczy `pcb/narzedzia/prady.py` z rzeczywistego kształtu miedzi.
 - **Otwory montażowe M3:** wokół każdego strefa bez elementów po obu stronach — Ø 10 mm w rogach, Ø 9 mm wewnątrz płytki (podkładka ISO 7089 Ø 7 mm); części pod wysokim napięciem ≥ 3,0 mm od podkładki; bez ścieżek i wylewek na warstwach zewnętrznych w Ø 8 mm. Kondensatory ceramiczne możliwie daleko od śrub (pękają przy zginaniu płytki). Reguły w projekcie KiCad (`pcb/README.md`).
 - Elementy bierne 0603 (lutowanie ręczne prototypów); większe tam, gdzie wymaga tego napięcie, moc albo DC-bias (lista w BOM). **0402 rozważone i odrzucone 21.12.2026 (decyzja Pawła):** ok. 220 z 320 pól R/C dałoby się przenieść, zysk ok. 5–6 cm² pól (7–10 % pola elementów) kosztem trudniejszego lutowania ręcznego, niższego napięcia pracy i mocy oraz gorszego DC-bias MLCC; do ponownej oceny tylko, gdy płytka nie zmieści się w obudowie.
 

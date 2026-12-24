@@ -5,9 +5,9 @@ import pcbnew, json, sys, math
 from przypisanie import *; import uklad as U; from eksport import geom; from rysuj import tr
 D=PROJ; L=D+'/DustONE.pretty'; MM=pcbnew.FromMM; V=lambda x,y: pcbnew.VECTOR2I(MM(x),MM(y)); X0,Y0=60.0,40.0   # przesunięcie na arkuszu
 P={l.split()[0]:(float(l.split()[1]),float(l.split()[2]),float(l.split()[3]),l.split()[4]) for l in open(NARZ+'/uklad_v2.txt')}
-b=pcbnew.BOARD(); ds=b.GetDesignSettings(); b.SetCopperLayerCount(4)
-F,B,I1,I2=pcbnew.F_Cu,pcbnew.B_Cu,pcbnew.In1_Cu,pcbnew.In2_Cu
-b.SetLayerName(I1,'In1.GND'); b.SetLayerName(I2,'In2.PWR'); ds.SetBoardThickness(MM(1.6)); ds.SetAuxOrigin(V(X0,Y0+U.H)); ds.SetGridOrigin(V(X0,Y0+U.H))
+b=pcbnew.BOARD(); ds=b.GetDesignSettings(); b.SetCopperLayerCount(6)
+F,B,I1,I2,I3,I4=pcbnew.F_Cu,pcbnew.B_Cu,pcbnew.In1_Cu,pcbnew.In2_Cu,pcbnew.In3_Cu,pcbnew.In4_Cu
+b.SetLayerName(I1,'In1.GND'); b.SetLayerName(I2,'In2.PWR'); b.SetLayerName(I3,'In3.SIG'); b.SetLayerName(I4,'In4.GND'); ds.SetBoardThickness(MM(1.6)); ds.SetAuxOrigin(V(X0,Y0+U.H)); ds.SetGridOrigin(V(X0,Y0+U.H))
 nety={}
 for s in sorted(set(siec.values())):
     if s=='NC': continue
@@ -89,10 +89,10 @@ def strefa_cu(net,lays,poly,name,prio=0,clr=.2,zakaz=False,wh=None):
 e=.4
 LV=[(56.5,22.4),(W-e,22.4),(W-e,H-e),(e,H-e),(e,60.4),(27.4,60.4),(27.4,49.3),(50.8,49.3),(50.8,47.6),(56.5,47.6)]
 WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),(0,60.2)]
-strefa_cu('GND',[I1],LV,'GND_plaszczyzna')
-strefa_cu('GND_USB',[I1,B],[(57.5,e),(W-e,e),(W-e,13.9),(57.5,13.9)],'GND_USB')
-strefa_cu(None,[F,I1,I2,B],[(55.9,14.25),(W,14.25),(W,22.15),(55.9,22.15)],'BARIERA_USB_8mm',zakaz=True)
-strefa_cu(None,[I1,I2],WNO,'STREFA_WN_bez_warstw_wewnetrznych',zakaz=True)
+strefa_cu('GND',[I1,I4],LV,'GND_plaszczyzna')
+strefa_cu('GND_USB',[I1,I4,B],[(57.5,e),(W-e,e),(W-e,13.9),(60.7,13.9),(60.7,9.4),(57.5,7.6)],'GND_USB')
+strefa_cu(None,[F,I1,I2,I3,I4,B],[(57,14.25),(W,14.25),(W,22.15),(57,22.15)],'BARIERA_USB_8mm',zakaz=True)
+strefa_cu(None,[I1,I2,I3,I4],WNO,'STREFA_WN_bez_warstw_wewnetrznych',zakaz=True).SetDoNotAllowVias(False)   # przelotka 400 V łączy górę ze spodem, bez miedzi na warstwach wewnętrznych
 def prost(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 def bez_elementow(poly,name):
     z=strefa_cu(None,[B],poly,name,zakaz=True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowCopperPour(False); z.SetDoNotAllowFootprints(True)
@@ -120,7 +120,7 @@ tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
 from logo import LOGO; f=pcbnew.FootprintLoad(L,'Logo_DustWorx'); f.SetFPID(pcbnew.LIB_ID('DustONE','Logo_DustWorx')); f.SetReference('LOGO1'); f.SetPosition(V(X0+LOGO[0],Y0+LOGO[1])); b.Add(f); f.Flip(f.GetPosition(),False); f.SetOrientationDegrees(180)   # odbicie góra–dół + 180° = logo czytelne od spodu
 tekst('Dust ONE ECU',60.4,19.7,1.2,S,gr=.18); tekst('PCB rev. A  2026-12',60.4,21.6,.8,S,gr=.12)
-tekst('HIGH VOLTAGE 400 V',41,39.8,1.4,S,gr=.22)
+tekst('HIGH VOLTAGE 400 V',41,32.3,1.4,S,gr=.22)
 for lay in (S,pcbnew.B_Fab):
     tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
     for n,(q,h) in enumerate((('HEATSINK',1.2),('CONTACT',1.2),('Q3501 (B/C)',.8),('KEEP FREE',.8))): tekst(q,(Q35[0]+Q35[2])/2,Q35[1]+2.4+1.85*n,h,lay)
@@ -143,13 +143,19 @@ pro={'board':{'design_settings':{'defaults':{'board_outline_line_width':.1,'copp
  'libraries':{'pinned_footprint_libs':['DustONE'],'pinned_symbol_libs':['DustONE']},'pcbnew':{'last_paths':{},'page_layout_descr_file':''},'schematic':{'legacy_lib_dir':'','legacy_lib_list':[]},'sheets':[],'text_variables':{}}
 json.dump(pro,open(D+'/DustONE-ECU.kicad_pro','w'),indent=1)
 open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
+# Obwody 12 V: klasa MOC ma 0,2 mm w strefach; przy polach ukladow i przelotkach w szczelinach wystarcza 0,15 mm (IPC-2221B B4, plytka lakierowana)
+(rule "Obwody 12 V przy polach 0,15 mm" (condition "A.NetClass == 'MOC'") (constraint clearance (min 0.15mm)))
 # ECU-IGN-027: odstęp strefy WN (600 V, IPC-2221B B2) >= 3,0 mm; pola jednego elementu wg karty obudowy, najmniej 1,8 mm (A6)
 (rule "WN do wszystkiego 3,0 mm" (condition "A.NetClass == 'WN'") (constraint clearance (min 3.0mm)))
 (rule "WN w obrebie jednego elementu 1,8 mm" (condition "A.NetClass == 'WN' && A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent") (constraint clearance (min 1.8mm)))
+# Łańcuchy rezystorów: ścieżka łącząca sąsiednie rezystory ma od sąsiedniego węzła tyle, co pola rezystora 1206 (>= 1,8 mm); na jeden rezystor przypada najwyżej 1/3 napięcia
+(rule "WN lancuchy rezystorow 1,8 mm" (condition "(A.Type == 'Track' || B.Type == 'Track' || A.Type == 'Via' || B.Type == 'Via') && ((A.NetName == 'EXC_HOT' && B.NetName == 'EXC_V_SENSE_D1') || (A.NetName == 'EXC_V_SENSE_D1' && B.NetName == 'EXC_V_SENSE_D2') || (A.NetName == 'EXC_V_SENSE_D2' && B.NetName == 'EXC_V_SENSE_D3') || (A.NetName == 'EXC_V_SENSE_D3' && B.NetName == 'EXC_V_SENSE_D4') || (A.NetName == 'EXC_V_SENSE_D4' && B.NetName == 'EXC_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'CAP_V_SENSE_D1') || (A.NetName == 'CAP_V_SENSE_D1' && B.NetName == 'CAP_V_SENSE_D2') || (A.NetName == 'CAP_V_SENSE_D2' && B.NetName == 'CAP_V_SENSE_D3') || (A.NetName == 'CAP_V_SENSE_D3' && B.NetName == 'CAP_V_SENSE_D4') || (A.NetName == 'CAP_V_SENSE_D4' && B.NetName == 'CAP_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'RDIS_1') || (A.NetName == 'RDIS_1' && B.NetName == 'RDIS_2') || (A.NetName == 'RDIS_2' && B.NetName == 'COIL_OUT') || (A.NetName == 'CAP_HV' && B.NetName == 'LED_HV_1') || (A.NetName == 'LED_HV_1' && B.NetName == 'LED_HV_2') || (A.NetName == 'LED_HV_2' && B.NetName == 'LED_HV_3') || (A.NetName == 'LED_HV_3' && B.NetName == 'LED_HV_A') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_Z1') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_F1') || (A.NetName == 'LIM_T2' && B.NetName == 'LIM_G'))") (constraint clearance (min 1.8mm)))
 (rule "WN do podkladki sruby M3 3,0 mm (podkladka 7 mm, otwor 3,2 mm)" (condition "A.NetClass == 'WN' && (B.Parent == 'H1' || B.Parent == 'H2' || B.Parent == 'H3' || B.Parent == 'H4' || B.Parent == 'H5')") (constraint physical_hole_clearance (min 4.9mm)))
 (rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
 (rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))
 (rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))
+# Wylewka GND na gorze i spodzie nie laczy sie z pinami zlacza J8101: masa pinow idzie plaszczyznami In1 i In4, a piny daja sie lutowac recznie
+(rule "Piny GND J8101 tylko do plaszczyzn wewnetrznych" (condition "A.Type == 'Zone' && A.Name == 'RM_WYL_GND_*' && B.Parent == 'J8101'") (constraint zone_connection none))
 ''')
 open(D+'/fp-lib-table','w').write('(fp_lib_table\n  (version 7)\n  (lib (name "DustONE")(type "KiCad")(uri "${KIPRJMOD}/DustONE.pretty")(options "")(descr "Dust ONE — footprinty ECU"))\n)\n')
 print('elementy',len(b.GetFootprints()),'sieci',b.GetNetCount(),'WN',len(wnet),'moc',moc,'usb',usb)

@@ -53,3 +53,5 @@ fp-info-cache
 ~*.lck
 pcb/narzedzia/.robocze/
 pcb/narzedzia/sa
+pcb/narzedzia/trasy
+pcb/narzedzia/*.exe

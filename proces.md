@@ -10,8 +10,8 @@ Fazy, bramki i kryteria odbioru wyrobu. Nic więcej.
 
 | Rola | Kto |
 |---|---|
-| Decyzje produktowe i techniczne, zatwierdzanie komponentów, pomiary na sprzęcie, projekt PCB i obudów | **Paweł** |
-| Analiza, specyfikacja, dokumentacja, schematy i netlisty, kod, przygotowanie decyzji do zatwierdzenia | **Claude** |
+| Decyzje produktowe i techniczne, zatwierdzanie komponentów, pomiary na sprzęcie, zatwierdzanie i zamawianie PCB, projekt obudów | **Paweł** |
+| Analiza, specyfikacja, dokumentacja, schematy i netlisty, projekt PCB (decyzja 23.12.2026), kod, przygotowanie decyzji do zatwierdzenia | **Claude** |
 | Niezależny przegląd funkcji krytycznych | **nieobsadzona — pozycja O-057** |
 
 Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. Dotyczy to także obu dotychczasowych audytów.
@@ -33,7 +33,7 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 | **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (stan 20.12.2026; wstrzymane na czas schematu) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, E.1 (diody serwisowe, 2.12.2026), F, H, I.1–I.3 (I.3 — konfiguracja procesora ze schematu), J (częściowo), K (27.11.2026). Otwarte: C.2 (mapy i korekty), E.2, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
 | 2-Desktop | Aplikacja desktop i protokoły komunikacji | 🔶 **w toku** (stan 27.11.2026) — przypadki użycia i wymagania aplikacji (O-052), znaczenie komend USB i CAN (O-043, `firmware.md` K). Zostaje: lista ramek DBC i zmiennych A2L, format pakietu aktualizacji, projekt aplikacji |
 | 3 | Prototyp funkcjonalny — **wyłącznie płytki dev, sygnały symulowane** | ⬜ |
-| 4 | Projekt PCB i wytyczne EMI | 🔶 **w toku** (23.12.2026) — Claude w KiCad (`pcb/README.md`); etap 1 (footprinty, sieci, reguły, rozmieszczenie 80 × 112 mm, układ 3 po uwagach Pawła do otworów montażowych, opisy bez kolizji, modele 3D z wysokościami) do przeglądu Pawła; etap 2 (ścieżki) po uwagach z O-057; etap 3 (pliki produkcyjne, STEP) |
+| 4 | Projekt PCB i wytyczne EMI | 🔶 **w toku** (24.12.2026) — Claude w KiCad (`pcb/README.md`); etap 1 (footprinty, sieci, reguły, rozmieszczenie 80 × 112 mm, opisy, modele 3D) sprawdzony przez Pawła 24.12.2026; **etap 2 (ścieżki, 6 warstw) poprowadzony, do przeglądu Pawła**; uwagi z niezależnego przeglądu (O-057) jeszcze nie wpłynęły — wymagane przed zamówieniem; etap 3 (pliki produkcyjne, STEP) |
 | 5 | Firmware produkcyjny | ⬜ |
 | 6 | Montaż na docelowym PCB, bring-up, testy elektryczne | ⬜ |
 | 7 | Aplikacja desktop — implementacja finalna | ⬜ |

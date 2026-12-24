@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; w toku płytka ECU w KiCad (faza 4, etap 1) i specyfikacja firmware (2-FW)** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; w toku płytka ECU w KiCad (faza 4, etap 2: ścieżki do przeglądu) i specyfikacja firmware (2-FW)** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
@@ -40,7 +40,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 **Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak** (tabela arkuszy: `schemat/README.md`, słownik skrótów i nazw sieci: `schemat/SKROTY.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
 
-**Lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` (do zakupu: 132 pozycje, 447 szt. na ECU A, zamienniki dla 23 pozycji o słabej dostępności) i `ECU-BOM.csv` (pełna, A/B/C) — generuje `scripts/bom.py` z arkuszy i `schemat/dane/bom.py`. Koszty i zakup prowadzi Paweł; kolejne zamienniki na jego pytanie. **Przegląd całego schematu** (`schemat/PRZEGLAD.md`) i **wytyczne PCB** (`schemat/PCB.md`) — 21.12.2026. **Schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); bieżące rewizje w `schemat/README.md`. Kolejność dalej: PCB — Claude w KiCad (`pcb/README.md`, wytyczne `schemat/PCB.md`), etap 1 (rozmieszczenie, układ 3) do przeglądu Pawła, potem ścieżki; przed zamówieniem płytki niezależny przegląd ludzki toru energii, odcięcia i synchronizacji (O-057) — w toku u inżyniera. Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
+**Lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` (do zakupu: 132 pozycje, 447 szt. na ECU A, zamienniki dla 23 pozycji o słabej dostępności) i `ECU-BOM.csv` (pełna, A/B/C) — generuje `scripts/bom.py` z arkuszy i `schemat/dane/bom.py`. Koszty i zakup prowadzi Paweł; kolejne zamienniki na jego pytanie. **Przegląd całego schematu** (`schemat/PRZEGLAD.md`) i **wytyczne PCB** (`schemat/PCB.md`) — 21.12.2026. **Schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); bieżące rewizje w `schemat/README.md`. Kolejność dalej: PCB — Claude w KiCad (`pcb/README.md`, wytyczne `schemat/PCB.md`), rozmieszczenie sprawdzone przez Pawła 24.12.2026, ścieżki poprowadzone na 6 warstwach (decyzja Pawła 24.12.2026) i do przeglądu, potem pliki produkcyjne; przed zamówieniem płytki niezależny przegląd ludzki toru energii, odcięcia i synchronizacji (O-057) — w toku u inżyniera. Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 z enkoderem na prototypie. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026).
 
 ---
 

@@ -9,7 +9,7 @@ import pcbnew as E, numpy as N, re, sys, math, random
 PCB=PROJ+'/DustONE-ECU.kicad_pcb'; TXT=NARZ+'/opisy.txt'; X0,Y0=60.0,40.0; W,H=80.0,112.0
 ODST_POLE,ODST_LINIA,ODST_OPIS,ODST_KRAW,ODST_KORPUS=.12,.10,.30,.30,.05; ZASIEG=4.0      # mm: opis od odsłoniętego pola, od linii, od innego opisu, od krawędzi płytki, od korpusu
 # ustawione ręcznie: x, y środka, kąt, wysokość. Rząd diod co 3,05 mm jest ciaśniejszy niż napisy; F1101 obok nie ma miejsca bliżej niż przy D1102
-RECZNE={'D5151':(30.9,84.8,0,.7),'D5155':(34.35,84.8,0,.7),'D5152':(37.8,84.8,0,.7),'D5154':(50.32,84.97,0,.7),'D5156':(39.5,92.15,0,.7),'D5153':(43.0,92.15,0,.7),'D5157':(46.5,92.15,0,.7),'D5158':(52.2,92.15,0,.7),'F1101':(44.4,81.7,0,.8),'J8101':(69.8,99.5,0,.8),'U3405':(76.97,41.7,90,.7),'U3403':(76.97,45.8,90,.7)}
+RECZNE={'D5151':(46.5,92.15,0,.7),'D5155':(50.32,84.97,0,.7),'D5152':(39.5,92.15,0,.7),'D5154':(30.9,84.8,0,.7),'D5156':(53.9,92.1,0,.7),'D5153':(43.0,92.15,0,.7),'D5157':(34.35,84.8,0,.7),'D5158':(37.8,84.8,0,.7),'F1101':(44.4,81.7,0,.8),'J8101':(69.8,99.5,0,.8),'U3405':(76.97,41.7,90,.7),'U3403':(76.97,45.8,90,.7)}
 STRONY={'F':(E.F_SilkS,E.F_Mask,E.F_Fab,E.F_CrtYd,E.F_Cu),'B':(E.B_SilkS,E.B_Mask,E.B_Fab,E.B_CrtYd,E.B_Cu)}
 def obrys(it,l,c=0.0):
     s=E.SHAPE_POLY_SET(); it.TransformShapeToPolygon(s,l,int(c*1e6),5000,E.ERROR_OUTSIDE); return s

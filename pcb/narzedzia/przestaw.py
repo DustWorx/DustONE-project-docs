@@ -43,7 +43,9 @@ def przestaw(uklad=NARZ+'/uklad_v2.txt'):
     wz={}; zm=[]
     for b in bl: wz.setdefault((b.split('"')[1],strona(b)),b)
     for i,b in enumerate(bl):
-        r=oznaczenie(b); x,y,rot,s=P.pop(r); m=naglowek(b); kat=rot+180 if s=='B' else rot
+        r=oznaczenie(b)
+        if r.startswith('LOGO'): continue   # rysunek na sitodruku, położenie ustawia logo.py
+        x,y,rot,s=P.pop(r); m=naglowek(b); kat=rot+180 if s=='B' else rot
         if s==strona(b) and abs(float(m[1])-X0-x)<1e-4 and abs(float(m[2])-Y0-y)<1e-4 and (float(m[3] or 0)-kat)%360==0: continue
         if s!=strona(b): b=na_druga(b,wz[(b.split('"')[1],s)])
         bl[i]=ustaw(b,x,y,kat); zm.append(r)
