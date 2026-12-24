@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; w toku płytka ECU w KiCad (faza 4, etap 2: ścieżki do przeglądu) i specyfikacja firmware (2-FW)** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; w toku płytka ECU w KiCad (faza 4, etap 2: ścieżki narysowane od nowa po uwagach Pawła, do przeglądu) i specyfikacja firmware (2-FW)** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |

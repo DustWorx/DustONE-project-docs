@@ -10,7 +10,7 @@ for f in b.GetFootprints():
     for p in f.Pads():
         q=p.GetPosition(); d=p.GetDrillSize(); th=d.x>0; lay=[i for i,l in enumerate(L) if p.IsOnLayer(l)]
         if not lay and not th: continue
-        s=pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(s,(L[lay[0]] if lay else pcbnew.F_Cu),0,5000,pcbnew.ERROR_INSIDE)
+        s=pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(s,(L[lay[0]] if lay else pcbnew.F_Cu),0,5000,pcbnew.ERROR_OUTSIDE)
         P.append(dict(ref=f.GetReference(),num=p.GetNumber(),net=p.GetNetname(),x=round(mm(q.x)-X0,4),y=round(mm(q.y)-Y0,4),lay=lay,drill=[mm(d.x),mm(d.y)],npth=p.GetAttribute()==pcbnew.PAD_ATTRIB_NPTH,poly=[pts(s.Outline(i)) for i in range(s.OutlineCount())],w=mm(p.GetSize().x),h=mm(p.GetSize().y),kat=p.GetOrientationDegrees(),fun=p.GetPinFunction()))
 Z=[dict(name=z.GetZoneName(),net=z.GetNetname(),lay=[i for i,l in enumerate(L) if z.IsOnLayer(l)],rule=z.GetIsRuleArea(),nt=z.GetDoNotAllowTracks(),nv=z.GetDoNotAllowVias(),nc=z.GetDoNotAllowZoneFills() if z.GetIsRuleArea() else False,nf=z.GetDoNotAllowFootprints(),poly=pts(z.Outline().Outline(0))) for z in b.Zones()]
 e=pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(e,False); kraw=pts(e.Outline(0))

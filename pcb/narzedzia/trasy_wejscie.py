@@ -1,67 +1,128 @@
 #!/usr/bin/env python3
-"""trasy_wejscie.py dane.json wejscie.txt [drobne] — wejście dla trasy.cpp z danych trasy_dane.py.
-Bez słowa „drobne”: przebieg 1, szerokie obwody (OUT, VBAT_IN, INJ, LAMP) razem z sygnałami; ich odcinki S i przelotki V trafiają potem do trasy_moc.txt.
-„drobne”: przebieg 2, szerokie obwody już wpisane, prowadzone są sygnały i cienkie odgałęzienia. Zapłon 400 V, zasilacz, kwarce, USB, CAN i VR są narysowane ręcznie w miedz.py."""
-import json,sys,math
-a=sys.argv; D=json.load(open(a[1],encoding='utf-8'))
-SYG=(.15,.15); PRZ=(.5,.25)
-KL={'WN':1,'WN_250V':2,'USB_IZO':3}
-SZER={'VDD3_3':(.5,.25),'VDD5':(.5,.25),'VDD5_IGN':(.5,.25),'VSOUT1':(.5,.25),'VDDA':(.5,.25),'VDD6':(.8,.25),'VBAT_PROT':(.8,.25),'GND':(.5,.25),'GND_IGN':(.8,.25),'GND_USB':(.5,.25),'USB_VBUS':(.5,.25),'IGN_GATE':(.5,.25),'VBAT_D':(.8,.8),'VBAT_F':(.8,.8),'PMIC_SDN6':(.8,.25)}
-MIEKKIE={'RM_'+x for x in 'OUT1_B OUT2_B OUT3_F OUT4_F OUT7_F OUT7_I OUT8_I VBAT_IN_F1 VBAT_IN_I VBAT_IN_B GND_FW_F HMI_SW_F HMI_PWR_F VBAT_D_F OUT2_L VDD6_F VDD6_B VBAT_PROT_F VDD3_3_B'.split()}  # przez te strefy przelotka innej sieci może przejść (KiCad wycina w miedzi otwór)
-SZYJKI=[('OUT6',2,27.4,95.2,28.6,102.5),('OUT7',2,31.4,95.2,32.7,102.5),('OUT8',2,35.4,95.2,36.6,102.5),('OUT8',2,34.6,84,38.3,87.5),('OUT7',2,31,90,33.2,95.2)]
-def zapisz(D,out,reczne=None,pomin=(),szer={},prio={},koszt={},tylko=None,przel={},D3=None,wyj=(),bez=lambda p:False):
-    k=D['klasy']; nn=sorted({p['net'] for p in D['pady'] if p['net']}); ix={n:i for i,n in enumerate(nn)}; cm={}; L=[]
-    pl=lambda g:f"{len(g)} "+' '.join(f"{x:.4f} {y:.4f}" for x,y in g)
-    L.append('PLYTKA 80 112 '+pl(D['kraw']))
-    for n in nn:
-        c=k.get(n,'Default'); w,wm={**SZER,**szer}.get(n,{'MOC':(1.0,.3),'WN':(.8,.6),'WN_250V':(.5,.3)}.get(c,SYG)); lc,vc=koszt.get(n,((1,9,1.25,1),10))
-        vd,vh=przel.get(n,(1.0,.6) if c=='MOC' else PRZ); r=n not in pomin and (tylko is None or n in tylko)
-        L.append(f"SIEC {n} {w} {wm} {3.0 if c=='WN' else 1.5 if c=='WN_250V' else .15} {KL.get(c,0)} {int(r)} {prio.get(n,0)} {lc[0]} {lc[1]} {lc[2]} {lc[3]} {vc} {vd} {vh}")
-    for p in D['pady']:
-        if not p['poly'] : continue
-        m=sum(1<<l for l in p['lay'] if l<5); tht=p['drill'][0]>0 and not p['npth']; c=cm.setdefault(p['ref'],len(cm)); a=p['w']*p['h']
-        if p['ref']=='U1201': p={**p,'poly':[[(x+(.05 if x>p['x'] else -.05),y+(.05 if y>p['y'] else -.05)) for x,y in g] for g in p['poly']]}   # footprint ma własny odstęp 0,2 mm
-        for g in p['poly']: L.append(f"POLE {ix.get(p['net'],-1)} {c} {m} {int(tht)} {int(a>9.5 and not tht and p['net'] in ('GND','VBAT_IN'))+2*int(bez(p))} {p['x']} {p['y']} {max(p['drill'])/2 if p['drill'][0]>0 else 0} "+pl(g))
-    for z in D['strefy']:
-        if z['rule'] and (z['nt'] or z['nv']): L.append(f"ZAKAZ -1 {sum(1<<l for l in z['lay'] if l<5)} {int(z['nt'])} {int(z['nv'])} "+pl(z['poly']))
-        if not z['rule'] and 1 in z['lay']: L.append(f"PLASZCZ {ix[z['net']]} 1 "+pl(z['poly']))
-    L.append('ZAKAZ -1 1 1 1 '+pl([(23.48,56.28),(25.72,56.28),(25.72,58.52),(23.48,58.52)]))   # NT3101: miedź zwory mas narysowana w footprincie
-    for net,l,x0,y0,x1,y1 in SZYJKI:   # wąskie miejsca pól dużego prądu: bez obcych przelotek
-        if net in ix: L.append(f"ZAKAZ {ix[net]} {1<<l} 1 1 "+pl([(x0,y0),(x1,y0),(x1,y1),(x0,y1)]))
-    for a,b,c in wyj: L.append(f"WYJ {ix[a]} {ix[b]} {c}")
-    if D3:   # miedź ręczna z kopii płytki: wypełnione strefy jako przeszkoda i jako pole własnej sieci, odcinki, przelotki
-        for i,z in enumerate(D3['wyp']):
-            if not z['name'].startswith('RM_') or z['name'].startswith('RM_WYL') or z['n'] not in ix: continue
-            L.append(f"ZAKAZ {ix[z['n']]} {1<<z['l']} 1 {2 if z['name'] in MIEKKIE else 1} "+pl(z['poly'])); L.append(f"POLE {ix[z['n']]} {100000+i} {1<<z['l']} 0 5 {z['poly'][0][0]} {z['poly'][0][1]} 0 "+pl(z['poly']))
-        import math
-        cel=lambda n:n not in pomin and (tylko is None or n in tylko)
-        odc_cel=lambda n:cel(n) and n not in ('ACC_INT','NTC_PWR')   # U7102 i RT4402: dalej tylko od narysowanej przelotki
-        for i,q in enumerate(D3['seg']):   # odcinki i przelotki własnej sieci także jako cele ścieżek
-            if odc_cel(q['n']):
-                (ax,ay),(bx,by)=q['a'],q['b']; l=math.hypot(bx-ax,by-ay) or 1; ux,uy=(bx-ax)/l*q['w']/2,(by-ay)/l*q['w']/2
-                g=[(ax-ux*.7-uy*.7,ay-uy*.7+ux*.7),(ax-ux,ay-uy),(ax-ux*.7+uy*.7,ay-uy*.7-ux*.7),(bx+ux*.7+uy*.7,by+uy*.7-ux*.7),(bx+ux,by+uy),(bx+ux*.7-uy*.7,by+uy*.7+ux*.7)]
-                L.append(f"POLE {ix[q['n']]} {200000+i} {1<<q['l']} 0 1 {ax} {ay} 0 "+pl(g))
-        for i,q in enumerate(D3['via']):
-            if cel(q['n']): (x,y),r=q['p'],q['d']/2; L.append(f"POLE {ix[q['n']]} {300000+i} 31 1 0 {x} {y} {q['h']/2} "+pl([(x+r*math.cos(t*math.pi/4),y+r*math.sin(t*math.pi/4)) for t in range(8)]))
-        for q in D3['seg']: L.append(f"ODC {ix[q['n']]} {q['l']} {q['a'][0]} {q['a'][1]} {q['b'][0]} {q['b'][1]} {q['w']}")
-        for q in D3['via']: L.append(f"PRZ {ix[q['n']]} {q['p'][0]} {q['p'][1]} {q['d']/2}")
-    if reczne:
-        for net,ls,poly in reczne.get('pola',[]): L.append(f"ZAKAZ {ix[net]} {sum(1<<l for l in ls)} 1 1 "+pl(poly))
-        for net,l,w,pts in reczne.get('odc',[]):
-            for a,b in zip(pts,pts[1:]): L.append(f"ODC {ix[net]} {l} {a[0]} {a[1]} {b[0]} {b[1]} {w}")
-        for net,x,y,d in reczne.get('prz',[]): L.append(f"PRZ {ix[net]} {x} {y} {d/2}")
-    open(out,'w',newline='\n').write('\n'.join(L)+'\n')
-lan=[['EXC_HOT']+[f'EXC_V_SENSE_D{i}' for i in range(1,5)]+['EXC_V_SENSE'],['CAP_HV']+[f'CAP_V_SENSE_D{i}' for i in range(1,5)]+['CAP_V_SENSE'],['CAP_HV','RDIS_1','RDIS_2','COIL_OUT'],['CAP_HV','LED_HV_1','LED_HV_2','LED_HV_3','LED_HV_A']]
-par=[(x,y,1.81) for l in lan for x,y in zip(l,l[1:])]+[('COIL_OUT','TCI_Z1',1.81),('COIL_OUT','TCI_F1',1.81),('LIM_T2','LIM_G',1.81)]
-nn={p['net'] for p in D['pady']}; par=[q for q in par if q[0] in nn and q[1] in nn]
-zas={n:(.4,.2) for n in 'VDD3_3 VDD5 VDD5_IGN VSOUT1 VDDA USB_VBUS'.split()}; zas.update({'VDD6':(.5,.2),'VBAT_PROT':(.5,.2),'GND':(.3,.2),'GND_USB':(.3,.2),'GND_IGN':(.5,.25),'IGN_GATE':(.4,.25),'VBAT_IN':(.3,.2),'GND_FW':(.4,.25),'LAMP_OUT':(.3,.2),'TCI_F1':(.4,.3),'TCI_Z1':(.4,.3),**{f'OUT{i}':(.25,.15) for i in range(1,9)},'USB_V1P8V1':(.3,.15),'USB_V1P8V2':(.3,.15),'USB_V3P3V1':(.3,.15)})
-prz={n:(.5,.25) for n,c in D['klasy'].items() if c=='MOC'}
-pomin={n for n,c in D['klasy'].items() if c=='WN'}
-# szerokie obwody (jak w moc2.py) razem z sygnałami
-O=['OUT1','OUT5','OUT6']; zas.update({'OUT1':(1.2,.8),'OUT5':(1.2,.8),'OUT6':(1.2,.8),'OUT3':(1.2,.8),'VBAT_IN':(1.2,.5),'VBAT_F':(1.2,.8),'INJ1_OUT':(1.2,.5),'INJ2_OUT':(1.2,.5),'LAMP_OUT':(.8,.5),'RLY_N':(.8,.5),'CLAMP_K':(.8,.5),'VBAT_PROT':(.8,.2)})
-moc=set(O+['VBAT_IN','LAMP_OUT','OUT3']); prz.update({n:(1.0,.6) for n in O+['OUT3','VBAT_IN','INJ1_OUT','INJ2_OUT','LAMP_OUT']}); prz.update({n:(.8,.4) for n in ('VBAT_F','RLY_N','CLAMP_K')})
-glowne=('J8101','U510','D515','D1101','D1102','F1101','Q5401','R1101','U5501','R5302','Q5202','D5203','D5204','F5401','C1101')
-cienkie=lambda p:p['net'] in moc and (p['ref'].startswith(('R','C','D','Q','U')) and not p['ref'].startswith(glowne) or p['ref']=='D5101')
-if 'drobne' in a:   # drugi przebieg: szerokie obwody są już w trasy_moc.txt, zostały ich cienkie odgałęzienia do R, C i bramek
-    zas.update({n:(.2,.15) for n in 'OUT1 OUT2 OUT4 OUT7 OUT8 OUT3 OUT5 OUT6 VBAT_IN VBAT_F INJ1_OUT INJ2_OUT RLY_N CLAMP_K'.split()}); zas['LAMP_OUT']=(.5,.2); prz={n:(.5,.25) for n,c in D['klasy'].items() if c=='MOC'}; cienkie=lambda p:(p['ref'],p['net']) in (('U7102','ACC_INT'),('RT4402','NTC_PWR'))
-zapisz(D,a[2],pomin=pomin,szer=zas,przel=prz,D3=D,wyj=par,bez=cienkie,koszt={**{n:((1,9,1.1,1),10) for n in {p['net'] for p in D['pady'] if p['net']}},'INJ1_OUT':((3,9,1,3),12),'INJ2_OUT':((3,9,1,3),12)})
+"""trasy_wejscie.py dane.json wejscie.txt — wejście programu trasy.cpp z geometrii płytki (trasy_dane.py; w płytce jest już miedź ręczna z miedz.py, bez trasy.txt).
+Tu są szerokości, odstępy, koszty warstw i podział sieci na składniki do połączenia. Obwody 400 V, wyjścia mocy, zasilacz, kwarce i para USB przy gnieździe są w miedz.py."""
+import re,json,sys,math,os
+from collections import defaultdict
+D=json.load(open(sys.argv[1],encoding='utf-8')); KL=D['klasy']; L=[]; W4={0:0,2:1,3:2,4:3}   # numer warstwy z trasy_dane.py → numer w programie (In1 i In4 to płaszczyzny masy)
+SZER={**{n:float(os.environ.get('SZAS','.4')) for n in ('VDD3_3','VDD5','VDDA')},**{n:.4 for n in 'VDD5_IGN GND_IGN USB_VBUS VBAT_F VBAT_D VBAT_IN GND_FW IGN_GATE RLY_N CLAMP_K'.split()},**{n:.3 for n in 'GND GND_USB VSOUT1 VDD6 HMI_PWR HMI_SW USB_V1P8V1 USB_V1P8V2 USB_V3P3V1 CANH CANL INJ1_OUT INJ2_OUT'.split()},**{f'OUT{i}':.3 for i in range(1,9)},'VBAT_PROT':.2}   # VBAT_PROT: tylko odgałęzienia do układu CAN, wybudzania i bramkowania (miliampery); droga do przetwornicy jest w miedz.py
+SZERP={('VBAT_IN','Q5401'):.8,('VBAT_IN','Q4401'):.2,**{(n,'U5501'):.2 for n in ('GND','VDD3_3','VDD5')},('VDD5','U4101'):.3}                       # szerokość do wskazanego elementu
+KEX=float(os.environ.get('KEX','.15')); DODATEK={**{n:KEX for n in {p['net'] for p in D['pady']} if n.startswith('KILL') and KEX},'CAP_V_SENSE':.15,'VR_A':.15,'VR_B':.15,'VR_A_N':.15,'VR_B_N':.15,'VR_A_M':.15,'VR_B_M':.15,'IGN_GATE_CMD':.15,'KILL_IN':.25}   # odstęp 0,30 mm zamiast 0,15: czułe pomiary; KILL_IN 0,40 mm: jego zwarcie z KILL_EN1 albo KILL_OK2 odbiera STOP obu ścieżkom (kill_zwarcia.py)
+DOM={**{n:1 for n in ('TCI_F1','TCI_Z1')},**{n:2 for n,c in KL.items() if c=='USB_IZO'},'EXC_V_SENSE':3,'CAP_V_SENSE':4,'LED_HV_A':5,'LIM_G':6,'KILL_IN':7}
+OSTATNI={'EXC_V_SENSE_D4':3,'CAP_V_SENSE_D4':4,'LED_HV_3':5,'LIM_T2':6}            # sąsiedni węzeł łańcucha 400 V: 1,8 mm (reguła w .kicad_dru)
+PLAN={'GND','GND_USB'}                                                     # każde pole osobną przelotką do płaszczyzn
+BEZ={n for n,c in KL.items() if c=='WN'}|{n for n,c in KL.items() if c=='USB_IZO' and n!='GND_USB'}   # narysowane w całości w miedz.py
+nn=sorted({p['net'] for p in D['pady'] if p['net']}); ix={n:i for i,n in enumerate(nn)}; pl=lambda g:f"{len(g)} "+' '.join(f"{x:.4f} {y:.4f}" for x,y in g); mk=lambda l:sum(1<<W4[i] for i in l if i in W4)
+def cl(net,baza,d):   # odstęp wymagany przez kształt sieci `net` od ścieżek domeny d
+    k=KL.get(net,'')
+    if d==2: return baza if k=='USB_IZO' or not net else 4.0
+    if k=='USB_IZO': return 4.0
+    if k=='WN': return 1.81 if OSTATNI.get(net)==d or (d==1 and net=='COIL_OUT') else 3.0
+    if k=='WN_250V' or d==1: return 1.5
+    if d==7 and net in('KILL_EN1','KILL_OK2'): return .4
+    return baza
+cc=lambda net,b:' '.join(f'{cl(net,b,d):.3f}' for d in range(8))
+def wsr(p,g):
+    w=False
+    for i in range(len(g)):
+        (x1,y1),(x2,y2)=g[i],g[i-1]
+        if (y1>p[1])!=(y2>p[1]) and p[0]<(x2-x1)*(p[1]-y1)/(y2-y1)+x1: w=not w
+    return w
+def dpo(p,a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]; q=dx*dx+dy*dy; t=0 if q==0 else max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
+L.append('PLYTKA 80 112 '+pl(D['kraw'])); SYG=float(os.environ.get('SYG','.2')); VPAD=float(os.environ.get('VPAD','.2')); CIENKIE=os.environ.get('CIENKIE')=='1'; FILTR=re.compile(r'C4[1-4]\d\d$|C51\d\d$');   # kondensatory wolnych filtrów wejść i wyjść: masa jak przy opornikach, przez wylewkę albo własną przelotkę, gdy jest miejsce
+MASA=set(os.environ.get('MASA','').split()); WYJSCIA=float(os.environ.get('WYJSCIA','0'));   # WYJSCIA=mm: tylko krótkie wyjścia, każde pole dostaje przelotkę; pola tej samej sieci bliżej niż tyle mm na tej samej warstwie mają jedną wspólną
+w_net=lambda n:SZER.get(n,SYG); kls=set()
+KOSZT={'CANH':1,'CANL':1}
+for n in nn:
+    tryb=0 if n in BEZ else 2 if n in PLAN or WYJSCIA else 1; ex=DODATEK.get(n,0)
+    lc=(1.15,1.0,1.15,1.0); prio={'USB_DP':9,'USB_DM':9,'CANH':8,'CANL':8,'VR_A':8,'VR_B':8}.get(n,0)
+    L.append(f"SIEC {n} {w_net(n)} {ex} {DOM.get(n,0)} {tryb} {prio} {lc[0]} {lc[1]} {lc[2]} {lc[3]} 1")
+    if tryb: kls|={(SYG,ex)}; kls|={(w,ex) for w in {.2,w_net(n)}|({.15} if w_net(n)<.25 else {.2,.3} if w_net(n)>=.3 else set())}
+if WYJSCIA: L+=[f'PLASZCZ {ix[n]} '+pl([(0,0),(80,0),(80,112),(0,112)]) for n in nn if n not in BEZ and n not in PLAN]
+for (n,r),w in SZERP.items(): kls.add((w,DODATEK.get(n,0)))
+for w,e in sorted(kls): L.append(f'KLASA {w} {e}')
+for p in D['pady']:
+    th=p['drill'][0]>0
+    if p['npth']:
+        r=max(p['drill'])/2; L.append(f"O -1 15 0 "+('0 0 0 0 0 0 0 0' if p['ref'][0]=='H' else '.5 .5 .5 .5 .5 .5 .5 .5')+f" {p['x']} {p['y']} {p['x']} {p['y']} {4.0 if p['ref'][0]=='H' else r}"); continue
+    b=.15 if p['ref']=='U7102' else .2   # LGA 0,5 mm: między polami jest 0,15 mm; U1201 ma własny odstęp 0,2 mm w footprincie
+    m=15 if th else mk(p['lay'])
+    if not m: continue
+    if th: L.append(f"O {ix.get(p['net'],-1)} 15 32 0 0 0 0 0 0 0 0 {p['x']} {p['y']} {p['x']} {p['y']} {max(p['drill'])/2+.1}")
+    for g in p['poly']:
+        if VPAD<b and not th and p['ref']!='U1201': L.append(f"K {ix.get(p['net'],-1)} {m} 8 {cc(p['net'],b)} "+pl(g)); L.append(f"K {ix.get(p['net'],-1)} {m} 17 {cc(p['net'],VPAD)} "+pl(g))
+        else: L.append(f"K {ix.get(p['net'],-1)} {m} {0 if th else 1} {cc(p['net'],b)} "+pl(g))
+L.append('K -1 1 0 .2 .2 .2 .2 .2 .2 .2 .2 '+pl([(23.48,56.28),(25.72,56.28),(25.72,58.52),(23.48,58.52)]))   # NT3101: miedź zwory mas narysowana w footprincie
+for z in D['strefy']:
+    if z['rule'] and z['nt']: L.append(f"K -1 {mk(z['lay'])} {8 if not z['nv'] else 0} .03 .03 .03 .03 .03 .03 .03 .03 "+pl(z['poly']))   # 0,03: ukos między punktami siatki przy narożniku strefy
+    if not z['rule'] and not z['name'].startswith('RM_') and 1 in z['lay']: L.append(f"PLASZCZ {ix[z['net']]} "+pl(z['poly']))
+    if z['net']=='GND_USB': L.append(f"K {ix['GND_USB']} 15 0 4 4 -9 4 4 4 4 4 "+pl(z['poly']))
+wyp=[z for z in D['wyp'] if z['name'].startswith('RM_') and not z['name'].startswith('RM_WYL')]
+for z in wyp: L.append(f"K {ix[z['n']]} {1<<W4[z['l']]} 0 {cc(z['n'],.2)} "+pl(z['poly']))
+for s in D['seg']: L.append(f"O {ix[s['n']]} {1<<W4[s['l']]} 0 {cc(s['n'],.15)} {s['a'][0]} {s['a'][1]} {s['b'][0]} {s['b'][1]} {s['w']/2}")
+for v in D['via']: L.append(f"O {ix[v['n']]} 15 0 {cc(v['n'],.15)} {v['p'][0]} {v['p'][1]} {v['p'][0]} {v['p'][1]} {v['d']/2}"); L.append(f"O {ix[v['n']]} 15 32 0 0 0 0 0 0 0 0 {v['p'][0]} {v['p'][1]} {v['p'][0]} {v['p'][1]} {v['h']/2+.1}")
+# składniki: pola, odcinki, przelotki i strefy już połączone miedzią ręczną
+el=defaultdict(list)
+for p in D['pady']:
+    if p['net'] and p['net'] not in BEZ and not p['npth']: el[p['net']].append(('P',list(W4) if p['drill'][0]>0 else [l for l in p['lay'] if l in W4],p))
+for s in D['seg']: el[s['n']].append(('S',[s['l']],s))
+for v in D['via']: el[v['n']].append(('V',list(W4),v))
+for z in wyp: el[z['n']].append(('Z',[z['l']],z))
+def styk(a,b):
+    if not set(a[1])&set(b[1]): return False
+    if 'PSVZ'.index(a[0])>'PSVZ'.index(b[0]): a,b=b,a
+    A,B=a[2],b[2]; k=a[0]+b[0]
+    if k=='PS': return any(wsr(q,g) for q in (B['a'],B['b']) for g in A['poly'])
+    if k=='PV': return any(wsr(B['p'],g) for g in A['poly'])
+    if k=='PZ': return wsr((A['x'],A['y']),B['poly']) or any(wsr(q,B['poly']) for g in A['poly'] for q in g)
+    if k=='PP': return any(wsr(q,g) for h in A['poly'] for q in h for g in B['poly'])
+    if k=='SS': return min(dpo(A['a'],B['a'],B['b']),dpo(A['b'],B['a'],B['b']),dpo(B['a'],A['a'],A['b']),dpo(B['b'],A['a'],A['b']))<.02
+    if k=='SV': return dpo(B['p'],A['a'],A['b'])<.02
+    if k=='SZ': return wsr(A['a'],B['poly']) or wsr(A['b'],B['poly'])
+    if k=='VV': return math.dist(A['p'],B['p'])<.02
+    if k=='VZ': return wsr(A['p'],B['poly'])
+    if k=='ZZ': return False
+def skladniki(E):
+    r=list(range(len(E)))
+    def f(i):
+        while r[i]!=i: r[i]=r[r[i]]; i=r[i]
+        return i
+    for i in range(len(E)):
+        for j in range(i): 
+            if f(i)!=f(j) and styk(E[i],E[j]): r[f(i)]=f(j)
+    g=defaultdict(list)
+    for i in range(len(E)): g[f(i)].append(E[i])
+    return list(g.values())
+ile=0; podp=0
+for n in nn:
+    if n in BEZ: continue
+    sk=skladniki(el[n]); sk.sort(key=lambda s:-sum(10 if e[0]=='Z' else 1 for e in s))
+    def wpis(s):
+        L.append('SKL')
+        for t,l,o in s:
+            m=mk(l)
+            if t=='P': L.append(f"EP {m} {o['x']} {o['y']} {min(o['w'],o['h'],SZERP.get((n,o['ref']),SYG if CIENKIE and o['ref'][0] in 'RD' and n in ('VDD3_3','VDD5','VDDA','VDD5_IGN','VBAT_PROT') else 9)):.3f} {o['ref']}.{o['num']}")
+            if t=='S': L.append(f"ES {m} {o['a'][0]} {o['a'][1]} {o['b'][0]} {o['b'][1]} {o['w']}")
+            if t=='V': L.append(f"EV {m} {o['p'][0]} {o['p'][1]} {o['d']}")
+            if t=='Z': L.append(f"EZ {m} {o['poly'][0][0]} {o['poly'][0][1]} "+pl(o['poly']))
+    if n in PLAN:
+        for s in sk:
+            if any(t=='V' or (t=='P' and o['drill'][0]>0) for t,l,o in s): continue
+            p=[o for t,l,o in s if t=='P']
+            if not p: continue
+            opc=not any(o['ref'][0] in 'UCJ' and not FILTR.match(o['ref']) for o in p) and n=='GND' or n=='GND_USB' and all(o['lay']==[3] for o in p)   # pola na wylewce GND_USB spodu; rezystory: przelotka, gdy jest miejsce, inaczej wylewka GND
+            if opc and any(o['ref']+'.'+o['num'] in MASA for o in p): opc=False   # MASA: pola, do których nie dochodzi wylewka (lista z trasy_szycie.py), dostają przelotkę obowiązkowo
+            if WYJSCIA and (opc or os.environ.get('TYLKO') and not any(re.fullmatch(os.environ['TYLKO'],o['ref']+'.'+o['num']) for o in p)): continue
+            L.append(f"JEDN {ix[n]} {n}/{p[0]['ref']}.{p[0]['num']} {int(opc)}"); wpis(s); ile+=1
+    elif WYJSCIA:
+        if len(sk)<2: continue
+        ma=[]   # pola, które już mają przelotkę albo pole przewlekane w pobliżu na tej samej warstwie
+        for s in sk:
+            P=[o for t,l,o in s if t=='P']
+            if any(t=='V' or (t=='P' and o['drill'][0]>0) for t,l,o in s): ma+=P
+        for s in sorted(sk,key=lambda s:-len(s)):
+            P=[o for t,l,o in s if t=='P']
+            if not P or (os.environ.get('TYLKO') and not any(re.fullmatch(os.environ['TYLKO'],o['ref']+'.'+o['num']) for o in P)) or any(o in ma for o in P) or any(o['lay']==q['lay'] and math.dist((o['x'],o['y']),(q['x'],q['y']))<WYJSCIA for o in P for q in ma): continue
+            ma+=P; L.append(f"JEDN {ix[n]} {n}/{P[0]['ref']}.{P[0]['num']} 0"); wpis(s); ile+=1
+    elif len(sk)>1: L.append(f"JEDN {ix[n]} {n} 0"); [wpis(s) for s in sk]; ile+=1; podp+=len(sk)-1
+open(sys.argv[2],'w',newline='\n').write('\n'.join(L)+'\n'); print('jednostek',ile,'połączeń',podp,'klas',len(kls))

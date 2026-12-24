@@ -1,219 +1,291 @@
-// trasy.cpp — prowadzenie prostych sygnałów płytki ECU: siatka 0,1 mm, 6 warstw (płaszczyzny masy In1 i In4 bez ścieżek; numery: 0 F, 1 In1, 2 In2, 3 B, 4 In3), A* z negocjacją zajętości (rip-up & reroute).
-// Kompilacja: g++ -O3 -march=native -std=c++17 -static -pthread -o trasy trasy.cpp
-// Użycie: trasy wejscie.txt wyjscie.txt [iteracje] [limit_s] [przyrost_historii] [wzrost_kosztu] [wątki] [koszt_najwyższy]; kolejność pracy i ustawienia: pcb/README.md
-// Zmienne środowiska: START i ZAPIS (plik komórek: dalsza praca od zapisanego wyniku), PRES (koszt kolizji na starcie), PACZKA, LUZ, OKM, WH, HR, ZANIK, KIER, MIEKKA, DIAG
-// Wejście przygotowuje trasy_wejscie.py (pola, zakazy, miedź ręczna, sieci); wynik: odcinki S i przelotki V, na końcu lista niepołączonych.
+// trasy.cpp — prowadzenie prostych sygnałów płytki ECU. Siatka 0,1 mm, warstwy 0 F, 1 In2, 2 B, 3 In3 (płaszczyzny masy In1 i In4 bez ścieżek).
+// Metoda, trzy etapy: (1) A* z negocjacją zajętości: ścieżki mogą na siebie wchodzić za rosnącą karę; (2) wypychanie bez kolizji: brakujące połączenie idzie najtańszą trasą, połączenia, na które weszło, szukają nowej drogi
+// (część prób zdejmuje wszystko w małej okolicy końca albo miejsca sporu), próba zostaje, gdy braków nie przybyło; (3) wygładzanie: każda sieć jeszcze raz przy zakazie kolizji, skręt najwyżej o 45 stopni.
+// Każde połączenie ma jedną szerokość od środka pola do środka pola; kierunki 0/45/90 stopni; przelotka nigdy na polu lutowniczym: 0,5/0,2 mm (PRZELOTKA, OTWOR), a dla ścieżek od 0,35 mm szerokości 0,6/0,3 mm.
+// Warstwa In2 prowadzi pionowo, In3 poziomo; jazda w poprzek kosztuje POPRZEK razy więcej.
+// Kompilacja: g++ -O3 -march=native -std=c++17 -static -o trasy trasy.cpp
+// Użycie: trasy wejscie.txt wyjscie.txt [ziarno] [limit_s etapu 1] [rundy wygładzania]; cały przebieg z nastawami: trasy_runda.sh. START i ZAPIS: stan na siatce, CZESC=1: stan niepełny, LIM2: czas etapu 2,
+// SPORY=1: tylko wypisuje, które połączenia stoją na drodze brakującym, DOSTEP: pola bez miejsca na przelotkę, MAPY: mapy miejsca na pustej płytce
+#include <set>
 #include <cstdio>
 #include <cstdlib>
+#include <cstdint>
 #include <cmath>
 #include <cstring>
 #include <vector>
 #include <string>
 #include <algorithm>
-#include <queue>
-#include <thread>
-#include <atomic>
+#include <random>
 #include <chrono>
 #include <map>
-#include <set>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+#include <thread>
+#include <atomic>
 #include <mutex>
-using namespace std;
-typedef pair<double,double> P2;
-static const double G=0.1; static int NX,NY; static const int NL=5;
-static const double MG=0.012;               // zapas na dyskretyzację
-static double VH=0.15; static float KP[5]={1,1,1,1,1},KQ[5]={1,1,1,1,1}; /* mnożnik kosztu ruchu poziomego i pionowego na warstwie */              // promień przelotki i jej otworu
-struct Pad{int net,comp,lay; bool tht,viaok,strefa=false; double cx,cy,hole; vector<P2> g; double x0,y0,x1,y1;};
-struct Keep{int lay; bool t; int v; vector<P2> g; double x0,y0,x1,y1; int net;};
-struct Seg{int net,l; double ax,ay,bx,by,w;}; struct Via{int net; double x,y,r;};
-struct Net{string name; double w,wm,cl; int kl; vector<int> pads; bool route=false; double prio=0; int plane=-1; double lc[5]={1,1,1,1,1.1}; double vc=9; int grupa=0; double vr=.3,vh=.3;};
-struct Plane{int net,l; vector<P2> g;}; static map<pair<int,int>,double> wyj; // wyjątki odstępu między parami sieci (łańcuchy rezystorów)
-static vector<Pad> pads; static vector<Keep> keeps; static vector<Seg> fseg; static vector<Via> fvia; static vector<Net> nets; static vector<Plane> planes; static vector<P2> edge;
-static double cl(int a,int b){ if(!wyj.empty()&&a>=0&&b>=0){auto i=wyj.find({min(a,b),max(a,b)});if(i!=wyj.end())return i->second;} // wymagany odstęp sieci a i b: klasy 0 zwykła, 1 WN, 2 WN_250V, 3 USB_IZO
-    int A=a<0?0:nets[a].kl,B=b<0?0:nets[b].kl; if(A==3||B==3){ if(A==B) return .15; if(b<0||a<0) return .15; return 4.0; }
-    if(A==1||B==1) return 3.0; if(A==2||B==2) return 1.5; return max(a<0?0.15:nets[a].cl,b<0?0.15:nets[b].cl); }
-static bool in(const vector<P2>&g,double x,double y){bool c=false;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)if((g[i].second>y)!=(g[j].second>y)&&x<(g[j].first-g[i].first)*(y-g[i].second)/(g[j].second-g[i].second)+g[i].first)c=!c;return c;}
-static double ds(double x,double y,double ax,double ay,double bx,double by){double dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L>0?((x-ax)*dx+(y-ay)*dy)/L:0;t=t<0?0:t>1?1:t;return hypot(x-ax-t*dx,y-ay-t*dy);}
-static double dp(const vector<P2>&g,double x,double y){double m=1e9;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)m=min(m,ds(x,y,g[j].first,g[j].second,g[i].first,g[i].second));return in(g,x,y)?-m:m;}
-static double dpp(const vector<P2>&a,const vector<P2>&b){double m=1e9;for(auto&q:a)m=min(m,dp(b,q.first,q.second));for(auto&q:b)m=min(m,dp(a,q.first,q.second));return max(m,0.0);}
-struct Bit{vector<uint64_t> b; void init(size_t n){b.assign((n+63)/64,0);} inline bool g(size_t i)const{return b[i>>6]>>(i&63)&1;} inline void s(size_t i){b[i>>6]|=1ull<<(i&63);}};
-static size_t NC; inline int id(int l,int x,int y){return (l*NY+y)*NX+x;} inline int id2(int x,int y){return y*NX+x;}
-static vector<float> eD; static vector<int> eL;  static void krawedz(){ eD.assign(NC,9); for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){ bool brz=x<14||y<14||x>NX-15||y>NY-15||(y<75&&x>565&&x<725); if(brz) { float d=-dp(edge,x*G,y*G); eD[id2(x,y)]=d; if(d<1.2)eL.push_back(id2(x,y)); } } }
-struct Pc{int x,y;float d;}; static vector<vector<Pc>> pD; static vector<vector<Pc>> kD; static double PMp(const Pad&p){return p.net>=0&&nets[p.net].kl==1?3.75:p.net>=0&&nets[p.net].kl==2?2.2:.75;}
-struct Stat{Bit t,tm,v,pl;}; // zablokowane: ścieżka szeroka, wąska, przelotka; pl: komórki płaszczyzny własnej (cel)
-static vector<Stat> st;
-template<class F> static void ram(double x0,double y0,double x1,double y1,double m,F f){int a=max(0,(int)floor((x0-m)/G)),b=min(NX-1,(int)ceil((x1+m)/G)),c=max(0,(int)floor((y0-m)/G)),d=min(NY-1,(int)ceil((y1+m)/G));for(int y=c;y<=d;y++)for(int x=a;x<=b;x++)f(x,y,x*G,y*G);}
-struct Baza{double w,wm,vr;Stat s;}; static vector<Baza> bazy; static bool wspolne(const Pad&p){return p.net>=0&&(nets[p.net].kl>0);} static bool wspolny(const Keep&k){return k.net<0||nets[k.net].kl>0;} static set<int> zwyj; // sieci z wyjątkami odstępu
-static void buduj(int n,int tryb=0){ // tryb 1: mapa wspólna (pola WN, zakazy, krawędź) dla zwykłych sieci o tych szerokościach
-    Stat&S=st[n]; Net&N=nets[n]; const double VR_=N.vr; double h=N.w/2,hm=N.wm/2; bool baza=false; if(!tryb&&N.kl==0&&!zwyj.count(n)){ set<int> w0; for(int p:N.pads)w0.insert(pads[p].comp); bool sp=false; for(auto&p:pads)if(wspolne(p)&&w0.count(p.comp))sp=true; if(!sp)for(auto&b:bazy)if(b.w==N.w&&b.wm==N.wm&&b.vr==N.vr){S.t=b.s.t;S.tm=b.s.tm;S.v=b.s.v;baza=true;} } if(!baza){S.t.init(NC*NL);S.tm.init(NC*NL);S.v.init(NC);}
-    // krawędź płytki
-    if(!baza)for(int e:eL){ int x=e%NX,y=e/NX; float d=eD[e]; if(d<h+.3+MG)for(int l=0;l<NL;l++)S.t.s(id(l,x,y)); if(d<hm+.3+MG)for(int l=0;l<NL;l++)S.tm.s(id(l,x,y)); if(d<VR_+.3+MG)S.v.s(id2(x,y)); }
-    set<int> wl; for(int p:N.pads)wl.insert(pads[p].comp);
-    for(auto&p:pads){ if(p.strefa&&p.net!=n)continue; if(tryb?!wspolne(p):baza&&wspolne(p))continue;
-        if(p.net==n&&n>=0){ if(!p.viaok&&!p.tht) ram(p.x0,p.y0,p.x1,p.y1,VR_+.12,[&](int x,int y,double X,double Y){ if(dp(p.g,X,Y)<VR_+.1)S.v.s(id2(x,y)); });
-            if(p.tht) ram(p.x0,p.y0,p.x1,p.y1,VR_+.12,[&](int x,int y,double X,double Y){ if(dp(p.g,X,Y)<VR_+.05)S.v.s(id2(x,y)); }); continue; }
-        double c=p.net<0?(N.kl==1?(p.lay?3.0:.25):N.kl==2?1.5:.15):cl(n,p.net); if(p.hole>0) c=max(c,p.net<0&&N.kl!=1?.3:c);
-        const double cp=c; if(c>1&&wl.count(p.comp)){ for(int q:N.pads)if(pads[q].comp==p.comp)c=min(c,dpp(pads[q].g,p.g)-MG); } const double cz=c; auto wlas=[&](double X,double Y){ for(int q:N.pads)if(pads[q].comp==p.comp&&dp(pads[q].g,X,Y)<.05)return true; return false; };   // przy własnym elemencie: nie bliżej niż jego pola
-        double m=cp+max(max(h,hm),VR_)+MG;
-        auto fn=[&](int x,int y,double X,double Y,double d){ const double c=cz<cp&&!wlas(X,Y)?cp:cz;
-            for(int l=0;l<NL;l++)if(p.lay>>l&1||p.hole>0){ if(d<c+h+MG)S.t.s(id(l,x,y)); if(d<c+hm+MG)S.tm.s(id(l,x,y)); }
-            if(d<c+VR_+MG||(p.hole>0&&hypot(X-p.cx,Y-p.cy)<p.hole+.25+VH+MG))S.v.s(id2(x,y)); };
-        if(m<=PMp(p)){ for(auto&q:pD[&p-&pads[0]])if(q.d<m)fn(q.x,q.y,q.x*G,q.y*G,q.d); } else ram(p.x0,p.y0,p.x1,p.y1,m,[&](int x,int y,double X,double Y){ fn(x,y,X,Y,c>=4?hypot(max(0.0,max(p.x0-X,X-p.x1)),max(0.0,max(p.y0-Y,Y-p.y1))):dp(p.g,X,Y)); });
-    }
-    for(auto&k:keeps){ if((baza&&wspolny(k))||(tryb&&!wspolny(k)))continue; if(k.net==n&&n>=0)continue; double c=k.net>=0?cl(n,k.net):.05; double m=c+max(max(h,hm),VR_)+MG;
-        auto fk=[&](int x,int y,double d){ for(int l=0;l<NL;l++)if((k.lay>>l&1)&&k.t){ if(d<c+h+MG)S.t.s(id(l,x,y)); if(d<c+hm+MG)S.tm.s(id(l,x,y)); } if(k.v==1&&d<c+VR_+MG)S.v.s(id2(x,y)); };
-        if(m<=.75||(k.net>=0&&nets[k.net].kl==1&&m<=3.75)){ for(auto&q:kD[&k-&keeps[0]])if(q.d<m)fk(q.x,q.y,q.d); } else ram(k.x0,k.y0,k.x1,k.y1,m,[&](int x,int y,double X,double Y){ fk(x,y,dp(k.g,X,Y)); }); }
-    if(tryb)return;
-    for(auto&s:fseg)if(s.net!=n){ double c=cl(n,s.net)+s.w/2; ram(min(s.ax,s.bx),min(s.ay,s.by),max(s.ax,s.bx),max(s.ay,s.by),c+max(max(h,hm),VR_)+MG,[&](int x,int y,double X,double Y){ double d=ds(X,Y,s.ax,s.ay,s.bx,s.by); if(d<c+h+MG)S.t.s(id(s.l,x,y)); if(d<c+hm+MG)S.tm.s(id(s.l,x,y)); if(d<c+VR_+MG)S.v.s(id2(x,y)); }); }
-    for(auto&v:fvia){ if(v.net!=n){ double c=cl(n,v.net)+v.r; ram(v.x,v.y,v.x,v.y,c+max(max(h,hm),VR_)+MG,[&](int x,int y,double X,double Y){ double d=hypot(X-v.x,Y-v.y); if(d<c+h+MG)for(int l=0;l<NL;l++)S.t.s(id(l,x,y)); if(d<c+hm+MG)for(int l=0;l<NL;l++)S.tm.s(id(l,x,y)); if(d<c+VR_+MG)S.v.s(id2(x,y)); }); }
-        else ram(v.x,v.y,v.x,v.y,.7,[&](int x,int y,double X,double Y){ if(hypot(X-v.x,Y-v.y)<.7)S.v.s(id2(x,y)); }); }
-    S.pl.init(NC*NL); for(auto&p:planes)if(p.net==n){ double x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(auto&q:p.g){x0=min(x0,q.first);x1=max(x1,q.first);y0=min(y0,q.second);y1=max(y1,q.second);} ram(x0,y0,x1,y1,0,[&](int x,int y,double X,double Y){ if(dp(p.g,X,Y)<-.35)S.pl.s(id(p.l,x,y)); }); }
+#include <deque>
+using namespace std; typedef pair<double,double> P2; typedef long long ll;
+const double G=0.1; double POPRZEK=getenv("POPRZEK")?atof(getenv("POPRZEK")):1.5; /* koszt jazdy w poprzek kierunku warstwy (In2 pionowo, In3 poziomo) */ const int NL=4; int NX,NY,NC; const int INF=1<<30;
+const double DV=getenv("PRZELOTKA")?atof(getenv("PRZELOTKA")):.6,DO=getenv("OTWOR")?atof(getenv("OTWOR")):.3,RV=DV/2,CL=.15,WEB=.15,VMAX=.6; const int ND=8; const double DV2=.6,DO2=.3,RV2=DV2/2; /* przelotka ścieżek od 0,35 mm szerokości */
+int DX[8]={1,1,0,-1,-1,-1,0,1},DY[8]={0,1,1,1,0,-1,-1,-1};
+struct St{int16_t v1,n1,v2,n2;}; vector<St> stat_[ND]; vector<St> vst[ND]; vector<int16_t> vown;
+struct Klasa{double r,ex;}; vector<Klasa> K; struct Mapa{vector<vector<uint16_t>> occ,occM; vector<uint16_t> occV,occVx,occVm,occVd; /* occVd: zajętość dla przelotki 0,6 mm */ void start(size_t k,size_t LC,size_t NC,const vector<char>&uzM){occ.assign(k,vector<uint16_t>(LC,0));occM.assign(k,{});for(size_t q=0;q<k;q++)if(uzM[q])occM[q].assign(LC,0);occV.assign(NC,0);occVx=occVm=occVd=occV;}};
+struct Swiat{Mapa GL,PO;vector<float> H,HV;}; Swiat S0; thread_local Swiat*SW=&S0;   // GL zajętość, PO pomocnicza (jedno połączenie), H i HV historia; każdy wątek etapu 2 ma własny stan
+/* occM, occVm: część zajętości od połączeń masy (masa z masą nie koliduje, tylko przelotka z przelotką) */  vector<float> HST,HSV; /* koszt zabrania cudzego miejsca na przelotkę: przez ścieżkę i przez przelotkę */
+struct Item{char t; int lay; double x,y,x2,y2,w; vector<P2> g; string op;};   // P pole, S odcinek, V przelotka, Z strefa
+inline bool duza(double w){return w>=.35;} inline double rvs(double w){return duza(w)?RV2:RV;} /* przelotka zależy od szerokości ścieżki, nie od sieci */
+struct Net{string name; double w,ex; int dom,tryb; double prio,kl[4],kv; bool masa()const{return name=="GND"||name=="GND_USB";}}; vector<Net> N;
+struct Wezel{int l,x,y;};
+struct Pol{vector<Wezel> p; double w; int kl; int s=-1,e=-1; char se=0,ee=0; bool plan=false; double koszt=0; int a=0,b=0,c=-1,d=-1;};   // a: składnik początku, b/c: składnik albo połączenie, do którego dochodzi, d: połączenie, z którego wychodzi; połączenie na siatce: s,e = numer elementu (skladniki), se/ee rodzaj końca
+struct Jedn{int net; vector<vector<Item>> sk; vector<Pol> tr; bool ok=true; double koszt=0; int kol=0,opc=0; string klucz;}; vector<Jedn> J;
+map<int,vector<P2>> plan; map<int,vector<uint8_t>> planB; vector<P2> kraw;
+double dpo(double px,double py,double ax,double ay,double bx,double by){double dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L>0?((px-ax)*dx+(py-ay)*dy)/L:0;t=t<0?0:t>1?1:t;return hypot(px-ax-t*dx,py-ay-t*dy);}
+bool wsr(double x,double y,const vector<P2>&g){bool w=false;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)if((g[i].second>y)!=(g[j].second>y)&&x<(g[j].first-g[i].first)*(y-g[i].second)/(g[j].second-g[i].second)+g[i].first)w=!w;return w;}
+double dpw(double x,double y,const vector<P2>&g){double d=1e9;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)d=min(d,dpo(x,y,g[j].first,g[j].second,g[i].first,g[i].second));return d;}
+struct Kszt{int net,mask,typ; double cl[ND]; bool kap; double ax,ay,bx,by,r; vector<P2> g; double x0,y0,x1,y1;
+  double d(double x,double y)const{return kap?dpo(x,y,ax,ay,bx,by)-r:(wsr(x,y,g)?-dpw(x,y,g):dpw(x,y,g));}}; vector<Kszt> KS;
+void wst(St&s,int v,int n){ if(s.n1==n){if(v<s.v1)s.v1=v;return;} if(v<s.v1){s.v2=s.v1;s.n2=s.n1;s.v1=v;s.n1=n;}else if(s.n2==n||v<s.v2){if(v<s.v2){s.v2=v;s.n2=n;}}}
+inline int obcy(const St&s,int n){return s.n1==n?s.v2:s.v1;}   // najmniejszy zapas (0,01 mm) do obcych kształtów
+inline int C(int x,int y){return (y>>3)<<13|(x>>3)<<6|(y&7)<<3|(x&7);} inline int CX(int c){return (c>>6&127)<<3|(c&7);} inline int CY(int c){return c>>13<<3|(c>>3&7);}   // kafelki 8 x 8: sąsiednie punkty leżą blisko w pamięci
+void buduj(){
+  St z{(int16_t)lround(VMAX*100),-2,(int16_t)lround(VMAX*100),-3};
+  for(int d=0;d<ND;d++){stat_[d].assign((size_t)NL*NC,z);vst[d].assign(NC,z);} vown.assign(NC,(int16_t)lround(VMAX*100));
+  for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){double X=x*G,Y=y*G; if(X>1.5&&X<78.5&&Y>7&&Y<110.5)continue; double q=wsr(X,Y,kraw)?dpw(X,Y,kraw)-(X>57&&X<72&&Y<7?.2:.5):-1; /* 0,5 mm od krawędzi, 0,2 mm przy wycięciu gniazda USB */ if(q<VMAX)for(int d=0;d<ND;d++){for(int l=0;l<NL;l++)wst(stat_[d][l*NC+C(x,y)],lround(q*100),-1);wst(vst[d][C(x,y)],lround(q*100),-1);}}
+  for(auto&k:KS){double m=0;for(int d=0;d<ND;d++)m=max(m,k.cl[d]); m+=VMAX+.05;
+    int xa=max(0,(int)floor((k.x0-m)/G)),xb=min(NX-1,(int)ceil((k.x1+m)/G)),ya=max(0,(int)floor((k.y0-m)/G)),yb=min(NY-1,(int)ceil((k.y1+m)/G));
+    for(int y=ya;y<=yb;y++)for(int x=xa;x<=xb;x++){double q=k.d(x*G,y*G)-.0049; if(q>m)continue;
+      for(int d=0;d<ND;d++){int v=(int)floor((q-k.cl[d])*100+.5); if(v>=VMAX*100)continue; if(v<-300)v=-300;
+        if(!(k.typ&48))for(int l=0;l<NL;l++)if(k.mask>>l&1)wst(stat_[d][l*NC+C(x,y)],v,k.net);
+        if(!(k.typ&40))wst(vst[d][C(x,y)],v,k.net);}
+      if(k.typ&32){int v=(int)floor((q-.25)*100+.5)+(int)lround(RV*100);if(v<vown[C(x,y)])vown[C(x,y)]=max(v,-300);} /* otwór: także własna przelotka co najmniej 0,25 mm od niego */
+      if(k.typ&1){int v=(int)floor((q-WEB)*100+.5); static const bool WP=getenv("WPOLU"); if(WP&&q<=-RV+.012)v=(int)lround(VMAX*100); /* WPOLU: przelotka w całości w polu, tylko dla przelotek wypełnianych i zakrywanych miedzią */ if(v<vown[C(x,y)])vown[C(x,y)]=max(v,-300);}}}
+  for(auto&p:plan){auto&b=planB[p.first];b.assign(NC,0);for(int y=0;y<NY;y++)for(int x=0;x<NX;x++)if(wsr(x*G,y*G,p.second)&&dpw(x*G,y*G,p.second)>.5)b[C(x,y)]=1;}
 }
-
-// ---- połączenia: każda sieć rozłożona na odcinki pole–pole (drzewo najkrótsze) albo pole–płaszczyzna; konflikt rozbiera tylko swoje połączenie
-struct Con{int net,a,b; vector<int> c; vector<uint8_t> w; vector<vector<int>> zt,zv; float zx0=0,zy0=0,zx1=-1,zy1=-1; bool brak=false; int nr=0; vector<int> kt; double x0,y0,x1,y1; double okno=6; double bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;};
-static vector<Con> con; static vector<vector<int>> nc_;
-struct Typ{double w,c;}; static vector<Typ> typy; static const int MT=14; struct Kom{float h; uint16_t o[MT];}; static vector<Kom> kom; /* historia i zajętość komórki dla wszystkich szerokości razem: jeden odczyt pamięci */ static vector<vector<uint16_t>> occv; struct Tv{double c,r;}; static vector<Tv> cv; static vector<float> histv; static vector<int> tn,tnm,tnv;
-static int typ(double w,double c){for(size_t i=0;i<typy.size();i++)if(fabs(typy[i].w-w)<1e-9&&fabs(typy[i].c-c)<1e-9)return i;typy.push_back({w,c});if((int)typy.size()>MT){fprintf(stderr,"za dużo rodzajów szerokości\n");exit(3);}return typy.size()-1;}
-static int typv(double c,double r){for(size_t i=0;i<cv.size();i++)if(fabs(cv[i].c-c)<1e-9&&fabs(cv[i].r-r)<1e-9)return i;cv.push_back({c,r});occv.emplace_back(NC,0);return cv.size()-1;}
-static map<long,vector<pair<int,int>>> dc; static const vector<pair<int,int>>& dy(double r){ if(r>.3001)r+=.006;long k=lround(r*10000);auto i=dc.find(k);if(i!=dc.end())return i->second;vector<pair<int,int>> o;int m=(int)ceil(r/G);for(int y=-m;y<=m;y++)for(int x=-m;x<=m;x++)if(hypot(x,y)*G<r-1e-9)o.push_back({x,y});return dc[k]=o;}
-static vector<int> zz; static int zzid=0;
-inline int LA(int i){return i/(NX*NY);} inline int YY(int i){return (i/NX)%NY;} inline int XX(int i){return i%NX;}
-static vector<vector<int>> zzt; static vector<int> zzi;
-static void licz(Con&C,vector<int>&zz,int&zzid){ int n=C.net; C.zt.assign(typy.size(),{}); C.zv.assign(cv.size(),{}); double cn=nets[n].cl; const double VR_=nets[n].vr; bool pl=nets[n].plane>=0; C.zx0=C.zy0=1e9;C.zx1=C.zy1=-1e9; for(int q:C.c){float x=XX(q)*G,y=YY(q)*G;C.zx0=min(C.zx0,x-1);C.zx1=max(C.zx1,x+1);C.zy0=min(C.zy0,y-1);C.zy1=max(C.zy1,y+1);}
-    for(size_t t=0;t<typy.size();t++){ zzid++; double c=max(cn,typy[t].c)+typy[t].w/2; auto&dW=dy(nets[n].w/2+c); auto&dM=dy(nets[n].wm/2+c); auto&dV=dy(VR_+c); auto&zt=C.zt[t];
-        auto put=[&](int l,int x,int y,const vector<pair<int,int>>&D){for(auto&q:D){int a=x+q.first,b=y+q.second;if(a<0||b<0||a>=NX||b>=NY)continue;int i=id(l,a,b);if(zz[i]!=zzid){zz[i]=zzid;zt.push_back(i);}}};
-        for(size_t i=0;i<C.c.size();i++){int q=C.c[i],l=LA(q); if(i&&LA(C.c[i-1])!=l)for(int m=0;m<NL;m++)put(m,XX(q),YY(q),dV); if(pl&&l==1)continue; put(l,XX(q),YY(q),C.w[i]?dM:dW);} }
-    for(size_t t=0;t<cv.size();t++){ zzid++; double c=max(cn,cv[t].c)+cv[t].r; auto&dW=dy(nets[n].w/2+c); auto&dM=dy(nets[n].wm/2+c); auto&dV=dy(max(VR_+c,2*VH+.25)); auto&zt=C.zv[t];
-        auto put=[&](int x,int y,const vector<pair<int,int>>&D){for(auto&q:D){int a=x+q.first,b=y+q.second;if(a<0||b<0||a>=NX||b>=NY)continue;int i=id2(a,b);if(zz[i]!=zzid){zz[i]=zzid;zt.push_back(i);}}};
-        for(size_t i=0;i<C.c.size();i++){int q=C.c[i],l=LA(q); if(i&&LA(C.c[i-1])!=l)put(XX(q),YY(q),dV); if(pl&&l==1)continue; put(XX(q),YY(q),C.w[i]?dM:dW);} } }
-static void dodaj(Con&C,int z){ for(size_t t=0;t<C.zt.size();t++)for(int i:C.zt[t])kom[i].o[t]+=z; for(size_t t=0;t<C.zv.size();t++){auto&o=occv[t];for(int i:C.zv[t])o[i]+=z;} }
-static vector<vector<int>> pc; // komórki wewnątrz pól
-static int WZ=10000,WL=25000; struct Nd{float d;int p;int v;float c;}; struct Bd{float d;int v;}; struct Rob{ vector<Nd> nd; vector<Bd> bd; vector<int> cel,rod,zz; int vid=0,cid=0,zzid=0; vector<vector<int>> kub; vector<pair<float,int>> nad; struct Wl{int e;uint16_t w,m;}; vector<Wl> wl; vector<uint16_t> sV; vector<int> eV,rV,rO; int sid=0; long rozw=0; void init(){nd.assign(NC*NL,Nd{0,-1,0,0});bd.assign(NC*NL,Bd{0,0});cel.assign(NC*NL,0);rod.assign(NC*NL,0);zz.assign(NC*NL,0);wl.assign(NC*NL,Wl{0,0,0});sV.assign(NC,0);eV.assign(NC,0);rV.assign(NC,0);rO.assign(NC,0);kub.resize(16384);}
-  void swoje(int n,double x0,double y0,double x1,double y1,const Con*bez){ sid++; int a=tn[n],b=tnm[n],v=tnv[n]; for(int k:nc_[n]){Con&D=con[k]; if(&D==bez||D.c.empty()||D.zx0>x1||D.zx1<x0||D.zy0>y1||D.zy1<y0)continue; for(int i:D.zt[a]){Wl&q=wl[i];if(q.e!=sid){q.e=sid;q.w=q.m=0;}q.w++;} if(b!=a)for(int i:D.zt[b]){Wl&q=wl[i];if(q.e!=sid){q.e=sid;q.w=q.m=0;}q.m++;} for(int i:D.zv[v]){if(eV[i]!=sid){eV[i]=sid;sV[i]=0;}sV[i]++;} } }
-  inline int iW(int n,int i){return kom[i].o[tn[n]]-(wl[i].e==sid?wl[i].w:0);} inline int iM(int n,int i){return tnm[n]==tn[n]?iW(n,i):kom[i].o[tnm[n]]-(wl[i].e==sid?wl[i].m:0);} inline int iV(int n,int i){return occv[tnv[n]][i]-(eV[i]==sid?sV[i]:0);}
-
-  bool kolizja(const Con&C){ int n=C.net; if(C.c.empty())return true; swoje(n,C.zx0,C.zy0,C.zx1,C.zy1,nullptr); bool pl=nets[n].plane>=0; for(size_t u=0;u<C.c.size();u++){int q=C.c[u],l=LA(q); if(u&&LA(C.c[u-1])!=l&&iV(n,id2(XX(q),YY(q)))>0)return true; if(pl&&l==1)continue; if((C.w[u]?iM(n,q):iW(n,q))>0)return true;} return false; }
-  void trasa(Con&C,double pres,double WH,const Con*wz,mutex&mu){ int n=C.net; Net&N=nets[n]; Stat&S=st[n]; bool pl=C.b<0; bool sz=N.w>N.wm; float fm=N.w<.25?1.25f:2.5f;
-    double ok=C.okno; int bx0=max(1,(int)((C.x0-ok)/G)),by0=max(1,(int)((C.y0-ok)/G)),bx1=min(NX-2,(int)((C.x1+ok)/G)),by1=min(NY-2,(int)((C.y1+ok)/G));
-    unique_lock<mutex> bl(mu); swoje(n,C.x0-ok,C.y0-ok,C.x1+ok,C.y1+ok,wz); cid++; if(!pl)for(int i:pc[C.b])cel[i]=cid; for(int k:nc_[n])if(&con[k]!=wz){Con&D=con[k];for(int i:D.c)rod[i]=cid; for(size_t u=1;u<D.c.size();u++)if(LA(D.c[u])!=LA(D.c[u-1])){int q=id2(XX(D.c[u]),YY(D.c[u])); rV[q]=cid; for(auto&w:dy(.5)){int a=XX(D.c[u])+w.first,b=YY(D.c[u])+w.second; if((w.first||w.second)&&a>=0&&b>=0&&a<NX&&b<NY)rO[id2(a,b)]=cid;} }} bl.unlock();
-    double hx=0,hy=0,rx=0,ry=0; if(!pl){Pad&p=pads[C.b];hx=(p.x0+p.x1)/2/G;hy=(p.y0+p.y1)/2/G;rx=(p.x1-p.x0)/2/G;ry=(p.y1-p.y0)/2/G;}
-    auto H=[&](int x,int y)->float{ if(pl)return 0; double dx=max(0.0,fabs(x-hx)-rx),dy_=max(0.0,fabs(y-hy)-ry); return WH*(max(dx,dy_)+0.4142*min(dx,dy_)); };
-    // szukanie wstecz od celu: gdy cel jest otoczony, daje dolne oszacowanie kosztu dojścia (B) i zatrzymuje zalewanie całej płytki
-    bool wst=false; float B=0; double wx0=0,wx1=0,wy0=0,wy1=0;
-    auto HH=[&](int j,int x,int y)->float{ if(!wst)return H(x,y); if(bd[j].v==2*vid+1)return bd[j].d; double dx=max(0.0,max(wx0-x,x-wx1)),dy_=max(0.0,max(wy0-y,y-wy1)); return B+WH*(max(dx,dy_)+0.4142*min(dx,dy_)); };
-    vid++; for(auto&k:kub)k.clear(); nad.clear(); size_t cur=0; float baza=0; auto push=[&](float f,int i){float q=(f-baza)*4;size_t k=q<0?0:q>1e9f?1000000000u:(size_t)q;if(k<cur)k=cur;if(k>=kub.size())nad.push_back({f,i});else kub[k].push_back(i);};
-    const int V1=3*vid,V2=V1+1,V3=V1+2; // V1: koszt komórki policzony, V2: otwarta, V3: zamknięta
-    auto kk=[&](int j)->float{ Nd&q=nd[j]; if(q.v>=V1)return q.c; q.v=V1; float c,h=1+kom[j].h; if(!S.t.g(j)){ int o=iW(n,j); c=h*(1+pres*o); if(sz&&o&&!iM(n,j))c=min(c,fm*h); } else if(sz&&!S.tm.g(j)) c=fm*h*(1+pres*iM(n,j)); else return q.c=-1; if(rod[j]==cid)c*=.3f; return q.c=c*N.lc[LA(j)]; };
-    for(int i:pc[C.a]){ if(S.tm.g(i))continue; if(nd[i].v<V1)nd[i].c=0; kk(i); nd[i].d=0;nd[i].p=-1;nd[i].v=V2;push(HH(i,XX(i),YY(i)),i); }
-    long zam=0;
-    static const int DX[8]={1,-1,0,0,1,1,-1,-1},DY[8]={0,0,1,-1,1,-1,1,-1}; int kon=-1;
-    auto wstecz=[&](int lim){ priority_queue<pair<float,int>,vector<pair<float,int>>,greater<pair<float,int>>> pq; const int O=2*vid,Z=O+1; int n_=0; wx0=wy0=1e9;wx1=wy1=-1e9; for(int i:pc[C.b]){bd[i]={0,O};pq.push({0,i});}
-        while(!pq.empty()&&n_<lim){ auto t=pq.top();pq.pop(); int i=t.second; if(bd[i].v==Z)continue; bd[i].v=Z; float d=t.first; B=d; n_++; int l=LA(i),y=YY(i),x=XX(i); wx0=min(wx0,(double)x);wx1=max(wx1,(double)x);wy0=min(wy0,(double)y);wy1=max(wy1,(double)y); float ci=kk(i);
-            auto daj=[&](int j,float c){ if(bd[j].v==Z)return; float e=d+c; if(bd[j].v!=O||e<bd[j].d-1e-5f){bd[j]={e,O};pq.push({e,j});} };
-            if(ci>=0||cel[i]==cid)for(int k=0;k<8;k++){ int a=x+DX[k],b=y+DY[k]; if(a<bx0||b<by0||a>bx1||b>by1)continue; int j=id(l,a,b); if(kk(j)<0)continue; daj(j,max(ci,0.f)*(k<2?KP[l]:k<4?KQ[l]:1.41421f*(KP[l]+KQ[l])*.5f)); }
-            int q=id2(x,y); if(!S.v.g(q)||rV[q]==cid)for(int m=0;m<NL;m++)if(m!=l&&m!=1){ int j=id(m,x,y); bool jest=rV[q]==cid; if(!jest&&(S.v.g(q)||rO[q]==cid||S.tm.g(j)))continue; daj(j,jest?.5f:N.vc*(1+histv[q])*(1+pres*iV(n,q))); } }
-        wst=true; vector<int> o; for(size_t k=cur;k<kub.size();k++){for(int i:kub[k])if(nd[i].v==V2)o.push_back(i);kub[k].clear();} for(auto&q:nad)if(nd[q.second].v==V2)o.push_back(q.second); nad.clear(); if(o.empty())return; vector<float> f(o.size()); float mn=1e30f; for(size_t k=0;k<o.size();k++){f[k]=nd[o[k]].d+HH(o[k],XX(o[k]),YY(o[k]));mn=min(mn,f[k]);} baza=mn;cur=0; for(size_t k=0;k<o.size();k++)push(f[k],o[k]); };
-    while(true){ while(cur<kub.size()&&kub[cur].empty())cur++; if(cur>=kub.size()){ if(nad.empty())break; float mn=1e30;for(auto&q:nad)mn=min(mn,q.first); baza=mn;cur=0; auto t=move(nad);nad.clear(); for(auto&q:t)push(q.first,q.second); continue; } int i=kub[cur].back(); kub[cur].pop_back(); if(nd[i].v!=V2)continue; nd[i].v=V3; rozw++; if(++zam==WZ&&!pl){wstecz(WL);} int l=LA(i),y=YY(i),x=XX(i); float d=nd[i].d;
-        if(pl?S.pl.g(i):cel[i]==cid){kon=i;break;}
-        int pi=nd[i].p,pdx=0,pdy=0; if(pi>=0&&LA(pi)==l){pdx=x-XX(pi);pdy=y-YY(pi);}
-        for(int k=0;k<8;k++){ int a=x+DX[k],b=y+DY[k]; if(a<bx0||b<by0||a>bx1||b>by1)continue; int j=id(l,a,b); if(nd[j].v==V3)continue; float c=kk(j); if(c<0)continue; c*=(k<2?KP[l]:k<4?KQ[l]:1.41421f*(KP[l]+KQ[l])*.5f); if(pdx||pdy){ if(pdx!=DX[k]||pdy!=DY[k]){ int dot=pdx*DX[k]+pdy*DY[k]; if(dot<0||(dot==0))continue; c+=.4f; } }
-            float nd=d+c; if(this->nd[j].v!=V2||nd<this->nd[j].d-1e-5f){this->nd[j].d=nd;this->nd[j].p=i;this->nd[j].v=V2;push(nd+HH(j,a,b),j);} }
-        int q=id2(x,y); if(!S.v.g(q)||rV[q]==cid){ for(int m=0;m<NL;m++)if(m!=l&&(m!=1||pl)){ int j=id(m,x,y); if(nd[j].v==V3)continue; bool jest=rV[q]==cid; if(!jest){ if(S.v.g(q)||rO[q]==cid)continue; if(!(pl&&m==1)&&S.tm.g(j))continue; } if(m==1&&!S.pl.g(j))continue;
-                float c=jest?.5f:N.vc*(1+histv[q])*(1+pres*iV(n,q)); if(this->nd[j].v<V1)kk(j); float nd=d+c; if(this->nd[j].v!=V2||nd<this->nd[j].d-1e-5f){this->nd[j].d=nd;this->nd[j].p=i;this->nd[j].v=V2;push(nd+HH(j,x,y),j);} } } }
-    C.c.clear();C.w.clear(); C.brak=kon<0; C.nr++; for(int j=kon;j>=0;j=nd[j].p){C.c.push_back(j);} reverse(C.c.begin(),C.c.end()); for(int j:C.c)C.w.push_back((!S.t.g(j)&&(!sz||!iW(n,j)||iM(n,j)))?0:1); ::licz(C,zz,zzid); }
-  // prostowanie: zastępuje schodki odcinkiem prostym albo z jednym załamaniem 45°, jeśli komórki są wolne
-  void prostuj(Con&C){ int n=C.net; if(C.c.size()<3)return; Net&N=nets[n]; Stat&S=st[n]; bool sz=N.w>N.wm; bool pl=N.plane>=0; swoje(n,-9,-9,999,999,&C);
-    auto stan=[&](int j){ if(pl&&LA(j)==1)return 0; if(!S.t.g(j)&&iW(n,j)<=0)return 0; if(sz&&!S.tm.g(j)&&iM(n,j)<=0)return 1; return 2; };
-    vector<int> o,oc=C.c; vector<uint8_t> ow; size_t i=0; o.push_back(oc[0]);
-    auto linia=[&](int a,int dx,int dy_,int k,vector<int>&v){int d=dx+dy_*NX;for(int q=0;q<k;q++){a+=d;v.push_back(a);}return a;};
-    vector<int> pre(oc.size()+1,0); for(size_t k=0;k<oc.size();k++)pre[k+1]=pre[k]+(C.w[k]?1:0);
-    while(i+1<oc.size()){ if(LA(oc[i+1])!=LA(oc[i])){o.push_back(oc[++i]);continue;} size_t e=i;while(e+1<oc.size()&&LA(oc[e+1])==LA(oc[i]))e++;
-        int px=0,py=0; if(o.size()>1&&LA(o[o.size()-2])==LA(o.back())){px=XX(o.back())-XX(o[o.size()-2]);py=YY(o.back())-YY(o[o.size()-2]);}
-        bool ok=false; for(size_t j=e;j>i+1&&!ok;j--){ int dx=XX(oc[j])-XX(oc[i]),dy_=YY(oc[j])-YY(oc[i]),ax=abs(dx),ay=abs(dy_),gx=(dx>0)-(dx<0),gy=(dy_>0)-(dy_<0),di=min(ax,ay),pr_=max(ax,ay)-di; int sx=ax>ay?gx:0,sy=ay>ax?gy:0;
-            int nx=0,ny=0; if(j<e){nx=XX(oc[j+1])-XX(oc[j]);ny=YY(oc[j+1])-YY(oc[j]);}
-            for(int w=0;w<2&&!ok;w++){ if((di==0||pr_==0)&&w)break; vector<int> v; int a=oc[i]; int fx,fy,lx,ly; if(w==0){fx=di?gx:sx;fy=di?gy:sy;lx=pr_?sx:gx;ly=pr_?sy:gy;a=linia(a,gx,gy,di,v);a=linia(a,sx,sy,pr_,v);}else{fx=sx;fy=sy;lx=gx;ly=gy;a=linia(a,sx,sy,pr_,v);a=linia(a,gx,gy,di,v);}
-                if((px||py)&&px*fx+py*fy<=0)continue; if((nx||ny)&&nx*lx+ny*ly<=0)continue; int wz=0;bool zle=false; for(int q:v){int t=stan(q);if(t==2){zle=true;break;}wz+=t;} if(zle||wz>pre[j+1]-pre[i+1])continue; for(int q:v)o.push_back(q); i=j; ok=true; } }
-        if(!ok)o.push_back(oc[++i]); }
-    C.c=o; C.w.clear(); for(int j:C.c)C.w.push_back(stan(j)==0?0:1); ::licz(C,zz,zzid); } };
-int main(int argc,char**argv){
-    if(getenv("KIER")){float q=atof(getenv("KIER"));KQ[2]=q;KP[4]=q;} FILE*f=fopen(argv[1],"r"); int it=argc>3?atoi(argv[3]):60; double lim=argc>4?atof(argv[4]):50; char s[64]; double W,H; 
-    auto poly=[&](vector<P2>&g){int k;if(fscanf(f,"%d",&k)!=1)exit(2);g.resize(k);for(auto&q:g)if(fscanf(f,"%lf %lf",&q.first,&q.second)!=2)exit(2);};
-    auto box=[&](auto&p){p.x0=p.y0=1e9;p.x1=p.y1=-1e9;for(auto&q:p.g){p.x0=min(p.x0,q.first);p.x1=max(p.x1,q.first);p.y0=min(p.y0,q.second);p.y1=max(p.y1,q.second);}};
-    while(fscanf(f,"%63s",s)==1){ string t=s;
-        if(t=="PLYTKA"){ if(fscanf(f,"%lf %lf",&W,&H)!=2)return 2; NX=(int)round(W/G)+1;NY=(int)round(H/G)+1;NC=(size_t)NX*NY; poly(edge); }
-        else if(t=="SIEC"){ Net n; char b[128]; int r; if(fscanf(f,"%127s %lf %lf %lf %d %d %lf %lf %lf %lf %lf %lf %lf %lf",b,&n.w,&n.wm,&n.cl,&n.kl,&r,&n.prio,&n.lc[0],&n.lc[1],&n.lc[2],&n.lc[3],&n.vc,&n.vr,&n.vh)!=14)return 2; n.vr/=2; n.name=b;n.route=r; nets.push_back(n); }
-        else if(t=="POLE"){ Pad p; int a,b; if(fscanf(f,"%d %d %d %d %d %lf %lf %lf",&p.net,&p.comp,&p.lay,&a,&b,&p.cx,&p.cy,&p.hole)!=8)return 2; if(a||p.hole>0)p.lay|=16; p.tht=a;p.viaok=b&1;p.strefa=b&4; poly(p.g); box(p); if(p.net>=0&&!(b&2))nets[p.net].pads.push_back(pads.size()); pads.push_back(p); }
-        else if(t=="ZAKAZ"){ Keep k; int a,b; if(fscanf(f,"%d %d %d %d",&k.net,&k.lay,&a,&b)!=4)return 2; k.t=a;k.v=b; poly(k.g); box(k); keeps.push_back(k); }
-        else if(t=="WYJ"){ int a,b; double c; if(fscanf(f,"%d %d %lf",&a,&b,&c)!=3)return 2; wyj[{min(a,b),max(a,b)}]=c; zwyj.insert(a); zwyj.insert(b); }
-        else if(t=="ODC"){ Seg q; if(fscanf(f,"%d %d %lf %lf %lf %lf %lf",&q.net,&q.l,&q.ax,&q.ay,&q.bx,&q.by,&q.w)!=7)return 2; fseg.push_back(q); }
-        else if(t=="PRZ"){ Via v; if(fscanf(f,"%d %lf %lf %lf",&v.net,&v.x,&v.y,&v.r)!=4)return 2; fvia.push_back(v); }
-        else if(t=="PLASZCZ"){ Plane p; if(fscanf(f,"%d %d",&p.net,&p.l)!=2)return 2; poly(p.g); nets[p.net].plane=p.l; planes.push_back(p); }
-        else {fprintf(stderr,"? %s\n",s);return 2;} }
-    fclose(f); auto t0=chrono::steady_clock::now(); auto czas=[&]{return chrono::duration<double>(chrono::steady_clock::now()-t0).count();}; int nt=argc>7?atoi(argv[7]):(int)max(2u,min(10u,thread::hardware_concurrency()-4)); float hi=argc>5?atof(argv[5]):.35f; double pm=argc>6?atof(argv[6]):1.3,pmax=argc>8?atof(argv[8]):40;
-    auto rown=[&](int n,auto fn){ atomic<int> k(0); vector<thread> th; for(int a=0;a<nt;a++)th.emplace_back([&,a]{int i;while((i=k++)<n)fn(i,a);}); for(auto&t:th)t.join(); };
-    for(auto&a:nets)for(auto&b:nets){ (void)a;(void)b; break; }
-    krawedz(); kD.resize(keeps.size()); rown(keeps.size(),[&](int i,int){Keep&k=keeps[i]; double PM=k.net>=0&&nets[k.net].kl==1?3.75:.75; ram(k.x0,k.y0,k.x1,k.y1,PM,[&](int x,int y,double X,double Y){double d=dp(k.g,X,Y);if(d<PM)kD[i].push_back({x,y,(float)d});}); }); pD.resize(pads.size()); pc.resize(pads.size()); rown(pads.size(),[&](int i,int){Pad&p=pads[i]; double PM=PMp(p); ram(p.x0,p.y0,p.x1,p.y1,PM,[&](int x,int y,double X,double Y){double d=dp(p.g,X,Y);if(d<PM)pD[i].push_back({x,y,(float)d});}); 
-        double mn=min(p.x1-p.x0,p.y1-p.y0),mg=min(.12,mn/2-.06); int pn=p.net>=0?nets[p.net].plane:-1; for(auto&q:pD[i])if(q.d<-mg)for(int l=0;l<NL;l++)if((p.lay>>l&1||p.tht)&&l!=1)pc[i].push_back(id(l,q.x,q.y)); (void)pn; });
-    fprintf(stderr,"odległości %.1f s\n",czas()); int M=nets.size(); st.resize(M); tn.resize(M); tnm.resize(M); tnv.resize(M); nc_.resize(M); vector<int> R; for(int i=0;i<M;i++)if(nets[i].route&&(nets[i].pads.size()>1||nets[i].plane>=0))R.push_back(i);
-    { vector<int> bn; for(int n:R)if(nets[n].kl==0){bool j=false;for(int b:bn)if(nets[b].w==nets[n].w&&nets[b].wm==nets[n].wm&&nets[b].vr==nets[n].vr)j=true; if(!j)bn.push_back(n);} vector<Stat> bs(bn.size()); rown(bn.size(),[&](int i,int){buduj(bn[i],1);}); for(int n:bn)bazy.push_back({nets[n].w,nets[n].wm,nets[n].vr,st[n]}); }
-    rown(R.size(),[&](int i,int){buduj(R[i]);});
-    for(int i:R){tn[i]=typ(nets[i].w,nets[i].cl);tnm[i]=typ(nets[i].wm,nets[i].cl);tnv[i]=typv(nets[i].cl,nets[i].vr);}
-    kom.assign(NC*NL,Kom{});histv.assign(NC,0); fprintf(stderr,"zajętość %.1f s\n",czas());
-    { float mk=getenv("MIEKKA")?atof(getenv("MIEKKA")):1.5f; for(size_t k=0;k<keeps.size();k++)if(keeps[k].v==2)for(auto&q:kD[k])if(q.d<.4)histv[id2(q.x,q.y)]=max(histv[id2(q.x,q.y)],mk); } // przelotka przez szeroką strefę: dozwolona, ale droższa
-    for(int n:R)for(size_t t=0;t<typy.size();t++){double c=max(nets[n].cl,typy[t].c)+typy[t].w/2;dy(nets[n].w/2+c);dy(nets[n].wm/2+c);dy(nets[n].vr+c);} for(int n:R)for(auto&v:cv){double c=max(nets[n].cl,v.c)+v.r;dy(nets[n].w/2+c);dy(nets[n].wm/2+c);dy(max(nets[n].vr+c,2*VH+.25));}
-    // połączenia
-    for(int n:R){ Net&N=nets[n]; int K=N.pads.size(); vector<int> co(K); for(int k=0;k<K;k++)co[k]=k; auto F=[&](int a){while(co[a]!=a)a=co[a];return a;};
-        auto kr=[&](Pad&p,Seg&s){return in(p.g,s.ax,s.ay)||in(p.g,s.bx,s.by);}; // miedź ręczna: wspólne składowe (strefy, odcinki, przelotki)
-        { struct E{int lay;Keep*k;Seg*s;Via*v;}; vector<E> e; for(auto&k:keeps)if(k.net==n)e.push_back({k.lay,&k,0,0}); for(auto&q:fseg)if(q.net==n)e.push_back({1<<q.l,0,&q,0}); for(auto&v:fvia)if(v.net==n)e.push_back({31,0,0,&v}); int E0=K; for(size_t i=0;i<e.size();i++)co.push_back(E0+i);
-          auto pt=[&](E&a,double x,double y){ if(a.k)return dp(a.k->g,x,y)<.02; if(a.s)return ds(x,y,a.s->ax,a.s->ay,a.s->bx,a.s->by)<a.s->w/2+.01; return hypot(x-a.v->x,y-a.v->y)<a.v->r; };
-          auto pk=[&](E&a){vector<P2> o; if(a.k)o=a.k->g; if(a.s){o={{a.s->ax,a.s->ay},{a.s->bx,a.s->by}};} if(a.v)o={{a.v->x,a.v->y}}; return o;};
-          for(size_t i=0;i<e.size();i++){ for(int k=0;k<K;k++){Pad&p=pads[N.pads[k]]; if(!((p.tht?31:p.lay)&e[i].lay))continue; bool h=pt(e[i],p.cx,p.cy); if(!h)for(auto&q:p.g)if(pt(e[i],q.first,q.second)){h=true;break;} if(!h)for(auto&q:pk(e[i]))if(in(p.g,q.first,q.second)){h=true;break;} if(h)co[F(E0+i)]=F(k);} 
-            for(size_t j=0;j<i;j++)if(e[i].lay&e[j].lay){ bool h=false; for(auto&q:pk(e[i]))if(pt(e[j],q.first,q.second)){h=true;break;} if(!h)for(auto&q:pk(e[j]))if(pt(e[i],q.first,q.second)){h=true;break;} if(h)co[F(E0+i)]=F(E0+j);} }
-          if(N.plane>=0){ int pln=co.size(); co.push_back(pln); for(int k=0;k<K;k++){Pad&p=pads[N.pads[k]]; if(p.tht||p.viaok){co[F(k)]=F(pln);} } for(size_t i=0;i<e.size();i++)if(e[i].v&&st[n].pl.g(id(N.plane,(int)round(e[i].v->x/G),(int)round(e[i].v->y/G))))co[F(E0+i)]=F(pln);
-            for(int k=0;k<K;k++)if(F(k)!=F(pln)){ Con c; c.net=n;c.a=N.pads[k];c.b=-1; Pad&p=pads[c.a]; c.x0=p.x0;c.x1=p.x1;c.y0=p.y0;c.y1=p.y1;c.okno=4; nc_[n].push_back(con.size()); con.push_back(c); bool wl=false; for(auto&q:e)if(q.k)wl=true; if(wl){ /* pole w ręcznej strefie: wystarczy jedna przelotka strefy */ } } continue; } }
-        struct Ed{double d;int a,b;}; vector<Ed> ed; for(int a=0;a<K;a++)for(int b=0;b<a;b++){Pad&p=pads[N.pads[a]],&q=pads[N.pads[b]]; double dx=max(0.0,max(p.x0-q.x1,q.x0-p.x1)),dy_=max(0.0,max(p.y0-q.y1,q.y0-p.y1)); double d=max(dx,dy_)+.41*min(dx,dy_); if(p.strefa||q.strefa) d=p.strefa&&q.strefa?dpp(p.g,q.g):p.strefa?max(0.0,dp(p.g,q.cx,q.cy)-min(q.x1-q.x0,q.y1-q.y0)/2):max(0.0,dp(q.g,p.cx,p.cy)-min(p.x1-p.x0,p.y1-p.y0)/2); if(!((p.tht?31:p.lay)&(q.tht?31:q.lay)))d+=2; ed.push_back({d,a,b});} sort(ed.begin(),ed.end(),[](const Ed&a,const Ed&b){return a.d<b.d;});
-        for(auto&e:ed)if(F(e.a)!=F(e.b)){co[F(e.a)]=F(e.b); Con c; c.net=n;c.a=N.pads[e.a];c.b=N.pads[e.b]; if(pc[c.a].size()>pc[c.b].size())swap(c.a,c.b); Pad&p=pads[c.a],&q=pads[c.b]; c.x0=min(p.x0,q.x0);c.x1=max(p.x1,q.x1);c.y0=min(p.y0,q.y0);c.y1=max(p.y1,q.y1); c.okno=5+.3*max(c.x1-c.x0,c.y1-c.y0); nc_[n].push_back(con.size()); con.push_back(c);} }
-    fprintf(stderr,"mapy gotowe %.1f s, sieci %zu, połączeń %zu, rodzajów sond %zu\n",czas(),R.size(),con.size(),typy.size());
-    vector<Rob> rb(nt); rown(nt,[&](int,int a){ static mutex m; (void)m; (void)a; }); for(auto&r:rb)r.init();
-    auto dl=[&](int k){return con[k].x1-con[k].x0+con[k].y1-con[k].y0;}; vector<int> todo(con.size()); for(size_t i=0;i<con.size();i++)todo[i]=i;
-    stable_sort(todo.begin(),todo.end(),[&](int a,int b){double p=nets[con[a].net].prio,q=nets[con[b].net].prio;return p!=q?p<q:dl(a)<dl(b);});
-    // start od zapisanego wyniku (START=plik): trasy, które nadal są dozwolone, zostają; resztę program prowadzi od nowa
-    auto klucz=[&](const Con&C,bool odw){ char b[160]; Pad&p=pads[C.a]; double bx=-1,by=-1; if(C.b>=0){bx=pads[C.b].cx;by=pads[C.b].cy;} if(odw)snprintf(b,160,"%s %.2f %.2f %.2f %.2f",nets[C.net].name.c_str(),bx,by,p.cx,p.cy); else snprintf(b,160,"%s %.2f %.2f %.2f %.2f",nets[C.net].name.c_str(),p.cx,p.cy,bx,by); return string(b); };
-    if(getenv("START")){ map<string,vector<int>> w; if(FILE*g=fopen(getenv("START"),"r")){ char a[64]; double q[4]; int n; while(fscanf(g,"%63s %lf %lf %lf %lf %d",a,q,q+1,q+2,q+3,&n)==6){ char b[160]; snprintf(b,160,"%s %.2f %.2f %.2f %.2f",a,q[0],q[1],q[2],q[3]); auto&v=w[b]; v.resize(n); for(int&x:v)if(fscanf(g,"%d",&x)!=1)return 4; } fclose(g); }
-        todo.clear(); for(size_t k=0;k<con.size();k++){ Con&C=con[k]; Stat&S=st[C.net]; bool pl=C.b<0; auto i=w.find(klucz(C,false)); if(i==w.end())i=w.find(klucz(C,true)); bool ok=i!=w.end()&&i->second.size()>0; if(ok){ C.c=i->second; for(size_t u=0;u<C.c.size()&&ok;u++){ int q=C.c[u],l=LA(q); if(!(pl&&l==1)&&S.tm.g(q))ok=false; if(u&&LA(C.c[u-1])!=l&&S.v.g(id2(XX(q),YY(q)))&&!(nets[C.net].plane<0&&0))ok=false; } }
-            if(!ok){C.c.clear();todo.push_back(k);continue;} for(int q:C.c)C.w.push_back(!(pl&&LA(q)==1)&&S.t.g(q)?1:0); licz(C,rb[0].zz,rb[0].zzid); dodaj(C,1); C.nr=1; }
-        fprintf(stderr,"start od wyniku: do poprowadzenia %zu z %zu\n",todo.size(),con.size()); }
-    float wh=getenv("WH")?atof(getenv("WH")):1.0f; int pelne=getenv("PELNE")?atoi(getenv("PELNE")):0; float okmax=getenv("OKM")?atof(getenv("OKM")):60.f; int lz=getenv("LUZ")?atoi(getenv("LUZ")):9999, pk_=getenv("PACZKA")?atoi(getenv("PACZKA")):nt; double los_=getenv("LOS")?atof(getenv("LOS")):0; int HR=getenv("HR")?atoi(getenv("HR")):2,hid=0; vector<int> hst(NC*NL,0); const int KW=NX/10+3; vector<char> wym(con.size(),0); vector<int> diagc(con.size(),0); map<pair<int,int>,int> diagt; int ndg=0; vector<int> zaj((size_t)KW*(NY/10+4),0); mutex mu; if(getenv("WZ"))WZ=atoi(getenv("WZ")); if(getenv("WL"))WL=atoi(getenv("WL")); vector<float> hv0=histv; float zanik=getenv("ZANIK")?atof(getenv("ZANIK")):1; double tz=0,ts=0,tk=0; long ile=0,npa=0; double pres=getenv("PRES")?atof(getenv("PRES")):.6; long long best=1000000000000000LL; vector<vector<int>> konf,konfv; vector<Con> naj; unsigned los=12345;
-    for(int i=0;i<it&&czas()<lim;i++){
-        vector<char> zr(todo.size(),0); size_t zost=todo.size(),od=0;
-        // każdy wątek bierze następne połączenie, gdy tylko skończy poprzednie; zajętość zmienia się pod blokadą
-        { vector<char> bieg(con.size(),0),siec(nets.size(),0); vector<int> akt; double c0=czas(); bool luz=i>=lz; int m=luz?min(nt,pk_):nt; vector<thread> th;
-          for(int a=0;a<m;a++)th.emplace_back([&,a]{ while(true){ int k=-1; { lock_guard<mutex> g(mu); if(!zost)return; while(od<todo.size()&&zr[od])od++;
-                for(size_t j=od;j<todo.size();j++)if(!zr[j]){ Con&C=con[todo[j]]; if(siec[C.net]&&!(luz&&nets[C.net].plane>=0))continue; bool ko=false;
-                    if(luz){for(int t:C.kt)if(zaj[t]>0){ko=true;break;}} else { double mg=i<2?.8:2.0; bool e=C.c.empty(); C.bx0=min(C.x0,(double)(e?1e9:C.zx0));C.bx1=max(C.x1,(double)(e?-1e9:C.zx1));C.by0=min(C.y0,(double)(e?1e9:C.zy0));C.by1=max(C.y1,(double)(e?-1e9:C.zy1)); for(int b_:akt){Con&b=con[b_];if(C.bx0-mg<b.bx1&&b.bx0<C.bx1+mg&&C.by0-mg<b.by1&&b.by0<C.by1+mg){ko=true;break;}} }
-                    if(ko)continue; k=todo[j];zr[j]=1;zost--;break; }
-                if(k>=0&&luz&&!wym[k]&&!rb[a].kolizja(con[k]))continue; // kolizję usunęło już przesunięcie drugiej ścieżki
-                if(k>=0){ Con&C=con[k]; akt.push_back(k);siec[C.net]++; for(int t:C.kt)for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)zaj[t+x+y*KW]++; dodaj(C,-1);C.zt.clear();C.zv.clear();C.c.clear();C.w.clear(); } }
-              if(k<0){ this_thread::sleep_for(chrono::microseconds(100)); continue; }
-              Con L=con[k]; rb[a].trasa(L,pres,wh,&con[k],mu);
-              { lock_guard<mutex> g(mu); Con&C=con[k]; C.c=move(L.c);C.w=move(L.w);C.zt=move(L.zt);C.zv=move(L.zv);C.zx0=L.zx0;C.zx1=L.zx1;C.zy0=L.zy0;C.zy1=L.zy1;C.brak=L.brak;C.nr=L.nr; dodaj(C,1); siec[C.net]--; for(int t:C.kt)for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)zaj[t+x+y*KW]--; akt.erase(find(akt.begin(),akt.end(),k)); ile++; } } });
-          for(auto&t:th)t.join(); ts+=czas()-c0; npa++; } double c3=czas();
-        vector<int> kon; long kk=0,brak=0; vector<vector<int>> kz(con.size()),kv(con.size()); rown(R.size(),[&](int r,int a){ int n=R[r]; rb[a].swoje(n,-9,-9,999,999,nullptr); bool pl=nets[n].plane>=0; for(int k:nc_[n]){Con&C=con[k]; for(size_t u=0;u<C.c.size();u++){int q=C.c[u],l=LA(q); if(u&&LA(C.c[u-1])!=l){int v=id2(XX(q),YY(q)); if(rb[a].iV(n,v)>0)kv[k].push_back(v);} if(pl&&l==1)continue; if((C.w[u]?rb[a].iM(n,q):rb[a].iW(n,q))>0)kz[k].push_back(q);} } });
-        tk+=czas()-c3; if(zanik<1&&i%5==4){float q=pow(zanik,5); for(auto&k:kom)k.h*=q; for(size_t v=0;v<NC;v++)histv[v]=hv0[v]+(histv[v]-hv0[v])*q;}
-         for(size_t c=0;c<con.size();c++){ Con&C=con[c]; bool z=kz[c].size()||kv[c].size(); C.kt.clear(); for(auto*w:{&kz[c],&kv[c]})for(int q:*w)C.kt.push_back(XX(q)/10+1+(YY(q)/10+1)*KW); sort(C.kt.begin(),C.kt.end()); C.kt.erase(unique(C.kt.begin(),C.kt.end()),C.kt.end()); kk+=kv[c].size()+kz[c].size(); hid++; for(int v:kv[c])for(int a=-HR;a<=HR;a++)for(int b=-HR;b<=HR;b++){int x=XX(v)+a,y=YY(v)+b;if(a*a+b*b>HR*HR||x<0||y<0||x>=NX||y>=NY)continue;int w=id2(x,y);if(hst[w]!=hid){hst[w]=hid;histv[w]+=hi*2;}}
-            hid++; for(int q:kz[c])for(int a=-HR;a<=HR;a++)for(int b=-HR;b<=HR;b++){int x=XX(q)+a,y=YY(q)+b;if(a*a+b*b>HR*HR||x<0||y<0||x>=NX||y>=NY)continue;int w=id(LA(q),x,y);if(hst[w]!=hid){hst[w]=hid;kom[w].h+=hi;}} if(C.brak){brak++;C.okno=min(C.okno*1.7,90.0);z=z||C.nr<6;} if(z){kon.push_back(c); if(C.nr>4)C.okno=min(C.okno*1.08,max(C.okno,(double)okmax));} }
-        if(i>25){ndg++; for(size_t c=0;c<con.size();c++)if(kz[c].size()||kv[c].size()){diagc[c]++; set<pair<int,int>> t; for(auto*w:{&kz[c],&kv[c]})for(int q:*w)t.insert({w==&kv[c]?9:LA(q),(XX(q)/20)+(YY(q)/20)*1000}); for(auto&x:t)diagt[x]++;}}
-        long long wsk=kk+1000LL*brak; if(wsk<best){best=wsk;naj=con;konf=kz;konfv=kv;} if(i%20==0||kon.empty())fprintf(stderr,"%2d: konflikt połączeń %zu komórek %ld brak %ld  %.1f s\n",i,kon.size(),kk,brak,czas());
-        if(kon.empty())break; pres=min(pres*pm,pmax); todo=kon; fill(wym.begin(),wym.end(),0); if(los_>0){vector<char> j(con.size(),0);for(int k:kon)j[k]=1;for(size_t c=0;c<con.size();c++)if(!j[c]){los=los*1103515245+12345;if((los>>8)%1000<los_*1000){todo.push_back(c);wym[c]=1;}}} if(pelne&&i%pelne==pelne-1){todo.clear();for(size_t c=0;c<con.size();c++){todo.push_back(c);wym[c]=1;}}  for(size_t a=todo.size();a>1;a--){los=los*1103515245+12345;swap(todo[a-1],todo[(los>>8)%a]);} }
-    if(getenv("DIAG")){ vector<pair<int,int>> v; for(size_t c=0;c<con.size();c++)if(diagc[c])v.push_back({-diagc[c],(int)c}); sort(v.begin(),v.end()); printf("przejść %d\n",ndg); for(size_t a=0;a<v.size()&&a<40;a++){Con&C=con[v[a].second];printf("%d %s (%.1f,%.1f)-(%.1f,%.1f) szer %.2f\n",-v[a].first,nets[C.net].name.c_str(),pads[C.a].cx,pads[C.a].cy,C.b>=0?pads[C.b].cx:0,C.b>=0?pads[C.b].cy:0,nets[C.net].w);} vector<pair<int,pair<int,int>>> t; for(auto&x:diagt)t.push_back({-x.second,x.first}); sort(t.begin(),t.end()); for(size_t a=0;a<t.size()&&a<30;a++)printf("miejsce w%d x%d y%d: %d\n",t[a].second.first,t[a].second.second%1000*2,t[a].second.second/1000*2,-t[a].first); }
-    { long r=0; for(auto&q:rb)r+=q.rozw; fprintf(stderr,"zajmowanie %.1f s, szukanie %.1f s, kolizje %.1f s; tras %ld w %ld paczkach, komórek na trasę %ld\n",tz,ts,tk,ile,npa,r/max(1L,ile)); }
-    con=naj; for(auto&k:kom)for(auto&o:k.o)o=0; for(auto&o:occv)fill(o.begin(),o.end(),0); for(auto&c:con)dodaj(c,1);
-    for(int r=0;r<3;r++)for(size_t k=0;k<con.size();k++)if(con[k].c.size()&&konf[k].empty()&&konfv[k].empty()){ dodaj(con[k],-1); rb[0].prostuj(con[k]); if(r==0)reverse(con[k].c.begin(),con[k].c.end()),reverse(con[k].w.begin(),con[k].w.end()),licz(con[k],rb[0].zz,rb[0].zzid); dodaj(con[k],1); }
-    FILE*o=fopen(argv[2],"w"); double suma=0; int nv=0,nb=0,nk=0;
-    for(int n:R){ map<pair<int,int>,int> kr; set<int> prz; set<int> ks; for(int k:nc_[n]){Con&C=con[k]; if(C.brak){nb++;Pad&p=pads[C.a];fprintf(o,"B %s %d %.2f %.2f %.2f %.2f\n",nets[n].name.c_str(),C.a,p.cx,p.cy,C.b>=0?pads[C.b].cx:0,C.b>=0?pads[C.b].cy:0);} bool z=false; bool pl=nets[n].plane>=0;
-            for(size_t a=0;a<C.c.size();a++){int q=C.c[a],l=LA(q); if(a){int p=C.c[a-1]; if(LA(p)!=l)prz.insert(id2(XX(q),YY(q))); else {auto e=make_pair(min(p,q),max(p,q));int w=max(C.w[a],C.w[a-1]);auto t=kr.find(e);if(t==kr.end())kr[e]=w;else t->second=min(t->second,w);}} (void)pl;(void)l;} for(int q:konf[k]){z=true;ks.insert(q);} for(int q:konfv[k]){z=true;ks.insert(q);} if(z)nk++; }
-        for(int q:ks)fprintf(o,"K %s %d %.1f %.1f\n",nets[n].name.c_str(),LA(q),XX(q)*G,YY(q)*G);
-        while(!kr.empty()){ auto e=kr.begin(); int a=e->first.first,b=e->first.second,w=e->second; kr.erase(e); int d=b-a; while(true){auto t=kr.find({b,b+d});if(t==kr.end()||t->second!=w)break;kr.erase(t);b+=d;} while(true){auto t=kr.find({a-d,a});if(t==kr.end()||t->second!=w)break;kr.erase(t);a-=d;} fprintf(o,"S %s %d %.1f %.1f %.1f %.1f %.3f\n",nets[n].name.c_str(),LA(a),XX(a)*G,YY(a)*G,XX(b)*G,YY(b)*G,w?nets[n].wm:nets[n].w); suma+=hypot(XX(a)-XX(b),YY(a)-YY(b))*G; }
-        for(int v:prz){fprintf(o,"V %s %.1f %.1f %.2f %.2f\n",nets[n].name.c_str(),(v%NX)*G,(v/NX)*G,2*nets[n].vr,nets[n].vh);nv++;} }
-    if(getenv("ZAPIS"))if(FILE*g=fopen(getenv("ZAPIS"),"w")){ for(auto&C:con)if(C.c.size()){ fprintf(g,"%s %zu",klucz(C,false).c_str(),C.c.size()); for(int q:C.c)fprintf(g," %d",q); fprintf(g,"\n"); } fclose(g); }
-    fclose(o); fprintf(stderr,"koniec: długość %.0f mm, przelotek %d, brak %d, połączeń w konflikcie %d, %.1f s\n",suma,nv,nb,nk,czas()); return 0; }
+// stemplowanie kapsuły: +-1 w każdej komórce bliżej niż R od odcinka
+template<class F> void kapsula(double ax,double ay,double bx,double by,double R,F f){
+  double L=hypot(bx-ax,by-ay),ux=L>0?(bx-ax)/L:1,uy=L>0?(by-ay)/L:0; int ya=max(0,(int)ceil((min(ay,by)-R)/G)),yb=min(NY-1,(int)floor((max(ay,by)+R)/G));
+  for(int j=ya;j<=yb;j++){double y=j*G,lo=1e9,hi=-1e9; for(int k=0;k<2;k++){double cx=k?bx:ax,cy=k?by:ay,h=R*R-(y-cy)*(y-cy);if(h>=0){h=sqrt(h);lo=min(lo,cx-h);hi=max(hi,cx+h);}}
+    if(L>0){double a=-1e9,b=1e9; auto w=[&](double c,double d0,double mn,double mx){if(fabs(c)<1e-9){if(d0<mn||d0>mx){a=1;b=0;}return;}double p=(mn-d0)/c,q=(mx-d0)/c;if(p>q)swap(p,q);a=max(a,p);b=min(b,q);};
+      w(ux,(y-ay)*uy-ax*ux,0,L); w(-uy,(y-ay)*ux+ax*uy,-R,R); if(a<=b){lo=min(lo,a);hi=max(hi,b);}}
+    if(lo>hi)continue; int xa=max(0,(int)ceil(lo/G-1e-9)),xb=min(NX-1,(int)floor(hi/G+1e-9)); for(int x=xa;x<=xb;x++)f(C(x,j));}}
+void stempel(Mapa&A,const Pol&p,double ex,int zn,bool masa){ auto&occ=A.occ;auto&occM=A.occM;auto&occV=A.occV;auto&occVx=A.occVx;auto&occVm=A.occVm;
+  auto seg=[&](int l,double ax,double ay,double bx,double by,double r,bool via){
+    for(size_t k=0;k<K.size();k++){double R=K[k].r+r+CL+max(K[k].ex,ex)-.0001; kapsula(ax,ay,bx,by,R,[&](int c){if(via)for(int q=0;q<NL;q++)occ[k][q*NC+c]+=zn;else occ[k][l*NC+c]+=zn;}); if(masa&&occM[k].size())kapsula(ax,ay,bx,by,R,[&](int c){if(via)for(int q=0;q<NL;q++)occM[k][q*NC+c]+=zn;else occM[k][l*NC+c]+=zn;});} if(masa&&!via)kapsula(ax,ay,bx,by,RV+r+CL+ex-.0001,[&](int c){occVm[c]+=zn;});
+    kapsula(ax,ay,bx,by,RV+r+CL+ex-.0001,[&](int c){occV[c]+=zn;}); kapsula(ax,ay,bx,by,RV+r+CL+max(ex,.15)-.0001,[&](int c){occVx[c]+=zn;}); kapsula(ax,ay,bx,by,RV2+r+CL+ex-.0001,[&](int c){A.occVd[c]+=zn;});}; const double rvw=rvs(p.w);
+  for(size_t i=0;i+1<p.p.size();i++){auto&a=p.p[i],&b=p.p[i+1]; if(a.l==b.l)seg(a.l,a.x*G,a.y*G,b.x*G,b.y*G,p.w/2,false); else seg(0,a.x*G,a.y*G,a.x*G,a.y*G,rvw,true);}
+  if(p.plan){auto&a=p.p.back();seg(0,a.x*G,a.y*G,a.x*G,a.y*G,rvw,true);}}
+void zdejmij(Jedn&j,int zn,Mapa*M=nullptr){Mapa&A=M?*M:SW->GL;for(auto&p:j.tr)stempel(A,p,N[j.net].ex,zn,N[j.net].masa());}
+// ---- A* ----
+int warstwa1(int mask){for(int l=0;l<NL;l++)if(mask>>l&1)return l;return 0;}
+struct Stan{int g; uint16_t ep,par;};   // par: bity 0-3 kierunek poprzedni, 4-5 warstwa poprzednia, 6 przelotka, 7 początek, 8-11 własny kierunek (tryb szybki)
+int HX,HY; const int HK=4; double PRES=5; thread_local double MP=1; /* mnożnik kary za cudzą ścieżkę, losowany dla każdej próby */ bool TWARDO=false,KIER=false; /* KIER: stan z kierunkiem (wygładzanie); bez niego jeden stan na punkt, szybciej */ double WAGA=getenv("WAGA")?atof(getenv("WAGA")):1.35; int HSZ=getenv("HSZ")?atoi(getenv("HSZ")):0; int TURN=25,VIA=getenv("VIA")?atoi(getenv("VIA")):260,BLISKO=6; /* WAGA: mnożnik oszacowania drogi, przy wygładzaniu 1 */
+struct Szuk{ vector<Stan> bb; vector<vector<int>> kb; vector<size_t> cele; vector<Stan> gg; uint16_t ep=0; vector<int> cel; vector<uint16_t> cels; vector<int8_t> celd; vector<int> hc; vector<vector<int>> kub; ll EKSP=0; size_t kmax=0;
+void start(bool kier){size_t LC=(size_t)NL*NC;gg.assign(kier?LC*9:LC,{INF,0,0});cel.assign(LC,0);cels.assign(LC,0);bb.assign(LC,{INF,0,0});kb.assign(4000,{});celd.assign(LC,-1);hc.assign(HX*HY,0);kub.resize(200000);}
+void nowy(){if(++ep==0){for(auto&s:gg)s.ep=0;for(auto&s:bb)s.ep=0;fill(cels.begin(),cels.end(),0);ep=1;}}
+void znacz(const vector<Item>&T,int baza,double w,int net,int dom){   // komórki docelowe
+  cele.clear(); int nr=baza; auto z=[&](int l,int x,int y,int d){if(x<0||y<0||x>=NX||y>=NY)return;size_t c=(size_t)l*NC+C(x,y);if(cels[c]!=ep){cels[c]=ep;cele.push_back(c);cel[c]=nr;celd[c]=d;int h=(y/HK)*HX+x/HK;hc[h]=0;}};
+  for(auto&t:T){ if(t.t=='P'||t.t=='V'){for(int l=0;l<NL;l++)if(t.lay>>l&1)z(l,lround(t.x/G),lround(t.y/G),-1);}
+    else if(t.t=='S'){int l=warstwa1(t.lay);double L=hypot(t.x2-t.x,t.y2-t.y);int n=max(1,(int)lround(max(fabs(t.x2-t.x),fabs(t.y2-t.y))/G));int d=-1;if(L>.05){double a=atan2(t.y2-t.y,t.x2-t.x);d=((int)lround(a/.7853981634)+8)%4;}
+      for(int i=0;i<=n;i++){double x=t.x+(t.x2-t.x)*i/n,y=t.y+(t.y2-t.y)*i/n;z(l,lround(x/G),lround(y/G),(i==0||i==n)?-1:d);}}
+    else if(t.t=='Z'){int l=warstwa1(t.lay);double x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(auto&q:t.g){x0=min(x0,q.first);x1=max(x1,q.first);y0=min(y0,q.second);y1=max(y1,q.second);}
+      for(int y=ceil(y0/G);y<=y1/G;y++)for(int x=ceil(x0/G);x<=x1/G;x++)if(wsr(x*G,y*G,t.g)&&dpw(x*G,y*G,t.g)>=w/2+.05)z(l,x,y,-1);}
+    nr++;}}
+void dt(){ // zgrubna odległość do celu (dolne ograniczenie)
+  for(int y=0;y<HY;y++)for(int x=0;x<HX;x++){int&c=hc[y*HX+x];if(x)c=min(c,hc[y*HX+x-1]+10*HK);if(y){c=min(c,hc[(y-1)*HX+x]+10*HK);if(x)c=min(c,hc[(y-1)*HX+x-1]+14*HK);if(x+1<HX)c=min(c,hc[(y-1)*HX+x+1]+14*HK);}}
+  for(int y=HY-1;y>=0;y--)for(int x=HX-1;x>=0;x--){int&c=hc[y*HX+x];if(x+1<HX)c=min(c,hc[y*HX+x+1]+10*HK);if(y+1<HY){c=min(c,hc[(y+1)*HX+x]+10*HK);if(x)c=min(c,hc[(y+1)*HX+x-1]+14*HK);if(x+1<HX)c=min(c,hc[(y+1)*HX+x+1]+14*HK);}}}
+bool szukaj(int net,int kl,double w,const vector<Item>&S,const vector<Item>*T,bool pln,Pol&o){
+  auto&occ=SW->GL.occ;auto&occM=SW->GL.occM;auto&occV=SW->GL.occV;auto&occVx=SW->GL.occVx;auto&occVm=SW->GL.occVm;auto&H=SW->H;auto&HV=SW->HV;
+  auto&n=N[net]; int dom=n.dom; nowy(); fill(hc.begin(),hc.end(),INF/4); if(T){znacz(*T,0,w,net,dom);dt();} auto*B=pln?&planB[net]:nullptr;
+  int rr=lround(w*50),rv=lround(rvs(w)*100),bl=rr+15; auto&oc=occ[kl]; auto&om=occM[kl]; auto&oV=duza(w)?SW->GL.occVd:n.ex>.1?occVx:occV; auto&sd=stat_[dom]; auto&vd=vst[dom]; size_t cur=0; for(size_t i=0;i<=min(kmax,kub.size()-1);i++)kub[i].clear(); kmax=0; ll ile=0; const int KU=4; const bool gm=n.masa(); static const int SI=getenv("SIATKA")?atoi(getenv("SIATKA")):0,SK=getenv("SKOSZT")?atoi(getenv("SKOSZT")):20;   // wyjścia: przelotki chętniej na siatce SI x 0,1 mm, żeby między nimi zostały równe przejścia
+  int kstep[4][8]; for(int l=0;l<4;l++)for(int d=0;d<8;d++)kstep[l][d]=lround((d&1?14.1:10)*n.kl[l]*((l==1&&(d==0||d==4))||(l==3&&(d==2||d==6))?POPRZEK:(l==1||l==3)&&(d&1)?1.12:1));
+  double kmin=1e9;for(int l=0;l<4;l++)kmin=min(kmin,n.kl[l]);
+  // okolica celu: krótkie szukanie wstecz (do NKULA punktów) podaje dokładny koszt dojścia; poza okolicą trzeba zapłacić co najmniej koszt jej brzegu, np. odsunięcie ścieżek, które zamknęły pole
+  static const int NKULA=getenv("NKULA")?atoi(getenv("NKULA")):30000; int bC=0,bR=0; auto grub=[&](int c){return (int)(hc[(CY(c)/HK)*HX+CX(c)/HK]*kmin);};
+  if(T&&NKULA){ size_t cu=0,bm=0; for(auto&q:kb)if(q.size())q.clear(); auto pb=[&](size_t lc,int g){auto&q=bb[lc];if(q.ep==ep&&q.g<=g)return;q={g,ep,0};size_t f=g/KU;if(f>=kb.size()){if(f>400000)return;kb.resize(f+4000);}kb[f].push_back((int)lc);if(f>bm)bm=f;};
+    for(size_t c:cele)pb(c,0); int nb=0; while(true){while(cu<=bm&&kb[cu].empty())cu++; if(cu>bm){bC=INF/4;break;} size_t lc=kb[cu].back();kb[cu].pop_back(); auto&q0=bb[lc]; int g=q0.g; if(q0.par||(size_t)g/KU<cu)continue; q0.par=1; if(++nb>NKULA){bC=g;break;}
+      int l=lc/NC,c=lc%NC,x=CX(c),y=CY(c); bR=max(bR,grub(c)); int v=obcy(sd[lc],net),o1=oc[lc]-(gm?om[lc]:0); bool wol=v>=rr&&!(TWARDO&&o1); int wej=(v<bl?BLISKO:0)+(int)(H[lc]+HST[c]+o1*PRES*MP);
+      if(wol)for(int e=0;e<8;e++){int X=x-DX[e],Y=y-DY[e];if(X<0||Y<0||X>=NX||Y>=NY)continue;size_t c2=(size_t)l*NC+C(X,Y);if(obcy(sd[c2],net)<rr)continue;pb(c2,g+kstep[l][e]+wej);}
+      int o2=oV[c]-(gm?occVm[c]:0); if(wol&&obcy(vd[c],net)>=rv&&vown[c]>=rv&&!(TWARDO&&o2)){int kv=(int)(VIA*n.kv)+(int)(HV[c]+HSV[c]+o2*PRES*MP*10);for(int q=0;q<NL;q++)if(q!=l&&obcy(sd[(size_t)q*NC+c],net)>=rr)pb((size_t)q*NC+c,g+kv);}}}
+  auto hh=[&](size_t lc){if(!T)return 0;int c=lc%NC,h=grub(c); if(NKULA){if(h<=bR){auto&q=bb[lc];if(q.ep==ep&&q.par)return q.g;return bC;}return bC+(int)((h-bR)*WAGA);} h-=14*HK;return h>0?(int)(h*WAGA):0;};
+  const bool KR=KIER; auto st=[&](size_t lc,int e){return KR?lc*9+e:lc;}; auto push=[&](size_t lc,int e,int g,uint16_t par){size_t s=st(lc,e);par|=e<<8;auto&q=gg[s];if(q.ep==ep&&q.g<=g)return;q={g,ep,par};size_t f=(g+hh(lc))/KU;if(f>=kub.size()){if(f>2000000)return;kub.resize(f+20000);}kub[f].push_back((int)s);if(f>kmax)kmax=f;if(f<cur)cur=f;};
+  vector<pair<size_t,int>> zr; {int nr=0;for(auto&t:S){auto z=[&](int l,int x,int y){zr.push_back({(size_t)l*NC+C(x,y),nr});}; 
+      if(t.t=='P'||t.t=='V'){for(int l=0;l<NL;l++)if(t.lay>>l&1)z(l,lround(t.x/G),lround(t.y/G));}
+      else if(t.t=='S'){int l=warstwa1(t.lay),m=max(1,(int)lround(max(fabs(t.x2-t.x),fabs(t.y2-t.y))/G));for(int i=0;i<=m;i++)z(l,lround((t.x+(t.x2-t.x)*i/m)/G),lround((t.y+(t.y2-t.y)*i/m)/G));}
+      else if(t.t=='Z'){int l=warstwa1(t.lay);double x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(auto&q:t.g){x0=min(x0,q.first);x1=max(x1,q.first);y0=min(y0,q.second);y1=max(y1,q.second);}for(int y=ceil(y0/G);y<=y1/G;y+=2)for(int x=ceil(x0/G);x<=x1/G;x+=2)if(wsr(x*G,y*G,t.g)&&dpw(x*G,y*G,t.g)>=w/2+.05)z(l,x,y);} nr++;}}
+  for(auto&z:zr)push(z.first,8,0,128);
+  size_t kon=0; int kk=INF;   // najlepsze znalezione zakończenie: koszt i stan
+  while(true){while(cur<kub.size()&&kub[cur].empty())cur++; if(cur>=kub.size()||cur*KU>=(size_t)kk)break; int s=kub[cur].back();kub[cur].pop_back(); size_t lc=KR?s/9:s; int d=KR?s%9:gg[s].par>>8&15; int l=lc/NC,c=lc%NC,g=gg[s].g; if((size_t)(g+hh(lc))/KU<cur)continue; if(++ile>40000000)break;
+    if(T&&cels[lc]==ep){int td=celd[lc],dop=0;if(td>=0&&d<8){int q=abs(d%4-td);q=min(q,4-q);dop=q==2?0:q==1?35:10;} if(g+dop<kk){kk=g+dop;kon=s;} continue;}   // dojście do własnej ścieżki pod kątem 45 stopni kosztuje
+    int x=CX(c),y=CY(c); bool moznaV=obcy(vd[c],net)>=rv&&vown[c]>=rv; int o2=oV[c]-(gm?occVm[c]:0); if(TWARDO&&o2)moznaV=false; int kv=(int)(HV[c]+HSV[c]+o2*PRES*MP*10); if(pln&&SI)kv+=(x%SI?SK:0)+(y%SI?SK:0);
+    if(pln&&moznaV&&(*B)[c]&&g+60+kv<kk){kk=g+60+kv;kon=s;}
+    for(int e=0;e<8;e++){ int sk=0; if(d<8){int q=abs(e-d);q=min(q,8-q);if(q>(KR?1:2))continue;sk=q*TURN;}
+      int X=x+DX[e],Y=y+DY[e]; if(X<0||Y<0||X>=NX||Y>=NY)continue; size_t c2=(size_t)l*NC+C(X,Y); int v=obcy(sd[c2],net); if(v<rr)continue; int o1=oc[c2]-(gm?om[c2]:0); if(TWARDO&&o1)continue;
+      push(c2,e,g+kstep[l][e]+sk+(v<bl?BLISKO:0)+(int)(H[c2]+HST[C(X,Y)]+o1*PRES*MP),(uint16_t)(d|l<<4));}
+    if(moznaV&&!(gg[s].par&64))for(int q=0;q<NL;q++)if(q!=l){size_t c2=(size_t)q*NC+c; if(obcy(sd[c2],net)<rr)continue; int o1=oc[c2]-(gm?om[c2]:0); if(TWARDO&&o1)continue; push(c2,8,g+(int)(VIA*n.kv)+kv,(uint16_t)(d|l<<4|64));}}
+  EKSP+=ile; if(kk==INF)return false;
+  vector<Wezel> r; size_t s=kon; while(true){size_t lc=KR?s/9:s;int l=lc/NC,c=lc%NC,d=KR?s%9:gg[s].par>>8&15;r.push_back({l,CX(c),CY(c)}); int q=gg[s].par; if(q&128)break; int pd=q&15,pl=q>>4&3;
+    s=st(q&64?(size_t)pl*NC+c:(size_t)pl*NC+C(CX(c)-DX[d],CY(c)-DY[d]),pd); if(r.size()>30000)return false;}
+  reverse(r.begin(),r.end()); o=Pol(); o.w=w;o.kl=kl;o.koszt=kk;o.plan=pln;
+  {size_t lc=(size_t)r[0].l*NC+C(r[0].x,r[0].y);for(auto&z:zr)if(z.first==lc){o.s=z.second;break;}} if(T){size_t lc=(size_t)r.back().l*NC+C(r.back().x,r.back().y);o.e=cel[lc];}
+  for(auto&q:r){size_t m=o.p.size(); if(m>=2&&o.p[m-1].l==o.p[m-2].l&&q.l==o.p[m-1].l){int ax=o.p[m-1].x-o.p[m-2].x,ay=o.p[m-1].y-o.p[m-2].y,bx=q.x-o.p[m-1].x,by=q.y-o.p[m-1].y; auto sg=[](int v){return (v>0)-(v<0);}; if(sg(ax)==sg(bx)&&sg(ay)==sg(by)){o.p[m-1]=q;continue;}} o.p.push_back(q);}
+  return true;}
+};
+int klasa(double w,double ex){for(size_t k=0;k<K.size();k++)if(fabs(K[k].r-w/2)<1e-6&&fabs(K[k].ex-ex)<1e-6)return k; fprintf(stderr,"brak klasy %.2f %.2f\n",w,ex);exit(2);}
+void jakoElementy(const Pol&p,vector<Item>&T){for(size_t i=0;i+1<p.p.size();i++){auto&a=p.p[i],&b=p.p[i+1];Item t;t.w=p.w;t.x=a.x*G;t.y=a.y*G;t.x2=b.x*G;t.y2=b.y*G;if(a.l==b.l){t.t='S';t.lay=1<<a.l;}else{t.t='V';t.lay=15;}T.push_back(t);} if(p.plan){Item t;t.t='V';t.lay=15;t.x=p.p.back().x*G;t.y=p.p.back().y*G;t.w=DV;T.push_back(t);}}
+double szer(const vector<Item>&S,double w){double m=0;for(auto&t:S){if(t.t=='Z'||t.t=='V'||t.t=='S')return w;m=max(m,t.w);}return min(m,w);}   // pole węższe niż ścieżka: cała ścieżka w szerokości pola
+double zaokr(double w){double b=.15;for(auto&k:K)if(2*k.r<=w+.005&&2*k.r>b)b=2*k.r;return b;}
+bool prowadz(Jedn&j,Szuk&Z,bool calosc=true,mt19937*los=nullptr){ // los: jedno połączenie, składnik wybrany losowo // drzewo: od największego składnika, kolejno najbliższe; calosc=false: zostają połączenia bez kolizji
+  auto&n=N[j.net]; if(calosc)j.tr.clear(); j.ok=true; if(n.tryb==2){j.tr.clear();Pol p;double w=zaokr(szer(j.sk[0],n.w));if(!Z.szukaj(j.net,klasa(w,n.ex),w,j.sk[0],nullptr,true,p)){j.ok=false;return false;}j.tr.push_back(p);j.koszt=p.koszt;return true;}
+  int m=j.sk.size(); vector<int> r(m);for(int i=0;i<m;i++)r[i]=i; auto fi=[&](int i){while(r[i]!=i)i=r[i]=r[r[i]];return i;}; vector<int> wl(j.tr.size()); for(size_t i=0;i<j.tr.size();i++){auto&p=j.tr[i];r[fi(p.a)]=fi(p.c>=0?j.tr[p.c].a:p.b);}
+  auto odl=[&](const vector<Item>&A,const vector<Item>&B){double d=1e9;for(auto&a:A)for(auto&b:B)d=min(d,b.t=='S'?dpo(a.x,a.y,b.x,b.y,b.x2,b.y2):hypot(a.x-b.x,a.y-b.y));return d;};
+  while(true){ // T: część z największym składnikiem (0); szukamy najbliższej innej części
+    vector<Item> T; vector<pair<int,int>> ow; auto daj=[&](int kor,vector<Item>&T,vector<pair<int,int>>&ow){for(int i=0;i<m;i++)if(fi(i)==kor)for(auto&t:j.sk[i]){T.push_back(t);ow.push_back({i,-1});} for(size_t i=0;i<j.tr.size();i++)if(fi(j.tr[i].a)==kor){size_t k=T.size();jakoElementy(j.tr[i],T);for(;k<T.size();k++)ow.push_back({j.tr[i].a,(int)i});}};
+    int k0=fi(0),bi=-1;double bd=1e18; if(los){ // losowy składnik, cel: wszystkie pozostałe części sieci
+      vector<int> R;for(int i=0;i<m;i++)if(fi(i)==i)R.push_back(i); if(R.size()<2)break; bi=R[(*los)()%R.size()]; for(int q:R)if(q!=bi)daj(q,T,ow); } else {daj(k0,T,ow); for(int i=0;i<m;i++)if(fi(i)==i&&i!=k0){vector<Item> A;vector<pair<int,int>> oa;daj(i,A,oa);double d=odl(A,T);if(d<bd){bd=d;bi=i;}} if(bi<0)break;}
+    vector<Item> A;vector<pair<int,int>> oa;daj(bi,A,oa); Pol p; double w=zaokr(szer(A,n.w)); if(m==2)w=min(w,zaokr(szer(j.sk[0],n.w)));
+    if(!Z.szukaj(j.net,klasa(w,n.ex),w,A,&T,false,p)){j.ok=false;return false;} // początek na własnej ścieżce: zapisany jako koniec odwrotny
+    if(oa[p.s].second>=0&&ow[p.e].second<0){reverse(p.p.begin(),p.p.end());swap(p.s,p.e);p.a=ow[p.s].first;p.b=oa[p.e].first;p.c=oa[p.e].second;} else {p.a=oa[p.s].first;p.b=ow[p.e].first;p.c=ow[p.e].second; p.d=oa[p.s].second;}
+    r[bi]=k0; j.tr.push_back(p); if(los)break;}
+  j.koszt=0;for(auto&p:j.tr)j.koszt+=p.koszt; return true;}
+void usunKolizyjne(Jedn&j,const vector<char>&zle){ // razem z połączeniami, które się na nich opierają
+  vector<char> u(zle); bool zm=true; while(zm){zm=false;for(size_t i=0;i<j.tr.size();i++)if(!u[i]&&((j.tr[i].c>=0&&u[j.tr[i].c])||(j.tr[i].d>=0&&u[j.tr[i].d]))){u[i]=1;zm=true;}} vector<int> nr(j.tr.size(),-1);vector<Pol> o;for(size_t i=0;i<j.tr.size();i++)if(!u[i]){nr[i]=o.size();o.push_back(j.tr[i]);} for(auto&p:o){if(p.c>=0)p.c=nr[p.c];if(p.d>=0)p.d=nr[p.d];} j.tr=o;}
+FILE*KOLF=nullptr;   // zapis miejsc kolizji: warstwa x y sieć
+int kolizje(Jedn&j,bool hist,double hi,vector<char>*zle=nullptr,Mapa*Mp=nullptr){ Mapa&A=Mp?*Mp:SW->GL; auto&H=SW->H;auto&HV=SW->HV; // zakłada, że jednostka jest zdjęta ze stempli
+  auto&occ=A.occ;auto&occM=A.occM;auto&occV=A.occV;auto&occVx=A.occVx;auto&occVm=A.occVm;
+  int k=0,nr=0; if(zle)zle->assign(j.tr.size(),0); auto&oV0=N[j.net].ex>.1?occVx:occV; const bool M=N[j.net].masa(); for(auto&p:j.tr){int k0=k;auto&oV=duza(p.w)?A.occVd:oV0;auto via=[&](int x,int y){int c=C(x,y);if(oV[c]-(M?occVm[c]:0)){k++;if(KOLF)fprintf(KOLF,"4 %d %d %s\n",x,y,N[j.net].name.c_str());if(hist)for(int q=-HSZ;q<=HSZ;q++)for(int s=-HSZ;s<=HSZ;s++)if(x+q>=0&&x+q<NX&&y+s>=0&&y+s<NY)HV[C(x+q,y+s)]+=hi*8;}};
+    for(size_t i=0;i+1<p.p.size();i++){auto a=p.p[i],b=p.p[i+1];if(a.l!=b.l){via(a.x,a.y);continue;}int m=max(abs(b.x-a.x),abs(b.y-a.y)),sx=(b.x>a.x)-(b.x<a.x),sy=(b.y>a.y)-(b.y<a.y);for(int q=0;q<=m;q++){size_t c=(size_t)a.l*NC+C(a.x+sx*q,a.y+sy*q);if(occ[p.kl][c]-(M?occM[p.kl][c]:0)){k++;if(KOLF)fprintf(KOLF,"%d %d %d %s\n",a.l,a.x+sx*q,a.y+sy*q,N[j.net].name.c_str());if(hist){int cx=a.x+sx*q,cy=a.y+sy*q;for(int u=-HSZ;u<=HSZ;u++)for(int s=-HSZ;s<=HSZ;s++)if(cx+u>=0&&cx+u<NX&&cy+s>=0&&cy+s<NY)H[(size_t)a.l*NC+C(cx+u,cy+s)]+=hi;}}}}
+    if(p.plan)via(p.p.back().x,p.p.back().y); if(zle&&k>k0)(*zle)[nr]=1; nr++;}
+  return k;}
+// ---- dokładna geometria ----
+struct Seg{int net,l;P2 a,b;double w;}; /* koniec ścieżki */ struct Via{int net;P2 p;double w;};
+P2 przetnij(P2 a,P2 u,P2 b,P2 v,bool&ok){double d=u.first*v.second-u.second*v.first;ok=fabs(d)>1e-6;if(!ok)return a;double t=((b.first-a.first)*v.second-(b.second-a.second)*v.first)/d;return {a.first+t*u.first,a.second+t*u.second};}
+void oktal(vector<P2>&o,P2 b){P2 a=o.back();double dx=b.first-a.first,dy=b.second-a.second,m=min(fabs(dx),fabs(dy));if(m>1e-6&&fabs(fabs(dx)-fabs(dy))>1e-6){double sx=copysign(m,dx),sy=copysign(m,dy);o.push_back({a.first+sx,a.second+sy});}o.push_back(b);}
+void dokladnie(Jedn&j,vector<Seg>&S,vector<Via>&V){ vector<Seg> wl; for(auto&s:j.sk)for(auto&t:s)if(t.t=='S')wl.push_back({j.net,warstwa1(t.lay),{t.x,t.y},{t.x2,t.y2},t.w});
+  bool wPolu=false; auto pkt=[&](const Wezel&w,P2 kier)->P2{ wPolu=false; // dokładny punkt końca: środek pola/przelotki albo punkt na własnej ścieżce
+    double x=w.x*G,y=w.y*G; for(auto&s:j.sk)for(auto&t:s)if((t.t=='P'||t.t=='V')&&(t.lay>>w.l&1)&&fabs(t.x-x)<.0501&&fabs(t.y-y)<.0501){wPolu=true;return {t.x,t.y};}
+    double bd=.12;P2 r{x,y};for(auto&s:wl)if(s.l==w.l){double d=dpo(x,y,s.a.first,s.a.second,s.b.first,s.b.second);if(d<bd){P2 u{s.b.first-s.a.first,s.b.second-s.a.second};bool ok;P2 q=przetnij({x,y},kier,s.a,u,ok);if(ok&&hypot(q.first-x,q.second-y)<.15&&dpo(q.first,q.second,s.a.first,s.a.second,s.b.first,s.b.second)<1e-4){bd=d;r=q;} else {double L=u.first*u.first+u.second*u.second,t=L>0?((x-s.a.first)*u.first+(y-s.a.second)*u.second)/L:0;t=t<0?0:t>1?1:t;bd=d;r={s.a.first+t*u.first,s.a.second+t*u.second};}}} return r;};
+  for(auto&p:j.tr){size_t i=0;while(i<p.p.size()){size_t k=i;while(k+1<p.p.size()&&p.p[k+1].l==p.p[i].l)k++; // odcinek łamanej na jednej warstwie
+      vector<P2> q;for(size_t a=i;a<=k;a++)q.push_back({p.p[a].x*G,p.p[a].y*G}); if(k>i){
+        auto kon=[&](bool pocz){int m=q.size();P2 a=pocz?q[0]:q[m-1],b=pocz?q[1]:q[m-2];P2 u{b.first-a.first,b.second-a.second};P2 e=pkt(p.p[pocz?i:k],u);double ox=e.first-a.first,oy=e.second-a.second;if(hypot(ox,oy)<1e-6)return; if(wPolu){if(pocz)q.insert(q.begin(),e);else q.push_back(e);return;} /* odcinek do 0,07 mm w całości w polu; ścieżka zostaje na siatce, więc odstępy się nie zmieniają */
+          if(m>=3){P2 c=pocz?q[2]:q[m-3];P2 v{c.first-b.first,c.second-b.second};bool ok;P2 r=przetnij(e,u,b,v,ok);double t=(r.first-b.first)*v.first+(r.second-b.second)*v.second,L=v.first*v.first+v.second*v.second,f=(r.first-e.first)*u.first+(r.second-e.second)*u.second;if(ok&&t<L*.9&&f>0){if(pocz){q[0]=e;q[1]=r;}else{q[m-1]=e;q[m-2]=r;}return;}}
+          vector<P2> z{e};oktal(z,a); if(pocz){vector<P2> n(z);n.insert(n.end(),q.begin()+1,q.end());q=n;}else{reverse(z.begin(),z.end());vector<P2> n(q.begin(),q.end()-1);n.insert(n.end(),z.begin(),z.end());q=n;}};
+        if(i==0)kon(true); if(k+1==p.p.size()&&!p.plan)kon(false);
+        for(size_t a=0;a+1<q.size();a++)if(hypot(q[a].first-q[a+1].first,q[a].second-q[a+1].second)>1e-6){Seg s{j.net,p.p[i].l,q[a],q[a+1],p.w};S.push_back(s);wl.push_back(s);}}
+      if(k+1<p.p.size())V.push_back({j.net,{p.p[k].x*G,p.p[k].y*G},p.w}); i=k+1;}
+    if(p.plan)V.push_back({j.net,{p.p.back().x*G,p.p.back().y*G},p.w});}}
+// ---- dostęp: czy każde pole ma w zasięgu 2,5 mm własne miejsce na przelotkę (przy samej miedzi ręcznej i polach, bez ścieżek) ----
+void mapy(const string&k){ // MAPY=katalog/: gdzie na pustej płytce mieści się przelotka (przelotki.txt) i środek ścieżki 0,15 mm na F i B (f.txt, b.txt); wejście dla trasy_wyjscia.py
+  for(int q=0;q<3;q++){FILE*m=fopen((k+(q==0?"przelotki.txt":q==1?"f.txt":"b.txt")).c_str(),"w");for(int y=0;y<NY;y++){for(int x=0;x<NX;x++)fputc((q==0?(obcy(vst[0][C(x,y)],-1)>=lround(RV*100)&&vown[C(x,y)]>=lround(RV*100)):obcy(stat_[0][(size_t)(q==1?0:2)*NC+C(x,y)],-1)>=8)?'1':'0',m);fputc(10,m);}fclose(m);}}
+void dostep(FILE*g,double beta=0){ struct Pole{int j,s;string op;double x,y;int l;vector<int> c;bool ma=false;int naj=0;}; vector<Pole> Q; const int R=25; vector<int> pop(NC,0);
+  for(size_t a=0;a<J.size();a++)for(size_t s=0;s<J[a].sk.size();s++){auto&S=J[a].sk[s]; bool v=false;for(auto&t:S)if(t.t=='V'||(t.t=='P'&&t.lay==15))v=true; if(v)continue; Pole q;q.j=a;q.s=s;int net=J[a].net,dom=N[net].dom,rv=lround(rvs(N[net].w)*100); vector<char> byl(NC,0); 
+      for(auto&t:S)if(t.t=='P'||t.t=='Z'){int l=warstwa1(t.lay);double w=t.t=='P'?min(N[net].w,t.w):N[net].w;int rr=lround(max(.075,w/2)*100); if(t.t=='P'&&q.op.empty()){q.op=t.op;q.x=t.x;q.y=t.y;q.l=l;} int x0=lround(t.x/G),y0=lround(t.y/G); vector<int> st{C(x0,y0)}; vector<char> b2(NC,0); b2[st[0]]=1;
+          while(st.size()){int c=st.back();st.pop_back();int x=CX(c),y=CY(c); if(!byl[c]&&obcy(vst[dom][c],net)>=rv&&vown[c]>=rv){byl[c]=1;q.c.push_back(c);} for(int e=0;e<8;e++){int X=x+DX[e],Y=y+DY[e];if(X<0||Y<0||X>=NX||Y>=NY||abs(X-x0)>R||abs(Y-y0)>R)continue;int c2=C(X,Y);if(b2[c2]||obcy(stat_[dom][(size_t)l*NC+c2],net)<rr)continue;b2[c2]=1;st.push_back(c2);}}}
+      if(q.op.empty())continue; q.naj=q.c.size(); for(int c:q.c)pop[c]++; Q.push_back(q);}
+  if(beta>0){ vector<float> s(NC,0); for(auto&q:Q)if(q.c.size())for(int c:q.c)s[c]+=beta/max<size_t>(q.c.size(),12); double RT=RV+.075+CL; // pole z k miejscami: każde warte 1/k
+    for(int c=0;c<NC;c++)if(s[c]>0){int x=CX(c),y=CY(c);float v=s[c];kapsula(x*G,y*G,x*G,y*G,RV*2+CL,[&](int d){HSV[d]+=v;});kapsula(x*G,y*G,x*G,y*G,RT,[&](int d){HST[d]+=v/8;});} return; }
+  // przydział: najpierw pole z najmniejszą liczbą miejsc; miejsce, które zabiera najmniej innym
+  vector<char> zaj(NC,0); int bez=0; const double RR=DV+CL-.001; vector<char> zr(Q.size(),0);
+  for(size_t k=0;k<Q.size();k++){int bi=-1,bn=1<<30;for(size_t i=0;i<Q.size();i++)if(!zr[i]){int n=0;for(int c:Q[i].c)n+=!zaj[c];if(n<bn){bn=n;bi=i;}} auto&q=Q[bi];zr[bi]=1; int bc=-1;double bk=1e18;for(int c:q.c)if(!zaj[c]){double s=0;kapsula(CX(c)*G,CY(c)*G,CX(c)*G,CY(c)*G,RR,[&](int d){if(!zaj[d])s+=pop[d];}); s+=.5*hypot(CX(c)*G-q.x,CY(c)*G-q.y); if(s<bk){bk=s;bc=c;}}
+    if(bc<0){bez++;fprintf(g,"%s %s %d %.2f %.2f miejsc na pustej %d\n",N[J[q.j].net].name.c_str(),q.op.c_str(),q.l,q.x,q.y,q.naj);} else {kapsula(CX(bc)*G,CY(bc)*G,CX(bc)*G,CY(bc)*G,RR,[&](int d){zaj[d]=1;});q.ma=true;} for(int c:q.c)pop[c]--; }
+  printf("dostęp: pól %zu, bez miejsca na przelotkę %d\n",Q.size(),bez);}
+int main(int ac,char**av){ auto t0=chrono::steady_clock::now(); auto czas=[&]{return chrono::duration<double>(chrono::steady_clock::now()-t0).count();};
+  ifstream f(av[1]); string ln; int seed=ac>3?atoi(av[3]):1; double lim=ac>4?atof(av[4]):60; int RUND=ac>5?atoi(av[5]):3; mt19937 rn(seed); vector<double> szw; double BW=80,BH=112;
+  while(getline(f,ln)){istringstream i(ln);string t;i>>t; auto pun=[&](vector<P2>&g){int n;i>>n;g.resize(n);for(auto&p:g)i>>p.first>>p.second;};
+    if(t=="PLYTKA"){i>>BW>>BH;pun(kraw);} else if(t=="SIEC"){Net n;i>>n.name>>n.w>>n.ex>>n.dom>>n.tryb>>n.prio>>n.kl[0]>>n.kl[1]>>n.kl[2]>>n.kl[3]>>n.kv;N.push_back(n);}
+    else if(t=="KLASA"){double w,e;i>>w>>e;K.push_back({w/2,e});} else if(t=="PLASZCZ"){int n;i>>n;pun(plan[n]);}
+    else if(t=="K"||t=="O"){Kszt k;i>>k.net>>k.mask>>k.typ;for(double&c:k.cl)i>>c;k.kap=t=="O";if(k.kap){i>>k.ax>>k.ay>>k.bx>>k.by>>k.r;k.x0=min(k.ax,k.bx)-k.r;k.x1=max(k.ax,k.bx)+k.r;k.y0=min(k.ay,k.by)-k.r;k.y1=max(k.ay,k.by)+k.r;}else{pun(k.g);k.x0=k.y0=1e9;k.x1=k.y1=-1e9;for(auto&p:k.g){k.x0=min(k.x0,p.first);k.x1=max(k.x1,p.first);k.y0=min(k.y0,p.second);k.y1=max(k.y1,p.second);}}KS.push_back(k);}
+    else if(t=="JEDN"){Jedn j;i>>j.net>>j.klucz>>j.opc;J.push_back(j);} else if(t=="SKL")J.back().sk.push_back({});
+    else if(t.size()==2&&t[0]=='E'){Item q;q.t=t[1];i>>q.lay>>q.x>>q.y;if(q.t=='P')i>>q.w>>q.op;else if(q.t=='S')i>>q.x2>>q.y2>>q.w;else if(q.t=='V')i>>q.w;else{q.w=0;pun(q.g);}J.back().sk.back().push_back(q);}}
+  NX=lround(BW/G)+1;NY=lround(BH/G)+1;NC=((NY+7)/8)<<13; buduj(); size_t LC=(size_t)NL*NC; vector<char> uzM(K.size(),0); for(auto&n:N)if(n.masa())for(size_t k=0;k<K.size();k++)if(fabs(K[k].ex-n.ex)<1e-6&&2*K[k].r<=n.w+.001)uzM[k]=1; auto&H=S0.H;auto&HV=S0.HV; S0.GL.start(K.size(),LC,NC,uzM);H.assign(LC,0);HV.assign(NC,0);HX=NX/HK+1;HY=NY/HK+1;int WAT=getenv("WATKI")?atoi(getenv("WATKI")):10; vector<Szuk> SZ(WAT); {vector<thread> w;for(auto&s:SZ)w.emplace_back([&]{s.start(&s==&SZ[0]);});for(auto&x:w)x.join();}
+  auto zapisz=[&](const vector<vector<Pol>>*kop){ if(!getenv("ZAPIS"))return; FILE*g=fopen(getenv("ZAPIS"),"w");for(size_t iz=0;iz<J.size();iz++){auto&j=J[iz];const vector<Pol>&TR=kop?(*kop)[iz]:j.tr;fprintf(g,"J %s\n",j.klucz.c_str());for(auto&p:TR){fprintf(g,"T %.3f %d %d %d %d %d %d %zu",p.w,p.a,p.b,p.c,p.d,(int)p.plan,p.kl,p.p.size());for(auto&q:p.p)fprintf(g," %d %d %d",q.l,q.x,q.y);fprintf(g,"\n");}}fclose(g); };
+  auto rowno=[&](vector<int>&Q,auto f){atomic<size_t> nn{0};vector<thread> w;for(int k=0;k<min<int>(WAT,Q.size());k++)w.emplace_back([&,k]{while(true){size_t i=nn++;if(i>=Q.size())break;f(Q[i],SZ[k]);}});for(auto&x:w)x.join();};
+  for(auto&j:J)for(auto&s:j.sk)for(auto&t:s)if(t.t=='P'){int c=C(lround(t.x/G),lround(t.y/G));bool ok=false;double w=zaokr(min(N[j.net].w,t.w));for(int l=0;l<NL;l++)if((t.lay>>l&1)&&obcy(stat_[N[j.net].dom][l*NC+c],j.net)>=lround(w*50))ok=true;if(!ok&&j.sk.size()+(N[j.net].tryb==2)>1)printf("pole bez wyjścia %s %s %.2f %.2f zapas %d\n",N[j.net].name.c_str(),t.op.c_str(),t.x,t.y,obcy(stat_[N[j.net].dom][(size_t)warstwa1(t.lay)*NC+c],j.net));}
+  printf("jednostek %zu kształtów %zu klas %zu, przygotowanie %.1f s\n",J.size(),KS.size(),K.size(),czas());fflush(stdout);
+  if(getenv("MAPY")){mapy(getenv("MAPY"));return 0;} if(getenv("DOSTEP")){FILE*g=fopen(getenv("DOSTEP"),"w");dostep(g);fclose(g);return 0;}
+  HST.assign(NC,0);HSV.assign(NC,0); if(getenv("BETA"))dostep(nullptr,atof(getenv("BETA")));
+  map<string,int> kl; for(size_t i=0;i<J.size();i++)kl[J[i].klucz]=i; vector<char> gotowe(J.size(),0);
+  if(getenv("START")){ifstream g(getenv("START"));int a=-1;while(getline(g,ln)){istringstream i(ln);string t;i>>t;if(t=="J"){string k;i>>k;a=kl.count(k)?kl[k]:-1;if(a>=0){J[a].tr.clear();gotowe[a]=1;}}else if(t=="T"&&a>=0){Pol p;int n,pl;i>>p.w>>p.a>>p.b>>p.c>>p.d>>pl>>p.kl>>n;p.plan=pl;p.kl=klasa(p.w,N[J[a].net].ex);p.p.resize(n);for(auto&q:p.p)i>>q.l>>q.x>>q.y;J[a].tr.push_back(p);}}
+    for(size_t a=0;a<J.size();a++)if(gotowe[a]){int pot=N[J[a].net].tryb==2?1:(int)J[a].sk.size()-1;if((int)J[a].tr.size()!=pot&&!getenv("CZESC")){gotowe[a]=0;J[a].tr.clear();}else {auto&j=J[a];auto&n=N[j.net];vector<char> q(j.tr.size(),0);bool c=false;for(size_t b=0;b<j.tr.size();b++){auto&P=j.tr[b];int rr=lround(P.w*50),rv=lround(RV*100);for(size_t k=0;k<P.p.size()&&!q[b];k++){auto A=P.p[k];if(k+1<P.p.size()&&P.p[k+1].l==A.l){auto B=P.p[k+1];int m=max(abs(B.x-A.x),abs(B.y-A.y)),sx=(B.x>A.x)-(B.x<A.x),sy=(B.y>A.y)-(B.y<A.y);for(int s=0;s<=m;s++)if(obcy(stat_[n.dom][(size_t)A.l*NC+C(A.x+sx*s,A.y+sy*s)],j.net)<rr)q[b]=1;}else if((k+1<P.p.size()||P.plan)&&(obcy(vst[n.dom][C(A.x,A.y)],j.net)<rv||vown[C(A.x,A.y)]<rv))q[b]=1;}c|=q[b];}if(c){usunKolizyjne(j,q);printf("nowa przeszkoda: %s\n",j.klucz.c_str());}zdejmij(j,1);}}}
+  vector<int> kol(J.size());for(size_t i=0;i<J.size();i++)kol[i]=i; vector<double> wag(J.size());for(size_t i=0;i<J.size();i++){double x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(auto&s:J[i].sk)for(auto&t:s){x0=min(x0,t.x);x1=max(x1,t.x);y0=min(y0,t.y);y1=max(y1,t.y);}wag[i]=-1000*N[J[i].net].prio+(x1-x0+y1-y0)*(.7+.6*(rn()%1000)/1000.)+(N[J[i].net].tryb==2?0:3);}
+  vector<int> opc; {vector<int> k2;for(int i:kol)(J[i].opc?opc:k2).push_back(i);kol=k2;}   // opcjonalne pola masy: na końcu, tylko w wolne miejsca
+  sort(kol.begin(),kol.end(),[&](int a,int b){return wag[a]<wag[b];});
+  PRES=getenv("START")?40:4; auto stan=[&]{return make_pair(0,0);}; int it=0; bool czysto=false; int PACZKA=getenv("PACZKA")?atoi(getenv("PACZKA")):WAT*2; ll EKSP=0; vector<int> wadl; auto en=[](const char*n,double d){return getenv(n)?atof(getenv(n)):d;}; double wzr=en("WZR",1.08),PMAX=en("PMAX",100),HI=en("HIST",4); PRES=en("PRES",getenv("START")?20:5);
+  for(it=0;it<400&&czas()<lim;it++){ int zl=0,sum=0,bez=0; wadl.clear();
+    if(it){shuffle(kol.begin(),kol.end(),rn);}
+    // paczki: zdjęte razem i prowadzone równolegle; zatwierdzane po kolei, a trasa, która weszła na zatwierdzoną przed chwilą, wraca do kolejki
+    vector<pair<int,int>> Z0; for(int i:kol)Z0.push_back({i,0}); size_t poz=0; mutex mu; int czynne=0;
+    auto robota=[&](Szuk&Z){ unique_lock<mutex> L(mu); while(true){ if(poz>=Z0.size()){ if(!czynne)return; L.unlock(); this_thread::sleep_for(chrono::microseconds(200)); L.lock(); continue; }
+        int i=Z0[poz].first,raz=Z0[poz].second; poz++; auto&j=J[i];
+        if(gotowe[i]){ zdejmij(j,-1); vector<char> zle; int k=kolizje(j,!raz,HI,&zle); if(k==0&&j.ok){zdejmij(j,1);continue;} if(it%12==11)j.tr.clear(); else usunKolizyjne(j,zle); gotowe[i]=0; }
+        czynne++; L.unlock(); prowadz(j,Z,false); L.lock(); czynne--;
+        // zatwierdzenie: gdy w czasie szukania ktoś zajął to miejsce, połączenie wraca do kolejki
+        double k1=0; for(auto&p:j.tr)k1+=p.koszt; int k=kolizje(j,false,0); gotowe[i]=1; zdejmij(j,1); if(!j.ok)bez++; else if(k&&raz<2)Z0.push_back({i,raz+1}); } };
+    {vector<thread> w;for(int k=0;k<WAT;k++)w.emplace_back([&,k]{robota(SZ[k]);});for(auto&x:w)x.join();}
+    for(size_t i=0;i<J.size();i++){auto&j=J[i];zdejmij(j,-1);int k=kolizje(j,false,0);zdejmij(j,1);j.kol=k;if(k){zl++;sum+=k;wadl.push_back(i);}}
+    EKSP=0;for(auto&s:SZ)EKSP+=s.EKSP; if(it%5==0||!zl){printf("%3d: jednostek z kolizją %d (komórek %d), bez drogi %d, PRES %.0f, %.0f s, %.0f mln\n",it,zl,sum,bez,PRES,czas(),EKSP/1e6);fflush(stdout);}
+    if(!zl){czysto=true;break;} PRES=min(PRES*wzr,PMAX);}
+  // etap 2: wypychanie z cofaniem. Stan bez kolizji; próba = ciąg przestawień: połączenie bez drogi idzie najtańszą trasą, połączenia, na które weszło, szukają nowej drogi itd.
+  // Próba zostaje, gdy połączeń bez drogi nie przybyło; inaczej wraca stan sprzed próby. Wątki pracują na własnych kopiach i wymieniają się dziennikiem zmian.
+  if(!czysto){ double lim2=en("LIM2",60),t1=czas(); const double H2=en("HIST2",20); const int DL=en("DLUG",12),SZER_=en("SZER",3); const double TEMP=en("TEMP",.03); PRES=en("PRES2",300); fill(H.begin(),H.end(),0);fill(HV.begin(),HV.end(),0);
+    auto brak=[&](const Jedn&j){return N[j.net].tryb==2?j.tr.empty():j.tr.size()+1<j.sk.size();}; vector<int> por(kol); vector<double> dlj(J.size(),0); for(size_t i=0;i<J.size();i++)for(auto&p:J[i].tr)for(size_t a=0;a+1<p.p.size();a++)dlj[i]+=hypot(p.p[a].x-p.p[a+1].x,p.p[a].y-p.p[a+1].y)/max<size_t>(1,J[i].tr.size()); sort(por.begin(),por.end(),[&](int a,int b){return dlj[a]<dlj[b];});   // najpierw zdejmowane krótkie: długie linie zostają
+    for(int i:por){auto&j=J[i];zdejmij(j,-1);vector<char> zle;if(kolizje(j,false,0,&zle))usunKolizyjne(j,zle);zdejmij(j,1);}
+    struct Wpis{int i;vector<Pol> tr;}; vector<Wpis> D; vector<short> zajete(J.size(),0); mutex mu; int proby=0,przyj=0,naj=1<<30; double tp=czas(),tk=tp; vector<vector<Pol>> kopia(J.size());
+    // MASAW="R1.2 C3.1": pola masy, do których nie dochodzi wylewka; brak ich przelotki kosztuje OPCW braku sygnału: sygnał ma pierwszeństwo, ale przelotki nie giną po cichu
+    vector<float> ow(J.size(),0); if(getenv("MASAW")){istringstream i(getenv("MASAW"));string s;while(i>>s)for(size_t a=0;a<J.size();a++)if(J[a].opc){auto&k=J[a].klucz;if(k.size()>s.size()&&k.compare(k.size()-s.size(),s.size(),s)==0&&k[k.size()-s.size()-1]=='/')ow[a]=en("OPCW",.4);}}
+    auto ilem=[&](const vector<Jedn>&W){int n=0;for(size_t i=0;i<W.size();i++)n+=ow[i]>0&&W[i].tr.empty();return n;};
+    auto ile=[&](const vector<Jedn>&W){int n=0;for(auto&j:W)if(!j.opc)n+=N[j.net].tryb==2?j.tr.empty():(int)j.sk.size()-1-(int)j.tr.size();return n;};
+    // waga połączenia rośnie z każdą nieudaną próbą: trudne połączenie może wejść kosztem dwóch łatwych, które potem łatwiej znajdują drogę
+    const double LOSP=en("LOSP",.8),DWAGI=en("DWAGI",.15),OKOLICA=en("OKOLICA",.5),RMIN=en("RMIN",1),RMAX=en("RMAX",3.5),SRODEK=en("SRODEK",.6); vector<float> wg(J.size(),1); auto ilew=[&](const vector<Jedn>&W,const vector<float>&g){double s=0;for(size_t i=0;i<W.size();i++){auto&j=W[i];if(ow[i]>0&&j.tr.empty())s+=g[i]*ow[i];if(!j.opc)s+=g[i]*(N[j.net].tryb==2?j.tr.empty():(int)j.sk.size()-1-(int)j.tr.size());}return s;};
+    set<int> krotkie; if(getenv("OBJSIECI")){istringstream i(getenv("OBJSIECI"));string s;while(getline(i,s,','))for(size_t a=0;a<N.size();a++)if(N[a].name==s)krotkie.insert(a);} const double OBJMAX2=en("OBJMAX2",1.4); // OBJSIECI: sieci z ostrzejszą granicą OBJMAX2 × droga w prostej + 10 mm (reset, wejścia z wiązki)
+    if(en("OBJMAX",0)>0){for(auto&j:J)if(j.tr.size()){const bool kr=krotkie.count(j.net);const double om=kr?OBJMAX2:en("OBJMAX",0);vector<char> q(j.tr.size(),0);bool dl=false;for(size_t a=0;a<j.tr.size();a++){auto&P=j.tr[a];double s=0;for(size_t b=0;b+1<P.p.size();b++)s+=hypot(P.p[b].x-P.p[b+1].x,P.p[b].y-P.p[b+1].y);double dx=abs(P.p.front().x-P.p.back().x),dy=abs(P.p.front().y-P.p.back().y);if(s*G>om*(max(dx,dy)+.414*min(dx,dy))*G+(kr?10:12)){q[a]=dl=true;printf("za długa: %s %.0f mm\n",j.klucz.c_str(),s*G);}}if(dl){zdejmij(j,-1);usunKolizyjne(j,q);zdejmij(j,1);}}}
+    {int n=ile(J);naj=n*1000+ilem(J);for(size_t i=0;i<J.size();i++)kopia[i]=J[i].tr;printf("wypychanie: na początku brakuje %d połączeń\n",n);fflush(stdout);}
+    // długość miejsca zajętego przez połączenie: przelotka liczy się jak PVIA mm ścieżki; przy równej liczbie braków zostaje chętniej układ krótszy
+    const double PVIA=en("PVIA",3),TDL=en("TDL",6),SKROT=en("SKROT",.25); const int OBJAZD=(int)en("OBJAZD",6); const bool SKRACAJ=getenv("SKRACAJ"); /* SKRACAJ=1: gdy nic nie brakuje, do końca czasu skraca objazdy */ auto miejsce=[&](const vector<Pol>&tr){double s=0;for(auto&p:tr)for(size_t a=0;a+1<p.p.size();a++){auto&A=p.p[a],&B=p.p[a+1];s+=A.l!=B.l?PVIA:hypot(A.x-B.x,A.y-B.y)*G*((A.l==1&&A.y==B.y)||(A.l==3&&A.x==B.x)?1+(POPRZEK-1.5):1);}return s;};
+    const double OBJMAX=en("OBJMAX",0); auto zadluga=[&](const Pol&P,int siec){const bool kr=krotkie.count(siec);double s=0;for(size_t a=0;a+1<P.p.size();a++)s+=hypot(P.p[a].x-P.p[a+1].x,P.p[a].y-P.p[a+1].y);auto&A=P.p.front(),&B=P.p.back();double dx=abs(A.x-B.x),dy=abs(A.y-B.y);return s*G>(kr?OBJMAX2:OBJMAX)*(max(dx,dy)+.414*min(dx,dy))*G+(kr?10:12);}; // OBJMAX: najdłuższa dozwolona trasa = OBJMAX × droga w prostej + 12 mm
+    vector<Swiat> SWI(WAT); auto praca=[&](int w){ SW=&SWI[w]; SW->GL=S0.GL; SW->PO.start(K.size(),LC,NC,uzM); SW->H.assign(LC,0);SW->HV.assign(NC,0); vector<Jedn> W=J; size_t poz=0; mt19937 r(seed*1000+w); int np=0; vector<float> wl;
+      auto dogon=[&](const vector<char>*moje,bool&kon){ for(;poz<D.size();poz++){auto&e=D[poz]; if(moje&&(*moje)[e.i]){kon=true;continue;} zdejmij(W[e.i],-1);W[e.i].tr=e.tr;zdejmij(W[e.i],1);} };
+      if(getenv("SPORY")){ // SPORY=1: tylko wypisuje, przez które połączenia i w którym miejscu przechodzi najtańsza trasa każdego brakującego połączenia (różne wagi kary za cudzą ścieżkę)
+        if(w)return; for(size_t i=0;i<W.size();i++)if(!W[i].opc&&brak(W[i]))for(double m:{.03,.1,.3,1.,5.}){ auto&j=W[i]; auto st0=j.tr; MP=m; zdejmij(j,-1); prowadz(j,SZ[w],false,&r); zdejmij(j,1,&SW->PO); double dl=0; for(size_t n1=st0.size();n1<j.tr.size();n1++){auto&O=j.tr[n1].p;for(size_t c=0;c+1<O.size();c++)dl+=hypot(O[c].x-O[c+1].x,O[c].y-O[c+1].y)*G;} printf("%s kara x%.2f, %.1f mm:",j.klucz.c_str(),m,dl);
+          for(size_t v=0;v<W.size();v++)if(v!=i&&W[v].tr.size()){vector<char> q;if(!kolizje(W[v],false,0,&q,&SW->PO))continue;printf(" %s",W[v].klucz.c_str());for(size_t a=0;a<W[v].tr.size();a++)if(q[a]){auto&P=W[v].tr[a].p;
+            for(size_t n1=st0.size();n1<j.tr.size();n1++){auto&O=j.tr[n1].p;double db=1e9,bx=0,by=0;int bl=0;for(size_t c=0;c+1<O.size();c++){int m=max(1,max(abs(O[c+1].x-O[c].x),abs(O[c+1].y-O[c].y))/4);for(int u=0;u<=m;u++){double X=(O[c].x+(O[c+1].x-O[c].x)*(double)u/m)*G,Y=(O[c].y+(O[c+1].y-O[c].y)*(double)u/m)*G;
+              for(size_t b=0;b+1<P.size();b++)if(P[b].l!=P[b+1].l||O[c].l!=O[c+1].l||P[b].l==O[c].l){double d=dpo(X,Y,P[b].x*G,P[b].y*G,P[b+1].x*G,P[b+1].y*G);if(d<db){db=d;bx=X;by=Y;bl=O[c].l!=O[c+1].l?9:P[b].l!=P[b+1].l?8:O[c].l;}}}}if(db<.6)printf("(%.1f,%.1f w%d)",bx,by,bl);}}}
+          printf("\n"); zdejmij(j,-1,&SW->PO); j.tr=st0; zdejmij(j,1); } fflush(stdout); return; }
+      while(true){ int i0,kt=-1; {lock_guard<mutex> L(mu); wl=wg; if(czas()-t1>lim2)return; bool q=false; dogon(nullptr,q); vector<int> O; for(size_t i=0;i<W.size();i++)if(!W[i].opc&&brak(W[i])&&!zajete[i])O.push_back(i); if(O.empty())for(size_t i=0;i<W.size();i++)if(!W[i].opc&&brak(W[i]))O.push_back(i); /* mniej braków niż wątków: kilka wątków szuka różnych dróg dla tego samego połączenia */ if(O.empty()||r()%4==0){vector<int> M;for(size_t i=0;i<W.size();i++)if(ow[i]>0&&W[i].tr.empty()&&!zajete[i])M.push_back(i);if(M.size())O=M;} if(O.empty()){int n=ilem(W);for(auto&j:W)n+=!j.opc&&brak(j);if(!n&&!SKRACAJ)return;i0=-1;}else i0=O[r()%O.size()]; if((i0<0&&SKRACAJ)||(i0>=0&&(r()%1000)<SKROT*1000)){double bn=-1;for(int q=0,ok=0;q<200&&ok<OBJAZD;q++){int v=r()%W.size();if(W[v].opc||zajete[v]||W[v].tr.empty()||brak(W[v]))continue;ok++; // z kilku losowych połączeń to z największym objazdem ponad drogę w prostej
+            int a=r()%W[v].tr.size();auto&T=W[v].tr[a];auto&A=T.p.front(),&B=T.p.back();double dx=abs(A.x-B.x)*G,dy=abs(A.y-B.y)*G,n=miejsce({T})-(max(dx,dy)+.414*min(dx,dy))*(r()%1000)/1000.;if(n>bn){bn=n;i0=v;kt=a;}}} if(i0>=0)zajete[i0]++;}
+        if(i0<0){this_thread::sleep_for(chrono::milliseconds(5));continue;}
+        if(++np%25==0){for(auto&h:SW->H)h*=.5f;for(auto&h:SW->HV)h*=.5f;}
+        vector<char> zm(W.size(),0); vector<pair<int,vector<Pol>>> st; auto zapam=[&](int v){if(!zm[v]){zm[v]=1;st.push_back({v,W[v].tr});}}; const double b0=ilew(W,wl); const bool brak0=brak(W[i0]); vector<int> Q{i0}; map<int,int> strata; int krok=0; bool zla=false; MP=pow(10.,-LOSP+1.5*LOSP*(r()%1000)/1000.); int DLx=DL,SZx=SZER_;
+        if(brak0&&(int)(r()%1000)<OKOLICA*1000){ // próba z okolicą: wokół losowego końca brakującego połączenia zdejmowane jest wszystko, najpierw idzie ono, potem reszta w losowej kolejności
+          auto&sk=W[i0].sk[r()%W[i0].sk.size()]; auto&t0=sk[r()%sk.size()]; double R=RMIN+(RMAX-RMIN)*(r()%1000)/1000.,cx=t0.x,cy=t0.y;
+          if((int)(r()%1000)<SRODEK*1000){ // środek okolicy nie przy końcu, tylko w miejscu sporu na najtańszej trasie brakującego połączenia
+            auto&j0=W[i0]; auto st0=j0.tr; zdejmij(j0,-1); prowadz(j0,SZ[w],false,&r); zdejmij(j0,1,&SW->PO); vector<pair<double,double>> sp;
+            for(size_t v=0;v<W.size();v++)if((int)v!=i0&&W[v].tr.size()){vector<char> q;if(!kolizje(W[v],false,0,&q,&SW->PO))continue;for(size_t a=0;a<W[v].tr.size();a++)if(q[a]){auto&P=W[v].tr[a].p;
+              for(size_t n1=st0.size();n1<j0.tr.size();n1++){auto&O=j0.tr[n1].p;double db=1e9,bx=0,by=0;for(size_t c=0;c+1<O.size();c++){int m=max(1,max(abs(O[c+1].x-O[c].x),abs(O[c+1].y-O[c].y))/4);for(int u=0;u<=m;u++){double X=(O[c].x+(O[c+1].x-O[c].x)*(double)u/m)*G,Y=(O[c].y+(O[c+1].y-O[c].y)*(double)u/m)*G;
+                for(size_t b=0;b+1<P.size();b++)if(P[b].l!=P[b+1].l||O[c].l!=O[c+1].l||P[b].l==O[c].l){double d=dpo(X,Y,P[b].x*G,P[b].y*G,P[b+1].x*G,P[b+1].y*G);if(d<db){db=d;bx=X;by=Y;}}}}if(db<.6)sp.push_back({bx,by});}}}
+            zdejmij(j0,-1,&SW->PO); j0.tr=st0; zdejmij(j0,1); if(sp.size()){auto&s=sp[r()%sp.size()];cx=s.first;cy=s.second;} }
+          for(size_t v=0;v<W.size();v++)if((int)v!=i0&&!zajete[v]&&W[v].tr.size()){auto&j=W[v];vector<char> q(j.tr.size(),0);bool c=false;for(size_t a=0;a<j.tr.size();a++){auto&P=j.tr[a].p;for(size_t b=0;b+1<P.size()&&!q[a];b++)if(dpo(cx,cy,P[b].x*G,P[b].y*G,P[b+1].x*G,P[b+1].y*G)<R)q[a]=1;c|=q[a];}
+            if(c){zapam(v);size_t n0=j.tr.size();zdejmij(j,-1);usunKolizyjne(j,q);zdejmij(j,1);strata[v]+=n0-j.tr.size();if(!j.opc||ow[v]>0)Q.push_back(v);}}
+          shuffle(Q.begin()+1,Q.end(),r); DLx=DL+2*Q.size(); SZx=SZER_+Q.size(); }
+        while(Q.size()&&krok<DLx&&(int)Q.size()<=SZx&&czas()-t1<lim2){ krok++; int i=Q.front();Q.erase(Q.begin()); auto&j=W[i]; zapam(i); zdejmij(j,-1); if(krok==1&&!brak(j)){vector<char> q(j.tr.size(),0);q[kt>=0&&i==i0?kt:(int)(r()%q.size())]=1;usunKolizyjne(j,q);} const double mp0=MP; if(krok==1&&kt>=0)MP=pow(10.,-2.6+1.8*(r()%1000)/1000.); /* skracanie: pierwszy krok ma prawo wejść na cudze ścieżki tanio, inaczej wracałby ten sam objazd */ bool br=!prowadz(j,SZ[w],false,&r); for(int pr=0;!br&&OBJMAX>0;pr++){ // za długa trasa: szukana od nowa prościej, z tańszym wchodzeniem na cudze ścieżki
+            vector<char> q(j.tr.size(),0);bool dl=false;for(size_t a=0;a<j.tr.size();a++)if(zadluga(j.tr[a],j.net))q[a]=dl=true; if(!dl)break; if(pr==3){br=true;break;} usunKolizyjne(j,q); MP*=.25; br=!prowadz(j,SZ[w],false,&r); } MP=mp0;
+          zdejmij(j,1,&SW->PO); for(size_t v=0;v<W.size();v++)if((int)v!=i&&W[v].tr.size()){vector<char> q;if(kolizje(W[v],false,0,&q,&SW->PO)){zapam(v);size_t n0=W[v].tr.size();zdejmij(W[v],-1);usunKolizyjne(W[v],q);zdejmij(W[v],1);strata[v]+=n0-W[v].tr.size();if((!W[v].opc||ow[v]>0)&&find(Q.begin(),Q.end(),(int)v)==Q.end())Q.push_back(v);}} zdejmij(j,-1,&SW->PO);
+          {auto&oV=SW->GL.occV;(void)oV;} // historia: miejsca, o które był spór
+          for(auto&p:j.tr)for(size_t a=0;a+1<p.p.size();a++){auto&A=p.p[a],&B=p.p[a+1];if(A.l!=B.l){SW->HV[C(A.x,A.y)]+=H2*4;continue;}int m=max(abs(B.x-A.x),abs(B.y-A.y)),sx=(B.x>A.x)-(B.x<A.x),sy=(B.y>A.y)-(B.y<A.y);for(int q=0;q<=m;q++)SW->H[(size_t)A.l*NC+C(A.x+sx*q,A.y+sy*q)]+=H2/8;}
+          zdejmij(j,1); if(br){if(j.opc&&krok>1)continue;zla=true;break;} if(krok>1&&strata.count(i)&&--strata[i]>0&&brak(j))Q.push_back(i); }
+        const double b1=ilew(W,wl); double dm=0; for(auto&s:st)dm+=miejsce(W[s.first].tr)-miejsce(s.second); bool ok=!zla&&(b1<b0-1e-4||(fabs(b1-b0)<1e-4&&(r()%10000)<10000*min(1.,exp(-dm/TDL)))||(r()%10000)<TEMP*10000*pow(.3,max(0.,b1-b0-1)));
+        lock_guard<mutex> L(mu); proby++; zajete[i0]--; if(!ok&&brak0)wg[i0]=min(wg[i0]+(float)DWAGI,4.f); bool kon=false; if(ok){dogon(&zm,kon); if(!kon)for(auto&s:st){auto&j=W[s.first];zdejmij(j,-1);if(kolizje(j,false,0))kon=true;zdejmij(j,1);if(kon)break;} if(kon)ok=false;}
+        if(!ok){ for(auto&s:st)zdejmij(W[s.first],-1); for(auto&s:st)W[s.first].tr=s.second; for(auto&s:st)zdejmij(W[s.first],1); if(kon)for(size_t q=0;q<D.size();q++)if(zm[D[q].i]){auto&j=W[D[q].i];zdejmij(j,-1);j.tr=D[q].tr;zdejmij(j,1);} }
+        else { for(auto&s:st){D.push_back({s.first,W[s.first].tr});} poz=D.size(); przyj++; int n=ile(W)*1000+ilem(W); if(n<naj||(n==naj&&czas()-tk>1)){ /* także przy tej samej liczbie: inaczej przepadałaby cała przebudowa */ bool lep=n<naj; naj=n;for(size_t i=0;i<W.size();i++)kopia[i]=W[i].tr; if(naj<40000&&(lep||czas()-tk>5))zapisz(&kopia); tk=czas();} }
+        if(czas()-tp>10){tp=czas();double sm=0;for(auto&j:W)sm+=miejsce(j.tr);printf("  %.0f s: brakuje %d, najmniej %d, prób %d, przyjętych %d, miejsce %.0f, masa bez przelotki %d (najmniej %d)\n",czas()-t1,ile(W),naj/1000,proby,przyj,sm,ilem(W),naj%1000);fflush(stdout);} }};
+    {vector<thread> w;for(int k=0;k<WAT;k++)w.emplace_back([&,k]{praca(k);});for(auto&x:w)x.join();} SWI.clear();
+    S0.GL.start(K.size(),LC,NC,uzM); wadl.clear(); int nb=0; printf("bez drogi:"); for(size_t i=0;i<J.size();i++){auto&j=J[i];j.tr=kopia[i];j.ok=!brak(j);if(!j.opc&&!j.ok){nb++;printf(" %s",j.klucz.c_str());}zdejmij(j,1);gotowe[i]=1;} int kk=0;for(auto&j:J){zdejmij(j,-1);kk+=kolizje(j,false,0);zdejmij(j,1);} printf("\n"); czysto=nb==0&&kk==0; printf("wypychanie: jednostek bez drogi %d, brakuje %d połączeń i %d przelotek masy, kolizji %d, prób %d, %.0f s\n",nb,naj/1000,naj%1000,kk,proby,czas()); }
+  if(getenv("KOLIZJE")){KOLF=fopen(getenv("KOLIZJE"),"w");for(auto&j:J){zdejmij(j,-1);kolizje(j,false,0);zdejmij(j,1);}fclose(KOLF);KOLF=nullptr;}
+  if(!czysto){printf("kolizje:");for(int i:wadl)printf(" %s:%d",J[i].klucz.c_str(),J[i].kol);printf("\n");}
+  if(getenv("HISTORIA")){FILE*g=fopen(getenv("HISTORIA"),"w");for(size_t i=0;i<LC;i++)if(H[i]>60)fprintf(g,"%zu %zu %zu %.0f\n",i/NC,CX(i%NC),CY(i%NC),H[i]);for(int i=0;i<NC;i++)if(HV[i]>300)fprintf(g,"4 %d %d %.0f\n",CX(i),CY(i),HV[i]/8);fclose(g);}
+  // wygładzanie: bez kosztów historii, kolizje zakazane
+  fill(H.begin(),H.end(),0);fill(HV.begin(),HV.end(),0);fill(HST.begin(),HST.end(),0);fill(HSV.begin(),HSV.end(),0); if(czysto){TWARDO=true;KIER=true;WAGA=.999;TURN=40;VIA=300;BLISKO=8;POPRZEK=min(POPRZEK,1.2); /* w poprzek taniej niż skosem: bez zygzaków */ int wm=0;for(int i:opc){auto&j=J[i];if(gotowe[i]&&j.tr.size())zdejmij(j,-1);j.tr.clear();if(prowadz(j,SZ[0])){zdejmij(j,1);wm++;kol.push_back(i);}else{j.tr.clear();j.ok=true;}gotowe[i]=1;} printf("masa rezystorów, diod i tranzystorów: własna przelotka %d z %zu, reszta wylewką\n",wm,opc.size()); double suma0=0; for(int r=0;r<RUND;r++){shuffle(kol.begin(),kol.end(),rn);int zm=0;double suma=0;for(int i:kol){auto&j=J[i];zdejmij(j,-1);auto st=j.tr;double k0=j.koszt;bool o0=j.ok;bool w=prowadz(j,SZ[0]);if(!w||(r&&j.koszt>k0)){j.tr=st;j.koszt=k0;j.ok=o0;}else zm++;zdejmij(j,1);suma+=j.koszt;}printf("wygładzanie %d: przyjętych %d, koszt %.0f, %.0f s\n",r+1,zm,suma,czas());fflush(stdout);}}
+  zapisz(nullptr);
+  const int WN_[4]={0,2,3,4}; FILE*g=fopen(av[2],"w"); vector<Seg> S;vector<Via> V;for(auto&j:J){if(!j.ok)fprintf(g,"B %s %s\n",N[j.net].name.c_str(),j.klucz.c_str());dokladnie(j,S,V);} double dl=0;
+  for(auto&s:S){dl+=hypot(s.a.first-s.b.first,s.a.second-s.b.second);fprintf(g,"S %s %d %.4f %.4f %.4f %.4f %.3f\n",N[s.net].name.c_str(),WN_[s.l],s.a.first,s.a.second,s.b.first,s.b.second,s.w);} for(auto&v:V)fprintf(g,"V %s %.4f %.4f %.2f %.2f\n",N[v.net].name.c_str(),v.p.first,v.p.second,duza(v.w)?DV2:DV,duza(v.w)?DO2:DO); fclose(g);
+  int bez=0;for(auto&j:J)bez+=!j.ok; printf("koniec: kolizje %zu, bez drogi %d, ścieżki %.0f mm, odcinków %zu, przelotek %zu, %.0f s\n",wadl.size(),bez,dl,S.size(),V.size(),czas()); return czysto&&!bez?0:1;}

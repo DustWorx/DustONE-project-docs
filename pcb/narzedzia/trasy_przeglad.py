@@ -15,7 +15,8 @@ def sieci():
         if r(a)!=r(b) and n not in S.get((l,*sorted((r(a),r(b)))),()) and not any(q[0]==l and q[3]==n and (max(abs(q[1][0]-a[0]),abs(q[1][1]-a[1]),abs(q[2][0]-b[0]),abs(q[2][1]-b[1]))<.03) for q in S0): zle.append((n,'ścieżka',W[l],a,b,S.get((l,*sorted((r(a),r(b)))))))
     def v(n,p):
         if n not in V.get(r(p),()): zle.append((n,'przelotka',p,V.get(r(p))))
-    for n,l,w,p in miedz.ODC:
+    import trasy   # ręczne ścieżki już po skróceniu wolnych końców
+    for n,l,w,p in trasy.reczne(sys.argv[2]) if len(sys.argv)>2 else miedz.ODC:
         for a,b in zip(p,p[1:]): s(n,W.index(l),a,b)
     for n,d,h,x,y in miedz.PRZ: v(n,(x,y))
     for f in sys.argv[2:]:

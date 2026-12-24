@@ -87,8 +87,8 @@ def strefa_cu(net,lays,poly,name,prio=0,clr=.2,zakaz=False,wh=None):
     else: z.SetNet(nety[net]); z.SetAssignedPriority(prio); z.SetLocalClearance(MM(clr)); z.SetMinThickness(MM(.2)); z.SetThermalReliefGap(MM(.25)); z.SetThermalReliefSpokeWidth(MM(.4)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
     b.Add(z); return z
 e=.4
-LV=[(56.5,22.4),(W-e,22.4),(W-e,H-e),(e,H-e),(e,60.4),(27.4,60.4),(27.4,49.3),(50.8,49.3),(50.8,47.6),(56.5,47.6)]
-WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),(0,60.2)]
+LV=[(56.5,22.4),(W-e,22.4),(W-e,H-e),(e,H-e),(e,60.4),(23.4,60.4),(23.4,59.2),(25.8,59.2),(25.8,60.4),(27.4,60.4),(27.4,49.3),(50.8,49.3),(50.8,47.6),(56.5,47.6)]
+WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),(26,60.2),(26,59),(23.2,59),(23.2,60.2),(0,60.2)]   # wycięcie 23,2–26: przelotki zwory mas NT3101 sięgają płaszczyzn GND
 strefa_cu('GND',[I1,I4],LV,'GND_plaszczyzna')
 strefa_cu('GND_USB',[I1,I4,B],[(57.5,e),(W-e,e),(W-e,13.9),(60.7,13.9),(60.7,9.4),(57.5,7.6)],'GND_USB')
 strefa_cu(None,[F,I1,I2,I3,I4,B],[(57,14.25),(W,14.25),(W,22.15),(57,22.15)],'BARIERA_USB_8mm',zakaz=True)
@@ -114,7 +114,8 @@ for d in U.LED+['D9112']:
 LEDN.update({'D9105':'CAN','D9106':'EN','D9107':'KILL1','D9108':'KILL2'}); print(LEDN)
 for d,t in LEDN.items():
     x,y,rot,s=P[d]
-    if d!='D9112': tekst(t,x-1.9,y,.8,just='R',gr=.12)
+    if d=='D9104': tekst(t,x-1.9,y,.8,just='R',gr=.12)
+    elif d!='D9112': tekst(t,x,y-1.05,.7,gr=.12)   # kolumna diod serwisowych: nazwa nad swoją diodą
 tekst('HV: OFF ≠ NO VOLTAGE',47.2,48.1,.8,just='R',gr=.12)
 tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
@@ -156,6 +157,10 @@ open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
 (rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))
 # Wylewka GND na gorze i spodzie nie laczy sie z pinami zlacza J8101: masa pinow idzie plaszczyznami In1 i In4, a piny daja sie lutowac recznie
 (rule "Piny GND J8101 tylko do plaszczyzn wewnetrznych" (condition "A.Type == 'Zone' && A.Name == 'RM_WYL_GND_*' && B.Parent == 'J8101'") (constraint zone_connection none))
+# Kolki zlaczy: miedz 0,5 mm od otworu
+(rule "Kolki zlaczy 0,5 mm" (condition "(A.Type == 'Zone' || A.Type == 'Track' || A.Type == 'Via') && B.Pad_Type == 'NPTH, mechanical' && (B.Parent == 'J8101' || B.Parent == 'J3101')") (constraint physical_hole_clearance (min 0.5mm)))
+# Przelotki sygnalow 0,5/0,2 mm: pole zgodne z IPC-2221B 9.1.1 dla poziomu C (0,2 + 2 x 0,05 + 0,2); obwody mocy 0,6/0,3
+(rule "Przelotki sygnalow 0,5/0,2" (condition "A.Type == 'Via'") (constraint hole_size (min 0.2mm)))
 ''')
 open(D+'/fp-lib-table','w').write('(fp_lib_table\n  (version 7)\n  (lib (name "DustONE")(type "KiCad")(uri "${KIPRJMOD}/DustONE.pretty")(options "")(descr "Dust ONE — footprinty ECU"))\n)\n')
 print('elementy',len(b.GetFootprints()),'sieci',b.GetNetCount(),'WN',len(wnet),'moc',moc,'usb',usb)

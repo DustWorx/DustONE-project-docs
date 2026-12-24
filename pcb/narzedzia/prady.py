@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""prady.py dane.json : opór, spadek i straty obwodów dużego prądu z prawdziwego kształtu miedzi (siatka 0,1 mm, 35 µm, 80 °C) i przyrost temperatury płytki. Numpy, scipy, PIL (Python z FreeCAD)."""
+"""prady.py dane.json : opór, spadek i straty obwodów dużego prądu z prawdziwego kształtu miedzi (siatka 0,1 mm, 35 µm, 80 °C) i przyrost temperatury płytki;
+potem pozostałe obwody z prądem (HMI, cewka rozrusznika, wtryskiwacze, zasilanie ECU, diody gaszące) z granicą oporu; przekroczenie = kod 1. Numpy, scipy, PIL (Python z FreeCAD)."""
 import json,sys,math,numpy as np; from PIL import Image,ImageDraw; from scipy.sparse import coo_matrix; from scipy.sparse.linalg import spsolve; from scipy.ndimage import uniform_filter
 D=json.load(open(sys.argv[1],encoding='utf-8')); G=.1; RHO=1.72e-8*(1+.00393*60); RS=RHO/35e-6; Z={0:0,1:.2,2:.55,4:1.05,5:1.4,3:1.6}; NX,NY=801,1121; S=4
 def raster(net,L):
@@ -73,3 +74,37 @@ def temp(moc):
     from scipy.sparse import diags
     A=coo_matrix((np.concatenate([-g,-g]),(np.concatenate([I,J]),np.concatenate([J,I]))),shape=(N,N))+diags(d); return spsolve(A.tocsc(),q.ravel()).reshape(ny,nx)
 t=temp(suma); r,c=np.unravel_index(t.argmax(),t.shape); print(f'przy 30 A łącznie (3,75 A na kanał): straty w miedzi {suma.sum():.2f} W, przyrost średniej temperatury płytki najwyżej {t.max():.1f} K @ x {c}, y {r} (bez płyty Al)')
+# pozostałe obwody z prądem: sieć, od, do, prąd [A], granica oporu [mΩ], opis
+OB=[('VBAT_IN','Q5401','J8101',1,60,'HMI: akumulator - Q5401 (zwarcie do 30 A)'),('HMI_SW','Q5401','F5401',1,20,'HMI: Q5401 - F5401'),('HMI_PWR','F5401','J8101',1,20,'HMI: F5401 - złącze'),
+('RLY_N','J8101','Q5202',6,40,'cewka przekaźnika rozrusznika, do 5 s'),('RLY_N','D5203','J8101',6,80,'gaszenie cewki rozrusznika, ok. 30 ms'),('CLAMP_K','D5203','D5204',6,80,'gaszenie cewki rozrusznika'),('OUT3','D5204','J8101',6,80,'gaszenie cewki rozrusznika'),
+('INJ1_OUT','U5501','J8101',2,80,'wtryskiwacz 1 (B/C)'),('INJ2_OUT','U5501','J8101',2,80,'wtryskiwacz 2 (B/C)'),
+('VBAT_IN','D1102','J8101',1,40,'zasilanie ECU: złącze - D1102'),('VBAT_D','D1102','F1101',1,20,'zasilanie ECU: D1102 - F1101'),('VBAT_F','F1101','R1101',1,30,'zasilanie ECU: F1101 - R1101'),('VBAT_PROT','R1101','U1201.1/29',1,40,'zasilanie ECU: R1101 - PMIC'),
+('PMIC_SDN6','L1201','U1201',1,20,'przetwornica VDD6'),('VDD6','L1201','U1201',1,20,'VDD6 - PMIC'),('VSOUT1','J8101','U1201',.1,300,'zasilanie czujników 5 V')]
+OB+=[(f'OUT{i}',f'D515{i}','J8101',7.5,40,f'dioda gasząca OUT{i}, impuls') for i in range(1,9)]+[('GND_FW','D5151','Q5101',7.5,20,'masa diod gaszących')]
+wyb=lambda s,n:[p for p in D['pady'] if p['ref']==s.split('.')[0] and ('.' not in s or p['num'] in s.split('.')[1].split('/')) and p['net']==n]
+print('\npozostałe obwody: sieć, prąd, opór / granica, spadek, największa gęstość'); zly=0
+for n,z,m,I,gr,o in OB:
+    a,b=wyb(z,n),wyb(m,n); v,_,g,gd,zle=licz(n,[(p,I/len(a)) for p in a],b); r=v/I*1e3; q=r>gr or bool(zle); zly+=q
+    print(f'{n:10s}{I:5.1f} A {r:6.1f} / {gr:3d} mΩ {v*1e3:6.0f} mV {g:5.1f} A/mm @ {gd}  {o}','<-- ZA DUŻO' if q else '')
+# masa: opór od pola elementu przez miedź tej strony i przelotki do płaszczyzny In1 / In4 i największy prąd jednej przelotki; dla ESD i kondensatorów liczy się krótka droga
+def masa(r,siec='GND',R=14):
+    pp=[p for p in D['pady'] if p['ref']==r and p['net']==siec and p['drill'][0]==0]; L=0 if 0 in pp[0]['lay'] else 3; M=RM[L]
+    cx=sum(p['x'] for p in pp)/len(pp); cy=sum(p['y'] for p in pp)/len(pp); c0,c1=max(0,int((cx-R)/G)),min(NX,int((cx+R)/G)); r0,r1=max(0,int((cy-R)/G)),min(NY,int((cy+R)/G)); m=M[r0:r1,c0:c1]; n=int(m.sum()); ix=-np.ones(m.shape,int); ix[m]=np.arange(n)
+    I=[];J=[]
+    for p,q in ((ix[:,:-1],ix[:,1:]),(ix[:-1],ix[1:])): k=(p>=0)&(q>=0); I.append(p[k]);J.append(q[k])
+    I=np.concatenate(I);J=np.concatenate(J);g=np.full(len(I),1/RS); d=np.zeros(n); np.add.at(d,I,g);np.add.at(d,J,g); zw=[]
+    for (x,y),h in [(v['p'],v['h']) for v in D['via'] if v['n']==siec]+[((p['x'],p['y']),max(p['drill'])) for p in D['pady'] if p['net']==siec and p['drill'][0]>0]:
+        c,w=round(x/G)-c0,round(y/G)-r0; K=max(1,int(h/2/G)); k=[ix[w+j,c+i] for i in range(-K,K+1) for j in range(-K,K+1) if math.hypot(i,j)<=K+.1 and 0<=w+j<m.shape[0] and 0<=c+i<m.shape[1] and ix[w+j,c+i]>=0]
+        if k: gz=math.pi*h*1e-3*25e-6/(RHO*.2e-3); d[k]+=gz/len(k); zw.append((k,gz,(x,y)))
+    im=Image.new('1',(m.shape[1],m.shape[0])); q=ImageDraw.Draw(im); [q.polygon([(e[0]/G-c0,e[1]/G-r0) for e in gg],fill=1) for p in pp for gg in p['poly']]; k=ix[np.asarray(im)]; k=k[k>=0]; b=np.zeros(n); b[k]=1/len(k)
+    from scipy.sparse import diags; from scipy.sparse.csgraph import connected_components
+    A=coo_matrix((np.concatenate([-g,-g]),(np.concatenate([I,J]),np.concatenate([J,I]))),shape=(n,n)).tocsr(); _,lab=connected_components(A,directed=False); dob=np.unique([lab[i] for z in zw for i in z[0]]); ok=np.isin(lab,dob)
+    if not ok[k].any(): return float('inf'),1,0
+    V=spsolve((A+diags(d+np.where(ok,0,1.0))).tocsc(),b*ok); pr=[gz*V[k].mean() for k,gz,_ in zw]; return V[k].mean()*1e3,max(pr),sum(x>.05 for x in pr)
+RM={L:raster('GND',L) for L in (0,3)}
+MASA=[('Q5101',7.5,5,'masa diod gaszących'),('Q5202',6,10,'cewka przekaźnika rozrusznika'),('D1101',30,3,'ochrona wejścia 12 V, impuls'),('NT3101',5,5,'punkt łączenia masy zapłonu'),('U5501',4,3,'wtryskiwacze'),('U1201',2,3,'PMIC')]
+MASA+=[(r,1,10,'kondensator zasilania') for r in 'C1101 C1102 C1103 C1104 C1105 C1209 C1210 C1211 C1212 C1213 C1302 C3244'.split()]+[(p['ref'],1,20,'dioda ESD') for p in D['pady'] if p['net']=='GND' and p['ref'][:3] in('D42','D43','D91','D61')]
+print('\nmasa: opór do płaszczyzny / granica, przelotki z prądem, prąd największej przelotki')
+for r,I,gr,o in MASA:
+    v,u,k=masa(r); q=v>gr or u*I>2.5 and I<30; zly+=q; print(f'{r:7s}{I:5.1f} A {v:6.1f} / {gr:2d} mΩ  przelotek {k:2d}, największa {u*I:5.2f} A  {o}','<-- ŹLE' if q else '')
+sys.exit(1 if zly else 0)

@@ -121,4 +121,6 @@ if __name__=='__main__' and '--modele' in sys.argv: wpisz_modele()
 elif __name__=='__main__':
     wlasne()
     for n,l in Z_KICAD.items(): shutil.copy(f'{LIB}/{l}.pretty/{n}.kicad_mod',OUT)
+    p=f'{OUT}/LED_0603_1608Metric.kicad_mod'; s=open(p,encoding='utf-8').read()   # diody serwisowe stoją co 2,4 mm: na sitodruku tylko kreska katody, żeby zmieściła się nazwa
+    s=re.sub(r'\n[ \t]*\(fp_line \(start (?:-1\.485 0\.735|0\.8 -0\.735)\)[^\n]*SilkS[^\n]*','',s).replace('(fp_line (start -1.485 -0.735) (end -1.485 0.735)','(fp_line (start -1.485 -0.475) (end -1.485 0.475)'); open(p,'w',encoding='utf-8',newline='\n').write(s)
     wpisz_modele(); print(len(os.listdir(OUT)),'footprintów')

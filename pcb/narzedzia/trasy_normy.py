@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""trasy_normy.py dane.json [--lista N] — kontrola jakości ścieżek ponad DRC (reguły wg IPC-2221B, opis w pcb/README.md). Kod 1, gdy jest wada."""
+import json,math,sys
+from collections import defaultdict
+D=json.load(open(sys.argv[1],encoding='utf-8')); ILE=int(sys.argv[sys.argv.index('--lista')+1]) if '--lista' in sys.argv else 3
+NZW=('F','In1','In2','B','In3','In4'); e3=1e-3
+R_SRUBA=4.0        # środek otworu M3 do miedzi innej niż płaszczyzna masy (podkładka 3,5 mm + 0,5 mm)
+R_KOLEK=0.5        # krawędź otworu bez metalizacji do miedzi
+ODST_POLE=0.20     # ścieżka do obcego pola lutowniczego (lutowanie ręczne: maska nad ścieżką nie leży pod grotem)
+ODST_PRZEL=0.15    # przelotka zakryta maską do obcego pola: mostek maski co najmniej 0,1 mm przy odsłonięciu pola o 0,05 mm
+MOC_W=0.31         # przelotka 0,5/0,2 mm tylko przy ścieżkach do tej szerokości; szersze mają 0,6/0,3 mm
+ODST=0.15          # ścieżka do ścieżki
+LGA={'U7102'}      # raster 0,5 mm z polami pod układem: lutowany gorącym powietrzem, ścieżka do pola co najmniej 0,15 mm (pilnuje DRC)
+def dpo(p,a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]; L=dx*dx+dy*dy; t=0 if L==0 else max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
+def przec(a,b,c,d):
+    f=lambda p,q,r:(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]); return f(a,b,c)*f(a,b,d)<0 and f(c,d,a)*f(c,d,b)<0
+def doo(a,b,c,d): return 0 if przec(a,b,c,d) else min(dpo(a,c,d),dpo(b,c,d),dpo(c,a,b),dpo(d,a,b))
+def wsr(p,g):
+    w=False; n=len(g)
+    for i in range(n):
+        (x1,y1),(x2,y2)=g[i],g[i-1]
+        if (y1>p[1])!=(y2>p[1]) and p[0]<(x2-x1)*(p[1]-y1)/(y2-y1)+x1: w=not w
+    return w
+def dpw(p,g): return min(dpo(p,g[i-1],g[i]) for i in range(len(g)))
+def dow(a,b,g): return 0 if wsr(a,g) or wsr(b,g) else min(doo(a,b,g[i-1],g[i]) for i in range(len(g)))
+class Kosz:
+    def __init__(s,k=2.0): s.k=k; s.d=defaultdict(list)
+    def dodaj(s,x0,y0,x1,y1,o):
+        for i in range(int(x0//s.k),int(x1//s.k)+1):
+            for j in range(int(y0//s.k),int(y1//s.k)+1): s.d[i,j].append(o)
+    def blisko(s,x0,y0,x1,y1):
+        w=set()
+        for i in range(int(x0//s.k),int(x1//s.k)+1):
+            for j in range(int(y0//s.k),int(y1//s.k)+1): w.update(s.d.get((i,j),()))
+        return w
+P=D['pady']; S=D['seg']; V=D['via']; KP=Kosz(); KS=Kosz(); KV=Kosz()
+for i,p in enumerate(P):
+    X=[q[0] for g in p['poly'] for q in g]; Y=[q[1] for g in p['poly'] for q in g]; p['th']=p['drill'][0]>0
+    if not X: X=[p['x']]; Y=[p['y']]
+    p['wm']=min(p['w'],p['h']); KP.dodaj(min(X),min(Y),max(X),max(Y),i)
+for i,s in enumerate(S): KS.dodaj(min(s['a'][0],s['b'][0]),min(s['a'][1],s['b'][1]),max(s['a'][0],s['b'][0]),max(s['a'][1],s['b'][1]),i)
+for i,v in enumerate(V): KV.dodaj(*v['p'],*v['p'],i)
+W=defaultdict(list); wez=defaultdict(list)
+for i,s in enumerate(S):
+    for k in 'ab': wez[s['n'],s['l'],round(s[k][0],3),round(s[k][1],3)].append((i,k))
+via_w={(v['n'],round(v['p'][0],3),round(v['p'][1],3)) for v in V}
+wyp=defaultdict(list)
+for z in D['wyp']: X=[q[0] for q in z['poly']]; Y=[q[1] for q in z['poly']]; wyp[z['n'],z['l']].append((min(X),min(Y),max(X),max(Y),z['poly']))
+def w_strefie(n,l,p): return any(x0<=p[0]<=x1 and y0<=p[1]<=y1 and wsr(p,g) for x0,y0,x1,y1,g in wyp.get((n,l),()))
+napad=lambda p,l:l in p['lay'] or p['th']
+styk=defaultdict(list)
+for (n,l,x,y),L in wez.items():
+    w=max(S[i]['w'] for i,_ in L); pole=None
+    for i in KP.blisko(x-w,y-w,x+w,y+w):
+        p=P[i]
+        if p['net']!=n or not napad(p,l): continue
+        for g in p['poly']:
+            wn=wsr((x,y),g); d=dpw((x,y),g)
+            if wn or d<w/2-e3: styk[i,l].append((wn and (d>=min(w,p['wm'])/2-0.011 or math.hypot(x-p['x'],y-p['y'])<.011),x,y,w)); pole=pole or (wn and i+1)
+    # zmiana szerokości albo kąt ostry na złączu dwóch odcinków
+    if len(L)==2 and not pole and (n,x,y) not in via_w:
+        a,b=S[L[0][0]],S[L[1][0]]
+        if abs(a['w']-b['w'])>e3 and not w_strefie(n,l,(x,y)): W['zmiana szerokości w środku ścieżki'].append((n,NZW[l],x,y,f"{a['w']:.2f}->{b['w']:.2f}"))
+        u=[]
+        for i,k in L: s=S[i]; q=s['b' if k=='a' else 'a']; m=math.hypot(q[0]-x,q[1]-y) or 1; u.append(((q[0]-x)/m,(q[1]-y)/m))
+        if min(math.dist(S[i]['a'],S[i]['b']) for i,_ in L)<.075: continue   # odcinek do środka pola albo przelotki, ukryty pod nimi
+        if u[0][0]*u[1][0]+u[0][1]*u[1][1]>.05: W['kąt ostry'].append((n,NZW[l],x,y,''))
+    if len(L)==1 and not pole and (n,x,y) not in via_w and not w_strefie(n,l,(x,y)):
+        i,k=L[0]; w1=S[i]['w']; sr=False
+        for j in KS.blisko(x-.1,y-.1,x+.1,y+.1):
+            t=S[j]
+            if j!=i and t['n']==n and t['l']==l and dpo((x,y),t['a'],t['b'])<.011: sr=True
+        if any(V[j]['n']==n and math.dist(V[j]['p'],(x,y))<w1/2 for j in KV.blisko(x-w1,y-w1,x+w1,y+w1)): sr=True   # szeroka ścieżka kończy się między przelotkami
+        if not sr: W['koniec obok środka pola, przelotki lub ścieżki'].append((n,NZW[l],x,y,''))
+for (i,l),L in styk.items():
+    if not any(q[0] for q in L) and not (P[i]['th'] and any(w_strefie(P[i]['net'],l,(P[i]['x']+dx,P[i]['y']+dy)) for dx in(-.9,.9) for dy in(-.9,.9))): p=P[i]; W['ścieżka nie wchodzi w pole całą szerokością'].append((p['net'],NZW[l],p['x'],p['y'],p['ref']+'.'+p['num']))
+for s in S:
+    dx,dy=abs(s['a'][0]-s['b'][0]),abs(s['a'][1]-s['b'][1])
+    if min(dx,dy)>.006 and abs(dx-dy)>.006 and math.hypot(dx,dy)>.075: W['kierunek inny niż 0/45/90°'].append((s['n'],NZW[s['l']],*s['a'],f'{math.hypot(dx,dy):.2f} mm'))
+OTW=[(p['x'],p['y'],p['drill'][0]/2,p['ref']) for p in P if p['npth']]
+for x,y,r,ref in OTW:
+    gr=R_SRUBA if ref[0]=='H' else r+R_KOLEK
+    for s in S:
+        if dpo((x,y),s['a'],s['b'])-s['w']/2<gr-e3: W['ścieżka za blisko otworu '+('śruby' if ref[0]=='H' else 'pod kołek')].append((s['n'],NZW[s['l']],*s['a'],f"{ref} {dpo((x,y),s['a'],s['b'])-s['w']/2-r:.2f} mm od krawędzi"))
+    for v in V:
+        d=math.hypot(x-v['p'][0],y-v['p'][1])-v['d']/2
+        if d<gr-e3: W['przelotka za blisko otworu '+('śruby' if ref[0]=='H' else 'pod kołek')].append((v['n'],'',*v['p'],f'{ref} {d-r:.2f} mm od krawędzi'))
+    for z in D['wyp']:
+        if ref[0]=='H' and z['n'] in('GND','GND_USB') and z['l'] in(1,5): continue
+        d=0 if wsr((x,y),z['poly']) and False else dpw((x,y),z['poly'])
+        if d<gr-.02: W['pole miedzi za blisko otworu '+('śruby' if ref[0]=='H' else 'pod kołek')].append((z['n'],NZW[z['l']],x,y,f'{ref} {z["name"]} {d-r:.2f} mm od krawędzi'))
+for s in S:
+    x0,x1=sorted((s['a'][0],s['b'][0])); y0,y1=sorted((s['a'][1],s['b'][1])); m=s['w']/2+ODST_POLE
+    for i in KP.blisko(x0-m,y0-m,x1+m,y1+m):
+        p=P[i]
+        if p['net']==s['n'] or not napad(p,s['l']) or p['npth']: continue
+        d=min((dow(s['a'],s['b'],g) for g in p['poly']),default=9)-s['w']/2
+        if d<ODST_POLE-.006 and p['ref'] not in LGA: W['ścieżka bliżej niż 0,20 mm od obcego pola'].append((s['n'],NZW[s['l']],*s['a'],f"{p['ref']}.{p['num']} {d:.2f}"))
+for v in V:
+    r=v['d']/2; x,y=v['p']
+    if v['d']-v['h']<.299 or v['h']<.199: W['przelotka mniejsza niż 0,5/0,2'].append((v['n'],'',x,y,f"{v['d']}/{v['h']}"))
+    if v['h']<.299 and len({S[j]['l'] for j in KS.blisko(x-r,y-r,x+r,y+r) if S[j]['n']==v['n'] and S[j]['w']>MOC_W and dpo((x,y),S[j]['a'],S[j]['b'])<r})>1: W['przelotka 0,5/0,2 na szerokiej ścieżce'].append((v['n'],'',x,y,''))   # szeroka ścieżka po obu stronach przelotki
+    for i in KP.blisko(x-r-.3,y-r-.3,x+r+.3,y+r+.3):
+        p=P[i]
+        if p['npth']: continue
+        d=min((0 if wsr((x,y),g) else dpw((x,y),g) for g in p['poly']),default=9)-r
+        if p['net']!=v['n'] and d<ODST_PRZEL-.006: W['przelotka bliżej niż 0,15 mm od obcego pola'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']} {d:.2f}"))
+        if p['net']==v['n'] and not p['th'] and p['ref']!='Q5101' and d<.05 and p['w']*p['h']<6 and p['ref'][:2]!='NT': W['przelotka na polu lutowniczym (odsysa cynę)'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']}"))
+for i,s in enumerate(S):
+    x0,x1=sorted((s['a'][0],s['b'][0])); y0,y1=sorted((s['a'][1],s['b'][1])); m=s['w']/2+ODST+.6
+    for j in KS.blisko(x0-m,y0-m,x1+m,y1+m):
+        t=S[j]
+        if j>i and t['l']==s['l'] and t['n']!=s['n'] and doo(s['a'],s['b'],t['a'],t['b'])-(s['w']+t['w'])/2<ODST-.004: W['ścieżka do ścieżki poniżej 0,15 mm'].append((s['n'],NZW[s['l']],*s['a'],t['n']))
+# zygzak: odcinek bez rozgałęzień na jednej warstwie, który co najmniej 3 razy zawraca w poprzek kierunku jazdy (do obejrzenia: omijanie przelotek też tak wygląda)
+ZYG=[]; byly=set()
+for i0 in range(len(S)):
+    if i0 in byly: continue
+    lan=[]; byly.add(i0)
+    for pk in 'ab':
+        i,k=i0,pk; pt=[]
+        while True:
+            q=S[i][k]; pt.append(q); L=wez[S[i]['n'],S[i]['l'],round(q[0],3),round(q[1],3)]
+            if len(L)!=2 or (S[i]['n'],round(q[0],3),round(q[1],3)) in via_w: break
+            i,k=[x for x in L if x[0]!=i][0] if L[0][0]!=L[1][0] else L[0]
+            if i in byly: break
+            byly.add(i); k='b' if k=='a' else 'a'
+        lan=pt[::-1] if pk=='a' else lan+pt
+    dl=sum(math.dist(a,b) for a,b in zip(lan,lan[1:])); dx,dy=abs(lan[0][0]-lan[-1][0]),abs(lan[0][1]-lan[-1][1])
+    for o in(0,1):
+        zn=[1 if b[o]>a[o] else -1 for a,b in zip(lan,lan[1:]) if abs(b[o]-a[o])>.35]; zw=sum(a!=b for a,b in zip(zn,zn[1:]))
+        if zw>=3: ZYG.append((zw,S[i0]['n'],NZW[S[i0]['l']],*lan[0],f'{dl:.0f} mm, prosto {max(dx,dy)+.414*min(dx,dy):.0f} mm'))
+waski=sum(math.dist(s['a'],s['b']) for s in S if s['w']<.199); calk=sum(math.dist(s['a'],s['b']) for s in S)
+print(f'ścieżki {calk:.0f} mm (węższe niż 0,2 mm: {waski:.0f} mm), odcinków {len(S)}, przelotek {len(V)}')
+for k in sorted(W,key=lambda k:-len(W[k])):
+    print(f'{len(W[k]):5d}  {k}'); 
+    for q in W[k][:ILE]: print('        ',*q)
+print('zygzaki do obejrzenia:',len(ZYG)); [print('        ',*z) for z in sorted(ZYG,reverse=True)[:ILE]]
+print('Razem wad:',sum(map(len,W.values()))); sys.exit(1 if W else 0)
