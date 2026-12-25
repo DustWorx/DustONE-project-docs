@@ -37,6 +37,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Reguła | Wartość | Skąd |
 |---|---|---|
 | Szerokość ścieżki | jedna na całym odcinku między polami, od środka pola do środka pola | uwaga Pawła |
+| Ścieżki tej samej sieci | jedna, nie dwie obok siebie (odstęp < 0,15 mm) ani jedna na drugiej; DRC tego nie zgłasza | uwaga Pawła 25.12.2026 |
 | Kierunki | tylko 0, 45 i 90°, bez kątów ostrych | dobra praktyka |
 | Sygnały | 0,15 mm, odstęp 0,15 mm; ścieżki kill switcha 0,20 mm od wszystkiego | tab. 6-1 IPC-2221B: 0,05–0,13 mm do 30 V pod maską |
 | KILL_IN | 0,40 mm od każdej innej ścieżki poza GND i własnym obwodem | zwarcie z KILL_EN1 albo KILL_OK2 odbiera STOP obu ścieżkom (niżej) |
@@ -57,7 +58,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 
 **Podział pracy.** Ręcznie w `miedz.py` (86 sieci, z tego 48 w całości): tor 400 V i masa zapłonu, bramki tyrystora i IGBT, wejście 12 V, wyjścia PROFET do złącza i ich diody gaszące, zasilanie HMI, przekaźnik rozrusznika z gaszeniem cewki, wtryskiwacze, przetwornica VDD6, kwarce, USB od gniazda do izolatora, pomiary wysokiego napięcia. Z programu `trasy.cpp`: pozostałe sygnały, także logika kill switcha, CAN i czujnik wału — po prowadzeniu sprawdzone sieć po sieci (długość, sąsiedzi, przelotki), a złe miejsca poprawione ręcznie.
 
-**Wynik:** 9,4 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1362 przelotki, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
+**Wynik:** 9,3 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1362 przelotki, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
 
 **Zwarcia ścieżek kill switcha** (`kill_zwarcia.py`, z logiki arkuszy 3.2 i 4.3; analiza, bez próby na sprzęcie): z sieci leżących bliżej niż 0,6 mm sprawdzonych jest 30 par. Niebezpieczne są dwie: **KILL_IN–KILL_EN1 i KILL_IN–KILL_OK2** — przy wciśniętym STOP na KILL_IN zostaje ok. 1,0 V i nie odcina żadna ścieżka. Dlatego KILL_IN ma ≥ 0,40 mm do tych sieci, a większość drogi biegnie z dala od innych ścieżek. W każdej innej parze po zwarciu i wciśnięciu STOP odcina co najmniej jedna ścieżka. Dwie usterki naraz to osobny przypadek: przy zwarciu KILL_IN–KILL_A2 (0,17 mm przy R3230) późniejsza przerwa przewodu nie zatrzyma silnika, a samego zwarcia w czasie jazdy nie widać. Prowadzenie na płytce zmniejsza ryzyko, ale go nie usuwa — mostek cyny przy montażu wykrywa próba STOP każdej ścieżki osobno.
 
@@ -135,7 +136,7 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 3. `trasy_wyjscia.py` i `trasy_wejscie.py` ustalają krótkie wyjścia spod gęstych układów i zapisują zadanie dla programu; pola GND, które muszą mieć własną przelotkę, podaje zmienna `MASA`.
 4. `bash trasy_runda.sh KATALOG <stan albo -> <ziarno>` uruchamia program (`trasy.cpp`): do 4 rund wypychania, aż „brakuje 0”, potem skracanie. `OBJMAX` ogranicza długość ścieżek, `OBJSIECI` i `OBJMAX2` ostrzej: reset, wejścia z wiązki i pomiary. Po zmianie miedzi ręcznej stan przenosi `trasy_stan.py przenies`.
 5. `F trasy_stan.py scal …` łączy wynik z wyjściami w `trasy.txt`; `F trasy_szycie.py` dodaje przelotki łączące obie płaszczyzny masy; potem znowu krok 1.
-6. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, środek pola, kierunki, odległość od pól i otworów, ślepe końce).
+6. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, środek pola, kierunki, odległość od pól i otworów, ślepe końce, ścieżki podwójne).
 7. `F prady.py dane.json` — opór, spadki i straty obwodów dużego prądu; błąd, gdy opór jest nad granicą z tabeli `OB` albo `MASA` (DRC nie widzi za cienkiej ścieżki zasilania ani pola masy na jednej przelotce).
 8. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
 9. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.

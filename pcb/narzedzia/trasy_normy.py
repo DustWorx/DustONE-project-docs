@@ -100,7 +100,8 @@ for s in S:
 for v in V:
     r=v['d']/2; x,y=v['p']
     if v['d']-v['h']<.299 or v['h']<.199: W['przelotka mniejsza niż 0,5/0,2'].append((v['n'],'',x,y,f"{v['d']}/{v['h']}"))
-    if v['h']<.299 and len({S[j]['l'] for j in KS.blisko(x-r,y-r,x+r,y+r) if S[j]['n']==v['n'] and S[j]['w']>MOC_W and dpo((x,y),S[j]['a'],S[j]['b'])<r})>1: W['przelotka 0,5/0,2 na szerokiej ścieżce'].append((v['n'],'',x,y,''))   # szeroka ścieżka po obu stronach przelotki
+    if v['h']<.299 and len({S[j]['l'] for j in KS.blisko(x-r,y-r,x+r,y+r) if S[j]['n']==v['n'] and S[j]['w']>MOC_W and dpo((x,y),S[j]['a'],S[j]['b'])<r})>1: W['przelotka 0,5/0,2 na szerokiej ścieżce'].append((v['n'],'',x,y,''))
+   # szeroka ścieżka po obu stronach przelotki
     for i in KP.blisko(x-r-.3,y-r-.3,x+r+.3,y+r+.3):
         p=P[i]
         if p['npth']: continue
@@ -130,6 +131,22 @@ for i0 in range(len(S)):
     for o in(0,1):
         zn=[1 if b[o]>a[o] else -1 for a,b in zip(lan,lan[1:]) if abs(b[o]-a[o])>.35]; zw=sum(a!=b for a,b in zip(zn,zn[1:]))
         if zw>=3: ZYG.append((zw,S[i0]['n'],NZW[S[i0]['l']],*lan[0],f'{dl:.0f} mm, prosto {max(dx,dy)+.414*min(dx,dy):.0f} mm'))
+# ścieżka podwójna: dwa równoległe odcinki tej samej sieci obok siebie albo jeden na drugim (DRC tego nie zgłasza, bo to jedna sieć); poza polem miedzi i własnym polem lutowniczym; w wylewce masy (WYL_) też jest wadą
+for i,s in enumerate(S):
+    la=math.dist(s['a'],s['b'])
+    if la<.05: continue
+    ux,uy=(s['b'][0]-s['a'][0])/la,(s['b'][1]-s['a'][1])/la
+    for j in KS.blisko(min(s['a'][0],s['b'][0])-.5,min(s['a'][1],s['b'][1])-.5,max(s['a'][0],s['b'][0])+.5,max(s['a'][1],s['b'][1])+.5):
+        q=S[j]; lb=math.dist(q['a'],q['b'])
+        if j<=i or q['n']!=s['n'] or q['l']!=s['l'] or lb<.05 or abs(ux*(q['b'][1]-q['a'][1])-uy*(q['b'][0]-q['a'][0]))>.02*lb: continue
+        cx,cy=q['a'][0]-s['a'][0],q['a'][1]-s['a'][1]
+        if abs(ux*cy-uy*cx)-(s['w']+q['w'])/2>=ODST-.004: continue
+        t0,t1=sorted((cx*ux+cy*uy,(q['b'][0]-s['a'][0])*ux+(q['b'][1]-s['a'][1])*uy)); t0,t1=max(0,t0),min(la,t1); k=int((t1-t0)/.05)
+        if k<6: continue
+        pt=[(s['a'][0]+ux*(t0+(e+.5)*(t1-t0)/k),s['a'][1]+uy*(t0+(e+.5)*(t1-t0)/k)) for e in range(k)]
+        WL=[g for p in D['pady'] if p['net']==s['n'] and s['l'] in p['lay'] and abs(p['x']-s['a'][0])<la+9 and abs(p['y']-s['a'][1])<la+9 for g in p['poly']]+[z['poly'] for z in D['wyp'] if z['n']==s['n'] and z['l']==s['l'] and 'WYL_' not in z['name']]
+        pt=[m for m in pt if not any(wsr(m,g) for g in WL)]; dl=len(pt)*(t1-t0)/k   # długość wspólna poza polami
+        if dl>.3: W['ścieżka podwójna'].append((s['n'],NZW[s['l']],round(pt[len(pt)//2][0],1),round(pt[len(pt)//2][1],1),f'{dl:.1f} mm'))
 waski=sum(math.dist(s['a'],s['b']) for s in S if s['w']<.199); calk=sum(math.dist(s['a'],s['b']) for s in S)
 print(f'ścieżki {calk:.0f} mm (węższe niż 0,2 mm: {waski:.0f} mm), odcinków {len(S)}, przelotek {len(V)}')
 for k in sorted(W,key=lambda k:-len(W[k])):
