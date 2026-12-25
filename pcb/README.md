@@ -17,7 +17,7 @@
 | Zabezpieczenia linii | TVS i kondensatory ESD w pierwszym rzędzie za J8101, na górze, każdy przy swoim pinie; za nimi diody gaszące wyjść |
 | Strefa WN | lewa i górna część (pas mocy i kondensatory); odstęp ≥ 3,0 mm w regułach DRC; warstwy wewnętrzne wycięte |
 | Bariera USB | pod U6202 8 mm bez miedzi na wszystkich warstwach (pola HV, 8,1 mm); strona laptopa do reszty ≥ 4 mm — reguła DRC |
-| Części B/C pod kondensatorami wersji A | pod C3101: Q3501, Q3505; pod C3102: R3501, R3502, R3505, R3510, C3501, D3503 — nigdy nie są obsadzone razem; osiem zamierzonych nakładek obrysów w DRC; oszczędza ok. 290 mm² (ok. 4 mm długości płytki) |
+| Części B/C pod kondensatorami wersji A | pod C3101: Q3501, Q3505; pod C3102: R3501, R3502, R3505, R3510, C3501, D3503 — nigdy nie są obsadzone razem; osiem zamierzonych nakładek obrysów w DRC (dwie dalsze: D3103–D3104 i C3103–R3103, stykają się tylko polami tej samej sieci); oszczędza ok. 290 mm² (ok. 4 mm długości płytki) |
 
 ## Ścieżki (etap 2)
 
@@ -51,14 +51,16 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Otwory M3 | miedź ≥ 4,0 mm od środka na F, In2, In3 i B | podkładka Ø 7 mm + 0,5 mm |
 | Kołki J8101 i J3101 | miedź ≥ 0,5 mm od otworu | tolerancja wiercenia |
 | Pola miedzi | prostokąt albo korytarz stałej szerokości, załamania 45° | uwaga Pawła |
+| Pole lutownicze na polu miedzi | w całości (≥ 97,5 % powierzchni) albo wcale — wtedy łączy je ścieżka; wyjątek U7102 | uwaga Pawła 25.12.2026 |
+| Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm | ECU-IGN-027, osobna reguła DRC na każdy element |
 
 Źródła: [pole przelotki](https://resources.pcb.cadence.com/blog/2023-pcb-minimum-annular-ring-formula-and-guidelines), [pola i ścieżki](https://resources.altium.com/p/pcb-size-and-pad-size-guidelines), [odstępy](https://www.ema-eda.com/ema-resources/blog/pcb-clearance-and-creepage-distance-table/), [mostek maski](https://www.eurocircuits.com/pcb-assembly-guidelines-solder-escape-wick/), [ścieżka przy polu](https://resources.altium.com/p/dfm-your-pcb-layout).
 
-**Zwężenia, których nie da się uniknąć:** OUT5–OUT8 i INJ między pinami pierwszego rzędu J8101 — 0,85 mm (między otworami jest 2 mm), wyjścia OUT prowadzone tam na dwóch warstwach; połączenie kondensatora 400 V między polem gasika a otworem H5 — 1,25 mm; dolny odcinek masy zapłonu — 1,15 mm.
+**Zwężenia, których nie da się uniknąć:** OUT5–OUT8 i INJ między pinami pierwszego rzędu J8101 — 0,85 mm (między otworami jest 2 mm), wyjścia OUT prowadzone tam na dwóch warstwach; połączenie kondensatora 400 V między polem gasika a otworem H5 — 1,6 mm (z góry 3,0 mm od gasika, z dołu 3,0 mm od podkładki śruby); dolny odcinek masy zapłonu — 1,15 mm.
 
 **Podział pracy.** Ręcznie w `miedz.py` (86 sieci, z tego 48 w całości): tor 400 V i masa zapłonu, bramki tyrystora i IGBT, wejście 12 V, wyjścia PROFET do złącza i ich diody gaszące, zasilanie HMI, przekaźnik rozrusznika z gaszeniem cewki, wtryskiwacze, przetwornica VDD6, kwarce, USB od gniazda do izolatora, pomiary wysokiego napięcia. Z programu `trasy.cpp`: pozostałe sygnały, także logika kill switcha, CAN i czujnik wału — po prowadzeniu sprawdzone sieć po sieci (długość, sąsiedzi, przelotki), a złe miejsca poprawione ręcznie.
 
-**Wynik:** 9,3 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1362 przelotki, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
+**Wynik:** 9,3 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1363 przelotki, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
 
 **Zwarcia ścieżek kill switcha** (`kill_zwarcia.py`, z logiki arkuszy 3.2 i 4.3; analiza, bez próby na sprzęcie): z sieci leżących bliżej niż 0,6 mm sprawdzonych jest 30 par. Niebezpieczne są dwie: **KILL_IN–KILL_EN1 i KILL_IN–KILL_OK2** — przy wciśniętym STOP na KILL_IN zostaje ok. 1,0 V i nie odcina żadna ścieżka. Dlatego KILL_IN ma ≥ 0,40 mm do tych sieci, a większość drogi biegnie z dala od innych ścieżek. W każdej innej parze po zwarciu i wciśnięciu STOP odcina co najmniej jedna ścieżka. Dwie usterki naraz to osobny przypadek: przy zwarciu KILL_IN–KILL_A2 (0,17 mm przy R3230) późniejsza przerwa przewodu nie zatrzyma silnika, a samego zwarcia w czasie jazdy nie widać. Prowadzenie na płytce zmniejsza ryzyko, ale go nie usuwa — mostek cyny przy montażu wykrywa próba STOP każdej ścieżki osobno.
 
@@ -136,7 +138,7 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 3. `trasy_wyjscia.py` i `trasy_wejscie.py` ustalają krótkie wyjścia spod gęstych układów i zapisują zadanie dla programu; pola GND, które muszą mieć własną przelotkę, podaje zmienna `MASA`.
 4. `bash trasy_runda.sh KATALOG <stan albo -> <ziarno>` uruchamia program (`trasy.cpp`): do 4 rund wypychania, aż „brakuje 0”, potem skracanie. `OBJMAX` ogranicza długość ścieżek, `OBJSIECI` i `OBJMAX2` ostrzej: reset, wejścia z wiązki i pomiary. Po zmianie miedzi ręcznej stan przenosi `trasy_stan.py przenies`.
 5. `F trasy_stan.py scal …` łączy wynik z wyjściami w `trasy.txt`; `F trasy_szycie.py` dodaje przelotki łączące obie płaszczyzny masy; potem znowu krok 1.
-6. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, środek pola, kierunki, odległość od pól i otworów, ślepe końce, ścieżki podwójne).
+6. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, środek pola, kierunki, odległość od pól i otworów, ślepe końce, ścieżki podwójne, pola lutownicze nie w całości na polu miedzi).
 7. `F prady.py dane.json` — opór, spadki i straty obwodów dużego prądu; błąd, gdy opór jest nad granicą z tabeli `OB` albo `MASA` (DRC nie widzi za cienkiej ścieżki zasilania ani pola masy na jednej przelotce).
 8. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
 9. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.

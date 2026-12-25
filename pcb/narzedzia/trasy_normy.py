@@ -147,6 +147,17 @@ for i,s in enumerate(S):
         WL=[g for p in D['pady'] if p['net']==s['n'] and s['l'] in p['lay'] and abs(p['x']-s['a'][0])<la+9 and abs(p['y']-s['a'][1])<la+9 for g in p['poly']]+[z['poly'] for z in D['wyp'] if z['n']==s['n'] and z['l']==s['l'] and 'WYL_' not in z['name']]
         pt=[m for m in pt if not any(wsr(m,g) for g in WL)]; dl=len(pt)*(t1-t0)/k   # długość wspólna poza polami
         if dl>.3: W['ścieżka podwójna'].append((s['n'],NZW[s['l']],round(pt[len(pt)//2][0],1),round(pt[len(pt)//2][1],1),f'{dl:.1f} mm'))
+# pole lutownicze elementu SMD stoi na polu miedzi swojej sieci w całości albo wcale (wtedy łączy je ścieżka); 24 x 24 próbki, tolerancja 2,5 % (ok. 0,02 mm z jednej strony pola 0603)
+def rzad(g,y,x):   # które z punktów (x[i], y) leżą w wielokącie g
+    c=[(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(g,g[1:]+g[:1]) if (a[1]>y)!=(b[1]>y)]; return [sum(q<v for v in c)%2==1 for q in x]
+for p in P:
+    if p['th'] or not p['net'] or not p['poly'] or p['ref'] in LGA: continue   # LGA: pola co 0,5 mm w wylewce, przycina je odstęp od sąsiednich pól
+    X=[q[0] for g in p['poly'] for q in g]; Y=[q[1] for g in p['poly'] for q in g]; x0,y0,x1,y1=min(X),min(Y),max(X),max(Y); xs=[x0+(x1-x0)*(i+.5)/24 for i in range(24)]
+    for l in p['lay']:
+        Z=[g for a,b,c,d,g in wyp.get((p['net'],l),()) if a<x1 and c>x0 and b<y1 and d>y0]; n=m=0
+        for y in (y0+(y1-y0)*(j+.5)/24 for j in range(24)) if Z else ():
+            w=[any(q) for q in zip(*(rzad(g,y,xs) for g in p['poly']))]; z=[any(q) for q in zip(*(rzad(g,y,xs) for g in Z))]; n+=sum(w); m+=sum(a and b for a,b in zip(w,z))
+        if n and .02<m/n<.975: W['pole lutownicze nie w całości na polu miedzi'].append((p['ref']+'.'+p['num'],p['net'],NZW[l],round(p['x'],2),round(p['y'],2),f'{100*m/n:.0f} %'))
 waski=sum(math.dist(s['a'],s['b']) for s in S if s['w']<.199); calk=sum(math.dist(s['a'],s['b']) for s in S)
 print(f'ścieżki {calk:.0f} mm (węższe niż 0,2 mm: {waski:.0f} mm), odcinków {len(S)}, przelotek {len(V)}')
 for k in sorted(W,key=lambda k:-len(W[k])):
