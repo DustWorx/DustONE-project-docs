@@ -10,6 +10,7 @@ ODST_POLE=0.20     # ścieżka do obcego pola lutowniczego (lutowanie ręczne: m
 ODST_PRZEL=0.15    # przelotka zakryta maską do obcego pola: mostek maski co najmniej 0,1 mm przy odsłonięciu pola o 0,05 mm
 MOC_W=0.31         # przelotka 0,5/0,2 mm tylko przy ścieżkach do tej szerokości; szersze mają 0,6/0,3 mm
 ODST=0.15          # ścieżka do ścieżki
+CIEPLO=('Q3101','Q3102','Q3103','Q3501')   # tranzystory 400 V: ciepło idzie przelotkami na spód (pod nimi nie ma płaszczyzn), więc miedź tej samej sieci leży tam pod całym polem cieplnym
 LGA={'U7102'}      # raster 0,5 mm z polami pod układem: lutowany gorącym powietrzem, ścieżka do pola co najmniej 0,15 mm (pilnuje DRC)
 def dpo(p,a,b):
     dx,dy=b[0]-a[0],b[1]-a[1]; L=dx*dx+dy*dy; t=0 if L==0 else max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
@@ -158,6 +159,14 @@ for p in P:
         for y in (y0+(y1-y0)*(j+.5)/24 for j in range(24)) if Z else ():
             w=[any(q) for q in zip(*(rzad(g,y,xs) for g in p['poly']))]; z=[any(q) for q in zip(*(rzad(g,y,xs) for g in Z))]; n+=sum(w); m+=sum(a and b for a,b in zip(w,z))
         if n and .02<m/n<.975: W['pole lutownicze nie w całości na polu miedzi'].append((p['ref']+'.'+p['num'],p['net'],NZW[l],round(p['x'],2),round(p['y'],2),f'{100*m/n:.0f} %'))
+# miedź na spodzie pod polem cieplnym tranzystorów 400 V i na całym polu styku Q3501 z żebrem obudowy
+def spod(net,x0,y0,x1,y1):
+    xs=[x0+(x1-x0)*(i+.5)/24 for i in range(24)]; return sum(sum(any(q) for q in zip(*(rzad(g[4],y0+(y1-y0)*(j+.5)/24,xs) for g in wyp.get((net,3),())))) for j in range(24))/576
+for r in CIEPLO:
+    a,p,b=max(((max(q[0] for g in p['poly'] for q in g)-min(q[0] for g in p['poly'] for q in g))*(max(q[1] for g in p['poly'] for q in g)-min(q[1] for g in p['poly'] for q in g)),p['net'],[f(q[k] for g in p['poly'] for q in g) for f,k in ((min,0),(min,1),(max,0),(max,1))]) for p in P if p['ref']==r and p['poly'] and p['net'])
+    for nz,n,w in [(r,p,b)]+[(z['name'],p,[f(q[k] for q in z['poly']) for f,k in ((min,0),(min,1),(max,0),(max,1))]) for z in D['strefy'] if z['name'].startswith('POLE_STYKU_'+r+'_')]:
+        c=spod(n,*w)
+        if c<.975: W['spód pod tranzystorem 400 V bez pełnej miedzi'].append((nz,n,'B',f'{100*c:.0f} %'))
 waski=sum(math.dist(s['a'],s['b']) for s in S if s['w']<.199); calk=sum(math.dist(s['a'],s['b']) for s in S)
 print(f'ścieżki {calk:.0f} mm (węższe niż 0,2 mm: {waski:.0f} mm), odcinków {len(S)}, przelotek {len(V)}')
 for k in sorted(W,key=lambda k:-len(W[k])):

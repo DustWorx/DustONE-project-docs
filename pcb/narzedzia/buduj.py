@@ -121,7 +121,7 @@ tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
 from logo import LOGO; f=pcbnew.FootprintLoad(L,'Logo_DustWorx'); f.SetFPID(pcbnew.LIB_ID('DustONE','Logo_DustWorx')); f.SetReference('LOGO1'); f.SetPosition(V(X0+LOGO[0],Y0+LOGO[1])); b.Add(f); f.Flip(f.GetPosition(),False); f.SetOrientationDegrees(180)   # odbicie góra–dół + 180° = logo czytelne od spodu
 tekst('Dust ONE ECU',60.4,19.7,1.2,S,gr=.18); tekst('PCB rev. A  2026-12',60.4,21.6,.8,S,gr=.12)
-tekst('HIGH VOLTAGE 400 V',41,32.3,1.4,S,gr=.22)
+tekst('HIGH VOLTAGE 400 V',41,33.35,1.4,S,gr=.22)
 for lay in (S,pcbnew.B_Fab):
     tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
     for n,(q,h) in enumerate((('HEATSINK',1.2),('CONTACT',1.2),('Q3501 (B/C)',.8),('KEEP FREE',.8))): tekst(q,(Q35[0]+Q35[2])/2,Q35[1]+2.4+1.85*n,h,lay)
