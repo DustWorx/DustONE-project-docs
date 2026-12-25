@@ -17,7 +17,7 @@
 | Zabezpieczenia linii | TVS i kondensatory ESD w pierwszym rzędzie za J8101, na górze, każdy przy swoim pinie; za nimi diody gaszące wyjść |
 | Strefa WN | lewa i górna część (pas mocy i kondensatory); odstęp ≥ 3,0 mm w regułach DRC; warstwy wewnętrzne wycięte |
 | Bariera USB | pod U6202 8 mm bez miedzi na wszystkich warstwach (pola HV, 8,1 mm); strona laptopa do reszty ≥ 4 mm — reguła DRC |
-| Części B/C pod kondensatorami wersji A | pod C3101: Q3501, Q3505; pod C3102: R3501, R3502, R3505, R3510, C3501, D3503 — nigdy nie są obsadzone razem; osiem zamierzonych nakładek obrysów w DRC (dwie dalsze: D3103–D3104 i C3103–R3103, stykają się tylko polami tej samej sieci); oszczędza ok. 290 mm² (ok. 4 mm długości płytki) |
+| Części B/C pod kondensatorami wersji A | pod C3101: Q3501, Q3505; pod C3102: R3501, R3502, R3505, R3510, C3501, D3503 — nigdy nie są obsadzone razem; osiem zamierzonych nakładek obrysów w DRC (dwie dalsze: D3103–D3104 i C3103–R3103, stykają się tylko polami tej samej sieci; zaakceptowane przez Pawła 25.12.2026); oszczędza ok. 290 mm² (ok. 4 mm długości płytki) |
 
 ## Ścieżki (etap 2)
 
@@ -52,7 +52,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Kołki J8101 i J3101 | miedź ≥ 0,5 mm od otworu | tolerancja wiercenia |
 | Pola miedzi | prostokąt albo korytarz stałej szerokości, załamania 45° | uwaga Pawła |
 | Pole lutownicze na polu miedzi | w całości (≥ 97,5 % powierzchni) albo wcale — wtedy łączy je ścieżka; wyjątek U7102 | uwaga Pawła 25.12.2026 |
-| Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm | ECU-IGN-027, osobna reguła DRC na każdy element |
+| Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm | ECU-IGN-027, osobna reguła DRC na każdy element; zaakceptowane przez Pawła 25.12.2026 |
 
 Źródła: [pole przelotki](https://resources.pcb.cadence.com/blog/2023-pcb-minimum-annular-ring-formula-and-guidelines), [pola i ścieżki](https://resources.altium.com/p/pcb-size-and-pad-size-guidelines), [odstępy](https://www.ema-eda.com/ema-resources/blog/pcb-clearance-and-creepage-distance-table/), [mostek maski](https://www.eurocircuits.com/pcb-assembly-guidelines-solder-escape-wick/), [ścieżka przy polu](https://resources.altium.com/p/dfm-your-pcb-layout).
 
