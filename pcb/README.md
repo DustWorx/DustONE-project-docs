@@ -39,6 +39,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Szerokość ścieżki | jedna na całym odcinku między polami, od środka pola do środka pola | uwaga Pawła |
 | Ścieżki tej samej sieci | jedna, nie dwie obok siebie (odstęp < 0,15 mm) ani jedna na drugiej; DRC tego nie zgłasza | uwaga Pawła 25.12.2026 |
 | Wejście w pole i przelotkę | po prostej przez ich środek (najwyżej 0,10 mm obok środka pola, 0,08 mm obok środka przelotki); ścieżka nie przechodzi po brzegu własnego pola | uwaga Pawła 26.12.2026; wartości zaakceptowane 26.12.2026 |
+| Koniec ścieżki | w środku pola lutowniczego albo przelotki; w polu miedzi bez pola lutowniczego i przelotki po drodze — cały koniec ≥ 0,40 mm od brzegu pola; ścieżka wchodzi w pole miedzi przez bok, nie przez naroże | uwaga Pawła 26.12.2026; wartość 0,40 mm — dodatek Claude, do akceptacji |
 | Rozgałęzienie | w środku pola albo przelotki, a w wolnym miejscu ≥ 0,20 mm od ich brzegu; ścieżki jednej sieci się nie krzyżują; sąsiednie piny łączy prosta | uwaga Pawła 26.12.2026; wartość zaakceptowana 26.12.2026 |
 | Masa na F i B | łączy ją wylewka; ścieżka GND tylko do pola poza wylewką albo między dwiema jej częściami | uwaga Pawła 26.12.2026 |
 | Kierunki | tylko 0, 45 i 90°, bez kątów ostrych | dobra praktyka |
@@ -149,5 +150,7 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 10. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.
 
 Logo: `logo.py <plik.svg> <szerokość mm>` tworzy footprint `Logo_DustWorx`, `logo.py --wstaw` wpisuje go na spód płytki. Modele 3D: `modele3d.py` (Python z FreeCAD) tworzy pliki STEP, `biblioteka.py --modele` wpisuje je do footprintów i płytki. `sa.cpp` z czasem 0 naprawia tylko kolizje, reszty nie rusza. Wymagają KiCad 7 z modułem `pcbnew`.
+
+Footprinty na płytce: 37 typów (523 elementy) to kopie z bibliotek KiCad 7 z polami bez zmian, 12 typów (13 elementów) narysowanych według kart producentów: J8101, J3101, J6201, U5501, U6202, U7103, Q3103, L1201, C3101 i C3102, C3103, D3101, NT3101; do tego otwory śrub i logo. Lista: `Z_KICAD` i `wlasne()` w `biblioteka.py`.
 
 Źródła wymiarów: GCT USB4720 rev. B; TE 776163 rev. K1; Molex SD-19427-020 i katalog 987650-2181 (str. 17); Renata SMTU (E = 5,4 mm); Bourns MF-SM (B ≤ 3,18 mm); Vishay WSR3 (karta 30197); Infineon PG-TSDSO-14-22 (≤ 1,15 mm), PG-DSO-20-88 (≤ 2,6 mm), PG-DFN-8-1 (1,75 ± 0,1 mm); TI SLLSFW6B (DP0028A, ≤ 2,65 mm); Infineon PG-DFN-8-1, PG-DSO-20-88, PG-TO263-7-11 (rysunki footprintów, infineon.com); TI DP0028A (opcja HV); TDK SPM7054VC-D; reszta — biblioteki KiCad 7. Kondensatory przy śrubach: [Murata](https://article.murata.com/article/strain-crack-mechanism-and-preventive-measures-for-mlcc), [TDK](https://product.tdk.com/en/contact/faq/capacitors-0089.html).

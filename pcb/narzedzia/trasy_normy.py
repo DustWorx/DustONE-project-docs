@@ -12,6 +12,7 @@ MOC_W=0.31         # przelotka 0,5/0,2 mm tylko przy ścieżkach do tej szeroko�
 ODST=0.15          # ścieżka do ścieżki
 CIEPLO=('Q3101','Q3102','Q3103','Q3501')   # tranzystory 400 V: ciepło idzie przelotkami na spód (pod nimi nie ma płaszczyzn), więc miedź tej samej sieci leży tam pod całym polem cieplnym
 ROZWID=0.20       # rozgałęzienie ścieżki w środku własnego pola lub przelotki albo co najmniej tyle od ich brzegu
+GLEB=0.40         # koniec ścieżki w polu miedzi: cały zaokrąglony koniec co najmniej tyle od brzegu pola (albo w środku pola lutowniczego lub przelotki)
 MIJA=(0.10,0.08)   # o tyle najwyżej prosta ścieżki mija środek własnego pola i własnej przelotki
 LGA={'U7102'}      # raster 0,5 mm z polami pod układem: lutowany gorącym powietrzem, ścieżka do pola co najmniej 0,15 mm (pilnuje DRC)
 def dpo(p,a,b):
@@ -111,6 +112,22 @@ for v in V:
         d=min((0 if wsr((x,y),g) else dpw((x,y),g) for g in p['poly']),default=9)-r
         if p['net']!=v['n'] and d<ODST_PRZEL-.006: W['przelotka bliżej niż 0,15 mm od obcego pola'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']} {d:.2f}"))
         if p['net']==v['n'] and not p['th'] and p['ref']!='Q5101' and d<.05 and p['w']*p['h']<6 and p['ref'][:2]!='NT': W['przelotka na polu lutowniczym (odsysa cynę)'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']}"))
+# koniec ścieżki w polu miedzi: w środku pola lutowniczego lub przelotki albo głęboko w polu, nie na jego brzegu; w pole wchodzi przez bok, nie przez naroże
+for (n,l,x,y),L in wez.items():
+    if len(L)!=1 or not w_strefie(n,l,(x,y)): continue
+    i,_=L[0]; w=S[i]['w']
+    if any(V[j]['n']==n and math.dist(V[j]['p'],(x,y))<=MIJA[1] for j in KV.blisko(x-.1,y-.1,x+.1,y+.1)) or any(P[j]['net']==n and napad(P[j],l) and any(wsr((x,y),g) for g in P[j]['poly']) for j in KP.blisko(x-.1,y-.1,x+.1,y+.1)): continue
+    if any(j!=i and S[j]['n']==n and S[j]['l']==l and dpo((x,y),S[j]['a'],S[j]['b'])<.011 for j in KS.blisko(x-.1,y-.1,x+.1,y+.1)): continue
+    d=max(dpw((x,y),g) for x0,y0,x1,y1,g in wyp[n,l] if x0<=x<=x1 and y0<=y<=y1 and wsr((x,y),g))-w/2
+    if d<GLEB: W['koniec ścieżki na brzegu pola miedzi'].append((n,NZW[l],x,y,f'{d:.2f} mm od brzegu'))
+for z in D['strefy']:
+    if z['rule'] or not z['net'] or 'WYL_' in z['name']: continue
+    g=z['poly']; X=[q[0] for q in g]; Y=[q[1] for q in g]
+    for i in KS.blisko(min(X),min(Y),max(X),max(Y)):
+        s=S[i]
+        if s['n']!=z['net'] or s['l'] not in z['lay']: continue
+        for c,d in zip(g,g[1:]+g[:1]):
+            if przec(s['a'],s['b'],c,d) and min(dpo(c,s['a'],s['b']),dpo(d,s['a'],s['b']))<s['w']/2-.01: W['ścieżka wchodzi w pole miedzi przez naroże'].append((s['n'],NZW[s['l']],*s['a'],z['name']))
 for i,s in enumerate(S):
     x0,x1=sorted((s['a'][0],s['b'][0])); y0,y1=sorted((s['a'][1],s['b'][1])); m=s['w']/2+ODST+.6
     for j in KS.blisko(x0-m,y0-m,x1+m,y1+m):
