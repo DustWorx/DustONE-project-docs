@@ -38,8 +38,8 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 |---|---|---|
 | Szerokość ścieżki | jedna na całym odcinku między polami, od środka pola do środka pola | uwaga Pawła |
 | Ścieżki tej samej sieci | jedna, nie dwie obok siebie (odstęp < 0,15 mm) ani jedna na drugiej; DRC tego nie zgłasza | uwaga Pawła 25.12.2026 |
-| Wejście w pole i przelotkę | po prostej przez ich środek (najwyżej 0,10 mm obok środka pola, 0,08 mm obok środka przelotki); ścieżka nie przechodzi po brzegu własnego pola | uwaga Pawła 26.12.2026 |
-| Rozgałęzienie | w środku pola albo przelotki, a w wolnym miejscu ≥ 0,20 mm od ich brzegu; ścieżki jednej sieci się nie krzyżują; sąsiednie piny łączy prosta | uwaga Pawła 26.12.2026 |
+| Wejście w pole i przelotkę | po prostej przez ich środek (najwyżej 0,10 mm obok środka pola, 0,08 mm obok środka przelotki); ścieżka nie przechodzi po brzegu własnego pola | uwaga Pawła 26.12.2026; wartości zaakceptowane 26.12.2026 |
+| Rozgałęzienie | w środku pola albo przelotki, a w wolnym miejscu ≥ 0,20 mm od ich brzegu; ścieżki jednej sieci się nie krzyżują; sąsiednie piny łączy prosta | uwaga Pawła 26.12.2026; wartość zaakceptowana 26.12.2026 |
 | Masa na F i B | łączy ją wylewka; ścieżka GND tylko do pola poza wylewką albo między dwiema jej częściami | uwaga Pawła 26.12.2026 |
 | Kierunki | tylko 0, 45 i 90°, bez kątów ostrych | dobra praktyka |
 | Sygnały | 0,15 mm, odstęp 0,15 mm; ścieżki kill switcha 0,20 mm od wszystkiego | tab. 6-1 IPC-2221B: 0,05–0,13 mm do 30 V pod maską |
@@ -88,7 +88,7 @@ Przy 30 A łącznie (3,75 A na kanał) miedź wydziela 1,3 W i grzeje płytkę n
 
 **Odsprzęganie** (`trasy_przeglad.py`, droga po miedzi od pinu do kondensatora): najdłuższa przy procesorze 9,6 mm (pin 75, C2106 stoi 1,1 mm obok, ale między nimi biegnie USB), przy pamięci U7101 14,7 mm, VSOUT1 14,5 mm, przy izolatorze USB 14,3 mm, przy U5202 14,2 mm. **Słabsze niż w pierwszym prowadzeniu** — cena za ścieżki bez przewężeń; pod wszystkimi leży ciągła masa. Do oceny przy przeglądzie O-057.
 
-**Czułe sygnały obok zakłócających:** najdłużej KILL_SW obok SPI2_MISO, 23 mm na In2 — SPI2 pracuje tylko w B/C, a KILL_SW ma filtr na wejściu. EXC_V_SENSE obok USB_DET 10 mm na In2 — USB_DET zmienia stan tylko przy wpięciu laptopa. Pozostałe najwyżej 8 mm. Czujnik wału VR nie biegnie obok żadnego sygnału przełączanego; reset nie biegnie obok wejść z wiązki.
+**Czułe sygnały obok zakłócających:** najdłużej KILL_SW obok SPI2_MISO, 23 mm na In2 — SPI2 pracuje tylko w B/C, a KILL_SW ma filtr na wejściu. EXC_V_SENSE obok USB_DET 10 mm na In2 — USB_DET zmienia stan tylko przy wpięciu laptopa (zaakceptowane przez Pawła 26.12.2026). Pozostałe najwyżej 8 mm. Czujnik wału VR nie biegnie obok żadnego sygnału przełączanego; reset nie biegnie obok wejść z wiązki.
 
 **Do potwierdzenia u producenta płytki:** przelotka 0,5/0,2 mm, ścieżka i odstęp 0,15 mm na 6 warstwach z miedzią 35 µm.
 
