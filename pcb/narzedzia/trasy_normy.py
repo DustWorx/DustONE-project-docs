@@ -11,6 +11,8 @@ ODST_PRZEL=0.15    # przelotka zakryta maską do obcego pola: mostek maski co na
 MOC_W=0.31         # przelotka 0,5/0,2 mm tylko przy ścieżkach do tej szerokości; szersze mają 0,6/0,3 mm
 ODST=0.15          # ścieżka do ścieżki
 CIEPLO=('Q3101','Q3102','Q3103','Q3501')   # tranzystory 400 V: ciepło idzie przelotkami na spód (pod nimi nie ma płaszczyzn), więc miedź tej samej sieci leży tam pod całym polem cieplnym
+ROZWID=0.20       # rozgałęzienie ścieżki w środku własnego pola lub przelotki albo co najmniej tyle od ich brzegu
+MIJA=(0.10,0.08)   # o tyle najwyżej prosta ścieżki mija środek własnego pola i własnej przelotki
 LGA={'U7102'}      # raster 0,5 mm z polami pod układem: lutowany gorącym powietrzem, ścieżka do pola co najmniej 0,15 mm (pilnuje DRC)
 def dpo(p,a,b):
     dx,dy=b[0]-a[0],b[1]-a[1]; L=dx*dx+dy*dy; t=0 if L==0 else max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
@@ -148,14 +150,61 @@ for i,s in enumerate(S):
         WL=[g for p in D['pady'] if p['net']==s['n'] and s['l'] in p['lay'] and abs(p['x']-s['a'][0])<la+9 and abs(p['y']-s['a'][1])<la+9 for g in p['poly']]+[z['poly'] for z in D['wyp'] if z['n']==s['n'] and z['l']==s['l'] and 'WYL_' not in z['name']]
         pt=[m for m in pt if not any(wsr(m,g) for g in WL)]; dl=len(pt)*(t1-t0)/k   # długość wspólna poza polami
         if dl>.3: W['ścieżka podwójna'].append((s['n'],NZW[s['l']],round(pt[len(pt)//2][0],1),round(pt[len(pt)//2][1],1),f'{dl:.1f} mm'))
+# ścieżka wchodzi we własne pole i własną przelotkę prosto przez środek; nie przechodzi po ich brzegu, nie leży na wylewce swojej sieci i nie krzyżuje się sama ze sobą
+def mija(nz,n,l,c,gg,r,R):
+    m=R+1.6; dm=(lambda p:max(0,math.dist(p,c)-r)) if gg is None else (lambda p:0 if any(wsr(p,g) for g in gg) else min(dpw(p,g) for g in gg))
+    I=[i for i in KS.blisko(c[0]-m,c[1]-m,c[0]+m,c[1]+m) if S[i]['n']==n and S[i]['l']==l and dpo(c,S[i]['a'],S[i]['b'])<R+S[i]['w']/2]
+    if gg is None and any(dpo(c,S[i]['a'],S[i]['b'])+r<=S[i]['w']/2+.06 for i in I): return   # przelotka w całości pod szeroką ścieżką
+    zla=[]; kon=[]
+    for i in I:
+        s=S[i]; L=math.dist(s['a'],s['b']); d=abs((s['b'][0]-s['a'][0])*(c[1]-s['a'][1])-(s['b'][1]-s['a'][1])*(c[0]-s['a'][0]))/L if L>1e-6 else 9
+        if d<=MIJA[gg is None]+1e-3 or L<.15: kon+=[(s[k],s['w']) for k in 'ab']   # prosta przez środek albo krótki odcinek schowany pod polem
+        else: zla.append((s,L))
+    for s,L in zla:
+        k=max(1,int(L/.04)); dl=0
+        for t in range(k+1):
+            q=(s['a'][0]+(s['b'][0]-s['a'][0])*t/k,s['a'][1]+(s['b'][1]-s['a'][1])*t/k); d=dm(q)
+            if d<s['w']/2-.03 and not (d>0 and any(math.dist(q,x)<=w+.05 for x,w in kon)) and not w_strefie(n,l,q): dl+=L/k
+        if dl>.1: W['ścieżka mija środek własnego pola albo przelotki'].append((nz,n,NZW[l],round(c[0],2),round(c[1],2),f'{dl:.2f} mm')); return
+for p in P:
+    if p['net'] and p['poly'] and p['w']*p['h']<8:
+        for l in range(6) if p['th'] else p['lay']: mija(p['ref']+'.'+p['num'],p['net'],l,(p['x'],p['y']),p['poly'],0,max(p['w'],p['h'])/1.41+.1)
+for v in V:
+    for l in range(6): mija('przelotka',v['n'],l,tuple(v['p']),None,v['d']/2,v['d']/2)
+for (n,l,x,y),L in wez.items():
+    if w_strefie(n,l,(x,y)): continue
+    kier=[]
+    for i in KS.blisko(x-.02,y-.02,x+.02,y+.02):
+        s=S[i]
+        if s['n']!=n or s['l']!=l or dpo((x,y),s['a'],s['b'])>.012: continue
+        for k in 'ab':
+            m=math.dist(s[k],(x,y)); u=((s[k][0]-x)/m,(s[k][1]-y)/m) if m>.1 else None
+            if u and not any(u[0]*v[0]+u[1]*v[1]>.98 for v in kier): kier.append(u)
+    if len(kier)<3: continue
+    m=min([max(0,math.dist(V[i]['p'],(x,y))-V[i]['d']/2) for i in KV.blisko(x-1,y-1,x+1,y+1) if V[i]['n']==n]+[0 if wsr((x,y),g) else dpw((x,y),g) for i in KP.blisko(x-1,y-1,x+1,y+1) if P[i]['net']==n and napad(P[i],l) for g in P[i]['poly']]+[9])
+    if .005<m<ROZWID: W['rozgałęzienie tuż przy własnym polu albo przelotce'].append((n,NZW[l],x,y,f'{m:.2f} mm'))
+wylewka=defaultdict(list)
+for q in D['wyp']:
+    if 'WYL_' in q['name']: wylewka[q['n'],q['l']].append(q['poly'])
+def nawyl(s): return all(any(wsr((s['a'][0]+(s['b'][0]-s['a'][0])*k/8,s['a'][1]+(s['b'][1]-s['a'][1])*k/8),q) for q in wylewka.get((s['n'],s['l']),())) for k in range(9))
+mostek=lambda i:any(not nawyl(S[j]) for k in 'ab' for j,_ in wez[S[i]['n'],S[i]['l'],round(S[i][k][0],3),round(S[i][k][1],3)] if j!=i)   # dalszy ciąg wychodzi poza wylewkę: łączy dwie jej części
+for i,s in enumerate(S):
+    L=math.dist(s['a'],s['b'])
+    if (s['n'],s['l']) in wylewka and L>.3 and nawyl(s) and not mostek(i): W['ścieżka w całości na wylewce swojej sieci'].append((s['n'],NZW[s['l']],*s['a'],f'{L:.1f} mm'))
+    for j in KS.blisko(min(s['a'][0],s['b'][0]),min(s['a'][1],s['b'][1]),max(s['a'][0],s['b'][0]),max(s['a'][1],s['b'][1])):
+        q=S[j]
+        if j>i and q['n']==s['n'] and q['l']==s['l'] and przec(s['a'],s['b'],q['a'],q['b']) and min(dpo(s['a'],q['a'],q['b']),dpo(s['b'],q['a'],q['b']),dpo(q['a'],s['a'],s['b']),dpo(q['b'],s['a'],s['b']))>.075: W['ścieżka krzyżuje się z inną ścieżką swojej sieci'].append((s['n'],NZW[s['l']],*s['a']))
 # pole lutownicze elementu SMD stoi na polu miedzi swojej sieci w całości albo wcale (wtedy łączy je ścieżka); 24 x 24 próbki, tolerancja 2,5 % (ok. 0,02 mm z jednej strony pola 0603)
+pola_obw=defaultdict(list)
+for z in D['wyp']:
+    if z['name'].startswith('RM_') and 'WYL' not in z['name']: X=[q[0] for q in z['poly']]; Y=[q[1] for q in z['poly']]; pola_obw[z['n'],z['l']].append((min(X),min(Y),max(X),max(Y),z['poly']))
 def rzad(g,y,x):   # które z punktów (x[i], y) leżą w wielokącie g
     c=[(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0] for a,b in zip(g,g[1:]+g[:1]) if (a[1]>y)!=(b[1]>y)]; return [sum(q<v for v in c)%2==1 for q in x]
 for p in P:
-    if p['th'] or not p['net'] or not p['poly'] or p['ref'] in LGA: continue   # LGA: pola co 0,5 mm w wylewce, przycina je odstęp od sąsiednich pól
+    if not p['net'] or not p['poly'] or p['ref'] in LGA: continue   # LGA: pola co 0,5 mm w wylewce, przycina je odstęp od sąsiednich pól
     X=[q[0] for g in p['poly'] for q in g]; Y=[q[1] for g in p['poly'] for q in g]; x0,y0,x1,y1=min(X),min(Y),max(X),max(Y); xs=[x0+(x1-x0)*(i+.5)/24 for i in range(24)]
-    for l in p['lay']:
-        Z=[g for a,b,c,d,g in wyp.get((p['net'],l),()) if a<x1 and c>x0 and b<y1 and d>y0]; n=m=0
+    for l in range(6) if p['th'] else p['lay']:   # pin przewlekany: tylko pola narysowane dla obwodu, nie wylewka masy (tam łączy go mostek cieplny)
+        Z=[g for a,b,c,d,g in (pola_obw if p['th'] else wyp).get((p['net'],l),()) if a<x1 and c>x0 and b<y1 and d>y0]; n=m=0
         for y in (y0+(y1-y0)*(j+.5)/24 for j in range(24)) if Z else ():
             w=[any(q) for q in zip(*(rzad(g,y,xs) for g in p['poly']))]; z=[any(q) for q in zip(*(rzad(g,y,xs) for g in Z))]; n+=sum(w); m+=sum(a and b for a,b in zip(w,z))
         if n and .02<m/n<.975: W['pole lutownicze nie w całości na polu miedzi'].append((p['ref']+'.'+p['num'],p['net'],NZW[l],round(p['x'],2),round(p['y'],2),f'{100*m/n:.0f} %'))

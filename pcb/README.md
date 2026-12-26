@@ -2,7 +2,7 @@
 
 `DustONE-ECU/DustONE-ECU.kicad_pro` otwiera się w KiCad 7 i nowszych (u Pawła KiCad 10). Fusion: import `.kicad_pro` / `.kicad_sch` / `.kicad_pcb`. **Projekt powstaje z netlisty i BOM repozytorium** — zmiana na arkuszu schematu wymaga ponownego uruchomienia narzędzi, nie ręcznej poprawki sieci.
 
-**Stan 25.12.2026 — etap 2 (ścieżki) narysowany od nowa po uwagach Pawła, na 6 warstwach, do przeglądu.** Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 8 zamierzonych nakładek (niżej).
+**Stan 26.12.2026 — etap 2 (ścieżki) narysowany od nowa po uwagach Pawła, na 6 warstwach, do przeglądu.** Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 10 zaakceptowanych nakładek obrysów (niżej).
 
 | Cecha | Wartość |
 |---|---|
@@ -38,6 +38,9 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 |---|---|---|
 | Szerokość ścieżki | jedna na całym odcinku między polami, od środka pola do środka pola | uwaga Pawła |
 | Ścieżki tej samej sieci | jedna, nie dwie obok siebie (odstęp < 0,15 mm) ani jedna na drugiej; DRC tego nie zgłasza | uwaga Pawła 25.12.2026 |
+| Wejście w pole i przelotkę | po prostej przez ich środek (najwyżej 0,10 mm obok środka pola, 0,08 mm obok środka przelotki); ścieżka nie przechodzi po brzegu własnego pola | uwaga Pawła 26.12.2026 |
+| Rozgałęzienie | w środku pola albo przelotki, a w wolnym miejscu ≥ 0,20 mm od ich brzegu; ścieżki jednej sieci się nie krzyżują; sąsiednie piny łączy prosta | uwaga Pawła 26.12.2026 |
+| Masa na F i B | łączy ją wylewka; ścieżka GND tylko do pola poza wylewką albo między dwiema jej częściami | uwaga Pawła 26.12.2026 |
 | Kierunki | tylko 0, 45 i 90°, bez kątów ostrych | dobra praktyka |
 | Sygnały | 0,15 mm, odstęp 0,15 mm; ścieżki kill switcha 0,20 mm od wszystkiego | tab. 6-1 IPC-2221B: 0,05–0,13 mm do 30 V pod maską |
 | KILL_IN | 0,40 mm od każdej innej ścieżki poza GND i własnym obwodem | zwarcie z KILL_EN1 albo KILL_OK2 odbiera STOP obu ścieżkom (niżej) |
@@ -51,7 +54,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Otwory M3 | miedź ≥ 4,0 mm od środka na F, In2, In3 i B | podkładka Ø 7 mm + 0,5 mm |
 | Kołki J8101 i J3101 | miedź ≥ 0,5 mm od otworu | tolerancja wiercenia |
 | Pola miedzi | prostokąt albo korytarz stałej szerokości, załamania 45° | uwaga Pawła |
-| Pole lutownicze na polu miedzi | w całości (≥ 97,5 % powierzchni) albo wcale — wtedy łączy je ścieżka; wyjątek U7102 | uwaga Pawła 25.12.2026 |
+| Pole lutownicze na polu miedzi | w całości (≥ 97,5 % powierzchni) albo wcale — wtedy łączy je ścieżka; także piny przewlekane (J8101, J3101); wyjątek U7102 | uwagi Pawła 25 i 26.12.2026 |
 | Miedź na spodzie pod tranzystorami 400 V (Q3101, Q3102, Q3103, Q3501) | pod całym polem cieplnym i na całym polu styku Q3501 | uwaga Pawła 25.12.2026; pod nimi nie ma płaszczyzn masy, które rozprowadziłyby ciepło |
 | Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm | ECU-IGN-027, osobna reguła DRC na każdy element; zaakceptowane przez Pawła 25.12.2026 |
 
@@ -59,9 +62,9 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 
 **Zwężenia, których nie da się uniknąć:** OUT5–OUT8 i INJ między pinami pierwszego rzędu J8101 — 0,85 mm (między otworami jest 2 mm), wyjścia OUT prowadzone tam na dwóch warstwach; połączenie kondensatora 400 V między polem gasika a otworem H5 — 1,6 mm (z góry 3,0 mm od gasika, z dołu 3,0 mm od podkładki śruby); dolny odcinek masy zapłonu — 1,15 mm; masa D3102 — 1,25 mm na odcinku 6 mm (między polami Q3102 i Q3101).
 
-**Podział pracy.** Ręcznie w `miedz.py` (86 sieci, z tego 48 w całości): tor 400 V i masa zapłonu, bramki tyrystora i IGBT, wejście 12 V, wyjścia PROFET do złącza i ich diody gaszące, zasilanie HMI, przekaźnik rozrusznika z gaszeniem cewki, wtryskiwacze, przetwornica VDD6, kwarce, USB od gniazda do izolatora, pomiary wysokiego napięcia. Z programu `trasy.cpp`: pozostałe sygnały, także logika kill switcha, CAN i czujnik wału — po prowadzeniu sprawdzone sieć po sieci (długość, sąsiedzi, przelotki), a złe miejsca poprawione ręcznie.
+**Podział pracy.** Ręcznie w `miedz.py` (87 sieci, z tego 49 w całości): tor 400 V i masa zapłonu, bramki tyrystora i IGBT, wejście 12 V, wyjścia PROFET do złącza i ich diody gaszące, zasilanie HMI, przekaźnik rozrusznika z gaszeniem cewki, wtryskiwacze, przetwornica VDD6, kwarce, USB od gniazda do izolatora, pomiary wysokiego napięcia. Z programu `trasy.cpp`: pozostałe sygnały, także logika kill switcha, CAN i czujnik wału — po prowadzeniu sprawdzone sieć po sieci (długość, sąsiedzi, przelotki), a złe miejsca poprawione ręcznie. Wejścia tych ścieżek w pola i przelotki prostuje `srodki.cpp`.
 
-**Wynik:** 9,3 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1386 przelotek, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
+**Wynik:** 8,8 m ścieżek (1,1 m ręcznie), z tego 6,9 m o szerokości 0,15 mm; 1386 przelotek, wszystkie na wylot. DRC: 0 niepołączonych, 0 błędów odstępu. `trasy_normy.py`: 0 wad. Obie płaszczyzny masy ciągłe; GND i GND_IGN łączą się tylko w NT3101, GND_USB z niczym. Najdłuższe sygnały: SPI2 do U5501 (tylko B/C) 138–160 mm, reset PMIC_NRES 133 mm (5 pól w różnych częściach płytki; najkrótsza możliwa sieć 116 mm), WHEEL_SW 106 mm.
 
 **Zwarcia ścieżek kill switcha** (`kill_zwarcia.py`, z logiki arkuszy 3.2 i 4.3; analiza, bez próby na sprzęcie): z sieci leżących bliżej niż 0,6 mm sprawdzonych jest 30 par. Niebezpieczne są dwie: **KILL_IN–KILL_EN1 i KILL_IN–KILL_OK2** — przy wciśniętym STOP na KILL_IN zostaje ok. 1,0 V i nie odcina żadna ścieżka. Dlatego KILL_IN ma ≥ 0,40 mm do tych sieci, a większość drogi biegnie z dala od innych ścieżek. W każdej innej parze po zwarciu i wciśnięciu STOP odcina co najmniej jedna ścieżka. Dwie usterki naraz to osobny przypadek: przy zwarciu KILL_IN–KILL_A2 (0,17 mm przy R3230) późniejsza przerwa przewodu nie zatrzyma silnika, a samego zwarcia w czasie jazdy nie widać. Prowadzenie na płytce zmniejsza ryzyko, ale go nie usuwa — mostek cyny przy montażu wykrywa próba STOP każdej ścieżki osobno.
 
@@ -72,7 +75,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | OUT1 | 4,2 mΩ | 31 mV, 0,23 W |
 | OUT2 | 6,5 mΩ | 49 mV, 0,37 W |
 | OUT3 | 2,7 mΩ | 21 mV, 0,15 W |
-| OUT4 | 5,0 mΩ | 37 mV, 0,28 W |
+| OUT4 | 4,9 mΩ | 37 mV, 0,28 W |
 | OUT5 | 8,6 mΩ | 64 mV, 0,48 W |
 | OUT6 | 10,8 mΩ | 81 mV, 0,61 W |
 | OUT7 | 7,1 mΩ | 53 mV, 0,40 W |
@@ -83,9 +86,9 @@ Przy 30 A łącznie (3,75 A na kanał) miedź wydziela 1,3 W i grzeje płytkę n
 
 **Pozostałe obwody z prądem** (`prady.py`, granice w tabeli `OB`): zasilanie HMI 42 mΩ (granica 60), powrót cewki rozrusznika 28 mΩ (40), gaszenie cewki rozrusznika 43 mΩ (80), wtryskiwacze 53 i 48 mΩ (80), diody gaszące OUT 2–26 mΩ (40), zasilanie ECU od F1101 do PMIC 25 mΩ (70), prąd cewki TCI w B/C przy 10 A: złącze – Q3501 5 mΩ (10), Q3501 – R3501 2 mΩ (5), R3501 – złącze 17 mΩ (20), uzwojenie i kondensator 400 V 2–13 mΩ (10–20).
 
-**Odsprzęganie** (`trasy_przeglad.py`, droga po miedzi od pinu do kondensatora): najdłuższa przy procesorze 9,9 mm (pin 75, C2106 stoi 1,1 mm obok, ale między nimi biegnie USB), przy pamięci U7101 14,6 mm, przy U5202 14,5 mm, VSOUT1 14,3 mm, przy izolatorze USB 14,0 mm. **Słabsze niż w pierwszym prowadzeniu** — cena za ścieżki bez przewężeń; pod wszystkimi leży ciągła masa. Do oceny przy przeglądzie O-057.
+**Odsprzęganie** (`trasy_przeglad.py`, droga po miedzi od pinu do kondensatora): najdłuższa przy procesorze 9,6 mm (pin 75, C2106 stoi 1,1 mm obok, ale między nimi biegnie USB), przy pamięci U7101 14,7 mm, VSOUT1 14,5 mm, przy izolatorze USB 14,3 mm, przy U5202 14,2 mm. **Słabsze niż w pierwszym prowadzeniu** — cena za ścieżki bez przewężeń; pod wszystkimi leży ciągła masa. Do oceny przy przeglądzie O-057.
 
-**Czułe sygnały obok zakłócających:** najdłużej KILL_SW obok SPI2_MISO, 23 mm na In2 — SPI2 pracuje tylko w B/C, a KILL_SW ma filtr na wejściu. Pozostałe najwyżej 8 mm. Czujnik wału VR nie biegnie obok żadnego sygnału przełączanego; reset nie biegnie obok wejść z wiązki.
+**Czułe sygnały obok zakłócających:** najdłużej KILL_SW obok SPI2_MISO, 23 mm na In2 — SPI2 pracuje tylko w B/C, a KILL_SW ma filtr na wejściu. EXC_V_SENSE obok USB_DET 10 mm na In2 — USB_DET zmienia stan tylko przy wpięciu laptopa. Pozostałe najwyżej 8 mm. Czujnik wału VR nie biegnie obok żadnego sygnału przełączanego; reset nie biegnie obok wejść z wiązki.
 
 **Do potwierdzenia u producenta płytki:** przelotka 0,5/0,2 mm, ścieżka i odstęp 0,15 mm na 6 warstwach z miedzią 35 µm.
 
@@ -139,10 +142,11 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 3. `trasy_wyjscia.py` i `trasy_wejscie.py` ustalają krótkie wyjścia spod gęstych układów i zapisują zadanie dla programu; pola GND, które muszą mieć własną przelotkę, podaje zmienna `MASA`.
 4. `bash trasy_runda.sh KATALOG <stan albo -> <ziarno>` uruchamia program (`trasy.cpp`): do 4 rund wypychania, aż „brakuje 0”, potem skracanie. `OBJMAX` ogranicza długość ścieżek, `OBJSIECI` i `OBJMAX2` ostrzej: reset, wejścia z wiązki i pomiary. Po zmianie miedzi ręcznej stan przenosi `trasy_stan.py przenies`.
 5. `F trasy_stan.py scal …` łączy wynik z wyjściami w `trasy.txt`; `F trasy_szycie.py` dodaje przelotki łączące obie płaszczyzny masy; potem znowu krok 1.
-6. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, środek pola, kierunki, odległość od pól i otworów, ślepe końce, ścieżki podwójne, pola lutownicze nie w całości na polu miedzi).
-7. `F prady.py dane.json` — opór, spadki i straty obwodów dużego prądu; błąd, gdy opór jest nad granicą z tabeli `OB` albo `MASA` (DRC nie widzi za cienkiej ścieżki zasilania ani pola masy na jednej przelotce).
-8. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
-9. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.
+6. `F srodki.py dane.json <srodki.exe> <rundy>` układa od nowa te ścieżki programu, które mijają środek własnego pola lub przelotki, krzyżują się same ze sobą, rozgałęziają się tuż przy polu albo mają drobne uskoki; zapisuje `trasy.txt`. Droga poza polami zostaje w miarę możliwości stara. Liczy `srodki.cpp`; polecenie kompilacji w nagłówku pliku. GND i ręcznej miedzi nie zmienia. Potem znowu krok 1 i sprawdzenie, czy ścieżka nie odcięła kawałka wylewki GND (DRC: 0 niepołączonych).
+7. `F trasy_normy.py dane.json --lista 40` sprawdza reguły prowadzenia (przewężenia, wejście przez środek pola i przelotki, rozgałęzienia, krzyżowania, zbędne ścieżki GND na wylewce, kierunki, odległość od pól i otworów, ślepe końce, ścieżki podwójne, pola lutownicze nie w całości na polu miedzi).
+8. `F prady.py dane.json` — opór, spadki i straty obwodów dużego prądu; błąd, gdy opór jest nad granicą z tabeli `OB` albo `MASA` (DRC nie widzi za cienkiej ścieżki zasilania ani pola masy na jednej przelotce).
+9. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
+10. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.
 
 Logo: `logo.py <plik.svg> <szerokość mm>` tworzy footprint `Logo_DustWorx`, `logo.py --wstaw` wpisuje go na spód płytki. Modele 3D: `modele3d.py` (Python z FreeCAD) tworzy pliki STEP, `biblioteka.py --modele` wpisuje je do footprintów i płytki. `sa.cpp` z czasem 0 naprawia tylko kolizje, reszty nie rusza. Wymagają KiCad 7 z modułem `pcbnew`.
 
