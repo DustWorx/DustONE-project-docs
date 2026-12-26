@@ -122,5 +122,6 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 ## Sprzęt i firmware
 
 - ECU: STM32G474VET3 (LQFP100). HMI: STM32G474RET3 (LQFP64) + Riverdi RVT35HHBFWN00 (EVE4 BT817Q, pamięć 32 MB w module). Płytka deweloperska dla obu: Nucleo z STM32G474RE.
+- **Piny procesora wyjść PROFET (decyzja Pawła 26.12.2026; arkusze 5.1 rew. G i 2.2 rew. L):** PF9 = światła postojowe (OUT1), PD12 = wentylator (OUT2), PB9 = światła mijania (OUT7), PA1 = światła drogowe (OUT8). Zapisy sprzed 26.12.2026 (PD12 postojowe, PF9 wentylator, PA1 mijania, PB9 drogowe) są nieaktualne — nie wracać do nich. W BTS7008-2EPA piny 12–14 to OUT0 (wejście IN0), a 8–10 to OUT1 (IN1). DSEL (PB0) niski = pomiar OUT2, 4, 6, 8, wysoki = OUT1, 3, 5, 7. Pełna tabela 8 kanałów: `firmware.md` C.3.
 - Firmware jeszcze nie istnieje; specyfikacja w `firmware.md` — otwarte punkty C.2, E, G, I, część J.
 - Pomiary na motocyklu i makiety wykonuje Paweł wg `measurements/`.

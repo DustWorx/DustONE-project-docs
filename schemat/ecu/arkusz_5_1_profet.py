@@ -244,7 +244,7 @@ def rysuj():
         'Termika (RthJA 30,9 K/W, otoczenie 85 °C): oba kanały po 7,5 A → TJ ≤ 141 °C; domyślne przypisanie ≤ 127 °C (scripts/profet.py p. 4). '
         'Pole miedzi pod EP wg karty (2s2p); płytka 6 warstw (produkt.md 4.5).',
         'Rew. G (26.12.2026): w układzie piny 12–14 to OUT0 (wejście IN0), a 8–10 to OUT1 (wejście IN1) — karta rys. 4. Do rew. F były zamienione: blokady z arkusza 5.2 działałyby na aux 1 i aux 2, '
-        'a rozrusznik i pompę włączałby sam procesor. Teraz STARTER_IN i PUMP_IN idą na IN1; w U5101 i U5104 zamienione są piny procesora (PD12 ↔ PF9, PA1 ↔ PB9). Złącze J8101 i numery OUT bez zmian.',
+        'a rozrusznik i pompę włączałby sam procesor. Teraz STARTER_IN i PUMP_IN idą na IN1; w U5101 i U5104 zamienione są piny procesora (PD12 ↔ PF9, PA1 ↔ PB9; decyzja Pawła 26.12.2026). Złącze J8101 i numery OUT bez zmian.',
     ]
     U = a.uzasadnij
     U('Q5101', 'D', 'Dren do masy mocy.'); U('Q5101', 'S', 'Źródło: GND_FW — anody diod gaszących.'); U('Q5101', 'G', 'Bramka FW_G z VBAT_IN.')

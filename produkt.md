@@ -110,7 +110,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | **Diody serwisowe LED** (12, arkusz 9.1) | **ROHM SML-D15xW (C)** — żółtozielona M, żółta Y, pomarańczowa D, czerwona V; niebieska **SMLD12BN1W (C)** — ✅ zatwierdzone przez Pawła 21.12.2026 | SML-D15MWT86C, SML-D15YWT86C, SML-D15DWT86C, SML-D15VWT86C, SMLD12BN1WT86C (1608) | AEC-Q102 (ROHM), −40…+100 °C | ROHM: M i Y „Recommended” (program 20 lat), niebieska „Active”; Mouser 20.12.2026: D i V — „fabryka nie przyjmuje zamówień”, zapas 7820 i 753 szt., 53 tyg. — zakup sprawdzić w kroku BOM (O-063). Prąd 0,7–1,2 mA (`scripts/diody_serwisowe.py`) |
 | Ochrona wejścia | TVS SMCJ22CA (od rew. F 2.12.2026; wcześniej SMCJ33CA), dioda Schottky'ego 100 V, PTC 0,5 A 60 V, rezystor 1 Ω + 4 × 10 µF (od 22.12.2026, decyzja Pawła; wcześniej 6) | dobrane 28.11.2026 (arkusz schematu 1.1); numery w O-063 | — | Patrz rozdz. 4.4 |
 
-**8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2 (aux 1 / aux 2 mogłyby w przyszłości zasilać moduły zewnętrzne na CAN — decyzja 2.10, poza zakresem projektu). W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny. **Od 7.12.2026 funkcje kanałów wybiera aplikacja (ECU-AUX-006)** — powyższe to przypisanie domyślne (OUT1 postojowe, OUT2 wentylator, OUT3 rozrusznik, OUT4 aux 1, OUT5 pompa [B/C] / aux 3 [A], OUT6 aux 2, OUT7 mijania, OUT8 drogowe); **OUT3 i OUT5 stałe** ze względu na blokady sprzętowe (arkusz 5.2).
+**8 kanałów PROFET** (od 16.11.2026, O-055 — światła na trzech kanałach): wentylator, przekaźnik rozrusznika, światła postojowe, światła mijania, światła drogowe, pompa paliwa, aux ×2 (aux 1 / aux 2 mogłyby w przyszłości zasilać moduły zewnętrzne na CAN — decyzja 2.10, poza zakresem projektu). W trybie świateł *LED z PWM* (ECU-AUX-005, 26.11.2026) kanał mijania zasila przednią lampę LED, a jasność ustawia osobne wyjście PWM; kanał drogowych jest wtedy wolny. **Od 7.12.2026 funkcje kanałów wybiera aplikacja (ECU-AUX-006)** — powyższe to przypisanie domyślne (OUT1 postojowe, OUT2 wentylator, OUT3 rozrusznik, OUT4 aux 1, OUT5 pompa [B/C] / aux 3 [A], OUT6 aux 2, OUT7 mijania, OUT8 drogowe; piny procesora wszystkich kanałów: `firmware.md` C.3); **OUT3 i OUT5 stałe** ze względu na blokady sprzętowe (arkusz 5.2).
 
 ### 3.1 Przydział pinów procesora STM32G474VET3 (O-028, 3.11.2026)
 
@@ -122,7 +122,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 - sygnał wału na zdarzeniach zewnętrznych HRTIM z filtrem cyfrowym (EEV6–10): kanał 1 MAX9926 → EEV10 (PC6), kanał 2 → EEV6 (PB5, od 2.12.2026) — obie krawędzie wypustu w jednej bazie czasu;
 - **PMIC na osobnej SPI3** (decyzja Pawła 3.11.2026) — usterka magistrali czujników nie zablokuje obsługi watchdoga;
 - **PB8-BOOT0 i NRST nieużywane jako GPIO; PC13 tylko jako wejście wolnozmienne** (errata ES0430 rev. 9 pkt 2.2.9, w starszych zapisach 2.2.8 — zbocza na PC13 gubią kilka taktów kwarcu LSE; od 12.12.2026 USB_DET, kilka zboczy na sesję USB); PB4 (NJTRST) użyty jako GPIO — debug wyłącznie przez SWD (errata 2.2.1);
-- piny BTS7008-2EPA (IN, DEN, DSEL, IS, OUT) **sprawdzone z kartą Rev. 1.20 (rys. 4) 26.12.2026** — wyjścia były zamienione, poprawione w arkuszu 5.1 rew. G.
+- piny BTS7008-2EPA (IN, DEN, DSEL, IS, OUT) **sprawdzone z kartą Rev. 1.20 (rys. 4) 26.12.2026** — wyjścia były zamienione, poprawione w arkuszu 5.1 rew. G; nowe piny procesora 4 kanałów — decyzja Pawła 26.12.2026.
 
 | Pin | Nr | Funkcja | Peryferium |
 |---|---|---|---|
@@ -189,18 +189,18 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PA0 | 20 | PROFET 3 — DEN | GPIO |
 | PA10 | 71 | PROFET 4 — DEN (16.11.2026) | GPIO |
 | PB0 | 32 | PROFET — DSEL (wspólny) | GPIO |
-| PF9 | 10 | PROFET — światła postojowe (zamiana z PD12 26.12.2026) | GPIO |
+| PF9 | 10 | PROFET — światła postojowe, OUT1 (zamiana z PD12, decyzja Pawła 26.12.2026) | GPIO |
 | PD10 | 57 | PROFET — przekaźnik rozrusznika (× komparator ścieżki 2 × ENDRV) | GPIO |
-| PD12 | 59 | PROFET — wentylator (zamiana z PF9 26.12.2026) | GPIO |
+| PD12 | 59 | PROFET — wentylator, OUT2 (zamiana z PF9, decyzja Pawła 26.12.2026) | GPIO |
 | PE10 | 41 | PROFET — pompa (B/C, × ENDRV) | GPIO |
 | PC3 | 18 | PROFET — aux 1 | GPIO |
 | PC5 | 31 | PROFET — aux 2 | GPIO |
-| PA1 | 21 | PROFET — światła drogowe (zamiana z PB9 26.12.2026) | GPIO |
+| PA1 | 21 | PROFET — światła drogowe, OUT8 (zamiana z PB9, decyzja Pawła 26.12.2026) | GPIO |
 | PA9 | 70 | Dioda serwisowa RUN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
 | PA15 | 78 | Dioda serwisowa ERR, aktywna stanem niskim (2.12.2026, rozdz. 3.5) | GPIO |
 | PB10 | 47 | Dioda serwisowa IGN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
 | PB4 | 91 | **A:** zezwolenie ładowania kondensatora CDI (EXC_CHG_EN): stan niski = zwarcie uzwojenia wzbudzającego kluczem kill (decyzja Pawła 3.12.2026, arkusz 3.1); w resecie podciągnięcie (NJTRST + 10 kΩ) = ładowanie dozwolone. **B/C:** zezwolenie silnego wyłączenia (zamierzonej iskry) TCI przez R3415 0 Ω, ściągnięcie 4,7 kΩ (arkusz 3.4, decyzja Pawła 6.12.2026); R3121 nieobsadzony | GPIO |
-| PB9 | 96 | PROFET — światła mijania (zamiana z PA1 26.12.2026) | GPIO |
+| PB9 | 96 | PROFET — światła mijania, OUT7 (zamiana z PA1, decyzja Pawła 26.12.2026) | GPIO |
 | PA2 | 22 | Wyjście PWM jasności lampy LED (26.11.2026, ECU-AUX-005) | TIM5_CH3 / TIM15_CH1 |
 | PA3 | 25 | Odczyt zwrotny linii PWM lampy (26.11.2026) | ADC1_IN4 |
 | PE3 | 2 | Przycisk START | GPIO |

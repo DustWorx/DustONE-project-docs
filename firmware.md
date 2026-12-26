@@ -1179,6 +1179,20 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 ### C.3 Wentylator, światła, profile map, liczniki i zegar (O-055, decyzje Pawła 11.11 i 16.11.2026)
 
 **Kanały PROFET (arkusz 5.1, 7.12.2026):**
+
+**Piny procesora (decyzja Pawła 26.12.2026; arkusze 5.1 rew. G i 2.2 rew. L).** PF9 ↔ PD12 i PA1 ↔ PB9 są zamienione względem zapisów sprzed tej daty, bo w BTS7008-2EPA piny 12–14 to OUT0, a 8–10 to OUT1 (karta Rev. 1.20, rys. 4).
+
+| Kanał | Funkcja domyślna | Pin sterujący | Układ, wejście | DSEL (PB0) do pomiaru | DEN | IS (ADC) |
+|---|---|---|---|---|---|---|
+| OUT1 | światła postojowe | **PF9** | U5101 IN1 | wysoki | PB11 | PE13 |
+| OUT2 | wentylator | **PD12** | U5101 IN0 | niski | PB11 | PE13 |
+| OUT3 | rozrusznik (stały) | PD10 przez bramkę blokady (arkusz 5.2) | U5102 IN1 | wysoki | PB6 | PD13 |
+| OUT4 | aux 1 | PC3 | U5102 IN0 | niski | PB6 | PD13 |
+| OUT5 | pompa (stały) / aux 3 [A] | PE10 przez bramkę blokady (arkusz 5.2) | U5103 IN1 | wysoki | PA0 | PE14 |
+| OUT6 | aux 2 | PC5 | U5103 IN0 | niski | PA0 | PE14 |
+| OUT7 | światła mijania | **PB9** | U5104 IN1 | wysoki | PA10 | PB12 |
+| OUT8 | światła drogowe | **PA1** | U5104 IN0 | niski | PA10 | PB12 |
+
 - **Przypisanie funkcji (ECU-AUX-006):** funkcja każdego kanału OUT1–OUT8 z konfiguracji użytkownika; OUT3 (rozrusznik) i OUT5 (pompa [B/C]) stałe — firmware odrzuca rekord przypisujący do nich inną funkcję albo przenoszący rozrusznik / pompę na inny kanał. Lista funkcji, reguły zmiany i zachowanie przy niespójnym rekordzie — **do ustalenia**. Kody DTC-OUT-02/03/06 odnoszą się do funkcji, komunikat podaje funkcję i numer kanału.
 - **Sterowanie wyłącznie WŁ./WYŁ.** (ECU-AUX-007) — bez PWM na kanałach PROFET.
 - **Pomiar IS:** DSEL wspólny dla 4 układów (PB0): niski = kanał 0 (OUT2, OUT4, OUT6, OUT8), wysoki = kanał 1 (OUT1, OUT3, OUT5, OUT7) — arkusz 5.1 rew. G; DEN osobno; odczyt ADC **≥ 1,5 ms po każdej zmianie DEN albo DSEL** (filtr RF × CF, `scripts/profet.py` p. 1); DEN niski poza pomiarem. Prąd obciążenia = U_ADC / 180 Ω × kILIS (5400–5450, rozrzut ±35 % przy 20 mA … ±4 % przy ≥ 5,5 A).
@@ -1506,6 +1520,7 @@ Zakres: priorytety przerwań, budżet czasowy, obsługa watchdoga okienkowego, r
 ### I.3 Konfiguracja procesora wynikająca ze schematu (arkusz 2.1, 29.11.2026)
 
 - **LSE:** napęd **LSEDRV = 10** (średnio-wysoki) ustawiony **przed** LSEON — po włączeniu napędu nie można zwiększyć (ST AN5093 4.3). Kwarc CM7V-T1A 7 pF: gm_crit 0,80 µA/V; napęd średnio-niski (0,75 µA/V) za słaby.
+- **Wyjścia PROFET:** piny sterujące, DEN, DSEL i IS — tabela w C.3 (przypisanie z 26.12.2026).
 - **HSE:** kwarc 8 MHz → PLL (rdzeń 170 MHz, FDCAN, USB). Czas startu HSE do 2 ms typowo (DS12712 tab. 44) — uwzględniony w czasie od wybudzenia (A.4).
 - **Bajty opcji (produkcja, przez SWD):** nSWBOOT0 = 0, nBOOT0 = 1 — start z Flash niezależnie od pinu PB8-BOOT0 (ściągniętego R2101); próg BOR wg B.1 (pozycja 7). Bootloader zabezpieczony przed zapisem (ECU-BTL-006).
 - **SWO (PB3):** wyjście śledzenia SWV dla diagnostyki deweloperskiej; w eksploatacji nieużywane (pin w stanie po resecie).
