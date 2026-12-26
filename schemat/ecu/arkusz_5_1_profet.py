@@ -19,7 +19,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '5.1', 'Wyjścia PROFET — 4 × BTS7008-2EPA'
 REW, DATA = 'G', '2026-12-26'
-STATUS = 'DO PRZEGLĄDU (piny OUT0 / OUT1)'
+STATUS = 'SPRAWDZONY przez Pawła 26.12.2026'
 SP = 'scripts/profet.py'
 IFX = 'Infineon BTS7008-2EPA Rev. 1.20'
 PNE = ('Nexperia PNE20030EP-Q (AEC-Q101, produkcja): 200 V, 3 A, IFSM 75 A (8,3 ms), VF ≤ 0,98 V przy 3 A, IR ≤ 35 µA przy 200 V / '

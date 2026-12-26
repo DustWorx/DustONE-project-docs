@@ -16,7 +16,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '5.2', 'Rozrusznik i pompa — blokady, klucz masy'
 REW, DATA = 'F', '2026-12-26'
-STATUS = 'DO PRZEGLĄDU (tylko etykiety IN1)'
+STATUS = 'SPRAWDZONY przez Pawła 26.12.2026'
 SP = 'scripts/rozrusznik.py'
 HCT = 'Nexperia 74HCT11-Q100 Rev. 4 (AEC-Q100 Grade 1; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±4 mA)'
 R06 = 'do doboru (O-063)'
