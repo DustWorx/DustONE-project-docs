@@ -122,7 +122,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 - sygnał wału na zdarzeniach zewnętrznych HRTIM z filtrem cyfrowym (EEV6–10): kanał 1 MAX9926 → EEV10 (PC6), kanał 2 → EEV6 (PB5, od 2.12.2026) — obie krawędzie wypustu w jednej bazie czasu;
 - **PMIC na osobnej SPI3** (decyzja Pawła 3.11.2026) — usterka magistrali czujników nie zablokuje obsługi watchdoga;
 - **PB8-BOOT0 i NRST nieużywane jako GPIO; PC13 tylko jako wejście wolnozmienne** (errata ES0430 rev. 9 pkt 2.2.9, w starszych zapisach 2.2.8 — zbocza na PC13 gubią kilka taktów kwarcu LSE; od 12.12.2026 USB_DET, kilka zboczy na sesję USB); PB4 (NJTRST) użyty jako GPIO — debug wyłącznie przez SWD (errata 2.2.1);
-- piny PROFET (IN, DEN, DSEL, IS) przyjęte dla BTS7008-2EPA — **do potwierdzenia z kartą** przy arkuszu kwalifikacji (O-063).
+- piny BTS7008-2EPA (IN, DEN, DSEL, IS, OUT) **sprawdzone z kartą Rev. 1.20 (rys. 4) 26.12.2026** — wyjścia były zamienione, poprawione w arkuszu 5.1 rew. G.
 
 | Pin | Nr | Funkcja | Peryferium |
 |---|---|---|---|
@@ -189,18 +189,18 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PA0 | 20 | PROFET 3 — DEN | GPIO |
 | PA10 | 71 | PROFET 4 — DEN (16.11.2026) | GPIO |
 | PB0 | 32 | PROFET — DSEL (wspólny) | GPIO |
-| PF9 | 10 | PROFET — wentylator | GPIO |
+| PF9 | 10 | PROFET — światła postojowe (zamiana z PD12 26.12.2026) | GPIO |
 | PD10 | 57 | PROFET — przekaźnik rozrusznika (× komparator ścieżki 2 × ENDRV) | GPIO |
-| PD12 | 59 | PROFET — światła postojowe | GPIO |
+| PD12 | 59 | PROFET — wentylator (zamiana z PF9 26.12.2026) | GPIO |
 | PE10 | 41 | PROFET — pompa (B/C, × ENDRV) | GPIO |
 | PC3 | 18 | PROFET — aux 1 | GPIO |
 | PC5 | 31 | PROFET — aux 2 | GPIO |
-| PA1 | 21 | PROFET — światła mijania (16.11.2026; z PB5 na PA1 2.12.2026) | GPIO |
+| PA1 | 21 | PROFET — światła drogowe (zamiana z PB9 26.12.2026) | GPIO |
 | PA9 | 70 | Dioda serwisowa RUN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
 | PA15 | 78 | Dioda serwisowa ERR, aktywna stanem niskim (2.12.2026, rozdz. 3.5) | GPIO |
 | PB10 | 47 | Dioda serwisowa IGN, aktywna stanem wysokim (2.12.2026, rozdz. 3.5) | GPIO |
 | PB4 | 91 | **A:** zezwolenie ładowania kondensatora CDI (EXC_CHG_EN): stan niski = zwarcie uzwojenia wzbudzającego kluczem kill (decyzja Pawła 3.12.2026, arkusz 3.1); w resecie podciągnięcie (NJTRST + 10 kΩ) = ładowanie dozwolone. **B/C:** zezwolenie silnego wyłączenia (zamierzonej iskry) TCI przez R3415 0 Ω, ściągnięcie 4,7 kΩ (arkusz 3.4, decyzja Pawła 6.12.2026); R3121 nieobsadzony | GPIO |
-| PB9 | 96 | PROFET — światła drogowe (16.11.2026) | GPIO |
+| PB9 | 96 | PROFET — światła mijania (zamiana z PA1 26.12.2026) | GPIO |
 | PA2 | 22 | Wyjście PWM jasności lampy LED (26.11.2026, ECU-AUX-005) | TIM5_CH3 / TIM15_CH1 |
 | PA3 | 25 | Odczyt zwrotny linii PWM lampy (26.11.2026) | ADC1_IN4 |
 | PE3 | 2 | Przycisk START | GPIO |

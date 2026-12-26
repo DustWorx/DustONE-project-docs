@@ -1181,7 +1181,7 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 **Kanały PROFET (arkusz 5.1, 7.12.2026):**
 - **Przypisanie funkcji (ECU-AUX-006):** funkcja każdego kanału OUT1–OUT8 z konfiguracji użytkownika; OUT3 (rozrusznik) i OUT5 (pompa [B/C]) stałe — firmware odrzuca rekord przypisujący do nich inną funkcję albo przenoszący rozrusznik / pompę na inny kanał. Lista funkcji, reguły zmiany i zachowanie przy niespójnym rekordzie — **do ustalenia**. Kody DTC-OUT-02/03/06 odnoszą się do funkcji, komunikat podaje funkcję i numer kanału.
 - **Sterowanie wyłącznie WŁ./WYŁ.** (ECU-AUX-007) — bez PWM na kanałach PROFET.
-- **Pomiar IS:** DSEL wspólny dla 4 układów (PB0), DEN osobno; odczyt ADC **≥ 1,5 ms po każdej zmianie DEN albo DSEL** (filtr RF × CF, `scripts/profet.py` p. 1); DEN niski poza pomiarem. Prąd obciążenia = U_ADC / 180 Ω × kILIS (5400–5450, rozrzut ±35 % przy 20 mA … ±4 % przy ≥ 5,5 A).
+- **Pomiar IS:** DSEL wspólny dla 4 układów (PB0): niski = kanał 0 (OUT2, OUT4, OUT6, OUT8), wysoki = kanał 1 (OUT1, OUT3, OUT5, OUT7) — arkusz 5.1 rew. G; DEN osobno; odczyt ADC **≥ 1,5 ms po każdej zmianie DEN albo DSEL** (filtr RF × CF, `scripts/profet.py` p. 1); DEN niski poza pomiarem. Prąd obciążenia = U_ADC / 180 Ω × kILIS (5400–5450, rozrzut ±35 % przy 20 mA … ±4 % przy ≥ 5,5 A).
 - **Diagnostyka stanu WYŁ. (wykonalność DTC-OUT-04):** przy wyłączonym kanale i DEN wysokim napięcie wyjścia bliskie VS (zwarcie do plusa, sklejony klucz) daje IIS(OLOFF) 1,9–3,5 mA → 0,34–0,64 V; odłączone wyjście = 0 V dzięki RPD 47 kΩ. **Progi i czasy diagnostyki IS — decyzja Pawła 8.12.2026** (każdy z 8 kanałów; wyjścia uniwersalne, więc bez założeń o konkretnym odbiorniku; cykl pomiaru 8 kanałów ≈ 12 ms):
 
 | Diagnostyka | Warunek | Czas | Reakcja |

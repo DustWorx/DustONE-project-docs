@@ -16,16 +16,16 @@ def fp(r):
         if o=='4527': return 'R_Shunt_Vishay_WSR2_WSR3'
         if r.startswith('FB'): return 'L_0603_1608Metric'
         return f'{L}_{k}Metric'
-    M={'D1101':'D_SMC','D3102':'D_SMC','D5204':'D_SMC','D3101':'D_SMA_WN_gap1.9','D3103':'D_SMB','D3104':'D_SMB','U1201':'HTSSOP-32-1EP_6.1x11mm_P0.65mm_EP5.2x11mm_Mask4.11x4.36mm','L1201':'TDK_SPM7054VC',
+    M={'D1101':'D_SMC','D3102':'D_SMC','D5204':'D_SMC','D3101':'D_SMA_WN_gap1.9','D3103':'D_SMB','D3104':'D_SMB','U1201':'TI_DAP0032B_HTSSOP-32','L1201':'TDK_SPM7054VC',
        'BT1301':'BatteryHolder_Renata_SMTU2032-LF_1x2032','U2101':'LQFP-100_14x14mm_P0.5mm','Y2101':'Crystal_SMD_3225-4Pin_3.2x2.5mm','Y2102':'Crystal_SMD_3215-2Pin_3.2x1.5mm','J2101':'PinHeader_2x05_P1.27mm_Vertical_SMD',
        'J3101':'Molex_MX150L_19427-0032_2x2_Horizontal','J8101':'TE_AMPSEAL_1-776163-1_35_Horizontal','J6201':'GCT_USB4720-03-A','Q3101':'TO-263-2','Q3102':'TO-263-2','Q3501':'TO-263-2','Q3103':'Infineon_PG-TO263-7-11',
-       'NT3101':'NetTie_2.0mm','U4101':'QSOP-16_3.9x4.9mm_P0.635mm','Q5101':'Infineon_PG-TDSON-8_6.15x5.15mm','U5201':'TSSOP-14_4.4x5mm_P0.65mm','U5202':'TSSOP-14_4.4x5mm_P0.65mm','Q5202':'LFPAK56','Q5401':'LFPAK33',
-       'U5401':'SOT-363_SC-70-6','U5501':'Infineon_PG-DSO-20-88','U6101':'SOIC-14_3.9x8.7mm_P1.27mm','D6101':'SOT-23','U6201':'SOT-23-6','U6202':'TI_DP0028A_HV','U7101':'SOIC-8_5.23x5.23mm_P1.27mm','U7102':'LGA-12_2x2mm_P0.5mm',
+       'NT3101':'NetTie_2.0mm','U4101':'QSOP-16_3.9x4.9mm_P0.635mm','Q5101':'Infineon_PG-TDSON-8-43','U5201':'TSSOP-14_4.4x5mm_P0.65mm','U5202':'TSSOP-14_4.4x5mm_P0.65mm','Q5202':'LFPAK56','Q5401':'LFPAK33',
+       'U5401':'SOT-363_SC-70-6','U5501':'Infineon_PG-DSO-20-88','U6101':'SOIC-14_3.9x8.7mm_P1.27mm','D6101':'SOT-23','U6201':'SOT-23-6','U6202':'TI_DP0028A_HV','U7101':'SOIC-8_5.23x5.23mm_P1.27mm','U7102':'ST_LGA-12_2x2mm_AIS2IH',
        'U7103':'Infineon_PG-DFN-8-1','F1101':'Fuse_Bourns_MF-SM_7.98x5.44mm','F5401':'Fuse_Bourns_MF-SM_7.98x5.44mm'}
     if r in M: return M[r]
     if re.match(r'U510[1-4]',r): return 'Infineon_PG-TSDSO-14-22'
     if o.startswith('CFP5'): return 'D_SOD-128'
-    if o=='SOD323': return 'D_SOD-323'
+    if o=='SOD323': return 'Nexperia_SOD323'
     if o=='SOIC-8': return 'SOIC-8_3.9x4.9mm_P1.27mm'
     if o=='SOT-23-5': return 'SOT-23-5'
     if o=='SOT23': return 'SOT-23'

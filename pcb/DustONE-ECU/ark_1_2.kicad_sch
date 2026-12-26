@@ -93,7 +93,7 @@
 (symbol (lib_id "DustONE:U1201") (at 86.36 50.80 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 0153eff7-608b-5838-ba11-b440dd8b9fc0)
   (property "Reference" "U1201" (at 86.36 26.92 0) (effects (font (size 1.27 1.27) bold)))
   (property "Value" "TPS65381A-Q1" (at 86.36 74.30 0) (effects (font (size 1 1))))
-  (property "Footprint" "DustONE:HTSSOP-32-1EP_6.1x11mm_P0.65mm_EP5.2x11mm_Mask4.11x4.36mm" (at 86.36 50.80 0) (effects (font (size 1 1)) hide))
+  (property "Footprint" "DustONE:TI_DAP0032B_HTSSOP-32" (at 86.36 50.80 0) (effects (font (size 1 1)) hide))
   (property "Datasheet" "" (at 86.36 50.80 0) (effects (font (size 1 1)) hide))
   (property "MPN" "TPS65381AQDAPRQ1" (at 86.36 50.80 0) (effects (font (size 1 1)) hide))
   (property "Producent" "Texas Instruments" (at 86.36 50.80 0) (effects (font (size 1 1)) hide))

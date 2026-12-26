@@ -3,7 +3,7 @@
 wyjściu (decyzja Pawła 7.12.2026), pobór w uśpieniu.
 
 Źródło: Infineon BTS7008-2EPA Data Sheet Rev. 1.20 (2020-12-14):
-  tab. 2 (s. 6)    piny: 1 GND, 2 IN0, 3 DEN, 4 IS, 5 DSEL, 6 IN1, 7 i 11 n.c., 8–10 OUT0, 12–14 OUT1, EP = VS;
+  tab. 2 (s. 6)    piny: 1 GND, 2 IN0, 3 DEN, 4 IS, 5 DSEL, 6 IN1, 7 i 11 n.c., 8–10 OUT1, 12–14 OUT0 (rys. 4), EP = VS;
                    nieużywane IN/DEN/DSEL — 10 kΩ do masy;
   tab. 3 (s. 7–8)  VS −0,3…28 V; VBAT(LD) 35 V (Ri 2 Ω); −VBAT(REV) 16 V / 2 min; IGND ±50 mA; IDI −1…2 mA, IDI(REV) ≤ 10 mA;
                    VIS −1,5…VS; IIS −25 mA…IIS(SAT),max; TJ −40…150 °C;

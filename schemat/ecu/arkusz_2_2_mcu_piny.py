@@ -10,14 +10,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'K', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'L', '2026-12-26'
+STATUS = 'DO PRZEGLĄDU (4 piny PROFET)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
     # --- port A ---
     '20': ('PA0', 'PROFET3_DEN', '5.1', 'PROFET 3 — DEN'),
-    '21': ('PA1', 'PROFET_LOWBEAM', '5.1', 'PROFET — światła mijania (z PB5, rew. B)'),
+    '21': ('PA1', 'PROFET_HIBEAM', '5.1', 'PROFET — światła drogowe (rew. L)'),
     '22': ('PA2', 'LAMP_PWM', '5.3', 'PWM jasności lampy LED (TIM5_CH3)'),
     '25': ('PA3', 'LAMP_FB', '5.3', 'odczyt linii PWM lampy (ADC1_IN4)'),
     '26': ('PA4', 'TPS_IN', '4.2 [B/C]', 'TPS (ADC2_IN17)'),
@@ -38,7 +38,7 @@ PINY = {
     '92': ('PB5', 'CRANK_SIG2', '4.1', 'sygnał wału — kanał 2 MAX9926, płat krawędzi spływu (HRTIM1_EEV6, rew. B)'),
     '93': ('PB6', 'PROFET2_DEN', '5.1', 'PROFET 2 — DEN'),
     '94': ('PB7', 'IGN_FIRE_CAP', '3.2 · 3.4', 'przechwycenie rzeczywistego wyzwolenia (HRTIM1_EEV3); B/C: rzeczywiste sterowanie bramki TCI'),
-    '96': ('PB9', 'PROFET_HIBEAM', '5.1', 'PROFET — światła drogowe'),
+    '96': ('PB9', 'PROFET_LOWBEAM', '5.1', 'PROFET — światła mijania (rew. L)'),
     '47': ('PB10', 'LED_IGN', '9.1', 'dioda serwisowa ZAPŁON, aktywna stanem wysokim (rew. B)'),
     '50': ('PB11', 'PROFET1_DEN', '5.1', 'PROFET 1 — DEN'),
     '51': ('PB12', 'PROFET4_IS', '5.1', 'PROFET 4 — prąd IS (ADC1_IN11)'),
@@ -73,7 +73,7 @@ PINY = {
     '56': ('PD9', 'PMIC_DIAG', '1.2', 'DIAG_OUT PMIC (ADC4_IN13)'),
     '57': ('PD10', 'STARTER_CMD', '5.2', 'PROFET przekaźnika rozrusznika (× komparator × ENDRV)'),
     '58': ('PD11', 'TLE9104_EN_REQ', '5.2 [B/C]', 'TLE9104 EN — żądanie MCU (bramka 3 U5201)'),
-    '59': ('PD12', 'PROFET_POSLIGHT', '5.1', 'PROFET — światła postojowe'),
+    '59': ('PD12', 'PROFET_FAN', '5.1', 'PROFET — wentylator (rew. L)'),
     '60': ('PD13', 'PROFET2_IS', '5.1', 'PROFET 2 — prąd IS (ADC3_IN10)'),
     '61': ('PD14', 'VDD5_SENSE', '4.4', 'szyna VDD5 (ADC3_IN11)'),
     '62': ('PD15', 'KILL_CMP_FB', '3.2', 'odczyt zwrotny komparatora kill'),
@@ -96,7 +96,7 @@ PINY = {
     '46': ('PE15', 'VBAT_SENSE', '4.4', 'napięcie akumulatora (ADC4_IN2)'),
     # --- port F ---
     '19': ('PF2', 'KP464_CS', '7.1', 'CS KP464 (montowany od MVP-A)'),
-    '10': ('PF9', 'PROFET_FAN', '5.1', 'PROFET — wentylator'),
+    '10': ('PF9', 'PROFET_POSLIGHT', '5.1', 'PROFET — światła postojowe (rew. L)'),
     '11': ('PF10', 'SPI2_SCK', '7.1 · 5.5', 'SPI2_SCK'),
 }
 
@@ -137,6 +137,7 @@ def rysuj():
         'Rew. H (12.12.2026, decyzja Pawła): PC13 = USB_DET (V1OK izolatora USB, arkusz 6.2) — wejście, zbocze tylko przy włożeniu/wyjęciu kabla i starcie ECU, więc errata LSE (ES0430 rev. 9 pkt 2.2.9, wcześniej cytowana jako 2.2.8: zbocza na PC13 gubią kilka taktów LSE) daje < 1 ms błędu zegara na dobę (scripts/usb.py p. 5); brak wolnych pinów. PB4 = NJTRST z podciągnięciem po resecie, debug tylko SWD (errata 2.2.1). Rew. C (3.12.2026): PB4 zwolniony — podciągnięcie kontaktronu stałe z VSOUT1. Rew. B (2.12.2026): PA9, PA15, PB10 — diody serwisowe (ECU-DIA-006, produkt.md 3.5); PB5 — CRANK_SIG2 (kanał 2 MAX9926, decyzja Pawła 2.12.2026); PROFET_LOWBEAM z PB5 na PA1.',
         'PA9 = UCPD1_DBCC1, PA10 = UCPD1_DBCC2: stan wysoki w resecie włącza wewnętrzne 5,1 kΩ do masy na PB6 (PROFET2_DEN) i PB4 (EXC_CHG_EN — niski zwiera uzwojenie, kierunek bezpieczny) — uwaga w karcie DS12288. PA9 z rezystorem do masy R9116 100 kΩ (arkusz 9.1); firmware ustawia UCPD1_DBDIS jako pierwszą czynność (firmware.md A.4).',
         'Etykiety „sieć → PX (n)” na innych arkuszach kontrola porównuje z tym arkuszem (kontrola 9). Rew. J (20.12.2026): tylko uwagi — arkusze 8.1 i 9.1 narysowane, opis PB4.',
+        'Rew. L (26.12.2026): zamienione PD12 ↔ PF9 i PA1 ↔ PB9 (zwykłe wyjścia) — skutek poprawki pinów OUT0 / OUT1 układów BTS7008-2EPA na arkuszu 5.1.',
         '[B/C] — sygnał wariantów B/C; w wariancie A pin pozostaje skonfigurowany jako wejście analogowe, obsadzenie elementów wg produkt.md 3.3.',
         'Część systemowa U2101 (zasilanie, zegary, reset, BOOT0, SWD, VBAT) — arkusz 2.1.',
     ]

@@ -84,7 +84,7 @@
 (symbol (lib_id "DustONE:U7102") (at 81.28 38.10 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 1401477e-58d0-534e-a202-225df9635dfc)
   (property "Reference" "U7102" (at 81.28 28.19 0) (effects (font (size 1.27 1.27) bold)))
   (property "Value" "AIS2IH" (at 81.28 47.62 0) (effects (font (size 1 1))))
-  (property "Footprint" "DustONE:LGA-12_2x2mm_P0.5mm" (at 81.28 38.10 0) (effects (font (size 1 1)) hide))
+  (property "Footprint" "DustONE:ST_LGA-12_2x2mm_AIS2IH" (at 81.28 38.10 0) (effects (font (size 1 1)) hide))
   (property "Datasheet" "" (at 81.28 38.10 0) (effects (font (size 1 1)) hide))
   (property "MPN" "AIS2IHTR" (at 81.28 38.10 0) (effects (font (size 1 1)) hide))
   (property "Producent" "STMicroelectronics" (at 81.28 38.10 0) (effects (font (size 1 1)) hide))

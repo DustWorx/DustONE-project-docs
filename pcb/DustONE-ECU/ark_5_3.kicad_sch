@@ -80,7 +80,7 @@
 (symbol (lib_id "DustONE:D5301") (at 185.42 30.48 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 748458e8-4417-50d2-bcbf-da77b04cad8e)
   (property "Reference" "D5301" (at 185.42 26.92 0) (effects (font (size 1.27 1.27) bold)))
   (property "Value" "PESD1IVN24-A" (at 185.42 33.66 0) (effects (font (size 1 1))))
-  (property "Footprint" "DustONE:D_SOD-323" (at 185.42 30.48 0) (effects (font (size 1 1)) hide))
+  (property "Footprint" "DustONE:Nexperia_SOD323" (at 185.42 30.48 0) (effects (font (size 1 1)) hide))
   (property "Datasheet" "" (at 185.42 30.48 0) (effects (font (size 1 1)) hide))
   (property "MPN" "PESD1IVN24-AX" (at 185.42 30.48 0) (effects (font (size 1 1)) hide))
   (property "Producent" "Nexperia" (at 185.42 30.48 0) (effects (font (size 1 1)) hide))

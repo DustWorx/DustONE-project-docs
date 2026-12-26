@@ -4,7 +4,7 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 
 ## 1. Płytka i warstwy
 
-- **6 warstw, 1,6 mm, miedź 35 µm** (O-036, decyzja Pawła 24.12.2026, `produkt.md` 4.4): sygnał / masa / zasilanie i sygnały / sygnały / masa / sygnał. Dwie ciągłe płaszczyzny masy pod procesorem i torem VR. (Uwaga arkusza 5.1 niżej wspomina jeszcze 4 warstwy — wartość RthJA dotyczy płytki 2s2p z karty; więcej warstw jej nie pogarsza.)
+- **6 warstw, 1,6 mm, miedź 35 µm** (O-036, decyzja Pawła 24.12.2026, `produkt.md` 4.4): sygnał / masa / zasilanie i sygnały / sygnały / masa / sygnał. Dwie ciągłe płaszczyzny masy pod procesorem i torem VR.
 - Prądy PROFET (do 6 A na kanał) i zasilania — szerokie pola na warstwach zewnętrznych, In2 i In3 z przelotkami równoległymi; opór, spadki i nagrzewanie liczy `pcb/narzedzia/prady.py` z rzeczywistego kształtu miedzi.
 - **Otwory montażowe M3:** wokół każdego strefa bez elementów po obu stronach — Ø 10 mm w rogach, Ø 9 mm wewnątrz płytki (podkładka ISO 7089 Ø 7 mm); części pod wysokim napięciem ≥ 3,0 mm od podkładki; bez ścieżek i wylewek na warstwach zewnętrznych w Ø 8 mm. Kondensatory ceramiczne możliwie daleko od śrub (pękają przy zginaniu płytki). Reguły w projekcie KiCad (`pcb/README.md`).
 - Elementy bierne 0603 (lutowanie ręczne prototypów); większe tam, gdzie wymaga tego napięcie, moc albo DC-bias (lista w BOM). **0402 rozważone i odrzucone 21.12.2026 (decyzja Pawła):** ok. 220 z 320 pól R/C dałoby się przenieść, zysk ok. 5–6 cm² pól (7–10 % pola elementów) kosztem trudniejszego lutowania ręcznego, niższego napięcia pracy i mocy oraz gorszego DC-bias MLCC; do ponownej oceny tylko, gdy płytka nie zmieści się w obudowie.
@@ -154,9 +154,9 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 
 ### Arkusz 5.1 — Wyjścia PROFET — 4 × BTS7008-2EPA
 
-- IS: RA (1,02 kΩ) + RB (180 Ω) = RSENSE 1,2 kΩ z karty; pomiar z węzła RA/RB przez RADC 4,7 kΩ i CSENSE 33 nF przy pinie ADC — maks. 2,75 V przy nasyceniu IS (PB12 to pin TT: ≤ 3,3 V). DSEL wspólny (PB0) — wybiera tylko kanał pomiaru w każdym układzie; oba kanały pracują niezależnie.
+- IS: RA (1,02 kΩ) + RB (180 Ω) = RSENSE 1,2 kΩ z karty; pomiar z węzła RA/RB przez RADC 4,7 kΩ i CSENSE 33 nF przy pinie ADC — maks. 2,75 V przy nasyceniu IS (PB12 to pin TT: ≤ 3,3 V). DSEL wspólny (PB0) — wybiera tylko kanał pomiaru w każdym układzie (niski: OUT2, OUT4, OUT6, OUT8; wysoki: OUT1, OUT3, OUT5, OUT7); oba kanały pracują niezależnie.
 - Masa: RGND 47 Ω osobno dla każdego układu (tab. 24); RB, CSENSE, RPD, COUT i dren Q5101 do masy mocy przy złączu; GND_FW krótko i szeroko (prąd gaszenia do 30 A). C51n2 (CVS) przy pinie EP. C51n3 (CVSGND) nieobsadzony — miejsce na wynik badań EMC.
-- Termika (RthJA 30,9 K/W, otoczenie 85 °C): oba kanały po 7,5 A → TJ ≤ 141 °C; domyślne przypisanie ≤ 127 °C (scripts/profet.py p. 4). Pole miedzi pod EP wg karty (2s2p); płytka 4 warstwy (produkt.md 4.5).
+- Termika (RthJA 30,9 K/W, otoczenie 85 °C): oba kanały po 7,5 A → TJ ≤ 141 °C; domyślne przypisanie ≤ 127 °C (scripts/profet.py p. 4). Pole miedzi pod EP wg karty (2s2p); płytka 6 warstw (produkt.md 4.5).
 - **C5111:** Infineon BTS7008-2EPA Rev. 1.20 tab. 24 CSENSE (przy pinie ADC): ustalenie pomiaru do ½ kodu ≤ 1,81 ms po zmianie DEN / DSEL przy C +25 % (X7R: tol. + temp.) (scripts/profet.py p. 1). Rew. F (22.12.2026): X7R 0603 zamiast C0G 0805 — koszt; filtr nie wymaga stabilności C0G
 - **C5112:** Infineon BTS7008-2EPA Rev. 1.20 tab. 24 CVS — przy pinie VS (EP) układu; VS = VBAT_IN (arkusz 1.1, przed D1102)
 - **C5121:** Infineon BTS7008-2EPA Rev. 1.20 tab. 24 CSENSE (przy pinie ADC): ustalenie pomiaru do ½ kodu ≤ 1,81 ms po zmianie DEN / DSEL przy C +25 % (X7R: tol. + temp.) (scripts/profet.py p. 1). Rew. F (22.12.2026): X7R 0603 zamiast C0G 0805 — koszt; filtr nie wymaga stabilności C0G

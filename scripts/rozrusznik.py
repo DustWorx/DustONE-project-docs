@@ -33,7 +33,7 @@ print('   procesor nie wpływa na START_N (osobny przesuwnik od Q4301 na arkuszu
 print('2. Wejście PROFET rozrusznika: U5201 bramka 1 = STARTER_CMD × KILL_OK2 × ENDRV → R5208 10 kΩ / C5203 10 nF → STARTER_IN')
 VOH = 4.4                          # HCT przy −4 mA, VCC 4,5 V
 v_in = VOH * 47 / (10 + 47) - 25e-6 * 4.7e3
-print(f'   stan wysoki na IN0 U5102 ≥ {v_in:.2f} V wobec VDI(TH) maks. 2,0 V')
+print(f'   stan wysoki na IN1 U5102 ≥ {v_in:.2f} V wobec VDI(TH) maks. 2,0 V')
 assert v_in > 2.0 + 0.19
 import math
 tau = (10e3 * 47e3 / 57e3) * 10e-9
@@ -72,7 +72,7 @@ print('   bez pomiaru cewki: granice wyjścia (6 A, 200 mH) obejmują typowe prz
 print('   PROFET wyłącza się pierwszy (np. spadek ENDRV albo KILL_OK2 przy trzymanym START): prąd cewki płynie przez D5153 (5.1),')
 print('   przekaźnik puszcza wolniej (τ = L/R) — stan awaryjny, bez uszkodzenia')
 
-print('5. Pompa: U5201 bramka 2 = PROFET_PUMP × ENDRV × ENDRV → PUMP_IN (47 kΩ do masy) → R5130 → IN0 U5103')
+print('5. Pompa: U5201 bramka 2 = PROFET_PUMP × ENDRV × ENDRV → PUMP_IN (47 kΩ do masy) → R5131 → IN1 U5103')
 print('6. Uśpienie: R5201 i R6104 do VBAT_PROT — bez prądu przy puszczonym przycisku; D5202 bez napięcia;')
 print('   Q5201 zatkany przy VDD5 = 0, START_SW = VBAT: IDSS ≤ 0,5 µA przy 50 V (jak Q4301); U5201, U5202, Q5202 bez zasilania')
 print('7. Pojemność VDD5: C5201 + C5202 = 0,2 µF (wspólne opakowanie dla PROFET i pompy; klucz masy w osobnym — niezależność)')

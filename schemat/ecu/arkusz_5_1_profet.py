@@ -5,7 +5,8 @@ odwrotnym akumulatorem kluczem Q5101 we wspólnym powrocie diod (GND_FW) — zam
 łączny prąd wyjść ≤ 30 A; funkcje kanałów konfigurowalne w aplikacji poza rozrusznikiem
 (OUT3) i pompą (OUT5), które mają sprzętowe blokady (arkusz 5.2); bramka AND pompy × ENDRV (SN74AHCT1G08-Q1) — na arkuszu 5.2
 razem z blokadą rozrusznika. Obliczenia: scripts/profet.py.
-Źródła: Infineon BTS7008-2EPA Data Sheet Rev. 1.20 (2020-12-14) — tab. 2 (piny), tab. 3 (graniczne), tab. 7 (wejścia), tab. 20–22
+Rew. G (26.12.2026): piny 12–14 = OUT0, 8–10 = OUT1 (rys. 4 i tab. 2 karty) — wcześniej zamienione; dlatego IN1 steruje OUT3 i OUT5.
+Źródła: Infineon BTS7008-2EPA Data Sheet Rev. 1.20 (2020-12-14) — rys. 4, tab. 2 (piny), tab. 3 (graniczne), tab. 7 (wejścia), tab. 20–22
 (IS), tab. 24 (elementy zewnętrzne), rozdz. 9 (RSENSE); Nexperia PNE20030EP(-Q) Product data sheet (18.12.2019 / -Q 9.03.2023) —
 tab. 2 (pin 1 K, pin 2 A), tab. 5 (VRRM 200 V, IFSM 75 A 8,3 ms), tab. 6 (Rth(j-a) 185 / 115 K/W), tab. 7 (VF ≤ 0,98 V przy 3 A,
 IR ≤ 35 µA przy 200 V / 125 °C); Infineon IAUC120N06S5L015 Data Sheet Rev. 1.0 (2022-07-12); onsemi SZBZX84C15LT1G (AEC-Q101);
@@ -17,29 +18,29 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.1', 'Wyjścia PROFET — 4 × BTS7008-2EPA'
-REW, DATA = 'F', '2026-12-22'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'G', '2026-12-26'
+STATUS = 'DO PRZEGLĄDU (piny OUT0 / OUT1)'
 SP = 'scripts/profet.py'
 IFX = 'Infineon BTS7008-2EPA Rev. 1.20'
 PNE = ('Nexperia PNE20030EP-Q (AEC-Q101, produkcja): 200 V, 3 A, IFSM 75 A (8,3 ms), VF ≤ 0,98 V przy 3 A, IR ≤ 35 µA przy 200 V / '
        '125 °C, trr ≤ 30 ns; pin 1 K, pin 2 A')
-# piny symbolu: lewa strona od góry IN0, DEN, DSEL, IN1; prawa OUT0 ×3, n.c., n.c., OUT1 ×3; góra VS (EP); dół IS, GND
+# piny symbolu: lewa strona od góry IN0, DEN, DSEL, IN1; prawa OUT0 ×3 (12–14), n.c., n.c., OUT1 ×3 (8–10); góra VS (EP); dół IS, GND
 PINY = [('2', 'IN0', 'L'), ('3', 'DEN', 'L'), ('5', 'DSEL', 'L'), ('6', 'IN1', 'L'),
-        ('8', 'OUT0', 'R'), ('9', 'OUT0', 'R'), ('10', 'OUT0', 'R'), ('7', 'n.c.', 'R'), ('11', 'n.c.', 'R'),
-        ('12', 'OUT1', 'R'), ('13', 'OUT1', 'R'), ('14', 'OUT1', 'R'),
+        ('14', 'OUT0', 'R'), ('13', 'OUT0', 'R'), ('12', 'OUT0', 'R'), ('11', 'n.c.', 'R'), ('7', 'n.c.', 'R'),
+        ('10', 'OUT1', 'R'), ('9', 'OUT1', 'R'), ('8', 'OUT1', 'R'),
         ('EP', 'VS', 'T'), ('4', 'IS', 'B'), ('1', 'GND', 'B')]
 OD = {'L': 2.6, 'R': 1.0, 'T': 2.5, 'B': 2.5}
 
 # n: (IN0 — sieć, cel, z rezystorem ściągającym tutaj), (IN1 …), DEN (sieć, cel), IS (sieć, cel), kanały (OUT0, OUT1)
 UKLADY = {
-    1: (('PROFET_POSLIGHT', '2.2 PD12 (59)', True), ('PROFET_FAN', '2.2 PF9 (10)', True),
-        ('PROFET1_DEN', '2.2 PB11 (50)'), ('PROFET1_IS', '2.2 PE13 (44)'), ((1, 'postojowe'), (2, 'wentylator'))),
-    2: (('STARTER_IN', '5.2', False), ('PROFET_AUX1', '2.2 PC3 (18)', True),
-        ('PROFET2_DEN', '2.2 PB6 (93)'), ('PROFET2_IS', '2.2 PD13 (60)'), ((3, 'rozrusznik (stały)'), (4, 'aux 1'))),
-    3: (('PUMP_IN', '5.2', False), ('PROFET_AUX2', '2.2 PC5 (31)', True),
-        ('PROFET3_DEN', '2.2 PA0 (20)'), ('PROFET3_IS', '2.2 PE14 (45)'), ((5, 'pompa (stały) / aux 3 [A]'), (6, 'aux 2'))),
-    4: (('PROFET_LOWBEAM', '2.2 PA1 (21)', True), ('PROFET_HIBEAM', '2.2 PB9 (96)', True),
-        ('PROFET4_DEN', '2.2 PA10 (71)'), ('PROFET4_IS', '2.2 PB12 (51)'), ((7, 'mijania'), (8, 'drogowe'))),
+    1: (('PROFET_FAN', '2.2 PD12 (59)', True), ('PROFET_POSLIGHT', '2.2 PF9 (10)', True),
+        ('PROFET1_DEN', '2.2 PB11 (50)'), ('PROFET1_IS', '2.2 PE13 (44)'), ((2, 'wentylator'), (1, 'postojowe'))),
+    2: (('PROFET_AUX1', '2.2 PC3 (18)', True), ('STARTER_IN', '5.2', False),
+        ('PROFET2_DEN', '2.2 PB6 (93)'), ('PROFET2_IS', '2.2 PD13 (60)'), ((4, 'aux 1'), (3, 'rozrusznik (stały)'))),
+    3: (('PROFET_AUX2', '2.2 PC5 (31)', True), ('PUMP_IN', '5.2', False),
+        ('PROFET3_DEN', '2.2 PA0 (20)'), ('PROFET3_IS', '2.2 PE14 (45)'), ((6, 'aux 2'), (5, 'pompa (stały) / aux 3 [A]'))),
+    4: (('PROFET_HIBEAM', '2.2 PA1 (21)', True), ('PROFET_LOWBEAM', '2.2 PB9 (96)', True),
+        ('PROFET4_DEN', '2.2 PA10 (71)'), ('PROFET4_IS', '2.2 PB12 (51)'), ((8, 'drogowe'), (7, 'mijania'))),
 }
 POLOZENIE = {1: (17.8, 25.2), 2: (57.6, 25.2), 3: (17.8, 6.1), 4: (57.6, 6.1)}   # lewy dolny róg korpusu układu
 
@@ -163,7 +164,7 @@ def blok(a, n, X, Y):
     a.kreska([(xg, g[1] - 2.2), (xg + 0.6, g[1] - 2.2)], 'VBAT_IN')
     a.zewnetrzna((xg + 0.6, g[1] - 2.2), 'VBAT_IN', '1.1 (przed D1102)', 'right')
     # ---------------- wyjścia ----------------
-    for grupa, (k, funkcja) in zip((('8', '9', '10'), ('12', '13', '14')), kan):
+    for grupa, (k, funkcja) in zip((('14', '13', '12'), ('10', '9', '8')), kan):
         siec = f'OUT{k}'
         xb = P[grupa[0]][0] + 0.6
         for pin in grupa:
@@ -222,7 +223,7 @@ def rysuj():
     klucz_powrotu(a)
     a.uwagi += [
         'Kanały OUT1–OUT8: funkcja każdego kanału wybierana w aplikacji (wymaganie z 7.12.2026); na rysunku funkcja domyślna. Stałe: OUT3 rozrusznik '
-        '(IN0 U5102 z blokady sprzętowej STARTER_IN — arkusz 5.2) i OUT5 pompa [B/C] (PUMP_IN = PROFET_PUMP × ENDRV — arkusz 5.2; w A ten sam tor jako aux 3).',
+        '(IN1 U5102 z blokady sprzętowej STARTER_IN — arkusz 5.2) i OUT5 pompa [B/C] (PUMP_IN = PROFET_PUMP × ENDRV — arkusz 5.2; w A ten sam tor jako aux 3).',
         'Każde wyjście: dioda gasząca D5151–D5158 (anoda do GND_FW → Q5101 → masa), COUT 10 nF, RPD 47 kΩ. Energia obciążenia indukcyjnego przy wyłączeniu krąży w obwodzie '
         'dioda–obciążenie; zacisk układu (VDS(CLAMP) 33–44 V) nie pracuje — wyjścia bez ograniczenia indukcyjności obciążenia (scripts/profet.py p. 5).',
         'Odwrotny akumulator: masa ECU dodatnia, VBAT_IN ujemne. Bez Q5101 prąd płynąłby z masy przez diodę gaszącą i diodę podłoża PROFET do VBAT — '
@@ -235,13 +236,15 @@ def rysuj():
         'Wyjścia wyłącznie WŁ./WYŁ. (bez PWM — narastanie PROFET 0,3–0,9 V/µs). Wyłączanie obciążenia indukcyjnego: częstość × prąd × stała czasowa L/R '
         '≤ 0,23 A (dioda, standardowe pole lutownicze) — np. 7,5 A przy τ 30 ms raz na sekundę (scripts/profet.py p. 5).',
         'IS: RA (1,02 kΩ) + RB (180 Ω) = RSENSE 1,2 kΩ z karty; pomiar z węzła RA/RB przez RADC 4,7 kΩ i CSENSE 33 nF przy pinie ADC — maks. 2,75 V przy '
-        'nasyceniu IS (PB12 to pin TT: ≤ 3,3 V). DSEL wspólny (PB0) — wybiera tylko kanał pomiaru w każdym układzie; oba kanały pracują niezależnie.',
+        'nasyceniu IS (PB12 to pin TT: ≤ 3,3 V). DSEL wspólny (PB0) — wybiera tylko kanał pomiaru w każdym układzie (niski: OUT2, OUT4, OUT6, OUT8; wysoki: OUT1, OUT3, OUT5, OUT7); oba kanały pracują niezależnie.',
         'Firmware: pomiar IS ≥ 1,5 ms po zmianie DEN / DSEL; DEN niski poza pomiarem (IS w wysokiej impedancji). Diagnostyka stanu WYŁ.: zwarcie wyjścia do '
         'VS daje IIS(OLOFF) 1,9–3,5 mA (0,34–0,64 V) przy DEN wysokim i wyłączonym kanale. Progi diagnostyki — firmware.md C.3 (decyzja Pawła 8.12.2026; rew. C 21.12.2026 — poprawiona uwaga).',
         'Masa: RGND 47 Ω osobno dla każdego układu (tab. 24); RB, CSENSE, RPD, COUT i dren Q5101 do masy mocy przy złączu; GND_FW krótko i szeroko (prąd gaszenia do 30 A). C51n2 (CVS) przy pinie EP. '
         'C51n3 (CVSGND) nieobsadzony — miejsce na wynik badań EMC.',
         'Termika (RthJA 30,9 K/W, otoczenie 85 °C): oba kanały po 7,5 A → TJ ≤ 141 °C; domyślne przypisanie ≤ 127 °C (scripts/profet.py p. 4). '
-        'Pole miedzi pod EP wg karty (2s2p); płytka 4 warstwy (produkt.md 4.5).',
+        'Pole miedzi pod EP wg karty (2s2p); płytka 6 warstw (produkt.md 4.5).',
+        'Rew. G (26.12.2026): w układzie piny 12–14 to OUT0 (wejście IN0), a 8–10 to OUT1 (wejście IN1) — karta rys. 4. Do rew. F były zamienione: blokady z arkusza 5.2 działałyby na aux 1 i aux 2, '
+        'a rozrusznik i pompę włączałby sam procesor. Teraz STARTER_IN i PUMP_IN idą na IN1; w U5101 i U5104 zamienione są piny procesora (PD12 ↔ PF9, PA1 ↔ PB9). Złącze J8101 i numery OUT bez zmian.',
     ]
     U = a.uzasadnij
     U('Q5101', 'D', 'Dren do masy mocy.'); U('Q5101', 'S', 'Źródło: GND_FW — anody diod gaszących.'); U('Q5101', 'G', 'Bramka FW_G z VBAT_IN.')
@@ -251,9 +254,9 @@ def rysuj():
         U(u, '3', f'DEN ← {den[0]} przez R51{n}2: wysoki = pomiar IS włączony.'); U(u, '5', 'DSEL ← PROFET_DSEL: niski = kanał 0, wysoki = kanał 1 na IS.')
         U(u, '4', f'IS → RA/RB → {is_[0]}.'); U(u, '1', f'Masa układu przez RGND R51{n}9.')
         U(u, 'EP', 'VS = VBAT_IN (gałąź mocy przed D1102, bez spadku na diodzie).')
-        for p in ('8', '9', '10'):
-            U(u, p, f'OUT0 → OUT{kan[0][0]}.')
         for p in ('12', '13', '14'):
+            U(u, p, f'OUT0 → OUT{kan[0][0]}.')
+        for p in ('8', '9', '10'):
             U(u, p, f'OUT1 → OUT{kan[1][0]}.')
         U(u, '7', 'n.c. wg tab. 2.'); U(u, '11', 'n.c. wg tab. 2.')
         loc = f'P{n}_'

@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid 7f8cb166-4baa-528f-94c5-2dcf2d6889a1)
 (paper "A2")
-(title_block (title "5.2 Rozrusznik i pompa — blokady, klucz masy") (date "2026-12-23") (rev "E") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
+(title_block (title "5.2 Rozrusznik i pompa — blokady, klucz masy") (date "2026-12-23") (rev "F") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:U5201" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at 0 10.16 0) (effects (font (size 1.27 1.27))))

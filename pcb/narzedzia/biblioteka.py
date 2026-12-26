@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Biblioteka footprintów DustONE.pretty: własne z kart producentów + kopie użytych footprintów z bibliotek KiCad 7.
---modele: tylko wpisanie modeli 3D (tabela MODELE) do footprintów i do istniejącej płytki."""
+--modele: tylko wpisanie modeli 3D (tabela MODELE) do footprintów i do istniejącej płytki. --poprawione: tylko pola z tabeli POPRAWIONE, tak samo."""
 from sciezki import *
-import os, shutil, re, sys
+import os, shutil, re, sys, math, uuid
 OUT=PROJ+'/DustONE.pretty'; LIB='/usr/share/kicad/footprints'
 def pad(n,x,y,w,h,ksz='smd roundrect',lay='"F.Cu" "F.Paste" "F.Mask"',extra=''):
     rr=' (roundrect_rratio %.3f)'%min(0.25,0.25/min(w,h)) if 'roundrect' in ksz else ''
@@ -95,10 +95,66 @@ Z_KICAD={ # nazwa → biblioteka KiCad
  'HTSSOP-32-1EP_6.1x11mm_P0.65mm_EP5.2x11mm_Mask4.11x4.36mm':'Package_SO','QSOP-16_3.9x4.9mm_P0.635mm':'Package_SO','TSSOP-14_4.4x5mm_P0.65mm':'Package_SO','SOIC-14_3.9x8.7mm_P1.27mm':'Package_SO','SOIC-8_3.9x4.9mm_P1.27mm':'Package_SO',
  'SOIC-8_5.23x5.23mm_P1.27mm':'Package_SO','LQFP-100_14x14mm_P0.5mm':'Package_QFP','LGA-12_2x2mm_P0.5mm':'Package_LGA','Crystal_SMD_3225-4Pin_3.2x2.5mm':'Crystal','Crystal_SMD_3215-2Pin_3.2x1.5mm':'Crystal',
  'PinHeader_2x05_P1.27mm_Vertical_SMD':'Connector_PinHeader_1.27mm','BatteryHolder_Renata_SMTU2032-LF_1x2032':'Battery','Fuse_Bourns_MF-SM_7.98x5.44mm':'Fuse'}
+# footprinty KiCad z polami poprawionymi według rysunku producenta (26.12.2026): nowa nazwa → (źródło, opis, {pole: [(x, y, szer., wys.), …]}, okna maski i pasty, obrys montażowy od środka w lewo, w prawo i w górę, zamiana współrzędnych na opisie)
+_l=lambda xs,ys: [(x,y) for x in xs for y in ys]
+POPRAWIONE={
+ 'TI_DAP0032B_HTSSOP-32':('HTSSOP-32-1EP_6.1x11mm_P0.65mm_EP5.2x11mm_Mask4.11x4.36mm','TI DAP0032B HTSSOP-32 (TPS65381A-Q1), rys. 4222438/A: okno pola cieplnego 4,16 x 5,72 mm; pola 1,35 x 0,40 mm (TI 1,50 x 0,45, skrocone od zewnatrz pod przelotki)',
+  {**{str(i+1):[(-3.675,-4.875+.65*i,1.35,.4)] for i in range(16)},**{str(17+i):[(3.675,4.875-.65*i,1.35,.4)] for i in range(16)}},
+  [('F.Mask',0,0,4.16,5.72)]+[('F.Paste',x,y,1.15,1.15) for x,y in _l((-1.37,0,1.37),(-2.13,-.71,.71,2.13))],(4.6,4.6,5.8),{}),
+ 'Infineon_PG-TDSON-8-43':('Infineon_PG-TDSON-8_6.15x5.15mm','Infineon PG-TDSON-8-43 (IAUC120N06S5L015), karta Rev. 1.0 str. 10: pola zrodla i bramki do 3,77 mm od srodka, drenu do 3,55 (Infineon 3,77) - odstep od F1101',
+  {**{str(i+1):[(-3.02,-1.905+1.27*i,1.5,.6)] for i in range(4)},'5':[(.6475,0,3.545,4.41)]+[(2.985,-1.905+1.27*i,1.13,.6) for i in range(4)]},
+  [('F.Paste',x,y,1.5,1.95) for x,y in _l((-.2,1.5),(-1.1,1.1))],(4.02,3.8,2.85),{'-3.681827':'-3.93','-4.011827':'-4.26'}),
+ 'ST_LGA-12_2x2mm_AIS2IH':('LGA-12_2x2mm_P0.5mm','ST LGA-12 2 x 2 mm (AIS2IH), DS12421 rev. 4 rys. 18: pola obudowy 0,4 x 0,25 mm do krawedzi; na plytce 0,475 x 0,35, 0,05 mm poza obudowe',
+  {**{str(i+1):[(-.8125,-.75+.5*i,.475,.35)] for i in range(4)},'5':[(-.25,.8125,.475,.35)],'6':[(.25,.8125,.475,.35)],**{str(7+i):[(.8125,.75-.5*i,.475,.35)] for i in range(4)},'11':[(.25,-.8125,.475,.35)],'12':[(-.25,-.8125,.475,.35)]},
+  None,(1.3,1.3,1.3),{'1.1':'1.2','-1.1':'-1.2','-1.46':'-1.56'}),
+ 'Nexperia_SOD323':('D_SOD-323','Nexperia SOD323 (PESD1IVN24-A), Package information 9.04.2018 rys. 2: pola 0,6 x 0,6 mm w rozstawie 2,2 mm',
+  {'1':[(-1.1,0,.6,.6)],'2':[(1.1,0,.6,.6)]},None,(1.65,1.65,.95),{})}
+def _bloki(b,pocz):
+    """kawałki tekstu (…) zaczynające się od wzoru, z dopasowaniem nawiasów: lista (od, do)"""
+    o=[]
+    for m in re.finditer(pocz,b):
+        i=m.start(); n=0; k=i; w=False
+        while True:
+            c=b[k]
+            if c=='"' and b[k-1]!='\\': w=not w
+            elif not w: n+=(c=='(')-(c==')')
+            k+=1
+            if n==0: break
+        o.append((i,k))
+    return o
+def popraw(b,nowa,kat=0.):
+    """pola, okna i obrys według POPRAWIONE; b: treść footprintu biblioteki albo z płytki (kat — jego obrót), sieci i identyfikatory zostają"""
+    zr,opis,pola,okna,(k0,k1,ky),sito=POPRAWIONE[nowa]; g=lambda v: f'{round(v,4):g}'
+    for i,k in reversed(_bloki(b,r'\(pad ')):
+        q=b[i:k]; n=q.split()[1].strip('"')
+        if n in pola:
+            z=sum(1 for a,e in _bloki(b[:i],r'\(pad ') if b[a:e].split()[1].strip('"')==n); x,y,w,h=pola[n][z]; a=re.search(r'\(at \S+ \S+?(?: (\S+?))?\)',q)
+            q=re.sub(r'\(at [^)]*\)',f'(at {g(x)} {g(y)}{" "+a[1] if a[1] else ""})',q,count=1); q=re.sub(r'\(size [^)]*\)',f'(size {g(w)} {g(h)})',q,count=1); b=b[:i]+q+b[k:]
+        elif n=='' and okna: j=b.rindex('\n',0,i); b=b[:j]+b[k:]
+    if okna:
+        i=_bloki(b,r'\(pad ')[0][0]; wc=b[b.rindex('\n',0,i)+1:i]
+        b=b[:i]+''.join(f'(pad "" smd rect (at {g(x)} {g(y)}{" "+g(kat) if kat else ""}) (size {g(w)} {g(h)}) (layers "{l}") (tstamp {uuid.uuid5(uuid.NAMESPACE_URL,f"DustONE/{nowa}/{l}/{x}/{y}")}))\n{wc}' for l,x,y,w,h in okna)+b[i:]
+    for i,k in reversed(_bloki(b,r'\(fp_(?:line|poly)\b')):
+        q=b[i:k]
+        if 'SilkS' in q: b=b[:i]+re.sub(r'(?<= )(-?[\d.]+)(?=[ )])',lambda m: sito.get(m[1],m[1]),q)+b[k:]
+        if 'CrtYd' in q: b=b[:i]+re.sub(r'\((start|end) (\S+) (\S+?)\)',lambda m: f'({m[1]} {g(k1 if float(m[2])>0 else -k0)} {g(math.copysign(ky,float(m[3])))})',q)+b[k:]
+    b='\n'.join(l if '(model ' in l else l.replace(zr,nowa) for l in b.split('\n'))   # model 3D zostaje ten z biblioteki
+    return re.sub(r'\(descr (?:"[^"]*"|[^)]*)\)',f'(descr "{opis}")',b,count=1)
+def poprawione():
+    """pliki biblioteki i te same footprinty w istniejącej płytce"""
+    for n,(zr,*_) in POPRAWIONE.items():
+        if os.path.exists(f'{OUT}/{zr}.kicad_mod'): open(f'{OUT}/{n}.kicad_mod','w',encoding='utf-8',newline='\n').write(popraw(open(f'{OUT}/{zr}.kicad_mod',encoding='utf-8').read(),n)); os.remove(f'{OUT}/{zr}.kicad_mod')
+    p=PROJ+'/DustONE-ECU.kicad_pcb'
+    if not os.path.exists(p): return
+    cz=re.split(r'(?=^  \(footprint )',open(p,encoding='utf-8',newline='').read(),flags=re.M); k=0
+    for i in range(1,len(cz)):
+        zr=cz[i].split('"')[1].split(':')[1]; n=next((a for a,v in POPRAWIONE.items() if v[0]==zr),None)
+        if n: j=cz[i].index('\n  )\n')+1; a=re.search(r'\n    \(at \S+ \S+?(?: (\S+?))?\)',cz[i]); cz[i]=popraw(cz[i][:j],n,float(a[1] or 0))+cz[i][j:]; k+=1
+    open(p,'w',encoding='utf-8',newline='').write(''.join(cz)); print('poprawione footprinty:',len(POPRAWIONE),'elementów na płytce',k)
 # modele 3D dla obudów, których model wskazany w footprincie nie istnieje w bibliotece KiCad: plik, przesunięcie, skala, obrót
 K3='${KICAD7_3DMODEL_DIR}/'; P3='${KIPRJMOD}/3d/'; _0,_1=(0,0,0),(1,1,1)
 MODELE={
- 'SOIC-8_5.23x5.23mm_P1.27mm':(K3+'Package_SO.3dshapes/SOIC-8_5.3x5.3mm_P1.27mm.step',_0,_1,_0),'Infineon_PG-TDSON-8_6.15x5.15mm':(K3+'Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step',_0,_1,_0),
+ 'SOIC-8_5.23x5.23mm_P1.27mm':(K3+'Package_SO.3dshapes/SOIC-8_5.3x5.3mm_P1.27mm.step',_0,_1,_0),'Infineon_PG-TDSON-8-43':(K3+'Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step',_0,_1,_0),
  'Infineon_PG-TO263-7-11':(K3+'Package_TO_SOT_SMD.3dshapes/TO-263-7_TabPin8.step',(0,1.73,0),_1,(0,0,-90)),'D_SMA_WN_gap1.9':(K3+'Diode_SMD.3dshapes/D_SMA.step',_0,_1,_0),
  'C_1210_WN_gap2.4':(K3+'Capacitor_SMD.3dshapes/C_1210_3225Metric.step',_0,(1,1,.8),_0),   # CGA6M: grubość 2,0 mm, model KiCad 2,5
  'R_Shunt_Vishay_WSR2_WSR3':(P3+'Vishay_WSR3.step',_0,_1,_0),'BatteryHolder_Renata_SMTU2032-LF_1x2032':(P3+'BatteryHolder_Renata_SMTU2032-LF.step',_0,_1,_0),'Fuse_Bourns_MF-SM_7.98x5.44mm':(P3+'Fuse_Bourns_MF-SM050.step',_0,_1,_0),
@@ -118,9 +174,10 @@ def wpisz_modele():
         if n in MODELE: j=cz[i].index('\n  )\n')+1; cz[i]=zmien(cz[i][:j],n,'    ')+cz[i][j:]; k+=1
     open(p,'w',encoding='utf-8',newline='').write(''.join(cz)); print('modele 3D: footprintów',len(MODELE),'elementów na płytce',k)
 if __name__=='__main__' and '--modele' in sys.argv: wpisz_modele()
+elif __name__=='__main__' and '--poprawione' in sys.argv: poprawione()
 elif __name__=='__main__':
     wlasne()
     for n,l in Z_KICAD.items(): shutil.copy(f'{LIB}/{l}.pretty/{n}.kicad_mod',OUT)
     p=f'{OUT}/LED_0603_1608Metric.kicad_mod'; s=open(p,encoding='utf-8').read()   # diody serwisowe stoją co 2,4 mm: na sitodruku tylko kreska katody, żeby zmieściła się nazwa
     s=re.sub(r'\n[ \t]*\(fp_line \(start (?:-1\.485 0\.735|0\.8 -0\.735)\)[^\n]*SilkS[^\n]*','',s).replace('(fp_line (start -1.485 -0.735) (end -1.485 0.735)','(fp_line (start -1.485 -0.475) (end -1.485 0.475)'); open(p,'w',encoding='utf-8',newline='\n').write(s)
-    wpisz_modele(); print(len(os.listdir(OUT)),'footprintów')
+    poprawione(); wpisz_modele(); print(len(os.listdir(OUT)),'footprintów')

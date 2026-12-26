@@ -2,7 +2,7 @@
 
 `DustONE-ECU/DustONE-ECU.kicad_pro` otwiera się w KiCad 7 i nowszych (u Pawła KiCad 10). Fusion: import `.kicad_pro` / `.kicad_sch` / `.kicad_pcb`. **Projekt powstaje z netlisty i BOM repozytorium** — zmiana na arkuszu schematu wymaga ponownego uruchomienia narzędzi, nie ręcznej poprawki sieci.
 
-**Stan 26.12.2026 — etap 2 (ścieżki) narysowany od nowa po uwagach Pawła, na 6 warstwach, do przeglądu.** Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 10 zaakceptowanych nakładek obrysów (niżej).
+**Stan 26.12.2026 — etap 2 (ścieżki, 6 warstw) sprawdzony przez Pawła 26.12.2026: „nie mam dalszych zastrzeżeń”.** Po tym przeglądzie zmienione: 4 footprinty (12 elementów) i wejścia PROFET po poprawce arkusza 5.1 — ścieżki 4 sieci przy U5102 i U5103, miejsca R5120 ↔ R5121 i R5130 ↔ R5131, Q5101 o 0,4 mm, D4204 i D4206 o 0,06 mm. Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 10 zaakceptowanych nakładek obrysów (niżej).
 
 | Cecha | Wartość |
 |---|---|
@@ -130,7 +130,6 @@ Czerwony X na symbolu = „Do not populate”: **element nieobsadzony w ECU A**.
 ## Otwarte przy płytce
 
 - Układ warstw (grubości izolacji) i dopuszczalne 0,15/0,15 mm oraz przelotkę 0,5/0,2 mm (pierścień 0,15 mm) potwierdzić u producenta płytki w etapie 3.
-- Uwaga arkusza 5.1 wspomina 4 warstwy — poprawić przy najbliższej rewizji arkusza (wartości się nie zmieniają).
 - **O-078:** gniazdo USB4720 — karta zaleca płytkę 0,6 mm.
 - J8101: siatka otworów **zgodna z rysunkiem TE 776163 rev. K1, arkusz 2** (sprawdzone 23.12.2026): styki 35 × Ø 1,75 ± 0,1 co 4 mm, rzędy co 4 mm, środkowy przesunięty o 2 mm, kołki Ø 2,85 ± 0,08 co 57 mm i 0,5 mm od rzędu środkowego, krawędź płytki 9,5 mm od rzędu środkowego.
 
@@ -151,6 +150,25 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 
 Logo: `logo.py <plik.svg> <szerokość mm>` tworzy footprint `Logo_DustWorx`, `logo.py --wstaw` wpisuje go na spód płytki. Modele 3D: `modele3d.py` (Python z FreeCAD) tworzy pliki STEP, `biblioteka.py --modele` wpisuje je do footprintów i płytki. `sa.cpp` z czasem 0 naprawia tylko kolizje, reszty nie rusza. Wymagają KiCad 7 z modułem `pcbnew`.
 
-Footprinty na płytce: 37 typów (523 elementy) to kopie z bibliotek KiCad 7 z polami bez zmian, 12 typów (13 elementów) narysowanych według kart producentów: J8101, J3101, J6201, U5501, U6202, U7103, Q3103, L1201, C3101 i C3102, C3103, D3101, NT3101; do tego otwory śrub i logo. Lista: `Z_KICAD` i `wlasne()` w `biblioteka.py`.
+Footprinty na płytce: 33 typy (511 elementów) to kopie z bibliotek KiCad 7 z polami bez zmian, 4 typy (12 elementów) mają pola poprawione według rysunku producenta (tabela `POPRAWIONE` w `biblioteka.py`; `biblioteka.py --poprawione` wpisuje je do biblioteki i płytki), 12 typów (13 elementów) narysowanych według kart producentów: J8101, J3101, J6201, U5501, U6202, U7103, Q3103, L1201, C3101 i C3102, C3103, D3101, NT3101; do tego otwory śrub i logo. Lista: `Z_KICAD` i `wlasne()` w `biblioteka.py`.
+
+**Sprawdzenie footprintów (26.12.2026, na prośbę Pawła).** Każdy typ porównany z rysunkiem producenta dla konkretnego numeru z BOM: położenie i wielkość pól, otwory, numeracja pinów, biegunowość, obrys. Numeracja: karta producenta = arkusz = pola na płytce dla wszystkich 536 elementów, bez żadnej różnicy po poprawce arkusza 5.1.
+
+| Footprint | Element | Rysunek producenta | Wynik |
+|---|---|---|---|
+| TI_DAP0032B_HTSSOP-32 | U1201 TPS65381A | TI DAP0032B, 4222438/A | **poprawione:** odsłonięte pole cieplne 4,16 × 5,72 mm (było 4,11 × 4,36), 12 okien pasty, pola pinów 1,35 mm (było 1,2; TI 1,5 — krócej z zewnątrz o 0,15 mm, miejsce na przelotki) |
+| Infineon_PG-TDSON-8-43 | Q5101 IAUC120N06S5L015 | karta Rev. 1.0, str. 10 | **poprawione** według rysunku; pola drenu krótsze o 0,2 mm, żeby zostało 0,5 mm do pola F1101 |
+| ST_LGA-12_2x2mm_AIS2IH | U7102 AIS2IH | DS12421 Rev 4, str. 53 | **poprawione:** pola dłuższe o 0,1 mm na zewnątrz — widać lut przy ręcznym lutowaniu |
+| Nexperia_SOD323 | 9 × PESD1IVN24-A | Nexperia SOD323, 9.04.2018, rys. 2 | **poprawione:** pola 0,6 × 0,6 mm co 2,2 mm (było 0,6 × 0,45 co 2,1) |
+| J8101, J3101, J6201 | AMPSEAL 35, MX150L 2 × 2, USB4720 | TE 776163; Molex SD-19427-020; GCT USB4720 rev. B | zgodne; J6201 — grubość płytki, O-078 |
+| PG-TSDSO-14-22, PG-DSO-20-88, PG-TO263-7-11, PG-DFN-8-1 | U5101–U5104, U5501, Q3103, U7103 | rysunki Infineon | zgodne |
+| LQFP-100, TSSOP-14, SO-14, SO-8, SOT-23-5, SOT-23-6, SOIC-8 5,23 | układy logiczne, procesor, CAN, pamięć | ST, Nexperia, TI, NXP, Infineon | zgodne |
+| QSOP-16 | U4101 MAX9926 | JEDEC MO-137 AB, rysunek TI DBQ0016A 4214846/A | zgodne w 0,05 mm; rysunku pól Analog Devices (90-0167) nie udało się otworzyć |
+| TI_DP0028A_HV | U6202 ISOUSB211 | TI SLLSFW6B, wersja HV | zgodne |
+| TO-263-2, LFPAK33, LFPAK56, SOT-23, SOT-363, SOD-128, SMA, SMB, SMC, LED 0603 | tranzystory, tyrystory, diody | ST, Nexperia, onsemi, Vishay, Diodes, Littelfuse, ROHM | zgodne |
+| BT1301, L1201, Y2101, Y2102, F1101 i F5401, R3103, R3501, C3101 i C3102, J2101 | gniazdo ogniwa, dławik, kwarce, bezpieczniki, opornik 2010, bocznik, kondensatory 400 V, SWD | Renata 10.0833.4-1; TDK; Abracon; Micro Crystal; Bourns; Vishay; KEMET; Samtec | zgodne |
+| R, C, L 0603–1210 | 405 elementów | rozmiar z numeru producenta = rozmiar pola | zgodne; osobnych rysunków każdej serii nie otwierano — wymiary znormalizowane |
+
+**Czego dokumenty nie potwierdzą:** czy dostarczona część odpowiada swojemu rysunkowi. Dlatego przed zamówieniem płytek warto wydrukować płytkę 1 : 1 i przyłożyć złącza J8101, J3101, J6201, kondensatory C3101 i C3102 oraz gniazdo BT1301. Producent płytki potwierdza mostki maski między polami U2101 i U7102 (0,15–0,2 mm).
 
 Źródła wymiarów: GCT USB4720 rev. B; TE 776163 rev. K1; Molex SD-19427-020 i katalog 987650-2181 (str. 17); Renata SMTU (E = 5,4 mm); Bourns MF-SM (B ≤ 3,18 mm); Vishay WSR3 (karta 30197); Infineon PG-TSDSO-14-22 (≤ 1,15 mm), PG-DSO-20-88 (≤ 2,6 mm), PG-DFN-8-1 (1,75 ± 0,1 mm); TI SLLSFW6B (DP0028A, ≤ 2,65 mm); Infineon PG-DFN-8-1, PG-DSO-20-88, PG-TO263-7-11 (rysunki footprintów, infineon.com); TI DP0028A (opcja HV); TDK SPM7054VC-D; reszta — biblioteki KiCad 7. Kondensatory przy śrubach: [Murata](https://article.murata.com/article/strain-crack-mechanism-and-preventive-measures-for-mlcc), [TDK](https://product.tdk.com/en/contact/faq/capacitors-0089.html).

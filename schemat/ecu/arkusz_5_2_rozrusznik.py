@@ -15,8 +15,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '5.2', 'Rozrusznik i pompa — blokady, klucz masy'
-REW, DATA = 'E', '2026-12-22'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'F', '2026-12-26'
+STATUS = 'DO PRZEGLĄDU (tylko etykiety IN1)'
 SP = 'scripts/rozrusznik.py'
 HCT = 'Nexperia 74HCT11-Q100 Rev. 4 (AEC-Q100 Grade 1; VCC 4,5–5,5 V; wejścia TTL VIH 2,0 V; ±4 mA)'
 R06 = 'do doboru (O-063)'
@@ -62,7 +62,7 @@ def elementy(E):
     E('R5207', '100 kΩ 1 %', R06, '0603', f'Ściąganie KILL_EN1 na wejściu U5202 (ECU-SAF-016): +33 µA wobec budżetu ścieżki 1 ≤ 0,25 mA ({SP} p. 3)')
     E('R5208', '10 kΩ 1 %', R06, '0603', f'Z C5203 opóźnia wyłączenie PROFET rozrusznika o ≥ 49 µs — klucz masy (≈ 6 µs) otwiera się pierwszy ({SP} p. 2)')
     E('C5203', '10 nF 50 V X7R', R06, '0603', f'τ 82 µs z R5208 ∥ R5209 ({SP} p. 2)')
-    E('R5209', '47 kΩ 1 %', R06, '0603', f'Ściąganie STARTER_IN: bramka bez zasilania = kanał wyłączony; stan wysoki ≥ 3,51 V na IN0 U5102 ({SP} p. 2)')
+    E('R5209', '47 kΩ 1 %', R06, '0603', f'Ściąganie STARTER_IN: bramka bez zasilania = kanał wyłączony; stan wysoki ≥ 3,51 V na IN1 U5102 ({SP} p. 2)')
     E('R5210', '47 kΩ 1 %', R06, '0603', 'Ściąganie PUMP_IN: bramka bez zasilania = pompa wyłączona')
     E('R5211', '220 Ω 1 %', R06, '0603', f'Bramka Q5202: prąd wyjścia U5202 ≤ 24 mA (IOH/IOL SN74ACT10-Q1 ±24 mA); wyłączenie ≈ 6 µs ({SP} p. 3)')
     E('R5212', '100 kΩ 1 %', R06, '0603', 'Bramka–źródło Q5202: U5202 bez zasilania = klucz masy otwarty')
@@ -131,13 +131,13 @@ def rysuj():
         a.kropka((x, y1), 'STARTER_IN')
         dw(a, rod, ref, (x, y1), (x, y1 + 2.2), 'STARTER_IN', 'GND', w, 'R', fs=6.8)
         a.masa((x, y1 + 2.2), gora=True)
-    a.zewnetrzna((xtag, y1), 'STARTER_IN', '5.1 IN0 U5102', 'right')
+    a.zewnetrzna((xtag, y1), 'STARTER_IN', '5.1 IN1 U5102', 'right')
     # 2Y → PUMP_IN
     y2 = P['6'][1]
     a.kreska([P['6'], (xtag, y2)], 'PUMP_IN'); a.kropka((xr, y2), 'PUMP_IN')
     dw(a, 'R', 'R5210', (xr, y2), (xr, y2 - 2.2), 'PUMP_IN', 'GND', '47 kΩ', 'R', fs=6.8)
     a.masa((xr, y2 - 2.2))
-    a.zewnetrzna((xtag, y2), 'PUMP_IN', '5.1 IN0 U5103', 'right')
+    a.zewnetrzna((xtag, y2), 'PUMP_IN', '5.1 IN1 U5103', 'right')
     # bramka 3 (rew. B 9.12.2026): [B/C] EN TLE9104 = żądanie MCU × KILL_OK2 × ENDRV (arkusz 5.5)
     p9, p10, p11, p8 = P['9'], P['10'], P['11'], P['8']
     a.kreska([p9, (p9[0], 20.3), (xt, 20.3)], 'TLE9104_EN_REQ')
