@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""prady.py dane.json : opór, spadek i straty obwodów dużego prądu z prawdziwego kształtu miedzi (siatka 0,1 mm, 35 µm, 80 °C) i przyrost temperatury płytki;
+"""prady.py dane.json : opór, spadek i straty obwodów dużego prądu z prawdziwego kształtu miedzi (siatka 0,1 mm, 80 °C; miedź 35 µm z wierzchu, 30 µm wewnątrz = JLCPCB 1 oz; „--wewn 15.2” = 0,5 oz) i przyrost temperatury płytki;
 potem pozostałe obwody z prądem (HMI, cewka rozrusznika, wtryskiwacze, zasilanie ECU, diody gaszące) z granicą oporu; przekroczenie = kod 1. Numpy, scipy, PIL (Python z FreeCAD)."""
 import json,sys,math,numpy as np; from PIL import Image,ImageDraw; from scipy.sparse import coo_matrix; from scipy.sparse.linalg import spsolve; from scipy.ndimage import uniform_filter
-D=json.load(open(sys.argv[1],encoding='utf-8')); G=.1; RHO=1.72e-8*(1+.00393*60); RS=RHO/35e-6; Z={0:0,1:.2,2:.55,4:1.05,5:1.4,3:1.6}; NX,NY=801,1121; S=4
+D=json.load(open(sys.argv[1],encoding='utf-8')); G=.1; RHO=1.72e-8*(1+.00393*60); RS=RHO/35e-6; GW=(float(sys.argv[sys.argv.index('--wewn')+1]) if '--wewn' in sys.argv else 30)/35; Z={0:0,1:.2,2:.55,4:1.05,5:1.4,3:1.6}; NX,NY=801,1121; S=4
 def raster(net,L):
     im=Image.new('1',(NX*S,NY*S)); d=ImageDraw.Draw(im); T=lambda p:((p[0]/G+.5)*S,(p[1]/G+.5)*S)
     for z in D['wyp']:
@@ -23,7 +23,7 @@ def licz(net,zrodla,masa):
     I=[];J=[];g=[]
     for L in LL:
         a=ix[L]
-        for p,q in ((a[:,:-1],a[:,1:]),(a[:-1],a[1:])): m=(p>=0)&(q>=0); I.append(p[m]);J.append(q[m]);g.append(np.full(m.sum(),1/RS))
+        for p,q in ((a[:,:-1],a[:,1:]),(a[:-1],a[1:])): m=(p>=0)&(q>=0); I.append(p[m]);J.append(q[m]);g.append(np.full(m.sum(),(1 if L in (0,3) else GW)/RS))
     pion=[(v['p'],v['h']) for v in D['via'] if v['n']==net]+[((p['x'],p['y']),max(p['drill'])) for p in D['pady'] if p['net']==net and p['drill'][0]>0]; nz=[]
     for (x,y),h in pion:
         c,r=round(x/G),round(y/G); K=max(1,int(h/2/G)); prs=[(c+i,r+j) for i in range(-K,K+1) for j in range(-K,K+1) if math.hypot(i,j)<=K+.1]
@@ -56,7 +56,7 @@ def licz(net,zrodla,masa):
     moc=np.zeros((NY,NX)); gest=0; gdzie=None
     for L in LL:
         q=np.zeros((NY,NX)); q[M[L]]=P[ix[L][M[L]]]; moc+=q
-        j=np.sqrt(np.maximum(uniform_filter(q,10),0)/RS)/G*1.0; j[~M[L]]=0   # A na mm szerokości, średnio w oknie 1 mm
+        j=np.sqrt(np.maximum(uniform_filter(q,10),0)*(1 if L in (0,3) else GW)/RS)/G*1.0; j[~M[L]]=0   # A na mm szerokości, średnio w oknie 1 mm
         if j.max()>gest: gest=j.max(); r,c=np.unravel_index(j.argmax(),j.shape); gdzie=('F','','In2','B','In3')[L],round(c*G,1),round(r*G,1)
     vmax=max(V[kom(p)].mean() for p,_ in zrodla); return vmax,moc,gest,gdzie,zle
 pad=lambda r,net:[p for p in D['pady'] if p['ref']==r and p['net']==net]

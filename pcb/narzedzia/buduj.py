@@ -68,12 +68,16 @@ for i,(x,y,rw) in enumerate(U.OTWORY):
     fh=f'MountingHole_M3_wolne_{2*rw:g}mm'; f=pcbnew.FootprintLoad(L,fh); f.SetFPID(pcbnew.LIB_ID('DustONE',fh)); f.SetReference(f'H{i+1}'); f.SetValue('M3'); f.SetPosition(V(X0+x,Y0+y)); f.Reference().SetVisible(False); f.Value().SetVisible(False); b.Add(f)
 # --- obrys z wycięciem na USB
 xu=U.STALE['J6201'][0]; R=2.0; W,H=U.W,U.H
-pts=[(R,0),(xu-4.95,0),(xu-4.85,.75),(xu-4.525,1.0),(xu-4.525,4.55),(xu-4.775,4.70),(xu-4.775,4.93),(xu-4.675,5.03),(xu+4.675,5.03),(xu+4.775,4.93),(xu+4.775,4.70),(xu+4.525,4.55),(xu+4.525,1.0),(xu+4.85,.75),(xu+4.95,0),(W-R,0)]
+# głębokość 4,98 mm (karta GCT 5,03 ± 0,05) i naroża R 0,5 mm zamiast podcięć R 0,25: miedź 0,20 mm od krawędzi i frez JLCPCB (decyzja Pawła 27.12.2026)
+pts=[(R,0),(xu-4.95,0),(xu-4.85,.75),(xu-4.525,1.0),(xu-4.525,4.48),(xu-4.025,4.98),(xu+4.025,4.98),(xu+4.525,4.48),(xu+4.525,1.0),(xu+4.85,.75),(xu+4.95,0),(W-R,0)]
 def seg(a,c):
     s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_SEGMENT); s.SetStart(V(X0+a[0],Y0+a[1])); s.SetEnd(V(X0+c[0],Y0+c[1])); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(.1)); b.Add(s)
 def luk(a,m,c):
     s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_ARC); s.SetArcGeometry(V(X0+a[0],Y0+a[1]),V(X0+m[0],Y0+m[1]),V(X0+c[0],Y0+c[1])); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(MM(.1)); b.Add(s)
-for a,c in zip(pts,pts[1:]): seg(a,c)
+kk=.5*(1-math.sqrt(.5))
+for a,c in zip(pts,pts[1:]):
+    if a[0]!=c[0] and a[1]!=c[1] and max(a[1],c[1])==4.98: luk(a,(xu-4.525+kk if a[0]<xu else xu+4.525-kk,4.98-kk),c)
+    else: seg(a,c)
 k=R*(1-math.sqrt(.5))
 luk((W-R,0),(W-k,k),(W,R)); seg((W,R),(W,H-R)); luk((W,H-R),(W-k,H-k),(W-R,H)); seg((W-R,H),(R,H)); luk((R,H),(k,H-k),(0,H-R)); seg((0,H-R),(0,R)); luk((0,R),(k,k),(R,0))
 # --- strefy miedzi i obszary zakazane
@@ -163,7 +167,7 @@ open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
 (rule "WN do podkladki sruby M3 3,0 mm (podkladka 7 mm, otwor 3,2 mm)" (condition "A.NetClass == 'WN' && (B.Parent == 'H1' || B.Parent == 'H2' || B.Parent == 'H3' || B.Parent == 'H4' || B.Parent == 'H5')") (constraint physical_hole_clearance (min 4.9mm)))
 (rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
 (rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))
-(rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.15mm)))
+(rule "Gniazdo USB: krawedz wg karty GCT" (condition "A.Parent == 'J6201' || A.insideCourtyard('J6201')") (constraint edge_clearance (min 0.2mm)))
 # Wylewka GND na gorze i spodzie nie laczy sie z pinami zlacza J8101: masa pinow idzie plaszczyznami In1 i In4, a piny daja sie lutowac recznie
 (rule "Piny GND J8101 tylko do plaszczyzn wewnetrznych" (condition "A.Type == 'Zone' && A.Name == 'RM_WYL_GND_*' && B.Parent == 'J8101'") (constraint zone_connection none))
 # Kolki zlaczy: miedz 0,5 mm od otworu

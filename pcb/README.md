@@ -2,11 +2,11 @@
 
 `DustONE-ECU/DustONE-ECU.kicad_pro` otwiera się w KiCad 7 i nowszych (u Pawła KiCad 10). Fusion: import `.kicad_pro` / `.kicad_sch` / `.kicad_pcb`. **Projekt powstaje z netlisty i BOM repozytorium** — zmiana na arkuszu schematu wymaga ponownego uruchomienia narzędzi, nie ręcznej poprawki sieci.
 
-**Stan 27.12.2026 — projekt płytki ECU zamknięty (decyzja Pawła 27.12.2026: „przejrzałem płytkę PCB i jest wszystko w porządku”).** Każda następna zmiana płytki — najpierw za zgodą Pawła. Zostaje etap 3 (pliki produkcyjne); przed zamówieniem: O-057, O-078 i możliwości producenta płytek. Kontrole powtórzone 27.12.2026 na zamkniętej wersji: DRC, netlista, normy ścieżek, prądy, kill switch, opisy — bez wad. Etap 2 (ścieżki, 6 warstw) Paweł sprawdził 26.12.2026 („nie mam dalszych zastrzeżeń”), a po nim — w wersji sprawdzonej 27.12.2026 — zmienione zostały: 4 footprinty (12 elementów) i wejścia PROFET po poprawce arkusza 5.1 — nowe przypisanie 4 pinów procesora PF9, PD12, PA1 i PB9 (decyzja Pawła 26.12.2026; ścieżki do U5101 i U5104 bez zmian), ścieżki 4 sieci przy U5102 i U5103, miejsca R5120 ↔ R5121 i R5130 ↔ R5131, Q5101 o 0,4 mm, D4204 i D4206 o 0,06 mm. Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 10 zaakceptowanych nakładek obrysów (niżej).
+**Stan 27.12.2026 — projekt płytki ECU zamknięty (decyzja Pawła 27.12.2026: „przejrzałem płytkę PCB i jest wszystko w porządku”).** Każda następna zmiana płytki — najpierw za zgodą Pawła. **Etap 3 (pliki produkcyjne) wykonany 27.12.2026 — niżej „Pliki produkcyjne i zamówienie w JLCPCB”; przed zamówieniem zostaje przegląd O-057 (Paweł i kolega po fachu).** Jedyna zmiana po zamknięciu, za zgodą Pawła 27.12.2026: wycięcie pod gniazdo USB (głębokość 5,03 → 4,98 mm, naroża R 0,5 mm). Kontrole powtórzone 27.12.2026 na zamkniętej wersji: DRC, netlista, normy ścieżek, prądy, kill switch, opisy — bez wad. Etap 2 (ścieżki, 6 warstw) Paweł sprawdził 26.12.2026 („nie mam dalszych zastrzeżeń”), a po nim — w wersji sprawdzonej 27.12.2026 — zmienione zostały: 4 footprinty (12 elementów) i wejścia PROFET po poprawce arkusza 5.1 — nowe przypisanie 4 pinów procesora PF9, PD12, PA1 i PB9 (decyzja Pawła 26.12.2026; ścieżki do U5101 i U5104 bez zmian), ścieżki 4 sieci przy U5102 i U5103, miejsca R5120 ↔ R5121 i R5130 ↔ R5131, Q5101 o 0,4 mm, D4204 i D4206 o 0,06 mm. Rozmieszczenie (układ 3) Paweł sprawdził 24.12.2026; pod ścieżki zmienione są 304 z 536 elementów: 19 tylko obróconych, 100 przesuniętych do 3 mm, 122 o 3–10 mm, 63 dalej (głównie rezystory, kondensatory i diody; z większych Q3502, Q3505 i Q3506 bloku B/C). Układy scalone najwyżej o 2,5 mm, złącza i otwory bez zmian. W rogach przy J8101 na spodzie nie ma elementów. Netlista = schemat = płytka (1495 pinów, 0 różnic); DRC KiCad 10: 0 niepołączonych, 0 błędów odstępu, zostaje 10 zaakceptowanych nakładek obrysów (niżej).
 
 | Cecha | Wartość |
 |---|---|
-| Wymiary | 80 × 112 mm, 6 warstw, 1,6 mm, miedź 35 µm (6 zamiast 4 — decyzja Pawła 24.12.2026, O-036) |
+| Wymiary | 80 × 112 mm, 6 warstw, 1,6 mm, miedź 1 oz na wszystkich warstwach: 35 µm na zewnątrz, ok. 30 µm wewnątrz (6 zamiast 4 — decyzja Pawła 24.12.2026, O-036) |
 | **Otwory montażowe** | 5 × M3 (3,2 mm, bez metalizacji), od lewego górnego narożnika: H1 (76,2; 3,8), H2 (3,8; 100,4), H3 (76,2; 100,4) w rogach, H4 (10,7; 78,28), H5 (25,2; 50,6) wewnątrz. **Bez elementów po obu stronach: Ø 10 mm w rogach, Ø 9 mm wewnątrz** — obrys montażowy otworu, pilnuje go DRC; kółko na opisie = podkładka ISO 7089 Ø 7 mm. Części 400 V ≥ 3,0 mm od podkładki (reguła DRC). Ścieżki, przelotki i wylewki ≥ 4 mm od środka na F, In2, In3 i B |
 | Elementy | 536 (wszystkie warianty A/B/C na jednej płytce), góra 196, spód 340 |
 | J8101 | krótszy bok, dół |
@@ -69,29 +69,29 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 
 **Zwarcia ścieżek kill switcha** (`kill_zwarcia.py`, z logiki arkuszy 3.2 i 4.3; analiza, bez próby na sprzęcie): z sieci leżących bliżej niż 0,6 mm sprawdzonych jest 30 par. Niebezpieczne są dwie: **KILL_IN–KILL_EN1 i KILL_IN–KILL_OK2** — przy wciśniętym STOP na KILL_IN zostaje ok. 1,0 V i nie odcina żadna ścieżka. Dlatego KILL_IN ma ≥ 0,40 mm do tych sieci, a większość drogi biegnie z dala od innych ścieżek. W każdej innej parze po zwarciu i wciśnięciu STOP odcina co najmniej jedna ścieżka. Dwie usterki naraz to osobny przypadek: przy zwarciu KILL_IN–KILL_A2 (0,17 mm przy R3230) późniejsza przerwa przewodu nie zatrzyma silnika, a samego zwarcia w czasie jazdy nie widać. Prowadzenie na płytce zmniejsza ryzyko, ale go nie usuwa — mostek cyny przy montażu wykrywa próba STOP każdej ścieżki osobno.
 
-**Obwody dużego prądu** (`prady.py`: opór z rzeczywistego kształtu miedzi, 80 °C, od układu do złącza):
+**Obwody dużego prądu** (`prady.py`: opór z rzeczywistego kształtu miedzi, 80 °C, od układu do złącza; warstwy wewnętrzne 30 µm — tyle zostaje w JLCPCB z miedzi 1 oz):
 
 | Obwód | Opór | Spadek i straty przy 7,5 A |
 |---|---|---|
 | OUT1 | 4,2 mΩ | 31 mV, 0,23 W |
-| OUT2 | 6,5 mΩ | 49 mV, 0,37 W |
+| OUT2 | 7,5 mΩ | 56 mV, 0,42 W |
 | OUT3 | 2,7 mΩ | 21 mV, 0,15 W |
 | OUT4 | 4,9 mΩ | 37 mV, 0,28 W |
-| OUT5 | 8,6 mΩ | 64 mV, 0,48 W |
-| OUT6 | 10,8 mΩ | 81 mV, 0,61 W |
-| OUT7 | 7,1 mΩ | 53 mV, 0,40 W |
-| OUT8 | 8,7 mΩ | 65 mV, 0,49 W |
-| VBAT_IN | 0,77 mΩ | 23 mV, 0,52 W przy 30 A |
+| OUT5 | 9,8 mΩ | 73 mV, 0,55 W |
+| OUT6 | 12,5 mΩ | 94 mV, 0,70 W |
+| OUT7 | 8,2 mΩ | 62 mV, 0,46 W |
+| OUT8 | 10,1 mΩ | 76 mV, 0,57 W |
+| VBAT_IN | 0,77 mΩ | 23 mV, 0,55 W przy 30 A |
 
-Przy 30 A łącznie (3,75 A na kanał) miedź wydziela 1,3 W i grzeje płytkę najwyżej o ok. 23 K bez płyty Al i bez ciepła samych układów — uproszczony model, do potwierdzenia pomiarem na prototypie.
+Przy 30 A łącznie (3,75 A na kanał) miedź wydziela 1,4 W i grzeje płytkę najwyżej o ok. 25 K bez płyty Al i bez ciepła samych układów — uproszczony model, do potwierdzenia pomiarem na prototypie.
 
-**Pozostałe obwody z prądem** (`prady.py`, granice w tabeli `OB`): zasilanie HMI 42 mΩ (granica 60), powrót cewki rozrusznika 28 mΩ (40), gaszenie cewki rozrusznika 43 mΩ (80), wtryskiwacze 53 i 48 mΩ (80), diody gaszące OUT 2–26 mΩ (40), zasilanie ECU od F1101 do PMIC 25 mΩ (70), prąd cewki TCI w B/C przy 10 A: złącze – Q3501 5 mΩ (10), Q3501 – R3501 2 mΩ (5), R3501 – złącze 17 mΩ (20), uzwojenie i kondensator 400 V 2–13 mΩ (10–20).
+**Pozostałe obwody z prądem** (`prady.py`, granice w tabeli `OB`): zasilanie HMI 49 mΩ (granica 60), powrót cewki rozrusznika 30 mΩ (40), gaszenie cewki rozrusznika 49 mΩ (80), wtryskiwacze 61 i 55 mΩ (80), diody gaszące OUT 2–26 mΩ (40), zasilanie ECU od F1101 do PMIC 27 mΩ (70), prąd cewki TCI w B/C przy 10 A: złącze – Q3501 5 mΩ (10), Q3501 – R3501 2 mΩ (5), R3501 – złącze 17 mΩ (20), uzwojenie i kondensator 400 V 2–13 mΩ (10–20).
 
 **Odsprzęganie** (`trasy_przeglad.py`, droga po miedzi od pinu do kondensatora): najdłuższa przy procesorze 9,6 mm (pin 75, C2106 stoi 1,1 mm obok, ale między nimi biegnie USB), przy pamięci U7101 14,7 mm, VSOUT1 14,5 mm, przy izolatorze USB 14,3 mm, przy U5202 14,2 mm. **Słabsze niż w pierwszym prowadzeniu** — cena za ścieżki bez przewężeń; pod wszystkimi leży ciągła masa. Do oceny przy przeglądzie O-057.
 
 **Czułe sygnały obok zakłócających:** najdłużej KILL_SW obok SPI2_MISO, 23 mm na In2 — SPI2 pracuje tylko w B/C, a KILL_SW ma filtr na wejściu. EXC_V_SENSE obok USB_DET 10 mm na In2 — USB_DET zmienia stan tylko przy wpięciu laptopa (zaakceptowane przez Pawła 26.12.2026). Pozostałe najwyżej 8 mm. Czujnik wału VR nie biegnie obok żadnego sygnału przełączanego; reset nie biegnie obok wejść z wiązki.
 
-**Do potwierdzenia u producenta płytki:** przelotka 0,5/0,2 mm, ścieżka i odstęp 0,15 mm na 6 warstwach z miedzią 35 µm.
+**Miedź wewnętrzna musi być 1 oz.** JLCPCB domyślnie daje 0,5 oz (15 µm); wtedy `prady.py --wewn 15.2` przekracza granice: zasilanie HMI 94 mΩ (60), powrót cewki rozrusznika 45 (40), wtryskiwacze 117 i 106 (80).
 
 ## Wysokości elementów
 
@@ -127,10 +127,46 @@ Czerwony X na symbolu = „Do not populate”: **element nieobsadzony w ECU A**.
 6. **Opisy na sitodruku:** nigdy na polach lutowniczych, liniach ani na innym opisie; bliżej własnego elementu niż obcego. Wyjątek z braku miejsca: F1101 i F5401 mają opis pod bezpiecznikiem, między polami (po wlutowaniu zasłonięty). Rezystory, kondensatory i małe tranzystory mają oznaczenia tylko na warstwie montażowej.
 7. **Logo DustWorx** na sitodruku spodu, 15 × 9,6 mm, pod gniazdem USB; obok „Dust ONE ECU” i rewizja. Najcieńsza linia 0,33 mm, najmniejsza przerwa (między „s” i „t”) 0,1 mm. Bez znaku ®: przy tej wielkości miałby linie 0,07 mm.
 
+## Pliki produkcyjne i zamówienie w JLCPCB (etap 3, 27.12.2026)
+
+Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy je `produkcja.py`:
+
+| Plik | Do czego |
+|---|---|
+| `DustONE-ECU-gerber.zip` | **ten plik wgrać do JLCPCB** — Gerber 13 warstw i dwa pliki wierceń |
+| `montaz-A.csv`, `-B.csv`, `-C.csv` | elementy obsadzone w wariancie: położenie, strona, kąt, wartość, numer producenta (A 446, B i C po 452 szt.; ogniwo CR2032 osobno) |
+| `montaz-A-gora.pdf`, `-spod.pdf`, `montaz-BC-…` | rysunki montażowe 2:1 na A4; przekreślone = nieobsadzone; spód widziany od spodu |
+| `DustONE-ECU.step` | model 3D płytki z elementami, do obudowy (kondensatory A i części B/C pod nimi są w nim naraz) |
+
+**Ustawienia zamówienia** (nazwy pól mogą się na stronie nieco różnić):
+
+| Pole | Wartość | Dlaczego |
+|---|---|---|
+| Layers / wymiary / grubość | 6 / 80 × 112 mm / 1,6 mm | — |
+| **Inner copper weight** | **1 oz** — domyślne jest 0,5 oz | przy 0,5 oz ścieżki prądowe za cienkie (wyżej) |
+| Outer copper weight | 1 oz | — |
+| Kolejność warstw | F.Cu (`gtl`), In1 GND (`g1`), In2 (`g2`), In3 (`g3`), In4 GND (`g4`), B.Cu (`gbl`) | — |
+| Stackup | domyślny (JLC06161H-3313), bez kontroli impedancji | izolacja 0,1 mm między warstwą zewnętrzną a masą; USB pracuje z 12 Mb/s |
+| Materiał | FR-4 TG155 | zapas temperatury przy stopniach mocy |
+| Surface finish | ENIG | równe pola pod LQFP100 i USB |
+| Via covering | wypełnione żywicą i zamknięte miedzią (epoxy filled & capped) | 259 przelotek leży w polach lutowniczych — cyna by w nie wpłynęła |
+| Min. przelotka | 0,2 mm otwór, 0,5 mm pole | bez dopłaty |
+| **Board outline tolerance** | **±0,1 mm (precision)** | gniazdo USB ma 0,15 mm luzu z tyłu |
+| Solder mask / silkscreen | zielona / biały, **sitodruk dokładny (high-precision)** | linie 0,10–0,12 mm, opisy 0,7–0,8 mm |
+| Electrical test | wszystkie płytki | — |
+| Confirm production file | tak | obejrzeć wycięcie USB i kolejność warstw przed produkcją |
+| Uwaga do zamówienia | `USB cutout on top edge: inner corner radius max 0.5 mm, please use 1.0 mm or smaller router bit. Inner copper must be 1 oz.` | większy frez zostawia w narożach materiał, w który wejdzie gniazdo |
+
+**Sprawdzenie z możliwościami JLCPCB** (jlcpcb.com, odczyt 27.12.2026; `jlcpcb.py`, DRC): ścieżka i odstęp 0,15 mm (granica 0,09), przelotka 0,5/0,2 mm, otwór przelotki – miedź 0,30 mm (0,20), otwór pola – miedź 0,65 mm (0,28), otwór – otwór 0,275 mm (0,20), pierścień otworów pól ≥ 0,15 mm (0,15), miedź – krawędź ≥ 0,20 mm (0,20), mostek maski ≥ 0,10 mm (0,10) — 0 wad. Miedź 400 V nie leży nad obcą miedzią przez cienką izolację 0,1 mm: najbliżej 1,6 mm w bok. **Poniżej zalecenia JLCPCB:** 21 opisów ma wysokość 0,7 mm (D5151–D5158, U3242, U3403, U3405 i opisy diod serwisowych), zalecane jest 0,8 mm — mogą wyjść mniej ostre, płytce to nie szkodzi.
+
+**Sprawdzenie plików bez KiCad** (`gerber_spr.py` czyta zip od nowa i odtwarza miedź): 1517 pól w 316 sieciach — 0 przerw, 0 zwarć (GND i GND_IGN łączy tylko NT3101); 1444 otwory zgodne co do miejsca i średnicy; maska odsłania każde pole lutownicze; obrys zamknięty. Program sprawdzony na trzech celowo zepsutych paczkach (brak otworu, zwarcie, brak ścieżki) — wykrył każdą.
+
+Gdyby montaż maszynowy zlecać w JLCPCB, kąty elementów trzeba obejrzeć w ich podglądzie: ich biblioteka liczy obrót niektórych obudów inaczej niż KiCad.
+
 ## Otwarte przy płytce
 
-- Układ warstw (grubości izolacji) i dopuszczalne 0,15/0,15 mm oraz przelotkę 0,5/0,2 mm (pierścień 0,15 mm) potwierdzić u producenta płytki w etapie 3.
-- **O-078:** gniazdo USB4720 — karta zaleca płytkę 0,6 mm.
+- **O-057:** przegląd przed zamówieniem — Paweł i kolega po fachu.
+- **O-078:** gniazdo USB4720 na płytce 1,6 mm zostaje (GCT nie odpowiedziało, temat na razie zamknięty 27.12.2026); próba wyrwania wtyku na prototypie.
 - J8101: siatka otworów **zgodna z rysunkiem TE 776163 rev. K1, arkusz 2** (sprawdzone 23.12.2026): styki 35 × Ø 1,75 ± 0,1 co 4 mm, rzędy co 4 mm, środkowy przesunięty o 2 mm, kołki Ø 2,85 ± 0,08 co 57 mm i 0,5 mm od rzędu środkowego, krawędź płytki 9,5 mm od rzędu środkowego.
 
 ## Narzędzia (`narzedzia/`)
@@ -147,6 +183,8 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 8. `F prady.py dane.json` — opór, spadki i straty obwodów dużego prądu; błąd, gdy opór jest nad granicą z tabeli `OB` albo `MASA` (DRC nie widzi za cienkiej ścieżki zasilania ani pola masy na jednej przelotce).
 9. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
 10. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.
+11. `F jlcpcb.py dane.json` — otwory, pierścienie, przelotki, ścieżki i pola wobec granic JLCPCB; błąd przy każdym przekroczeniu.
+12. `P produkcja.py` tworzy cały katalog `produkcja/`, potem `F gerber_spr.py ../produkcja/DustONE-ECU-gerber.zip dane.json [katalog podglądu]` sprawdza paczkę niezależnie od KiCad. **Po każdej zmianie płytki oba od nowa** — `scripts/kontrola.py` zgłasza błąd, gdy pliki produkcyjne są ze starej płytki.
 
 Logo: `logo.py <plik.svg> <szerokość mm>` tworzy footprint `Logo_DustWorx`, `logo.py --wstaw` wpisuje go na spód płytki. Modele 3D: `modele3d.py` (Python z FreeCAD) tworzy pliki STEP, `biblioteka.py --modele` wpisuje je do footprintów i płytki. `sa.cpp` z czasem 0 naprawia tylko kolizje, reszty nie rusza. Wymagają KiCad 7 z modułem `pcbnew`.
 

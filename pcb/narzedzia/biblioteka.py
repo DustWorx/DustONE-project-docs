@@ -42,7 +42,7 @@ def wlasne():
     zapisz('Molex_MX150L_19427-0032_2x2_Horizontal','Molex MX150L 19427-0032, SD-19427-020; krawedz PCB 7,75 mm od srodka rzedow, panel 0,87 mm dalej',P,
         [(-23.5,-7.89),(23.5,-7.89),(23.5,8.62),(9,8.62),(9,31.76),(-9,31.76),(-9,8.62),(-23.5,8.62)],pr(-23.8,-8.2,23.8,8.9),'through_hole',
         [[(-23.65,7.6),(-23.65,-8.05),(23.65,-8.05),(23.65,7.6)]],kurtB=pr(-4.5,-4.5,4.5,4.5))
-    # J6201 GCT USB4720 rev. B: rząd pól y=0, krawędź PCB y=5,58 (4,30+1,28); wycięcie 9,05 × 5,03 rysuje płytka
+    # J6201 GCT USB4720 rev. B: rząd pól y=0, krawędź PCB y=5,58 (4,30+1,28); wycięcie 9,05 × 4,98 (karta 5,03 ± 0,05) rysuje płytka
     S='A1B12:-3.28:.65 A4B9:-2.43:.65 B8:-1.75:.3 A5:-1.25:.3 B7:-.75:.3 A6:-.25:.3 A7:.25:.3 B6:.75:.3 A8:1.25:.3 B5:1.75:.3 B4A9:2.43:.65 B1A12:3.28:.65'
     P=[]
     for s in S.split():

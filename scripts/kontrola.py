@@ -328,6 +328,13 @@ def generowane():
             bledy.append('%s: arkusze zmienione, plik nie wygenerowany ponownie (python3 schemat/generuj.py)' % w)
         elif max(czas(z) for z in zrodla) > czas(w):
             bledy.append('%s: w repozytorium starszy niż ostatnia zmiana arkuszy' % w)
+    # Pliki produkcyjne płytki (27.12.2026): zrodlo.txt niesie skrót pliku .kicad_pcb, z którego powstały.
+    plytka, zrodlo = os.path.join('pcb', 'DustONE-ECU', 'DustONE-ECU.kicad_pcb'), os.path.join('pcb', 'produkcja', 'zrodlo.txt')
+    if os.path.exists(zrodlo):
+        import hashlib
+        skrot = hashlib.sha256(open(plytka, 'rb').read().replace(b'\r\n', b'\n')).hexdigest()
+        if skrot not in open(zrodlo, encoding='utf-8').read():
+            bledy.append('pcb/produkcja: pliki produkcyjne z innej wersji płytki (pcb/narzedzia/produkcja.py, potem gerber_spr.py)')
     for nazwa in sorted(os.listdir('diagrams')):
         if not nazwa.endswith('.mermaid'):
             continue
