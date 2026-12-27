@@ -268,8 +268,8 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 | DTC-SEN-03 | Temperatura powietrza — przerwa lub zwarcie | jw. | 500 ms | **K2** | Wartość zastępcza 20 °C | Kreski + komunikat |
 | DTC-SEN-04 **[B/C]** | Położenie przepustnicy — **kod nie został usunięty, obowiązuje wyłącznie w wariantach B/C**, w których czujnik przepustnicy istnieje; w MVP-A nie ma go czym wywołać. Pierwotnie opisany jako usunięty — to była nieścisłość zapisu *(MVP-A nie ma TPS — założenie Z1 obalone 11.10.2026)* | napięcie < 3% lub > 97% | **100 ms** | **K3** | **Mapa awaryjna liczona na pełne obciążenie** (bogata w całym zakresie) + ograniczenie do **3500 obr/min**. Szczegóły i uzasadnienie: B.3.2 | Poziom P2 — komunikat musi wyjaśniać, że silnik pracuje na bogato celowo |
 | DTC-SEN-05 | Napięcie akumulatora — odczyt niemożliwy | poza 5–20 V (uszkodzenie dzielnika lub ADC) | 1000 ms | **K1** | Korekty napięciowe na wartościach nominalnych | Kreski + komunikat |
-| DTC-SEN-06 | Prędkość koła — brak sygnału | brak impulsów przy obrotach silnika > 2000 obr/min **i biegu innym niż N** (od 25.11.2026); przy usterce czujnika biegu (DTC-SEN-07) kod nieaktywny | **15 s** (od 25.11.2026 — wleczenie się na sprzęgle ~1 km/h daje jeden impuls na ~8 s) | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie wygaszone + komunikat |
-| DTC-SEN-07 | Pozycja biegu — odczyt poza zakresem lub brak odpowiedzi | błąd transmisji SPI lub kąt poza zakresem kalibracji | 200 ms | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie biegu wygaszone |
+| DTC-SEN-06 | Prędkość koła — brak sygnału | brak impulsów przy obrotach silnika > 2000 obr/min **i biegu innym niż N** (od 25.11.2026); przy usterce czujnika biegu (DTC-SEN-07) i przy czujniku wyłączonym w aplikacji (ECU-SEN-019) kod nieaktywny | **15 s** (od 25.11.2026 — wleczenie się na sprzęgle ~1 km/h daje jeden impuls na ~8 s) | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie wygaszone + komunikat |
+| DTC-SEN-07 | Pozycja biegu — odczyt poza zakresem; **tylko gdy czujnik włączony w aplikacji (ECU-SEN-019)** | napięcie < 3 % lub > 97 % zakresu albo kąt poza zakresem kalibracji | 200 ms | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie biegu wygaszone |
 | DTC-SEN-08 | Ciśnienie barometryczne — brak komunikacji lub błąd diagnostyki KP464 | 3 kolejne nieudane odczyty SPI albo kod diagnostyczny czujnika (tor sygnału, komórka, EEPROM) | 3 próby | **K1 w MVP-A, K2 w B/C** | **MVP-A:** tylko kod usterki i brak wartości w logu — ciśnienie nie wpływa na sterowanie. **B/C:** wartość zastępcza 1013 hPa (poziom morza — mieszanka bogatsza, kierunek bezpieczny) | Komunikat |
 | DTC-SEN-09 | Akcelerometr — brak komunikacji | 3 kolejne nieudane odczyty SPI | 3 próby | **K1** | Wykrywanie wywrotki nieczynne | Komunikat „WYKRYWANIE WYWROTKI NIECZYNNE" |
 | **DTC-ENG-01** | **Przegrzanie silnika** (od 16.11.2026, O-055) | temperatura cieczy > 100 °C; ustąpienie < 95 °C | 5 s | **K1** | Ostrzeżenie „PRZEGRZANIE SILNIKA”, **bez ograniczania obrotów** (ECU-DIA-005); log z maksymalną temperaturą |
@@ -629,7 +629,7 @@ Problem (bez zmian): ECU-SAF-002 wymaga odróżnienia przerwy w przewodzie od na
 | Zakres | Zawartość | Reakcja na uszkodzenie |
 |---|---|---|
 | **Mapy sterowania** (DTC-SYS-03a) | **3 profile** mapy zapłonu (ECU-IGN-039), mapa wtrysku, korekty (temperatura, ciśnienie, napięcie), progi wentylatora, próg ogranicznika obrotów i odstęp trzymania | **Blokada startu** |
-| **Konfiguracja użytkownika** (DTC-SYS-03b) | Obwód koła (domyślnie 2180 mm — 90/90-21), jednostki, **typ i pojemność akumulatora, wybrany profil map** (od 16.11.2026), (wygląd ekranów i krzywa jasności — od 25.11.2026 w pamięci HMI, HMI-UI-013) | **Wartości domyślne + ostrzeżenie, silnik pracuje** |
+| **Konfiguracja użytkownika** (DTC-SYS-03b) | Obwód koła (domyślnie 2180 mm — 90/90-21), jednostki, **typ i pojemność akumulatora, wybrany profil map** (od 16.11.2026), **czujnik biegu — domyślnie wyłączony** (ECU-SEN-019), (wygląd ekranów i krzywa jasności — od 25.11.2026 w pamięci HMI, HMI-UI-013) | **Wartości domyślne + ostrzeżenie, silnik pracuje** |
 
 Kryterium podziału: **czy wartość wpływa na to, co ECU robi z silnikiem.** Progi wentylatora i ogranicznika są po stronie map mimo że wyglądają na ustawienia użytkownika, bo ich uszkodzenie może doprowadzić do przegrzania lub przekroczenia obrotów.
 
@@ -1375,7 +1375,7 @@ Pobór postojowych po zgaśnięciu (do 30 min czuwania): LED ~0,2–0,4 A → �
 | **Firmware** | Twarde ograniczenie 28°, δ_min 2°, progi rozrusznika (ECU-SAF-008, -010) | tylko aktualizacja firmware | blokada startu (DTC-SYS-02) |
 | **Profil granic** (ECU-SAF-032) | **kalibracja koła: θ_el, długość wypustu, t_op** (z nich α_max, ECU-IGN-015); **najwyższe obroty ogranicznika**; **konfiguracja sprzętowa**: typ czujnika wału, wariant A/B/C | **tylko w trybie kalibracji** (D.2) | **blokada startu** (DTC-SYS-03c) |
 | **Mapy** — 3 profile (ECU-IGN-039) | zapłon, korekty, ogranicznik (nie wyżej niż granica), progi wentylatora | aplikacja — strojenie; aktywacja wg ECU-SAF-011 | blokada startu (DTC-SYS-03a) |
-| **Konfiguracja użytkownika** | koło, jednostki, akumulator, wybrany profil | aplikacja, HMI | wartości domyślne (DTC-SYS-03b) |
+| **Konfiguracja użytkownika** | koło, jednostki, akumulator, wybrany profil, czujnik biegu | aplikacja, HMI | wartości domyślne (DTC-SYS-03b) |
 
 **Mapy sprawdzane względem granic dwa razy:** przy zapisie (odrzucenie z przyczyną) i przy użyciu (obcięcie + zdarzenie). **Obwiednia wyprzedzenia od obrotów — odrzucona** (decyzja Pawła 25.11.2026): pomyłka w mapie mieszcząca się poniżej α_max nie jest wykrywana — ryzyko zaakceptowane (`otwarte.md` rozdz. 9).
 
@@ -1506,7 +1506,7 @@ Strumień zapisywany na bieżąco do pierścienia w S25FL128L — **ostatnie 8 m
 
 *Do opracowania*
 
-Zakres: czujnik biegu (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra czasowego), koło impulsowe (długość wypustu, położenie krawędzi natarcia względem GMP, opóźnienie detekcji w torze VR), a w wariantach z TPS także TPS (min/max).
+Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra czasowego), koło impulsowe (długość wypustu, położenie krawędzi natarcia względem GMP, opóźnienie detekcji w torze VR), a w wariantach z TPS także TPS (min/max).
 
 ---
 

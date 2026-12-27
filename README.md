@@ -24,13 +24,13 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 228 |
-| Pokrycie w tabeli traceability | 228 / 228 |
+| Wymagania z identyfikatorem | 229 |
+| Pokrycie w tabeli traceability | 229 / 229 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 79 |
-| Identyfikatory testów | 230 |
+| Identyfikatory testów | 231 |
 | Pozycje otwarte | 78 |
 | Założenia (3 obalone, 2 wycofane, 11 potwierdzonych, 49 niepotwierdzonych) | 65 |
 
@@ -75,7 +75,7 @@ Każdy plik odpowiada na jedno pytanie.
 
 | Wariant | Motocykl odniesienia / układ paliwowy | Zakres sterowania |
 |---|---|---|
-| **MVP-A** — gaźnik | **Beta 300 RR 2015**, 1-cyl. 2T, **bez TPS** | Zapłon (mapa 2D; 3D, gdy motocykl ma TPS), ogranicznik obrotów, wskaźnik biegu, prędkość i przebieg, motogodziny, wyjścia mocy, diagnostyka |
+| **MVP-A** — gaźnik | **Beta 300 RR 2015**, 1-cyl. 2T, **bez TPS** | Zapłon (mapa 2D; 3D, gdy motocykl ma TPS), ogranicznik obrotów, wskaźnik biegu (opcja), prędkość i przebieg, motogodziny, wyjścia mocy, diagnostyka |
 | B — TPI | Wtrysk do kanałów przepłukujących (2 wtryskiwacze) | Dodatkowo wtrysk paliwa |
 | C — TBI | Wtrysk w korpusie przepustnicy (2 wtryskiwacze: przed i za przepustnicą) | Dodatkowo wtrysk paliwa |
 
@@ -107,6 +107,6 @@ Aktualna dokumentacja żyje na gałęzi **`Actual-documentation`** i to ona jest
 
 ## Ograniczenia, o których trzeba wiedzieć przy czytaniu
 
-- **Przegląd ludzki objął schemat i płytkę** (Paweł i kolega po fachu, 27.12.2026, O-057). Oba audyty, analizy bezpieczeństwa (O-016, O-018) i wartości elementów powstały jako analiza wspierana modelem językowym i nie mają przeglądu drugiego inżyniera.
+- **Przegląd ludzki objął schemat i płytkę** (Paweł i kolega po fachu, 27.12.2026, O-057). Oba audyty, analizy bezpieczeństwa (O-016, O-018) i wartości elementów powstały jako analiza wspierana modelem językowym i nie mają przeglądu drugiego inżyniera; dla wartości R i C ryzyko przyjęte (`otwarte.md` rozdz. 9).
 - **Większość założeń nie jest potwierdzona pomiarem** (liczby w tabeli „Liczby”). `otwarte.md` rozdz. 8 wymienia je wraz z tym, co się zawali, jeśli są fałszywe; część już się zawaliła.
 - Dokumenty opisują stan projektowy, nie zweryfikowany sprzętowo.
