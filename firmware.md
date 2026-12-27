@@ -1,6 +1,6 @@
 # Firmware — specyfikacja funkcjonalna
 
-Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 rozpoczęte 27.12.2026 (mapa startowa, ogranicznik); otwarte reszta C.2, E.2, G, I i J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
+Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 dla wariantu A gotowe 27.12.2026; otwarte C.2 dla B/C, E.2, G, I i J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
 
 Wymagania w `wymagania.md`, sprzęt w `produkt.md`, pozycje nierozstrzygnięte w `otwarte.md`.
 
@@ -369,7 +369,7 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 - **Zasób współdzielony:** od 3.12.2026 żaden z kill (osobny klucz). Zależy tylko od kondensatora, uzwojenia i własnego tyrystora; nie zależy od zasilania ECU, zegara ani procesora.
 - **Zadziałanie bez usterki:** w pracy — zamierzone (regulacja, wyżej). Niepożądane przy rozruchu: za niski próg obciąłby energię iskry przy kopnięciu (narusza ECU-IGN-025). **Test negatywny:** kopnięcie i rozruch rozrusznikiem — ogranicznik nie działa (kondensator do ~250 V). Poprzedni test negatywny („w pełnym zakresie obrotów nie działa ani razu”) wycofany 2.12.2026 — sprzeczny z pomiarem (Z37).
 
-**Zwieranie uzwojenia przez firmware (ECU-IGN-041, decyzja Pawła 3.12.2026).** PB4 (EXC_CHG_EN) niski zwiera uzwojenie kluczem kill Q3103: (1) przy napięciu kondensatora > 380 V — watchdog analogowy ADC1 na CAP_V_SENSE (PC0 w ciągłej konwersji, okres ≤ 5 µs, próbkowanie ≥ 92,5 cykla; arkusz 3.3), obsługa w przerwaniu o najwyższym priorytecie po przerwaniu wału (≤ 2 µs) → DTC-IGN-12; szczyt ≤ 499 V przy VBAT 12 V i ≤ 579 V przy VBAT 7 V (kondensator 0,94 µF − 5 %), prąd uzwojenia 3,5 A — w napięciu projektowym 600 V (ECU-IGN-027; `scripts/blok_cdi.py` p. 6); (2) na czas odcięcia zapłonu ogranicznikiem obrotów — zezwolenie wraca przed następną zaplanowaną iskrą (kondensator trzyma ładunek; łańcuchy WN zabierają ~2 % na obrót przy 1000 obr/min). Firmware nie może znieść zwarcia od kill — tranzystory ściągające bramkę są szeregowe. **Test negatywny (T-IGN-041):** w normalnej pracy i przy kopnięciu firmware nie zwiera uzwojenia ani razu.
+**Zwieranie uzwojenia przez firmware (ECU-IGN-041, decyzja Pawła 3.12.2026).** PB4 (EXC_CHG_EN) niski zwiera uzwojenie kluczem kill Q3103: (1) przy napięciu kondensatora > 380 V — watchdog analogowy ADC1 na CAP_V_SENSE (PC0 w ciągłej konwersji, okres ≤ 5 µs, próbkowanie ≥ 92,5 cykla; arkusz 3.3), obsługa w przerwaniu o najwyższym priorytecie po przerwaniu wału (≤ 2 µs) → DTC-IGN-12; szczyt ≤ 499 V przy VBAT 12 V i ≤ 579 V przy VBAT 7 V (kondensator 0,94 µF − 5 %), prąd uzwojenia 3,5 A — w napięciu projektowym 600 V (ECU-IGN-027; `scripts/blok_cdi.py` p. 6); (2) przy ograniczaniu obrotów — na każdy cały obrót z pominiętą iskrą, od GMP do GMP; obrót przed wykonaną iskrą zawsze z ładowaniem (C.2.2, od 27.12.2026). Firmware nie może znieść zwarcia od kill — tranzystory ściągające bramkę są szeregowe. **Test negatywny (T-IGN-041):** w normalnej pracy i przy kopnięciu firmware nie zwiera uzwojenia ani razu.
 
 **Pomiar prądu uzwojenia wzbudzającego (ECU-IGN-042, decyzja Pawła 8.12.2026).** Te same próbki CAP_V_SENSE co watchdog (ADC1, okres ≤ 5 µs): w pierwszym impulsie ładującym po iskrze nachylenie na odcinku 50–200 V, I = C · dU/dt (C z konfiguracji: 0,94 µF — C3101 ‖ C3102; od 21.12.2026). Wynik = maksimum z obrotu, pokazywany w aplikacji i zapisywany w logu. Pomijane: rozładowanie przy iskrze (nachylenie ujemne) i ładowanie po odcięciu przez ECU-IGN-041. Przy niskich obrotach siła elektromotoryczna uzwojenia nie jest dużo większa od napięcia kondensatora, więc wynik jest zaniżony — bez znaczenia, bo ciepło liczy się przy wysokich. > 3,5 A w 10 kolejnych obrotach → DTC-IGN-13. Dokładność: błąd wzmocnienia łańcucha ≤ 3,8 % (przesunięcie się odejmuje) + tolerancja kondensatora → ±10 % w teście T-IGN-042.
 
@@ -628,7 +628,7 @@ Problem (bez zmian): ECU-SAF-002 wymaga odróżnienia przerwy w przewodzie od na
 
 | Zakres | Zawartość | Reakcja na uszkodzenie |
 |---|---|---|
-| **Mapy sterowania** (DTC-SYS-03a) | **3 profile** mapy zapłonu (ECU-IGN-039), mapa wtrysku, korekty (temperatura, ciśnienie, napięcie), progi wentylatora, próg i histereza ogranicznika obrotów | **Blokada startu** |
+| **Mapy sterowania** (DTC-SYS-03a) | **3 profile** mapy zapłonu (ECU-IGN-039), mapa wtrysku, korekty (temperatura, ciśnienie, napięcie), progi wentylatora, próg ogranicznika obrotów i odstęp trzymania | **Blokada startu** |
 | **Konfiguracja użytkownika** (DTC-SYS-03b) | Obwód koła (domyślnie 2180 mm — 90/90-21), jednostki, **typ i pojemność akumulatora, wybrany profil map** (od 16.11.2026), (wygląd ekranów i krzywa jasności — od 25.11.2026 w pamięci HMI, HMI-UI-013) | **Wartości domyślne + ostrzeżenie, silnik pracuje** |
 
 Kryterium podziału: **czy wartość wpływa na to, co ECU robi z silnikiem.** Progi wentylatora i ogranicznika są po stronie map mimo że wyglądają na ustawienia użytkownika, bo ich uszkodzenie może doprowadzić do przegrzania lub przekroczenia obrotów.
@@ -822,7 +822,7 @@ Uszkodzenie domeny po spadku napięcia bez resetu (errata 2.2.5, I.1) wykrywa su
 
 *Opracowane 2026-09-22. Domyka ECU-SAF-011 i ryzyko R1.*
 
-**Zasada nadrzędna: ECU weryfikuje każdą zmianę ponownie po odebraniu.** Aplikacja desktop odrzuca wartości niedozwolone przed wysłaniem, ale aplikacja może mieć błąd, a protokół jest otwarty na tyle, że ktoś napisze własne narzędzie. Ta sama zasada obowiązuje już przy histerezie ogranicznika (ECU-IGN-006a).
+**Zasada nadrzędna: ECU weryfikuje każdą zmianę ponownie po odebraniu.** Aplikacja desktop odrzuca wartości niedozwolone przed wysłaniem, ale aplikacja może mieć błąd, a protokół jest otwarty na tyle, że ktoś napisze własne narzędzie. Ta sama zasada obowiązuje już przy nastawie ogranicznika (ECU-IGN-006a).
 
 #### B.5.1 Zakres dozwolonych zmian przy pracującym silniku
 
@@ -831,7 +831,7 @@ Uszkodzenie domeny po spadku napięcia bez resetu (errata 2.2.5, I.1) wykrywa su
 | Komórki mapy zapłonu | Konfiguracja sprzętowa: typ czujnika obrotów, liczba cylindrów, wariant silnika, obwód koła |
 | Komórki mapy wtrysku | Progi bezpieczeństwa: blokada i wyłączenie rozrusznika (stałe w firmware — ECU-SAF-008, ECU-SAF-010) |
 | Globalne przesunięcie paliwa | Parametry rozruchu i mapa rozruchowa |
-| Globalne przesunięcie zapłonu | Próg i histereza ogranicznika obrotów |
+| Globalne przesunięcie zapłonu | Próg ogranicznika obrotów i odstęp trzymania (ECU-IGN-006a) |
 | Progi wentylatora | — |
 
 Kryterium podziału: **czy błędna wartość ujawni się natychmiast, czy dopiero przy następnym zdarzeniu.** Zmiana komórki mapy zapłonu daje skutek od razu i kierowca go usłyszy. Zmiana progu blokady rozrusznika nie zrobi nic, dopóki ktoś nie użyje rozrusznika przy pracującym silniku — i dopiero wtedy urwie bendiks. Parametry drugiego rodzaju zmienia się przy zgaszonym silniku, świadomie.
@@ -1047,7 +1047,7 @@ Uzasadnienie: kickstarter obraca wał kilkakrotnie w jednym ruchu nogi, więc wy
 
 **Rozważone i odrzucone: iskra na pierwszym przejściu**, z ładowaniem na krawędzi natarcia i iskrą na krawędzi spływu, czyli w GMP przy zerowym wyprzedzeniu. Działało bez znajomości prędkości, ale wprowadzało drugą, zupełnie inną ścieżkę wyzwalania, używaną wyłącznie przez jeden obrót w całym cyklu życia uruchomienia.
 
-**Przypadek szczególny do obsłużenia:** restart w ruchu, gdy silnik zgasł na biegu, a motocykl jedzie. Model kąta i estymata prędkości są wtedy **nadal ważne**, więc iskra musi pójść natychmiast z mapy, bez przechodzenia przez sekwencję rozruchową.
+**Przypadek szczególny do obsłużenia:** restart w ruchu, gdy silnik zgasł na biegu, a motocykl jedzie. Model kąta i estymata prędkości są wtedy **nadal ważne**, więc iskra musi pójść natychmiast z mapy, bez przechodzenia przez sekwencję rozruchową (poniżej 900 obr/min — z krawędzi spływu, C.2.4).
 
 **Ograniczenie znane:** bardzo słabe lub krótkie kopnięcie dające tylko jeden obrót nie wywoła iskry. Wymaga powtórzenia kopnięcia.
 
@@ -1172,7 +1172,7 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 ---
 ### C.2 Mapy, korekty, ogranicznik obrotów
 
-*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1), analiza ogranicznika obrotów (C.2.2) i jego wpływu na wał (C.2.3). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
+*Rozpoczęte 27.12.2026.* **Dla wariantu A komplet:** mapa startowa Bety (C.2.1), ogranicznik obrotów (C.2.2, C.2.3), iskra poniżej 900 obr/min (C.2.4), korekty od temperatury (C.2.5). Zostaje dla wariantów B/C: mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
 
 #### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12.2026)
 
@@ -1223,17 +1223,26 @@ G. Jennings (*Two-Stroke Tuner's Handbook*, 1973): granica bezpieczna ok. 4000 f
 | **Ograniczenie do 5000 obr/min przy usterce (B.3.1, grupa G2)** | **silnik ma tam pełną siłę** — tu sposób odcięcia czuć najmocniej |
 | Zjazd na niskim biegu, zbyt wczesna redukcja | **nie pomaga** — wał napędza koło |
 
-**Symulacja obrót po obrocie** (`scripts/ogranicznik_obrotow.py` p. 2; założenia Z64), pełny gaz, 190 kg z kierowcą:
+**Symulacja obrót po obrocie** (`scripts/ogranicznik_obrotow.py` p. 2; założenia Z64), pełny gaz, 190 kg z kierowcą, najgorszy bieg. Liczby to zmiana przyspieszenia motocykla; w nawiasie, gdy pierwsze spalanie po przerwie jest o 30 % mocniejsze:
 
-| Sposób odcięcia | Przy 5000 obr/min (32–63 km/h) | Przy 9500 obr/min (60–80 km/h) |
-|---|---|---|
-| Całkowite, powrót 200 niżej (dziś ECU-IGN-006a) | przerwy 0,20–0,36 s; zmiana przyspieszenia 6–11 m/s² | do 0,18 s; do 9 m/s² |
-| Całkowite, powrót 50 niżej | 0,08–0,12 s; 4,6–6,4 m/s² | do 0,06 s; do 4,4 m/s² |
-| **Stopniowe: od 300 obr/min przed progiem coraz więcej pominiętych iskier, na progu całkowite** | **≤ 0,05 s; 1,3–2,3 m/s²** | **≤ 0,02 s; ≤ 1,2 m/s²** |
+| Sposób odcięcia | 9500: dojście do progu | 9500: trzymanie | 5000: dojście do progu | 5000: trzymanie |
+|---|---|---|---|---|
+| Całkowite, powrót 200 niżej | 9,0 m/s² | 8,7 (9,0) | 11,4 m/s² | 11,4 (9,9) |
+| Całkowite, powrót 50 niżej | 7,4 | 4,4 (4,0) | 11,4 | 6,4 (6,8) |
+| Stopniowe, zawsze od 300 przed progiem | 6,0 (5,9) | 1,2 (1,1) | 9,0 (8,3) | 4,6 (5,9) |
+| **Płynne z trzymaniem obrotów** | **4,3 (4,5)** | **1,5 (2,3)** | **4,3 (5,9)** | **2,3 (4,8)** |
 
-Ogranicznik dwustopniowy (najpierw 2 z 3 iskier pominięte, potem wszystkie) ma np. CDI Ignitech DCCDIP (instrukcja v109).
+Ogranicznik dwustopniowy (najpierw 2 z 3 iskier pominięte, potem wszystkie) ma np. CDI Ignitech DCCDIP (instrukcja v109), a trzystopniowy — Zeeltronic PCDIS-A01T.
 
-**Ustalone (decyzja Pawła 27.12.2026):** próg domyślny Bety **9500 obr/min**, najwyższy w profilu granic **10 000 obr/min** (do tylu gwarantowana dokładność kąta, ECU-IGN-022). **Otwarte — O-079:** sposób odcięcia; propozycja Claude: stopniowe, wspólne dla progu 9500 i ograniczeń przy usterkach. Z niego wynika sterowanie zwieraniem uzwojenia przy pojedynczych pominiętych iskrach (ECU-IGN-041).
+**Decyzje Pawła 27.12.2026:** próg domyślny Bety **9500 obr/min**, najwyższy w profilu granic **10 000 obr/min** (do tylu gwarantowana dokładność kąta, ECU-IGN-022); **odcięcie płynne z trzymaniem obrotów** (O-079) — to samo dla progu 9500 i ograniczeń przy usterkach (B.3.1).
+
+**Działanie (ECU-IGN-006):**
+- **Raz na obrót, na krawędzi spływu (GMP), ECU decyduje o całym następnym obrocie:** iskra albo pominięcie. Przy pominięciu uzwojenie wzbudzające jest zwarte przez cały ten obrót (ECU-IGN-041), a przed każdą wykonaną iskrą kondensator ładuje się pełny obrót — napięcie iskry jak w normalnej pracy (ECU-IGN-025).
+- Odsetek wykonywanych iskier = e / 300 + całka z e (0,20 s), w granicach 0–100 %; e = próg − 100 − obroty − 0,10 s × szybkość narastania obrotów. Pominięcia rozłożone równo, nie w grupach.
+- Trzyma **100 obr/min poniżej progu** (ECU-IGN-006a). Najwcześniejsze pominięcie **800 obr/min przed progiem** — tylko gdy obroty rosną szybko (niski bieg, koło w powietrzu). Na progu i powyżej — żadnej iskry.
+- Wartości 300, 0,10 s, 0,20 s i 800 są startowe — strojenie w Fazie 8.
+
+**Granice rozwiązania:** szarpnięć nie da się usunąć całkowicie, bo jeden cylinder w danym obrocie daje całe spalanie albo żadne. Słabsze spalanie przez mocne opóźnienie iskry odrzucone — gorące spaliny (wyżej). Koło w powietrzu przy ograniczeniu do 5000 obr/min: chwilowe przekroczenie do ok. 300 obr/min (całkowite: ok. 470). Bez obciążenia nierówna praca silnika może wywołać pojedyncze pominięcia już od 800 obr/min przed progiem — bez skutku dla jazdy; na biegu nie (sprawdzone dla spalań różniących się o ±60 %).
 
 #### C.2.3 Czy odcinka może obrócić wał na wciskanym czopie (pytanie Pawła, 27.12.2026)
 
@@ -1255,7 +1264,7 @@ Największy moment w połączeniu czopa z tarczą (`scripts/wal_wciskany.py`, 6 
 | Czop zaczyna się obracać (szacunek z wcisku) | **221 Nm** najsłabsze, **435 Nm** średnie założenia | jw. |
 
 - Liczone jest, że cały moment skręca czop; w rzeczywistości część przejmują łożyska główne. Pierwsze spalanie po przerwie przyjęte o 30 % mocniejsze. Wymiary i wcisk czopa Bety nieznane — wynik służy do porównania sytuacji, nie jest nośnością wału.
-- **Sposób odcięcia nie zmienia obciążenia czopa** — odcinka stopniowa jest łagodniejsza dla kierowcy i napędu, nie dla wału.
+- **Sposób odcięcia nie zmienia obciążenia czopa** — stopniowa i płynna są łagodniejsze dla kierowcy i napędu, nie dla wału. Wybrana odcinka płynna pomija iskry pojedynczo, jak stopniowa.
 - Korbowód: brak spalania zwiększa rozciąganie w GMP z 5,8 do 7,3 kN przy 9500; zamknięcie gazu przy tych samych obrotach daje 12,7 kN. O korbowodzie i tłoku decydują same obroty — ogranicznik tu chroni.
 - Praktyka: silnik 125 MAX DD2 (dwusuw, wciskany czop) ma fabryczny elektroniczny ogranicznik obrotów (instrukcja obsługi 01/2006, p. 2.4), a wał chroni osobne sprzęgło przeciążeniowe — przed uderzeniami od napędu, np. zablokowaniem osi (instrukcja 2024). Czop wciska się tam z klejem LOCTITE 648 (instrukcja napraw 2018, rozdz. 5). Nie znaleziono źródła, które wskazuje odcinkę zapłonu jako przyczynę skręcenia wału.
 
@@ -1269,6 +1278,18 @@ Największy moment w połączeniu czopa z tarczą (`scripts/wal_wciskany.py`, 6 
 | Zatarcie z przegrzania | tylko ostrzeżenie > 100 °C, bez ograniczania obrotów i mocy (ECU-DIA-005, decyzja Pawła 16.11.2026) |
 | Zbyt wysokie obroty bez obciążenia | ogranicznik (C.2.2) |
 | Uboga mieszanka, za mało oleju, zimny silnik pod pełnym gazem, zjazd z zamkniętym gazem na wysokich obrotach | **poza ECU w wariancie A** (gaźnik) |
+
+#### C.2.4 Iskra poniżej 900 obr/min (decyzja Pawła 27.12.2026, ECU-IGN-043)
+
+**W PRACY poniżej 900 obr/min iskra jak w ROZRUCHU:** wprost z krawędzi spływu wypustu (GMP), bez prognozy, po potwierdzeniu kierunku (ECU-IGN-019). Powrót do mapy po spełnieniu ECU-IGN-036 (> 1000 obr/min i zmiana < 4 % na obrót przez 2 obroty). Dotyczy też restartu w ruchu (C.1.8).
+
+- **Powód:** wolny wał mocno zwalnia przy sprężaniu, więc prognoza z czasu daje iskrę za wcześnie — ryzyko odbicia. Dokładność kąta jest gwarantowana dopiero od 1000 obr/min (ECU-IGN-022).
+- **Koszt:** tuż przed zgaśnięciem silnik jest nieco słabszy niż przy 8°. Między 1000 a 900 obr/min obowiązuje jeszcze mapa (8°), żeby iskra nie przeskakiwała tam i z powrotem.
+- **Jak robią inni:** fabryczne CDI Bety przy rozruchu daje iskrę na krawędzi spływu, ok. 0° (pomiar 2.12.2026; pracy 600–1500 obr/min nie zmierzono). Ignitech DCCDIP (instrukcja v109) i Zeeltronic PCDIS-A01T (instrukcja 20.02.2024): poniżej pierwszego punktu krzywej zapłon na końcu wypustu; Ignitech zaleca ten punkt powyżej wolnych obrotów. Kokusan, producent modułu Bety: iskra od tylnej krawędzi do zadanych obrotów, powyżej liczona (patent US 6 854 450).
+
+#### C.2.5 Korekty od temperatury (decyzja Pawła 27.12.2026, ECU-IGN-044)
+
+Każdy profil map ma dwie tabele korekty kąta: od temperatury cieczy i od temperatury powietrza. **W mapie startowej Bety wszędzie 0°** — kąt zależy tylko od obrotów, jak w fabrycznym CDI. **Korekta może iskrę tylko opóźnić**; wartość przyspieszająca jest odrzucana, więc limit z ECU-IGN-016 zostaje zachowany. Przy usterce czujnika tabela dostaje wartość zastępczą (B.2.1). Przegrzanie silnika — nadal tylko ostrzeżenie (ECU-DIA-005).
 
 *(Dawne wymaganie skracania czasu ładowania cewki przy wysokich obrotach usunięte 25.10.2026 — dotyczyło zapłonu indukcyjnego.)*
 

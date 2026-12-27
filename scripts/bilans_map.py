@@ -23,7 +23,7 @@ def profil_a():
         ('zaplon od obrotow (32 pkt)', mapa(32)),
         ('korekta zaplonu: temp. cieczy', krzywa()),
         ('korekta zaplonu: temp. powietrza', krzywa()),
-        ('ogranicznik: prog, histereza, metoda', 16),
+        ('ogranicznik: prog, odstep trzymania, nastawy regulatora', 16),
         ('progi wentylatora', 8),
         ('naglowek, CRC', NAGLOWEK),
     ]
