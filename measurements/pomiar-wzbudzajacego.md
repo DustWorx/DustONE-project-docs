@@ -22,7 +22,7 @@ Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w spięte zł
 
 Nie blokują rysowania schematów — każda ma rozwiązanie zapasowe zapisane w dokumentacji:
 
-- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, na prototypie ECU.
+- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z tarczą z wydruku, na prototypie ECU.
 - **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, oscyloskopem z okresu drgań przy znanym kondensatorze; płytka bez dławika (decyzja Pawła 3.12.2026).
 - **Czas od zbocza do iskry, przerzut kondensatora, energia iskry** (Z27, Z31, O-011) — na prototypie.
 - **Drgania i udary** (O-047) — zestaw STEVAL i jazda, osobny dokument [`pomiar-drgan.md`](pomiar-drgan.md).
@@ -266,41 +266,43 @@ Ostatni wiersz rozstrzyga, czy uzwojenie wzbudzające i pick-up są pływające,
 
 Złącza z powrotem połączyć.
 
-## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026, metoda przebudowana 7.12.2026 — zgoda Pawła; O-005, O-006, ECU-IGN-037) — na prototypie ECU
+## Krok 7 — Zbocze elektryczne VR z tarczą z wydruku (decyzja Pawła 27.12.2026 — zamiast enkodera; O-005, O-006, ECU-IGN-037) — na prototypie ECU
 
-**Cel:** kąt zbocza MAX9926 przed GMP (θ_el) z dokładnością **±0,15°** i elektryczna długość wypustu **±0,1°**, w funkcji obrotów (Z13). Obliczenia: `scripts/enkoder_krok7.py`.
+**Cel:** kąt zbocza MAX9926 przed GMP (θ_el) z dokładnością **±0,15°** i elektryczna długość wypustu **±0,1°**, w funkcji obrotów (Z13). Obliczenia: `scripts/kat_vr.py`.
+
+**Zasada.** Tarcza z kreskami obraca się z wałem, a dwa czujniki szczelinowe naprzeciw siebie zamieniają kreski na impulsy. Oscyloskop zapisuje je razem z COUT1 i COUT2, a skrypt liczy kąt zbocza z czasu między sąsiednimi kreskami. Tarcza przyklejona krzywo zawyża kąt na jednym czujniku i zaniża na drugim — średnia usuwa ten błąd. Z jednym czujnikiem błąd wyszedłby ok. ±0,24°, więc potrzebne są dwa.
 
 **Sprzęt dodatkowy:**
 
 | Element | Wymagania |
 |---|---|
-| Enkoder inkrementalny | ≥ 1000 imp/obr (1000 lub 1024 — skrypt przyjmuje dowolną liczbę), kanały A, B i Z (indeks), wyjście push-pull 5–30 V albo RS422 5 V, wałek 6 mm. Na stanowisku z silnikiem częstotliwość wyjściowa rośnie z obrotami: 100 kHz przy 6000 obr/min, 167 kHz przy 10 000 obr/min — zakres stanowiska ogranicza enkoder |
-| Sprzęgło mieszkowe 6/6 mm | Mieszkowe, nie kłowe ani sprężynowe — przenosi kąt bez błędu przy niewspółosiowości |
-| Adapter toczony (zlecony) | Wkręcany w gwint ściągacza koła magnesowego, czop 6 mm współosiowy z wałem. Wymiar gwintu — do pomiaru |
-| Wspornik enkodera | Na śrubach pokrywy; obudowa enkodera trzymana tak, żeby się nie obracała, ale nie obciążała łożysk enkodera |
-| Czujnik zegarowy 0,01 mm z adapterem do otworu świecy | Wyznaczenie GMP |
-| Licznik enkodera | Nucleo G474RE, timer w trybie enkodera (×4 → krok 0,09°), odczyt na PC — program przygotuje Claude |
+| Tarcza | Wydruk 1:1 na folii, 180 kresek i 180 przerw (kreska 0,96 mm na promieniu 55 mm), pasek kresek wysoki na 8 mm; jedna przerwa zaczerniona jako znacznik, ok. 90° od GMP. Drukarka **laserowa** — czarny tusz atramentowy bywa przezroczysty dla podczerwieni. Plik do druku przygotuje Claude, gdy Paweł zmierzy średnicę koła magnesowego |
+| Krążek nośny | Sztywny (plexi albo sklejka 2–3 mm), z otworem na nakrętkę koła, promień mniejszy od promienia kresek o ok. 8 mm: w szczelinę czujnika wchodzi sama folia. Przyklejony do czoła koła magnesowego, wycentrowany do 0,5 mm |
+| 2 × czujnik szczelinowy | Przysłona 0,5 mm, np. Vishay TCST2202 (karta 81147 rev. 1.0: szczelina 3,1 mm, 950 nm, ton/toff typ. 10/8 µs przy 2 mA i 100 Ω) |
+| Układ czujników | Dioda 20 mA, emiter fototranzystora przez 100 Ω do masy, komparator (np. LM393) z progiem w połowie wahnięcia; większy rezystor spowalnia czujnik |
+| Wspornik czujników | Na śrubach pokrywy, czujniki naprzeciw siebie (180° ± 2°) |
+| Czujnik zegarowy 0,01 mm z adapterem do otworu świecy | Wyznaczenie GMP, zakres ≥ 5 mm |
 | Prototyp ECU | Zasilany z 12 V, kill switch w pozycji STOP; COUT1 — pin 4, COUT2 — pin 5 układu U4101 (decyzja Pawła 27.12.2026, zamiast płytki testowej MAX9926) |
 
-**Przygotowanie.** W Becie stojan jest w lewej pokrywie, a pick-up zostaje na silniku (informacja Pawła 7.12.2026). Po zdjęciu pokrywy zapłon nie działa — w tym kroku iskra nie jest potrzebna. Świeca wykręcona: bez sprężania wał obraca się równo. Adapter w gwint ściągacza, sprzęgło, enkoder na wsporniku.
+**Sprawdzenie na stole, przed montażem.** (1) Suwmiarką średnica wydruku w dwóch kierunkach prostopadłych: różnica **≤ 0,1 mm** na 110 mm — większa oznacza, że drukarka rozciąga obraz. (2) Kreska zasłania czujnik całkowicie, przerwa odsłania — pełne wahnięcie na oscyloskopie. (3) Opóźnienie każdego czujnika: dioda czujnika z generatora, oscyloskopem czas od włączenia i wyłączenia diody do zbocza komparatora; dokładność ±3 µs, skrypt je odejmuje.
+
+**Przygotowanie.** W Becie stojan jest w lewej pokrywie, a pick-up zostaje na silniku (informacja Pawła 7.12.2026). Po zdjęciu pokrywy zapłon nie działa — w tym kroku iskra nie jest potrzebna. Świeca wykręcona: bez sprężania wał obraca się równo.
 
 **7a — Pick-up z pokrywą i bez (Z51).** Przed zdjęciem pokrywy: 5. bieg, tylne koło kręcone ręką, zapis pick-upu (sonda 10×). To samo po zdjęciu pokrywy przy podobnych obrotach. Porównanie kształtu i położenia przejścia przez zero względem szczytów, w odniesieniu do okresu.
 
-**7b — GMP.** Czujnik zegarowy w otworze świecy. Przy samym GMP tłok prawie stoi: 1° obrotu wału to ok. 7 µm, mniej niż działka czujnika, więc GMP nie ustawia się bezpośrednio. Obracając wał zawsze w tym samym kierunku, zapisać stan licznika, gdy tłok jest **3,00 mm poniżej GMP przed GMP**, i drugi raz, gdy jest **3,00 mm poniżej GMP po GMP** (ok. 21° od GMP, 0,28 mm na stopień — działka czujnika to ok. 0,035°). **GMP = średnia z dwóch odczytów.** Trzy powtórzenia; rozrzut > 0,1° — sprawdzić mocowanie czujnika i luz adaptera.
+**7b — GMP.** Czujnik zegarowy w otworze świecy. Przy samym GMP tłok prawie stoi (1° obrotu to ok. 7 µm), więc GMP wyznacza się z boków. Obracać wał powoli w kierunku pracy silnika, **bez cofania**, i zapisać odczyt czujnika zegarowego przy każdym przełączeniu czujnika A i B — od ok. 5 mm przed GMP do ok. 5 mm po GMP. Z odczytów 1,5–5 mm po obu stronach skrypt liczy środek, osobno dla każdego czujnika. Trzy powtórzenia; rozrzut > 0,1° — sprawdzić mocowanie czujnika zegarowego.
 
-**7c — Zbocza MAX9926.** 5. bieg, tylne koło kręcone ręką (200–600 obr/min, jak 6a), co najmniej 10 przejść wypustu na zapis.
-- Zapis główny: CH1 — enkoder A, CH2 — indeks Z, CH3 — COUT1 (płat natarcia), CH4 — COUT2 (płat spływu)
-- Zapis pomocniczy: CH1 — A, CH2 — Z, CH3 — pick-up analogowo (sonda 10×), CH4 — COUT1
+**7c — Zbocza MAX9926.** 5. bieg, tylne koło kręcone ręką w kierunku jazdy (200–600 obr/min, jak 6a), co najmniej 10 przejść wypustu na zapis.
+- Zapis główny: CH1 — czujnik A, CH2 — czujnik B, CH3 — COUT1 (płat natarcia), CH4 — COUT2 (płat spływu)
+- Zapis pomocniczy: CH1 — A, CH2 — B, CH3 — pick-up analogowo (sonda 10×), CH4 — COUT1
 
-Skrypt liczy kąt każdego zbocza od indeksu, interpolując czas między sąsiednimi zboczami A, i odnosi go do GMP z 7b. Długość wypustu = różnica kątów zboczy COUT1 i COUT2.
+Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1 i COUT2.
 
-**7d — Enkoder obrócony o 180°.** Poluzować sprzęgło po stronie enkodera, obrócić enkoder o pół obrotu względem wału, dokręcić; powtórzyć 7b i 7c. **Wynik = średnia z dwóch położeń.** Tarcza enkodera nigdy nie jest idealnie współosiowa: na jednej połowie obrotu odczyt kąta jest zawyżony, na drugiej zaniżony. Po obrocie o 180° błąd zmienia znak, więc średnia usuwa mimośród (nieparzyste harmoniczne błędu). Różnica między położeniami > 0,3° — sprawdzić mocowanie i enkoder.
+**7d — Kontrola tarczy.** Po 7c powtórzyć 7b: GMP przesunięty o > 0,1° oznacza, że tarcza się ruszyła — powtórzyć całość. Różnica θ_el między czujnikami > 0,5° oznacza mimośród ponad 0,5 mm — wycentrować tarczę lepiej.
 
-**7e — Sprawdzenie enkodera bez danych dokładności w karcie.** Enkoder na stole, wałek napędzany ze stałą prędkością (np. wiertarka przez sprzęgło), zapis A i Z przez kilka obrotów. Skrypt odejmuje wolną zmianę prędkości i pokazuje odchyłkę położenia każdego impulsu. Kryterium (propozycja do zatwierdzenia): po usunięciu pierwszej harmonicznej odchyłka ≤ ±0,05°. Dla enkodera z granicami błędu w karcie (np. SICK DBS36E) krok pomijany.
+**7e — Zależność od obrotów (stanowisko z silnikiem, decyzja Pawła 6.12.2026).** Koło magnesowe, pokrywa ze stojanem i pick-up w uchwycie odtwarzającym położenie i szczelinę z silnika; ta sama tarcza i czujniki. θ_el i długość wypustu przy kilku prędkościach do ok. 3000 obr/min; odniesienie do GMP — przez kąt między znacznikiem a zboczem przy najniższej prędkości stanowiska, porównany z 7c. Wyżej błąd od opóźnienia czujnika rośnie (±0,11° przy 6000, ±0,18° przy 10 000 obr/min) — sposób pomiaru do decyzji przy budowie stanowiska.
 
-**7f — Zależność od obrotów (stanowisko z silnikiem, decyzja Pawła 6.12.2026).** Koło magnesowe, pokrywa ze stojanem i pick-up w uchwycie odtwarzającym położenie i szczelinę z silnika; enkoder na osi stanowiska. θ_el i długość wypustu przy kilku prędkościach do granicy enkodera. Odniesienie do GMP — przez kąt między indeksem a zboczem przy najniższej prędkości stanowiska, porównany z 7c. Zakres powyżej granicy enkodera — do decyzji przy budowie stanowiska.
-
-**Wynik:** θ_el i długość wypustu w funkcji obrotów, rozrzut ≤ ±0,15° i ±0,1° (T-IGN-037); wartości do profilu granic (C.1.10). **Budżet dokładności** (`scripts/enkoder_krok7.py`): enkoder po uśrednieniu 0,05°, GMP 0,02°, interpolacja 0,01°, sprzęgło 0,02° — razem ±0,06°.
+**Wynik:** θ_el i długość wypustu w funkcji obrotów, rozrzut ≤ ±0,15° i ±0,1° (T-IGN-037); wartości do profilu granic (C.1.10). **Dokładność z symulacji** (`scripts/kat_vr.py`, 95 % prób, przy powyższych kryteriach): θ_el ±0,04°, długość wypustu ±0,06°. Symulacja nie obejmuje luzu łożysk wału i wpływu zdjętej pokrywy (Z51).
 
 ## Co z tego wyliczę
 

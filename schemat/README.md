@@ -45,7 +45,7 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 ## Arkusze ECU
 
 | Sekcja | Arkusz | Zawartość | Stan |
-**Zakres przeglądu Pawła (od 3.12.2026, jego deklaracja):** połączenia i logika schematu. Wartości rezystorów i kondensatorów dobiera i potwierdza z kartami Claude; ich niezależna weryfikacja przez drugiego inżyniera — O-057, przed PCB.
+**Zakres przeglądu Pawła (od 3.12.2026, jego deklaracja):** połączenia i logika schematu. Wartości rezystorów i kondensatorów dobiera i potwierdza z kartami Claude; przegląd O-057 (27.12.2026) objął schemat i płytkę, osobnego sprawdzenia wartości nie zgłoszono.
 
 |---|---|---|---|
 | 1 Zasilanie | 1.1 | Wejście 12 V: TVS, dioda, PTC, filtr RC | **rew. L 23.12.2026 — tylko nazwy pinów, sprawdzony przez Pawła 23.12.2026:** D1102 A/K zamiast 1/2 (w karcie Nexperia pin 1 = katoda); **rew. K 23.12.2026 — sprawdzony przez Pawła 23.12.2026:** F1101 Bourns MF-SM050-2 zamiast wycofywanego MF-SM050/60-2 (te same parametry i pole; decyzja Pawła); **rew. J 23.12.2026:** C1102–C1105 Murata GCJ32EC71H106KA01L (parametry bez zmian); **rew. I 22.12.2026:** C1102–C1105 Samsung CL32Y106KBJVPJE zamiast TDK (koszt; te same parametry, IR ≥ 50 MΩ); **rew. H 22.12.2026:** bufor VBAT_PROT 4 × 10 µF zamiast 6 (decyzja Pawła; `scripts/bufor_vbat.py`); **rew. F — sprawdzony przez Pawła 2.12.2026** (TVS SMCJ33CA → SMCJ22CA po korekcie SYS-ENV-009) (`scripts/ochrona_wejscia.py`); rew. G 8.12.2026 — tylko opis F1101 (obudowa z tworzywa z płytą Al, Z54) |

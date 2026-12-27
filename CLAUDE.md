@@ -44,7 +44,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Płytka jak najmniejsza**, bez mnożenia zabezpieczeń na każdy wymyślony scenariusz — ale elementów potrzebnych albo przydatnych przy problemie nie usuwać; każdy element ma uczciwe uzasadnienie. Bierne 0603 (Paweł lutuje ręcznie).
 - **Komponenty:** AEC-Q100/Q200 i status Active; NRND dyskwalifikuje; element bez kwalifikacji tylko z zatwierdzonym odstępstwem (SYS-ENV-003b). Dostawcy w kolejności TME → Mouser → Farnell → DigiKey; element dopuszczony, gdy Active i na stanie u co najmniej 2 z nich. **Status cyklu życia sprawdzany dla każdego pełnego numeru osobno, na stronie Mousera albo producenta** — nie z agregatorów (Octopart) i nie dla rodziny (lekcja MX150, 19.12.2026). Elementy aktywne, mocy, bezpieczeństwa i ustalające progi — dobór przy rysowaniu arkusza, za zgodą Pawła; zwykłe R i C — numery w kroku BOM po arkuszu 9.1, z dostępnością w TME (decyzja 8.12.2026). Bez decyzji Pawła Claude dobiera samodzielnie tylko elementy bierne.
 - **Złącza:** typ wybiera Paweł; Claude przygotowuje porównanie producentów, kwalifikację i bilans (`scripts/zlacze_bilans.py`). Stan 20.12.2026: J8101 TE AMPSEAL 35 (złoto), J3101 Molex MX150L 2 × 2.
-- **Poza zakresem Claude:** pieniądze i zakupy, konstrukcja obudów (wymagania funkcjonalne tak), mocowanie czujnika biegu (O-031). Odprowadzanie ciepła ECU — etap mechaniczny. Profil wibracji — poza G0, do czasu przyrządu.
+- **Poza zakresem Claude:** pieniądze i zakupy, konstrukcja obudów (wymagania funkcjonalne tak), mocowanie czujnika biegu (O-031 — robi Paweł na samym końcu projektu). Odprowadzanie ciepła ECU — etap mechaniczny. Profil wibracji — poza G0, do czasu przyrządu.
 - **Produkcja:** mała seria; płytka bez testów i programowania na linii produkcyjnej (pola testowe są). Jedna rewizja PCB — pierwsza ma być ostateczna (4.12.2026).
 - **Pomiary na motocyklu:** prowadzone razem krok po kroku — Claude podaje co i jak mierzyć (ustawienia oscyloskopu, czas), Paweł mierzy i zapisuje.
 
@@ -88,7 +88,7 @@ Ogólne:
 | `model_kata.py` | Model błędu kąta zapłonu |
 | `ogranicznik_obrotow.py` | Ogranicznik obrotów (`firmware.md` C.2.2): prędkość i przyspieszenie tłoka, symulacja odcięcia całkowitego, stopniowego i płynnego (wybrane 27.12.2026) na biegach, w powietrzu i przy ograniczeniu do 5000 obr/min |
 | `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
-| `enkoder_krok7.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu enkoderem |
+| `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu |
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |

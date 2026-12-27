@@ -1,6 +1,6 @@
 # Przegląd całego schematu ECU — 21.12.2026
 
-Co wykazał przegląd 24 arkuszy jako jednej całości (reguły międzyarkuszowe, napięcia, odsprzęganie, pojedyncze usterki, bilans szyn, obsadzenie wariantowe). Uzupełnia przegląd arkuszy przez Pawła (połączenia i logika każdego arkusza, 24/24) i **nie zastępuje** niezależnego przeglądu ludzkiego (O-057 — robi go Paweł i kolega po fachu, 27.12.2026).
+Co wykazał przegląd 24 arkuszy jako jednej całości (reguły międzyarkuszowe, napięcia, odsprzęganie, pojedyncze usterki, bilans szyn, obsadzenie wariantowe). Uzupełnia przegląd arkuszy przez Pawła (połączenia i logika każdego arkusza, 24/24) i **nie zastępuje** niezależnego przeglądu ludzkiego (O-057 — wykonany 27.12.2026 przez Pawła i kolegę po fachu, bez uwag).
 
 ## Metoda
 
@@ -66,7 +66,7 @@ Limity szyn mają zapas. **23.12.2026 — maksima z kart zamiast przydziałów (
 
 | Pozycja | Co | Kto |
 |---|---|---|
-| O-057 | Niezależny przegląd ludzki toru energii, odcięcia i synchronizacji | Paweł i kolega po fachu |
+| O-057 | Niezależny przegląd ludzki toru energii, odcięcia i synchronizacji | Paweł i kolega po fachu — wykonany 27.12.2026 |
 | O-076 | Rozwarty dolny rezystor — wdrożone (p. 6), arkusze sprawdzone 23.12.2026; diagnostyka rozwarcia w firmware | Claude → Paweł |
 | Z61 | DC-bias kondensatorów — policzone 23.12.2026 (`scripts/dc_bias.py`), wymagania spełnione; zostaje pomiar C3244 i C1215 | prototyp |
 | Z62 | Maksima poboru — wpisane 23.12.2026, bilans cieplny przeliczony; zostaje pomiar prądów szyn | prototyp |

@@ -249,7 +249,7 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 
 **Wspólna przyczyna, która zostaje:** przewód i przycisk kill switcha — oba progi czytają ten sam przewód. Pełna analiza uszkodzeń przewodu w O-015.
 
-**Analiza wspierana modelem — przed PCB wymaga niezależnego przeglądu ludzkiego (O-057).**
+**Analiza wspierana modelem — wymaga niezależnego przeglądu ludzkiego.** Przegląd O-057 z 27.12.2026 objął schemat i płytkę, nie tę analizę; jej przegląd zostaje w O-016 i O-018.
 
 ### B.2 Macierz usterek
 
@@ -1060,7 +1060,7 @@ Uzasadnienie: kickstarter obraca wał kilkakrotnie w jednym ruchu nogi, więc wy
 | Ogniwo | Wartość | Uwagi |
 |---|---|---|
 | Krawędź mechaniczna wypustu | 30° przed GMP | pomiar tarczą (C.1.1) |
-| **Zbocze elektryczne VR, θ_el** | **prawdopodobnie 25–27°** | MAX9926 przełącza przy przejściu sygnału przez zero, czyli kilka stopni po krawędzi mechanicznej. Wartość z pomiaru enkoderem (`measurements/pomiar-wzbudzajacego.md` krok 7, O-005) |
+| **Zbocze elektryczne VR, θ_el** | **prawdopodobnie 25–27°** | MAX9926 przełącza przy przejściu sygnału przez zero, czyli kilka stopni po krawędzi mechanicznej. Wartość z pomiaru tarczą z kreskami (`measurements/pomiar-wzbudzajacego.md` krok 7, O-005) |
 | Przechwycenie zbocza (HRTIM, filtr cyfrowy) | stała | w t_op |
 | Obliczenie i zapis zwłoki do rejestru | **≤ 10 µs** (ECU-IGN-038) | timer jednokrotny: zapis spóźniony = iskra pominięta i zliczona, nigdy iskra w przypadkowej chwili; kondensator doładowuje się wtedy do progu ogranicznika (ECU-IGN-034) |
 | Minimalna zwłoka δ_min | **2°** od zbocza elektrycznego (ECU-IGN-023) | iskra nigdy przed zboczem przy błędzie prognozy |
@@ -1082,7 +1082,7 @@ Uzasadnienie: kickstarter obraca wał kilkakrotnie w jednym ruchu nogi, więc wy
 
 | Składnik | Za wcześnie | Za późno | Warunek |
 |---|---|---|---|
-| Statyczny: kalibracja θ_el, długość wypustu, kwantyzacja timera | 0,3° | 0,3° | enkoder: θ_el ±0,15°, długość wypustu ±0,1° (ECU-IGN-037) |
+| Statyczny: kalibracja θ_el, długość wypustu, kwantyzacja timera | 0,3° | 0,3° | krok 7: θ_el ±0,15°, długość wypustu ±0,1° (ECU-IGN-037) |
 | Prognoza (C.1.2) | 0,7° | 1,7° | zmiana < 4 % na obrót, odwrócenie ≤ 2,5 % na obrót |
 | **Razem** | **1,0°** | **2,0°** | |
 
@@ -1107,8 +1107,8 @@ Uzasadnienie: kickstarter obraca wał kilkakrotnie w jednym ruchu nogi, więc wy
 
 | Parametr | Pochodzenie | Uwaga |
 |---|---|---|
-| Długość kątowa wypustu (elektrycznie) | pomiar enkoderem (krok 7), **±0,1°**; domyślnie 30° | Baza estymaty prędkości — błąd przechodzi wprost do kąta (ECU-IGN-037) |
-| **Zbocze elektryczne VR θ_el** względem GMP | pomiar enkoderem (krok 7), **±0,15°** | Offset całej mapy i α_max (ECU-IGN-015, -037) |
+| Długość kątowa wypustu (elektrycznie) | pomiar tarczą z kreskami (krok 7), **±0,1°**; domyślnie 30° | Baza estymaty prędkości — błąd przechodzi wprost do kąta (ECU-IGN-037) |
+| **Zbocze elektryczne VR θ_el** względem GMP | pomiar tarczą z kreskami (krok 7), **±0,15°** | Offset całej mapy i α_max (ECU-IGN-015, -037) |
 | **t_op** — od zbocza elektrycznego do iskry | pomiar na stanowisku (Z27) | Wchodzi do α_max (C.1.9) |
 | Szerokość okna bramkowania | stanowisko zakłóceń (Faza 6, O-039), potwierdzenie w Fazie 8 | Wartości wstępne w C.1.6 |
 | Próg odchyłki długości wypustu | Faza 8 | Wartość wstępna ±25% |
@@ -1160,7 +1160,7 @@ Stan modelu kąta jest **niezależny od stanu silnika** (A.1) i decyduje, czy is
 
 - **Obie krawędzie w jednej bazie czasu HRTIM** — jednostka czasowa przechwytuje oba zdarzenia (rejestry capture wyzwalane dowolnym EEV).
 - **Rola kanałów jest parametrem kalibracji** (ECU-IGN-012): odwrotnie podłączony pick-up zamienia kanały — firmware wybiera, które zdarzenie startuje timer iskry. Błąd polaryzacji w wiązce nie wymaga zmiany sprzętu.
-- **Które zbocze COUT jest odniesieniem** (uzbrojenie progiem czy przejście przez zero) — po kroku 7 z enkoderem (O-005). Z pomiaru 2.12.2026: przejście przez zero między płatami 21–26° po szczycie płata natarcia, a koniec płata spływu ma ogon −0,4…−1,7 V, więc przejście przez zero po płacie spływu istnieje.
+- **Które zbocze COUT jest odniesieniem** (uzbrojenie progiem czy przejście przez zero) — po kroku 7 (O-005). Z pomiaru 2.12.2026: przejście przez zero między płatami 21–26° po szczycie płata natarcia, a koniec płata spływu ma ogon −0,4…−1,7 V, więc przejście przez zero po płacie spływu istnieje.
 - Ścieżka Halla [B/C] daje obie krawędzie jednym sygnałem na CRANK_SIG; CRANK_SIG2 nieużywany.
 
 #### C.1.11 Pozycja otwarta — amplituda sygnału VR

@@ -1015,9 +1015,20 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | **Szczyt** | **~17,2 A** | **~207 W** |
 | Typowa jazda (bez wentylatora) | ~3,6 A | ~44 W |
 
-**Stan 2.12.2026 (O-071):** fabrycznie przednia lampa jest zasilana z wyjścia AC regulatora, a strona DC na wolnych obrotach nie ładuje (12,5 V, z wentylatorem 12 V). Decyzja Pawła: regulator pełnookresowy DC, lampa z DC przez PROFET — bilans poniżej obowiązuje po wymianie regulatora i wymaga pomiaru mocy statora.
+**Stan 2.12.2026 (O-071):** fabrycznie przednia lampa jest zasilana z wyjścia AC regulatora, a strona DC na wolnych obrotach nie ładuje (12,5 V, z wentylatorem 12 V). Decyzja Pawła: regulator pełnookresowy DC, lampa z DC przez PROFET — bilans poniżej obowiązuje po wymianie regulatora i wymaga danych przewiniętego statora.
 
 **Moc uzwojenia ładującego — niezmierzona (Z33, korekta 26.11.2026).** Dawny zapis „typowo 150–200 W” nie miał źródła. Fabryczny reflektor Beta 2T to halogen 35 W, a wzmocnione statory do Beta 300 RR 2015 deklarują 100 W DC jako wyraźny wzrost względem fabrycznego — fabryczny daje więc prawdopodobnie < 100 W. Typowa jazda (~44 W) powinna się mieścić; **wentylator (~72 W) razem ze światłami prawdopodobnie przekracza moc ładowania** — różnicę pokrywa akumulator, a niskie napięcie wykrywają DTC-PWR-05/06. Samo ECU z HMI to najgorzej ok. 5,2 W z akumulatora (ECU A 2,9 W + HMI 2,3 W; wszystkie maksima naraz).
+
+**Przewinięcie statora (Paweł 27.12.2026, O-071).** Specjalista przewija uzwojenie ładujące na mocniejsze. Pomiaru fabrycznego statora nie będzie. Warunki dla wykonawcy:
+
+| Uzwojenie | Warunek | Powód |
+|---|---|---|
+| **Wzbudzające** (czerwono-biały, czarno-czerwony) | **Bez zmian:** zwoje, drut, kierunek, miejsce na rdzeniu, kolory przewodów. Rezystancja 13,7 Ω przy 2 °C, czyli ok. 14,7 Ω przy 20 °C | Z niego jest energia iskry; mocniejsze grzeje blok CDI (granica 3,5 A, ECU-IGN-042), a zamienione końce psują rozpoznanie kierunku obrotu (ECU-IGN-019) |
+| **Ładujące** (żółty, biały) | Oba końce wyprowadzone, żaden na masie rdzenia; brak połączenia ze wzbudzającym | Regulator pełnookresowy wymaga uzwojenia pływającego |
+| Ładujące — napięcie bez obciążenia | ≤ 50 V szczytowo przy 9600 obr/min (fabryczne ok. 45–50 V) — więcej zwojów tylko po uzgodnieniu | Ochrona wejścia ECU (SYS-ENV-009, `scripts/ochrona_wejscia.py`) |
+| Ładujące — prąd zwarcia | ≤ 24 A skutecznie | Prąd TVS na wejściu ECU przy utracie akumulatora (Z39) |
+
+**Dane do uzyskania od wykonawcy:** liczba zwojów i średnica drutu, rezystancja, prąd albo moc przy kilku obrotach, prąd zwarcia. Z nich dobór regulatora i przeliczenie bilansu.
 
 ### 9.2 Straty cieplne w obudowie ECU (przebudowa 25.10.2026, MVP-A)
 
