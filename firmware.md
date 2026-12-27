@@ -1172,7 +1172,7 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 ---
 ### C.2 Mapy, korekty, ogranicznik obrotów
 
-*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1) i analiza ogranicznika obrotów (C.2.2). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
+*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1) analiza ogranicznika obrotów (C.2.2) i jego wpływu na wał (C.2.3). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
 
 #### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12.2026)
 
@@ -1188,7 +1188,7 @@ Między punktami liniowo. Mapa startowa, nie docelowa — strojenie w Fazie 8 (E
 
 #### C.2.2 Ogranicznik obrotów — czy dwusuw go potrzebuje (analiza na pytanie Pawła, 27.12.2026)
 
-**Fabryczne CDI Bety nie ogranicza do 9600 obr/min** (pomiar 2.12.2026). Powody:
+**Fabryczne CDI Bety nie ogranicza do 9600 obr/min** (pomiar 2.12.2026, gaz nie w pełni otwarty). W jeździe nie ma twardej odcinki — silnik wyżej po prostu nie chce się wkręcać (Paweł 27.12.2026). Powody:
 
 | Powód | Wniosek |
 |---|---|
@@ -1234,6 +1234,41 @@ G. Jennings (*Two-Stroke Tuner's Handbook*, 1973): granica bezpieczna ok. 4000 f
 Ogranicznik dwustopniowy (najpierw 2 z 3 iskier pominięte, potem wszystkie) ma np. CDI Ignitech DCCDIP (instrukcja v109).
 
 **Ustalone (decyzja Pawła 27.12.2026):** próg domyślny Bety **9500 obr/min**, najwyższy w profilu granic **10 000 obr/min** (do tylu gwarantowana dokładność kąta, ECU-IGN-022). **Otwarte — O-079:** sposób odcięcia; propozycja Claude: stopniowe, wspólne dla progu 9500 i ograniczeń przy usterkach. Z niego wynika sterowanie zwieraniem uzwojenia przy pojedynczych pominiętych iskrach (ECU-IGN-041).
+
+#### C.2.3 Czy odcinka może obrócić wał na wciskanym czopie (pytanie Pawła, 27.12.2026)
+
+**Wniosek: przy progu 9500 nie obciąża czopa bardziej niż zwykła jazda. Przy ograniczeniu do 5000 obr/min może obciążyć go podobnie jak ostre puszczenie sprzęgła albo nieco mocniej, dalej z zapasem do obrócenia.** Najgroźniejsze dla wału jest zatarcie, nie brak iskry.
+
+**Dlaczego:** odcinka niczego nie hamuje — zabiera spalanie, więc wał dostaje mniejsze siły (sprężanie 83 Nm zamiast 284 Nm od spalania przy 9500), a zwalnia go opór motocykla przez sprzęgło, które przy szarpnięciu się ślizga.
+
+Największy moment w połączeniu czopa z tarczą (`scripts/wal_wciskany.py`, 6 zestawów założeń Z65, pełny gaz):
+
+| Sytuacja | 9500 obr/min | 5000 obr/min |
+|---|---|---|
+| Pełny gaz, bez odcinki | 21–114 Nm | 24–72 Nm |
+| Kierowca zamyka i otwiera gaz | 34–120 Nm | 43–88 Nm |
+| Napęd na granicy poślizgu sprzęgła (ostre puszczenie, lądowanie na gazie) | 47–112 Nm | 46–123 Nm |
+| Odcinka całkowita, powrót 200 niżej | 17–87 Nm | 31–132 Nm |
+| Odcinka całkowita, powrót 50 niżej | 13–80 Nm | 24–142 Nm |
+| Odcinka stopniowa | 15–82 Nm | 26–129 Nm |
+| **Zatarcie z 9500 — zatrzymanie w ¼ obrotu** | **ok. 1600 Nm** | — |
+| Czop zaczyna się obracać (szacunek z wcisku) | **221 Nm** najsłabsze, **435 Nm** średnie założenia | jw. |
+
+- Liczone jest, że cały moment skręca czop; w rzeczywistości część przejmują łożyska główne. Pierwsze spalanie po przerwie przyjęte o 30 % mocniejsze. Wymiary i wcisk czopa Bety nieznane — wynik służy do porównania sytuacji, nie jest nośnością wału.
+- **Sposób odcięcia nie zmienia obciążenia czopa** — odcinka stopniowa jest łagodniejsza dla kierowcy i napędu, nie dla wału.
+- Korbowód: brak spalania zwiększa rozciąganie w GMP z 5,8 do 7,3 kN przy 9500; zamknięcie gazu przy tych samych obrotach daje 12,7 kN. O korbowodzie i tłoku decydują same obroty — ogranicznik tu chroni.
+- Praktyka: silnik 125 MAX DD2 (dwusuw, wciskany czop) ma fabryczny elektroniczny ogranicznik obrotów (instrukcja obsługi 01/2006, p. 2.4), a wał chroni osobne sprzęgło przeciążeniowe — przed uderzeniami od napędu, np. zablokowaniem osi (instrukcja 2024). Czop wciska się tam z klejem LOCTITE 648 (instrukcja napraw 2018, rozdz. 5). Nie znaleziono źródła, które wskazuje odcinkę zapłonu jako przyczynę skręcenia wału.
+
+**Co z mechaniki dwusuwu zależy od ECU:**
+
+| Zagrożenie | Ochrona |
+|---|---|
+| Iskra za wcześnie przy rozruchu — odbicie wsteczne | iskra w GMP po potwierdzeniu kierunku (ECU-IGN-019) |
+| Iskra za wcześnie przez zakłócenie albo błąd mapy | limit α_max ≤ 28° (ECU-IGN-015), tylko w stanie SYNCHRONIZACJA (ECU-IGN-040), odczyt rzeczywistej iskry (ECU-IGN-024) |
+| Spalanie stukowe przy 6000–8400 obr/min — tłok, łożysko korbowodu, zatarcie | mapa startowa nie wcześniejsza niż fabryczna w zmierzonym punkcie 7200 obr/min; strojenie w Fazie 8 (ECU-IGN-016). **Brak czujnika stuku — ECU go nie wykryje** |
+| Zatarcie z przegrzania | ostrzeżenie > 100 °C bez ograniczania (ECU-DIA-005); cofanie iskry przy gorącym silniku — do decyzji w reszcie C.2 |
+| Zbyt wysokie obroty bez obciążenia | ogranicznik (C.2.2) |
+| Uboga mieszanka, za mało oleju, zimny silnik pod pełnym gazem, zjazd z zamkniętym gazem na wysokich obrotach | **poza ECU w wariancie A** (gaźnik) |
 
 *(Dawne wymaganie skracania czasu ładowania cewki przy wysokich obrotach usunięte 25.10.2026 — dotyczyło zapłonu indukcyjnego.)*
 

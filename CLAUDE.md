@@ -87,6 +87,7 @@ Ogólne:
 | `bilans_map.py` | Rozmiar profilu map i RAM na mapy (profil aktywny + „następny”) |
 | `model_kata.py` | Model błędu kąta zapłonu |
 | `ogranicznik_obrotow.py` | Ogranicznik obrotów (`firmware.md` C.2.2): prędkość i przyspieszenie tłoka, symulacja odcięcia całkowitego i stopniowego na biegach, w powietrzu i przy ograniczeniu do 5000 obr/min |
+| `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
 | `enkoder_krok7.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu enkoderem |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu |
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora |

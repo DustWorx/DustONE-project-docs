@@ -32,7 +32,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Kody usterek w macierzy | 79 |
 | Identyfikatory testów | 228 |
 | Pozycje otwarte | 78 |
-| Założenia (3 obalone, 1 wycofane, 11 potwierdzonych, 49 niepotwierdzonych) | 64 |
+| Założenia (3 obalone, 1 wycofane, 11 potwierdzonych, 50 niepotwierdzonych) | 65 |
 
 ---
 
