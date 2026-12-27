@@ -104,4 +104,4 @@ for n, opis in ((1, 'Beta — jeden płat na obrót na kanał'),):
           f'zawsze minimalny poniżej {rpm_nigdy:.0f} obr/min (pomiędzy — zależnie od egzemplarza)')
 gmax = 0.771  # największe wzmocnienie (interpretacja 1, RIN 135 kΩ)
 print(f'  Przy progu minimalnym zakłócenie różnicowe na przewodzie ≥ {VTH_MIN[0]/gmax*1e3:.0f}–{VTH_MAX/gmin*1e3:.0f} mV '
-      f'(egzemplarz, interpretacja RIN) przełącza komparator — kopnięcie z iskrą do sprawdzenia na płytce testowej (Z48)')
+      f'(egzemplarz, interpretacja RIN) przełącza komparator — kopnięcie z iskrą do sprawdzenia na prototypie ECU (Z48)')

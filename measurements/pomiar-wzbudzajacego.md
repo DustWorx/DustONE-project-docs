@@ -22,7 +22,7 @@ Pomiar na pracującym silniku z **fabrycznym CDI**, przez wkłucia w spięte zł
 
 Nie blokują rysowania schematów — każda ma rozwiązanie zapasowe zapisane w dokumentacji:
 
-- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, po zbudowaniu płytki testowej MAX9926.
+- **Zbocze elektryczne VR względem GMP** (O-005, Z13) — krok 7 z enkoderem, na prototypie ECU.
 - **Indukcyjność obwodu rozładowania** (Z22) — na prototypie, oscyloskopem z okresu drgań przy znanym kondensatorze; płytka bez dławika (decyzja Pawła 3.12.2026).
 - **Czas od zbocza do iskry, przerzut kondensatora, energia iskry** (Z27, Z31, O-011) — na prototypie.
 - **Drgania i udary** (O-047) — zestaw STEVAL i jazda, osobny dokument [`pomiar-drgan.md`](pomiar-drgan.md).
@@ -266,7 +266,7 @@ Ostatni wiersz rozstrzyga, czy uzwojenie wzbudzające i pick-up są pływające,
 
 Złącza z powrotem połączyć.
 
-## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026, metoda przebudowana 7.12.2026 — zgoda Pawła; O-005, O-006, ECU-IGN-037) — po zbudowaniu płytki testowej MAX9926
+## Krok 7 — Zbocze elektryczne VR z enkoderem (dodane 11.11.2026, odtworzone 25.11.2026, metoda przebudowana 7.12.2026 — zgoda Pawła; O-005, O-006, ECU-IGN-037) — na prototypie ECU
 
 **Cel:** kąt zbocza MAX9926 przed GMP (θ_el) z dokładnością **±0,15°** i elektryczna długość wypustu **±0,1°**, w funkcji obrotów (Z13). Obliczenia: `scripts/enkoder_krok7.py`.
 
@@ -280,7 +280,7 @@ Złącza z powrotem połączyć.
 | Wspornik enkodera | Na śrubach pokrywy; obudowa enkodera trzymana tak, żeby się nie obracała, ale nie obciążała łożysk enkodera |
 | Czujnik zegarowy 0,01 mm z adapterem do otworu świecy | Wyznaczenie GMP |
 | Licznik enkodera | Nucleo G474RE, timer w trybie enkodera (×4 → krok 0,09°), odczyt na PC — program przygotuje Claude |
-| Płytka testowa MAX9926 | Wejście jak na arkuszu 4.1 (decyzja Pawła 4.12.2026) |
+| Prototyp ECU | Zasilany z 12 V, kill switch w pozycji STOP; COUT1 — pin 4, COUT2 — pin 5 układu U4101 (decyzja Pawła 27.12.2026, zamiast płytki testowej MAX9926) |
 
 **Przygotowanie.** W Becie stojan jest w lewej pokrywie, a pick-up zostaje na silniku (informacja Pawła 7.12.2026). Po zdjęciu pokrywy zapłon nie działa — w tym kroku iskra nie jest potrzebna. Świeca wykręcona: bez sprężania wał obraca się równo. Adapter w gwint ściągacza, sprzęgło, enkoder na wsporniku.
 
