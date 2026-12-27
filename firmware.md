@@ -1,6 +1,6 @@
 # Firmware — specyfikacja funkcjonalna
 
-Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. Punkty C.2–J otwarte; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
+Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 rozpoczęte 27.12.2026 (mapa startowa, ogranicznik); otwarte reszta C.2, E.2, G, I i J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
 
 Wymagania w `wymagania.md`, sprzęt w `produkt.md`, pozycje nierozstrzygnięte w `otwarte.md`.
 
@@ -1170,9 +1170,70 @@ Szczelina 0,18 mm jest wyraźnie mniejsza niż typowe 0,3–1,0 mm, co daje mocn
 Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy projektowaniu obwodu wejściowego MAX9926 w Fazie 4 — rezystor szeregowy ograniczający prąd wejściowy i klamra. Nie blokuje C.1, bo nie zmienia algorytmu. **Rozwiązane na arkuszu 4.1 (2.12.2026):** 2 × 10 kΩ na przewód, diody ESD układu jako klamra (karta Rev 5 s. 14), wejście przeżywa 200 V; prąd wstrzykiwany do VDD5 ≤ 4,9 mA przy 200 V pochłania stałe obciążenie VDD5 1 kΩ (5 mA) — bez niego szyna mogłaby dojść do progu przepięcia PMIC i zdjąć ENDRV (`scripts/wejscie_vr.py`).
 
 ---
-### C.2 Pozostały zakres punktu C
+### C.2 Mapy, korekty, ogranicznik obrotów
 
-*Do opracowania.* Mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy zapłonu i wtrysku, korekty (temperatura powietrza i cieczy, ciśnienie atmosferyczne, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy, ogranicznik obrotów, mapa awaryjna przy utracie TPS (B.3.2).
+*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1) i analiza ogranicznika obrotów (C.2.2). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
+
+#### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12.2026)
+
+| Obroty | 1000–2000 | 3000–5000 | 6000 | ≥ 7200 |
+|---|---|---|---|---|
+| **Wyprzedzenie przed GMP** | **8°** (stałe) | **16°** | **14°** | **11°** (stałe) |
+| Fabryczne CDI (pomiar 2.12.2026) | −6…+10°, niestabilne | 15–17° | — | 11–12° przy 7200, 17–19° przy 9500 |
+
+Między punktami liniowo. Mapa startowa, nie docelowa — strojenie w Fazie 8 (ECU-IGN-016). Cała leży ≥ 6° poniżej α_max przy θ_el ≥ 25°. Kąty fabryczne zakładają, że ujemny szczyt pick-upu = 30° przed GMP — do poprawienia po kroku 7 (O-005).
+
+- **Dół — stały kąt.** Gdy kąt rośnie z obrotami, wolne obroty falują: silnik zwalnia, dostaje późniejszą iskrę, słabnie i zwalnia dalej.
+- **Góra — 11° zamiast fabrycznego wzrostu do 18°.** Późniejsza iskra daje gorętsze spaliny, fala w wydechu biegnie szybciej i silnik chętniej się wykręca; wczesna iskra odbiera mu tę chęć (F. Overmars, „Ignition curves”, opensimspark.org). **Uzasadnienie poprawione 27.12.2026:** ryzyko spalania stukowego jest największe między obrotami największego momentu a mocy (ok. 6000–8400), a powyżej mocy maksymalnej — małe (to samo źródło). W strojeniu tam uwaga; powyżej 8400 do sprawdzenia także 8–10°.
+
+#### C.2.2 Ogranicznik obrotów — czy dwusuw go potrzebuje (analiza na pytanie Pawła, 27.12.2026)
+
+**Fabryczne CDI Bety nie ogranicza do 9600 obr/min** (pomiar 2.12.2026). Powody:
+
+| Powód | Wniosek |
+|---|---|
+| Brak zaworów — nie ma czego chronić przed odrywaniem się od krzywek i uderzeniem w tłok, a to główny powód odcinki w czterosuwie | wynika z konstrukcji |
+| Moc spada sama: fala z wydechu wraca za późno, a okna są otwarte za krótko (Overmars) — pod obciążeniem silnik hamuje się sam | wynika z konstrukcji |
+| Fabryczny skok do 18° przy 9500 może być łagodnym hamulcem — wczesna iskra odbiera chęć do obrotów | **wniosek Claude, niepotwierdzony** |
+
+**Brak odcinki nie znaczy, że silnik znosi każde obroty** (`scripts/ogranicznik_obrotow.py` p. 1, skok 72 mm):
+
+| Obroty | Średnia prędkość tłoka | Przyspieszenie tłoka w GMP |
+|---|---|---|
+| 8400 | 20,2 m/s | 117 tys. ft/s² |
+| 9500 | 22,8 m/s | 150 tys. ft/s² |
+| 10 000 | 24,0 m/s | 166 tys. ft/s² |
+
+G. Jennings (*Two-Stroke Tuner's Handbook*, 1973): granica bezpieczna ok. 4000 ft/min = 20,3 m/s; pierścienie 1,0 mm zaczynają drgać od 138 tys. ft/s² (u nas ok. 9100 obr/min), potem utrata smarowania i zatarcie. Kryteria sprzed 50 lat i grubość pierścieni Bety nieznana, więc to rząd wielkości, nie granica. Dwusuw bez obciążenia rozkręca się do obrotów, które go zużywają i niszczą — dlatego piły łańcuchowe mają ogranicznik (patent US 9 080 545, Husqvarna AB).
+
+**Jak ograniczać w dwusuwie:**
+
+| Sposób | Ocena |
+|---|---|
+| Opóźnianie iskry | **odrzucone** — bardzo gorące spaliny i możliwy samozapłon od żaru (ten sam patent) |
+| Pomijanie iskier | spaliny się ochładzają, mieszanka z olejem dalej smaruje; wada — niespalone paliwo w wydechu (strzały) i nierówna praca |
+| Odcięcie paliwa [B/C] | przy etapie B/C — osobna ocena smarowania i zubożenia |
+
+**Sytuacje w jeździe:**
+
+| Sytuacja | Ogranicznik |
+|---|---|
+| Pełny gaz na biegu | rzadko dochodzi do progu — moc spada od ok. 8400 |
+| Koło w powietrzu, utrata przyczepności, przegazówka | **główne zastosowanie** przy 9500 |
+| **Ograniczenie do 5000 obr/min przy usterce (B.3.1, grupa G2)** | **silnik ma tam pełną siłę** — tu sposób odcięcia czuć najmocniej |
+| Zjazd na niskim biegu, zbyt wczesna redukcja | **nie pomaga** — wał napędza koło |
+
+**Symulacja obrót po obrocie** (`scripts/ogranicznik_obrotow.py` p. 2; założenia Z64), pełny gaz, 190 kg z kierowcą:
+
+| Sposób odcięcia | Przy 5000 obr/min (32–63 km/h) | Przy 9500 obr/min (60–80 km/h) |
+|---|---|---|
+| Całkowite, powrót 200 niżej (dziś ECU-IGN-006a) | przerwy 0,20–0,36 s; zmiana przyspieszenia 6–11 m/s² | do 0,18 s; do 9 m/s² |
+| Całkowite, powrót 50 niżej | 0,08–0,12 s; 4,6–6,4 m/s² | do 0,06 s; do 4,4 m/s² |
+| **Stopniowe: od 300 obr/min przed progiem coraz więcej pominiętych iskier, na progu całkowite** | **≤ 0,05 s; 1,3–2,3 m/s²** | **≤ 0,02 s; ≤ 1,2 m/s²** |
+
+Ogranicznik dwustopniowy (najpierw 2 z 3 iskier pominięte, potem wszystkie) ma np. CDI Ignitech DCCDIP (instrukcja v109).
+
+**Ustalone (decyzja Pawła 27.12.2026):** próg domyślny Bety **9500 obr/min**, najwyższy w profilu granic **10 000 obr/min** (do tylu gwarantowana dokładność kąta, ECU-IGN-022). **Otwarte — O-079:** sposób odcięcia; propozycja Claude: stopniowe, wspólne dla progu 9500 i ograniczeń przy usterkach. Z niego wynika sterowanie zwieraniem uzwojenia przy pojedynczych pominiętych iskrach (ECU-IGN-041).
 
 *(Dawne wymaganie skracania czasu ładowania cewki przy wysokich obrotach usunięte 25.10.2026 — dotyczyło zapłonu indukcyjnego.)*
 

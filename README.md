@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przed zamówieniem przegląd O-057 (Paweł i kolega po fachu); w toku specyfikacja firmware (2-FW)** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przed zamówieniem przegląd O-057 (Paweł i kolega po fachu); w toku specyfikacja firmware (2-FW): od 27.12.2026 punkt C.2 — mapa zapłonu i ogranicznik obrotów** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
@@ -31,8 +31,8 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 79 |
 | Identyfikatory testów | 228 |
-| Pozycje otwarte | 77 |
-| Założenia (3 obalone, 1 wycofane, 11 potwierdzonych, 48 niepotwierdzonych) | 63 |
+| Pozycje otwarte | 78 |
+| Założenia (3 obalone, 1 wycofane, 11 potwierdzonych, 49 niepotwierdzonych) | 64 |
 
 ---
 
