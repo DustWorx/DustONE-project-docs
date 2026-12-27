@@ -1172,7 +1172,7 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 ---
 ### C.2 Mapy, korekty, ogranicznik obrotów
 
-*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1) analiza ogranicznika obrotów (C.2.2) i jego wpływu na wał (C.2.3). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
+*Rozpoczęte 27.12.2026.* Zapisane: mapa startowa Bety (C.2.1), analiza ogranicznika obrotów (C.2.2) i jego wpływu na wał (C.2.3). Zostaje: sposób odcięcia (O-079), korekty zapłonu od temperatury cieczy i powietrza, zachowanie poniżej 1000 obr/min w stanie PRACA, a dla wariantów B/C mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
 
 #### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12.2026)
 
@@ -1266,7 +1266,7 @@ Największy moment w połączeniu czopa z tarczą (`scripts/wal_wciskany.py`, 6 
 | Iskra za wcześnie przy rozruchu — odbicie wsteczne | iskra w GMP po potwierdzeniu kierunku (ECU-IGN-019) |
 | Iskra za wcześnie przez zakłócenie albo błąd mapy | limit α_max ≤ 28° (ECU-IGN-015), tylko w stanie SYNCHRONIZACJA (ECU-IGN-040), odczyt rzeczywistej iskry (ECU-IGN-024) |
 | Spalanie stukowe przy 6000–8400 obr/min — tłok, łożysko korbowodu, zatarcie | mapa startowa nie wcześniejsza niż fabryczna w zmierzonym punkcie 7200 obr/min; strojenie w Fazie 8 (ECU-IGN-016). **Brak czujnika stuku — ECU go nie wykryje** |
-| Zatarcie z przegrzania | ostrzeżenie > 100 °C bez ograniczania (ECU-DIA-005); cofanie iskry przy gorącym silniku — do decyzji w reszcie C.2 |
+| Zatarcie z przegrzania | tylko ostrzeżenie > 100 °C, bez ograniczania obrotów i mocy (ECU-DIA-005, decyzja Pawła 16.11.2026) |
 | Zbyt wysokie obroty bez obciążenia | ogranicznik (C.2.2) |
 | Uboga mieszanka, za mało oleju, zimny silnik pod pełnym gazem, zjazd z zamkniętym gazem na wysokich obrotach | **poza ECU w wariancie A** (gaźnik) |
 
