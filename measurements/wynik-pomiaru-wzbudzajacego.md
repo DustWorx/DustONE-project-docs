@@ -129,6 +129,13 @@ Zapisy po 1 M próbek na kanał (0,03–2 µs/próbkę). Pick-up na czerwonym pr
 | 7200 | 18,1 … 19,4° | ≈ 11–12° | ~430 µs |
 | 9500 | 11,4 … 12,7° | ≈ 17–19° | ~210 µs |
 
+**Analiza obrót po obrocie (27–29.12.2026, `scripts/prognoza_iskry.py`).** Z zapisów wyciągnięto 62 pełne obroty, 555–9587 obr/min.
+
+- **Uzwojenie wzbudzające: zawsze 4 impulsy między kolejnymi wypustami**, ostatni 10–48° przed krawędzią natarcia. Odstęp dwóch ostatnich wyznacza czas wypustu w tym samym obrocie: L = X / (2,334 · (1 − 0,00087 · X²)), X w ms; błąd kąta iskry ±0,5° (dopasowanie bez badanego zapisu).
+- **Fabryczne CDI** po rozruchu daje iskrę w każdym obrocie i bierze zwłokę z poprzedniego obrotu (ok. 0,42 × poprzedni czas wypustu). Po mocnym pierwszym zapłonie obrót skraca się o 25–44 % (np. 765 → 1377 obr/min) i iskra spóźnia się, raz o ok. 8° za GMP. Nie gasi silnika.
+- **Wolne obroty:** prędkość zmienia się o 5–8 % na obrót. Bez spalania kolejny obrót jest dłuższy o 5–8 %.
+- **Brak w zapisach:** szybkich przegazówek.
+
 Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie ok. ≥ 3 V (6b: przejścia wypustu z +2,2 … +3,1 V bez iskry).
 
 **Kondensator fabrycznego CDI.** Rozrusznik ~500–600 obr/min: pierwszy obrót 76–105 V, potem nasycenie **218–231 V**; kopnięcie: pierwsza iskra 182–249 V; od wolnych obrotów do 9600 obr/min **246–251 V** (na CH1 szczyty 251–259 V) — **CDI ogranicza napięcie kondensatora do ~250 V**, obrotów nie ogranicza (iskry równo do 9600 obr/min). Pierwsza iskra przy rozruchu rozrusznikiem: −87 V (1.12: −84 V) — **~12 % energii**; przy kopnięciu −182 V (~53 %) albo pełna.

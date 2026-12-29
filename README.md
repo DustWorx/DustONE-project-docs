@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu) — płytkę można zamawiać; w toku specyfikacja firmware (2-FW): C.2 dla wariantu A gotowe 27.12.2026, dalej I, E.2, G i J** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu) — płytkę można zamawiać; w toku specyfikacja firmware (2-FW): C.2 dla wariantu A (27.12.2026) i diagnostyka E.2 (29.12.2026) gotowe, moment iskry przeliczony na pomiarach i symulacji; dalej I, G i J** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
@@ -24,15 +24,15 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 229 |
-| Pokrycie w tabeli traceability | 229 / 229 |
+| Wymagania z identyfikatorem | 234 |
+| Pokrycie w tabeli traceability | 234 / 234 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
 | Kody usterek w macierzy | 79 |
-| Identyfikatory testów | 231 |
+| Identyfikatory testów | 236 |
 | Pozycje otwarte | 78 |
-| Założenia (3 obalone, 2 wycofane, 11 potwierdzonych, 49 niepotwierdzonych) | 65 |
+| Założenia (4 obalone, 2 wycofane, 11 potwierdzonych, 49 niepotwierdzonych) | 66 |
 
 ---
 
@@ -52,7 +52,7 @@ Każdy plik odpowiada na jedno pytanie.
 |---|---|
 | [`produkt.md`](produkt.md) | **Co budujemy i jak to jest zbudowane?** Zakres, warianty, decyzje sprzętowe z uzasadnieniami i odrzuconymi alternatywami, komponenty, zasilanie, złącze, uśpienie, HMI, budżety, obudowy, obwiednia środowiskowa |
 | [`wymagania.md`](wymagania.md) | **Co musi być spełnione i czym to udowodnimy?** Wymagania (liczba w tabeli stanu wyżej) z wartościami i metodą weryfikacji + tabela pokrycia od wymagania do dowodu |
-| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; otwarte C.2 dla B/C, E.2, G, reszta I i J (stan w `proces.md`, wiersz 2-FW) |
+| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; otwarte C.2 dla B/C, G, reszta I i J (stan w `proces.md`, wiersz 2-FW) |
 | [`otwarte.md`](otwarte.md) | **Czego jeszcze nie wiemy i co może być fałszywe?** Jedyny rejestr pozycji otwartych, założenia, ryzyka zaakceptowane świadomie |
 | [`proces.md`](proces.md) | **W jakiej kolejności i kiedy można przejść dalej?** Fazy, bramki, kryteria odbioru wyrobu, plan prac |
 | [`HISTORIA.md`](HISTORIA.md) | **Co się zmieniło i dlaczego?** Jedna linia na zmianę merytoryczną, najnowsze u góry |

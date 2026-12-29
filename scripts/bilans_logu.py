@@ -25,6 +25,10 @@ PIERSCIEN_S = 8 * 60          # s, dlugosc pierscienia ciaglego
 CYKLE = 100_000               # kasowan na sektor (karta S25FL128L, minimum)
 PAMIEC = 16 * 1024 * 1024     # 128 Mbit = 16 MB (O-067; S25FL128L od 13.12.2026)
 GRANICA = 0.50                # SYS-RES-002
+DZIENNIK = 256 * 1024         # B, dziennik usterek i zdarzen (F.4)
+REKORD = 64                   # B, rekord dziennika z ramka danych (F.4)
+PELNE = 3                     # pelne rekordy wystapien kodu w jednej pracy silnika (E.2.6, ECU-DIA-007)
+KODY, KODY_MAX, WPIS = 79, 100, 16   # kody DTC, miejsca w tabeli kodow, B na kod (E.2.6)
 OBRAZ = 448 * 1024            # obszar obrazu aplikacji ECU (firmware.md H.1)
 
 def strumien():
@@ -38,11 +42,12 @@ def podzial():
     return pier, zd_sekt, [
         ('pierscien ciagly (ostatnie %d min pracy)' % (PIERSCIEN_S // 60), pier),
         ('zdarzenia: %d x %.0f s (%d kB po zaokragleniu do sektorow)' % (ZDARZENIA, PRZED + PO, zd_sekt // 1024), ZDARZENIA * zd_sekt),
-        ('dziennik usterek i zdarzen (rekordy 32 B)', 256 * 1024),
+        ('dziennik usterek i zdarzen (rekordy %d B, F.4)' % REKORD, DZIENNIK),
         ('mapy: 3 profile x 2 kopie x 16 kB', 3 * 2 * 16 * 1024),
         ('profil granic, konfiguracja, rekord transakcji: po 2 kopie', 6 * SEKTOR),
         ('liczniki (dziennik z wyrownywaniem zuzycia)', 64 * 1024),
         ('histogram ECU-LOG-009', 2 * SEKTOR),
+        ('tabela kodow usterek: %d x %d B, 2 kopie (E.2.6)' % (KODY_MAX, WPIS), 2 * SEKTOR),
         ('obraz aplikacji ECU: nowy (H.1)', OBRAZ),
         ('obraz aplikacji ECU: poprzedni (H.1)', OBRAZ),
     ]
@@ -61,10 +66,18 @@ def main():
     zycie_h = CYKLE * pier / bps / 3600
     print(f'\nZuzycie pierscienia: kazdy sektor kasowany co {pier/bps/60:.1f} min pracy silnika;'
           f' {CYKLE} cykli = {zycie_h:,.0f} h pracy silnika')
+    rek = DZIENNIK // REKORD
+    na_kod = 2 * PELNE + 1    # wystapienie i ustapienie + jeden rekord z suma przy zatrzymaniu silnika
+    print(f'Dziennik: {rek} rekordow; migajacy kod daje najwyzej {na_kod} rekordow na prace silnika -> miejsca na {rek // na_kod} prac;'
+          f' wszystkie {KODY} kodow naraz: {KODY * na_kod} rekordow = {100 * KODY * na_kod / rek:.0f} % dziennika')
+    bez = rek / (3600 / 4)    # bez ograniczenia: blad co 4 s (0,5 s potwierdzenia + 2 s ustapienia + przerwa), 2 rekordy
+    print(f'  bez ograniczenia blad wracajacy co 4 s zapelnilby dziennik w {bez / 2:.1f} h jazdy')
+    tabela = KODY_MAX * WPIS
+    print(f'Tabela kodow: {tabela} B w RAM; kopia miesci sie w sektorze: {tabela <= SEKTOR}')
     ram = 2 * STRONA * 4
     print(f'RAM: bufor stron {ram} B (podwojny, 4 strony) - przed zanikiem zasilania traci sie najwyzej '
           f'{4*STRONA/bps*1000:.0f} ms danych')
-    ok = uzyte <= GRANICA * PAMIEC and zycie_h >= 5000
+    ok = uzyte <= GRANICA * PAMIEC and zycie_h >= 5000 and tabela <= SEKTOR and KODY <= KODY_MAX and rek // na_kod >= 100
     print('\nOK' if ok else '\nPRZEKROCZENIE')
     return 0 if ok else 1
 

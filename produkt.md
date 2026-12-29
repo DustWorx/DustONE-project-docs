@@ -157,7 +157,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | PE12 | 43 | Temperatura powietrza | ADC3_IN16, ADC4_IN16 |
 | PC0 | 15 | A: napięcie kondensatora zapłonowego, próbka z HRTIM (ECU-IGN-028); B/C: prąd cewki z bocznika R3501 (arkusz 3.5, decyzja Pawła 6.12.2026) | ADC1_IN6, ADC2_IN6 |
 | PC1 | 16 | Temperatura cieczy | ADC1_IN7, ADC2_IN7 |
-| PC4 | 30 | Napięcie uzwojenia wzbudzającego (ECU-SAF-021) | ADC2_IN5 |
+| PC4 | 30 | Napięcie uzwojenia wzbudzającego (ECU-SAF-021); prędkość wału do momentu iskry i kontrola sygnału wału (ECU-IGN-014, -040) | ADC2_IN5 |
 | PD8 | 55 | Pozycja biegu MLX90316 | ADC4_IN12, ADC5_IN12 |
 | PE13 | 44 | PROFET 1 — prąd (IS) | ADC3_IN3 |
 | PD13 | 60 | PROFET 2 — prąd (IS) | ADC3_IN10, ADC4_IN10 |
@@ -664,7 +664,7 @@ Rozważona i odrzucona obsługa kill switcha przez HMI i CAN:
 | Pin | Sygnał | Źródło | Odniesienie | Dzielnik / zakres | Tolerancja | Filtr | Ochrona |
 |---|---|---|---|---|---|---|---|
 | PC0 | Napięcie kondensatora zapłonowego (A); **prąd cewki (B/C)** — R3510 1,00 kΩ z bocznika 68 mΩ na ten sam dolny rezystor: 61,8 mV/A, 10,7 A → 0,66 V, 13 mA/LSB; R3301–R3305 w B/C nieobsadzone (`scripts/tci.py` pkt 7) | obwód WN | bezwzględne, VREFINT | **1 : 501** (5 × 1,00 MΩ HV73V2B / 2 × 20,0 kΩ 0,1 %) — 1500 V → ≤ 3,05 V (arkusz 3.3, 4.12.2026) | 0,5 % / 0,1 %; błąd ≤ 3,8 % + 1,6 V (`scripts/pomiary_wn.py`) | 470 pF, τ = 4,7 µs; ciągła konwersja ADC1 z watchdogiem 380 V (ECU-IGN-041) + próbka z HRTIM przed iskrą (ECU-IGN-028) | **dzielnik samoograniczający** — bez diod i bez wstrzykiwania (O-073); dwa rezystory dolne równolegle |
-| PC4 | Napięcie uzwojenia wzbudzającego (A); **faza alternatora (B/C) — kierunek obrotu, O-074** | obwód WN, półokres ujemny obcięty przez D3102 | bezwzględne, VREFINT | **1 : 501**, jednobiegunowo (bez przesunięcia do VDDA/2 — od 4.12.2026); **B/C: 1 : 67,7** (R3316/R3317 150 kΩ, samoograniczenie do 215 V, Z49) | jw. | 470 pF, τ = 4,7 µs; ciągła konwersja ADC2, okres ≤ 10 µs, watchdog 30 V — kierunek obrotu (ECU-IGN-019), zanik w STOP (ECU-SAF-021) | jw. |
+| PC4 | Napięcie uzwojenia wzbudzającego (A); **faza alternatora (B/C) — kierunek obrotu, O-074** | obwód WN, półokres ujemny obcięty przez D3102 | bezwzględne, VREFINT | **1 : 501**, jednobiegunowo (bez przesunięcia do VDDA/2 — od 4.12.2026); **B/C: 1 : 67,7** (R3316/R3317 150 kΩ, samoograniczenie do 215 V, Z49) | jw. | 470 pF, τ = 4,7 µs; ciągła konwersja ADC2, okres ≤ 10 µs, watchdog 30 V — kierunek obrotu (ECU-IGN-019), zanik w STOP (ECU-SAF-021), odstęp i liczba impulsów — moment iskry i kontrola sygnału wału (C.1.4, C.1.6) | jw. |
 | PE7 | Drabinka kill switcha | VDD5 | stosunek do VDD5 (PD14, ten sam cykl) | **0,175** (47 k / 10 k; 18 V → 3,16 V) | 1 % | RC 82 µs + filtr 0,1 ms przed oknami | dzielnik sam ogranicza (O-073), arkusz 4.3 |
 | PD14 | Szyna VDD5 | VDD5 | bezwzględne, VREFINT | 0,5 — 10 k / 10 k (5,45 V → 2,73 V) | 0,1 % | RC, fg ≈ 100 Hz | płytka |
 | PC2 | VSOUT1 | VSOUT1 | bezwzględne, VREFINT; mianownik pomiarów stosunkowych | **47 k / 10 k, 0,1 %** — ten sam dzielnik co wejścia z wiązki, błędy dzielników znoszą się w pomiarach stosunkowych (5.12.2026) | 0,1 % | RC, fg ≈ 100 Hz | dzielnik sam ogranicza |
@@ -1052,6 +1052,20 @@ Dawna pozycja 4,8 W (driver cewki indukcyjnej VBG08H-E) wypadła razem z zapłon
 
 **Decyzja Pawła 8.12.2026: obudowa z tworzywa, jak fabryczne CDI, z płytą aluminiową pod ECU połączoną z PCB przez podkładki.** Ciepło bloku CDI idzie z Q3102, Q3103 i D3102 przez przelotki i izolacyjną podkładkę (strefa WN — napięcie probiercze ≥ 2,2 kV = 2 × 600 V + 1 kV) do płyty. Granica prądu uzwojenia 3,73–4,55 A przy złączu ≤ 130 °C i otoczeniu 50 °C (`scripts/blok_cdi.py` p. 7, Z54); bez płyty 1,4 A — za mało nawet dla Bety. **Wymiar płyty:** ≤ 7 K/W to ok. 140 cm² powierzchni przy stojącym motocyklu (10 W/m²K) albo ok. 60 cm² w ruchu powietrza (25 W/m²K); pełny prąd uzwojenia występuje tylko na wysokich obrotach.
 
+**Granice temperatury elementów i laminatu (karty producentów, 27.12.2026) — podstawa progów T1 i T2 (ECU-SAF-020):**
+
+| Element | Granica pracy | Skutek w ECU |
+|---|---|---|
+| Bezpieczniki PTC F1101, F5401 (Bourns MF-SM) | **+85 °C** | F1101 niesie zasilanie ECU: 0,23 A przy 85 °C |
+| Gniazdo USB J6201 (GCT USB4720) | **+85 °C** | używane tylko na postoju |
+| Diody LED (ROHM SML-D15, SMLD12), gniazdo CR2032 (Renata SMTU2032) | +100 °C | — |
+| Kondensatory zapłonowe R76 (KEMET), 630 V | +110 °C; od 85 °C napięcie −1,25 %/K | przy 105 °C jeszcze 472 V wobec progu ogranicznika ≤ 355 V |
+| Akcelerometr AIS2IH | +115 °C | — |
+| Procesor, układy AEC-Q100 Grade 1, czujnik ciśnienia KP464, J8101, J3101 | +125 °C | — |
+| Laminat FR-4 TG155 | ok. 130 °C pracy ciągłej — **szacunek z wyrobów pokrewnych** ([Nan Ya NP-155FTL](https://www.pcbdirectory.com/equipment/products/pcb-laminate/nan-ya-plastics-corp/49-465-np-155ftl): 130 °C u dystrybutora; [zalecany zapas](https://www.elecrow.com/blog/high-tg-pcb-vs-standard-fr4.html.html) 20–25 °C poniżej Tg 155 °C); JLCPCB nie podaje wartości | nie ogranicza |
+
+**T1 = 85 °C** (granica PTC i USB), **T2 = 95 °C** (decyzja Pawła 27.12.2026; wcześniej 95 i 105 °C). Zapas T1 do najgorszego policzonego wnętrza (82 °C) to tylko 3 °C, a czujniki leżą przy źródłach ciepła — do sprawdzenia w Fazie 6 (T-SAF-020).
+
 **Wniosek (23.12.2026):** wybrana obudowa — tworzywo z płytą Al — mieści się przy płycie ≤ 7 K/W; samo tworzywo jest wykluczone. Najbliżej granicy jest bezpiecznik PTC F1101: prąd trzymania 0,24 A przy 82 °C wobec najgorszego poboru ECU A 0,24 A przy 12 V i 0,21 A przy 14 V (`scripts/ochrona_wejscia.py`) — F1101 na PCB z dala od bloku CDI i PMIC.
 
 ⚠️ **Ograniczenia bilansu:** uproszczona rezystancja cieplna obudowy (wymagany pełny łańcuch złącze→pad→interfejs→obudowa→otoczenie); straty bloku CDI to szacunek do pomiaru.
@@ -1063,14 +1077,14 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 
 | Zasób ECU | Zużycie | Granica | Wynik |
 |---|---|---|---|
-| Pamięć programu aplikacji (slot 444 KB) | 37,7 KB sterowniki + 50–89 KB logika = **88–127 KB** | 222 KB | ✅ |
+| Pamięć programu aplikacji (slot 444 KB) | 37,7 KB sterowniki + 55–101 KB logika = **93–139 KB** | 222 KB | ✅ |
 | Bootloader (obszar 64 KB) | 15,9 KB sterowniki + 7–10 KB logika = **23–26 KB** | 32 KB | ✅ |
-| RAM (128 KB) | **43–56 KB** — w tym mapy: profil aktywny + „następny” po 8 KB (`scripts/bilans_map.py`; rzeczywiście MVP-A 0,7 KB, B/C ~13 KB), FreeRTOS-MPU 5–9 KB, XCP i ISO-TP 2,5–4,5 KB (zmiana 27.11.2026, decyzja Pawła; wcześniej 3 profile + bufor zapisu i błędnie 0–4 KB stosów) | 64 KB | ✅ |
+| RAM (128 KB) | **45–58 KB** — w tym mapy: profil aktywny + „następny” po 8 KB (`scripts/bilans_map.py`; rzeczywiście MVP-A 0,7 KB, B/C ~13 KB), FreeRTOS-MPU 5–9 KB, XCP i ISO-TP 2,5–4,5 KB (zmiana 27.11.2026, decyzja Pawła; wcześniej 3 profile + bufor zapisu i błędnie 0–4 KB stosów) | 64 KB | ✅ |
 | Procesor przy 10 000 obr/min | **5–11 %** — dominuje pętla 1 kHz; zapłon wykonuje HRTIM sprzętowo | 60 % | ✅ |
 | CAN w pracy | **~5 %** (szacunek z SYS-COM-002a/b; lista ramek — O-043) | 50 % | ✅ |
 | CAN przy aktualizacji | ~20,7 kB/s przy 80 %: firmware HMI ~13 s, zasoby do ~6 MB w 5 min | 80 % | ✅ |
-| S25FL128L (16 MB) | **3920 kB (24 %)** z obrazami *nowy* i *poprzedni* | 50 % | ✅ |
-| **HMI (STM32G474RE)** — pamięć programu (slot 224 KB) | 14,8 KB sterowniki + 41–83 KB logika = **56–98 KB** | 112 KB | ✅ |
+| S25FL128L (16 MB) | **3928 kB (24 %)** z obrazami *nowy* i *poprzedni* | 50 % | ✅ |
+| **HMI (STM32G474RE)** — pamięć programu (slot 224 KB) | 14,8 KB sterowniki + 42–85 KB logika = **57–100 KB** | 112 KB | ✅ |
 | **HMI** — bootloader (32 KB) | 6,2 KB sterowniki + 3–5 KB logika = **9–11 KB** | 16 KB | ✅ |
 | **HMI** — RAM (128 KB) | **32–59 KB** | 64 KB | ✅ |
 | **HMI** — procesor przy ekranie wzorcowym 60 Hz | **~2–4 %** | 60 % | ✅ |
