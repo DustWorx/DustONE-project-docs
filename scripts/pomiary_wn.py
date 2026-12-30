@@ -1,7 +1,7 @@
 """Arkusz 3.3 — dzielniki pomiarowe WN: napięcie kondensatora (CAP_V_SENSE, PC0) i uzwojenia wzbudzającego (EXC_V_SENSE, PC4).
 
 Wymagania: ECU-IGN-028 (próbka przed iskrą), ECU-IGN-029 (> 60 V po 5 s), ECU-IGN-041 (zapas firmware 380 V, watchdog
-analogowy), ECU-IGN-019 (kierunek: przejście uzwojenia przez 30 V, rozdzielczość ≤ 20 µs), ECU-SAF-021 (zanik napięcia
+analogowy), ECU-IGN-025 (koniec ładowania przy 250 V), ECU-IGN-019 (impuls uzwojenia 8 V / 4 V, skok 5 V przy cofaniu, okres próbkowania ≤ 5 µs), ECU-SAF-021 (zanik napięcia
 uzwojenia w STOP), O-073 (bez dodatniego wstrzykiwania do pinów — dzielnik samoograniczający).
 Źródła: KOA HV73V (HV73V2B 1206: 800 V roboczo, 1200 V przeciążenie, ±100 ppm/K dla 100 k–1 M, ±0,5 % do 1 MΩ, AEC-Q200);
 Panasonic ERA-3A (0,1 %, ±25 ppm/K, AEC-Q200); STM32G474 DS12288 (C_ADC ≈ 5 pF, 12 bitów); produkt.md 5.1 (VREF+ = VDDA
@@ -40,7 +40,7 @@ for v, opis in ((1500, 'granica fizyczna (powyżej VDRM tyrystorów)'), (750, 'l
 # 2. dokładność
 print('\n2. Błąd odczytu (najgorszy przypadek, liniowo)')
 b_dziel = TOL_G + TOL_D + (TCR_G + TCR_D) * 100 + VCR * 76
-for v, nazwa in ((30, 'próg kierunku ECU-IGN-019 (uzwojenie)'), (60, 'próg rozładowania ECU-IGN-029'),
+for v, nazwa in ((4, 'koniec impulsu uzwojenia, C.1.3'), (5, 'skok przy cofaniu wału, ECU-IGN-019'), (8, 'początek impulsu uzwojenia, C.1.3'), (250, 'koniec ładowania, ECU-IGN-025'), (60, 'próg rozładowania ECU-IGN-029'),
                  (355, 'najwyższy próg ogranicznika'), (380, 'próg zapasu firmware ECU-IGN-041')):
     kody = v * K / LSB
     dv = v * (b_dziel + B_REF + B_PROB) + TUE_LSB * LSB / K
@@ -59,7 +59,8 @@ for ts_cyk in (24.5, 92.5):
     ts = ts_cyk / 42.5e6
     blad = 5e-12 / (C_F + 5e-12) * math.exp(-ts / (r_wez * (C_F + 5e-12)))
     print(f'   Próbkowanie {ts_cyk} cykli ({ts*1e6:.2f} µs przy 42,5 MHz): błąd ładunku C_ADC ≤ {blad*100:.2f} %')
-print('   Czas przejścia przez 30 V (kierunek): opóźnienie filtra stałe dla obu zdarzeń w tym samym obrocie; rozdzielczość = okres próbkowania ADC2 ≤ 10 µs (≤ 20 µs wymagane)')
+print('   Impulsy uzwojenia (PC4): okres próbkowania ≤ 5 µs (decyzja Pawła 29.12.2026) — 0,3° przy 10 000 obr/min')
+print('   Zakłócenia pracującego silnika na uzwojeniu ≤ 5,8 V (pomiar 30.12.2026) — poniżej najniższego progu impulsu; przesunięcie zera ADC (4 LSB) firmware odejmuje przy stojącym wale')
 
 # 4. moc i napięcie na rezystorach
 for v in (355, 456, 1500):

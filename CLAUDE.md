@@ -40,6 +40,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Schemat** (`schemat/`): Paweł przegląda arkusze PDF; sprawdza poprawność połączeń z listą pin po pinie. **Po każdej zmianie arkuszy wysyłać cały `schemat/wynik/ECU-schemat.pdf`**, nie wycinki. Zmieniony arkusz: nowa rewizja i `STATUS` zaczynający się od „DO PRZEGLĄDU”, krótki (mieści się w tabliczce). **Wartości elementów potwierdza Claude z kartami producentów** (dokument, rewizja, tabela lub rozdział w kolumnie „źródło”) — Paweł nie sprawdza kart (decyzja 28.11.2026). Arkusz z wartością ⚠ nie idzie do przeglądu.
 - **Normy** (AUTOSAR, ISO 26262, ISO 16750, ISO 20653, IPC-2221B, AEC) — jako dobra praktyka dostosowana do wyrobu, nie 1:1.
 - **Bezpieczeństwo nie zależy od firmware** — odcięcia sprzętowe jako podstawa.
+- **Zapłon (decyzje Pawła 29–30.12.2026):** opiera się na zdarzeniach, które zawsze wypadają w tym samym miejscu obrotu (impulsy uzwojenia, początek i koniec wypustu), nie na czasie ani progach procentowych; nie kopiować fabrycznego CDI; przy każdej wątpliwości brak iskry w tym obrocie, iskra wraca sama. Przed podłączeniem ECU do motocykla każdy przypadek i każda funkcja przechodzi próbę na stole (`proces.md` 3.1).
 - **ECU uniwersalne** (decyzja 8.12.2026): stopnie wyjściowe i bloki projektowane na obwiednię z kart katalogowych i założonych granic z zapasem, nie na pomiar jednej części Bety; stałe są tylko kanały rozrusznika i pompy (blokady).
 - **Płytka jak najmniejsza**, bez mnożenia zabezpieczeń na każdy wymyślony scenariusz — ale elementów potrzebnych albo przydatnych przy problemie nie usuwać; każdy element ma uczciwe uzasadnienie. Bierne 0603 (Paweł lutuje ręcznie).
 - **Komponenty:** AEC-Q100/Q200 i status Active; NRND dyskwalifikuje; element bez kwalifikacji tylko z zatwierdzonym odstępstwem (SYS-ENV-003b). Dostawcy w kolejności TME → Mouser → Farnell → DigiKey; element dopuszczony, gdy Active i na stanie u co najmniej 2 z nich. **Status cyklu życia sprawdzany dla każdego pełnego numeru osobno, na stronie Mousera albo producenta** — nie z agregatorów (Octopart) i nie dla rodziny (lekcja MX150, 19.12.2026). Elementy aktywne, mocy, bezpieczeństwa i ustalające progi — dobór przy rysowaniu arkusza, za zgodą Pawła; zwykłe R i C — numery w kroku BOM po arkuszu 9.1, z dostępnością w TME (decyzja 8.12.2026). Bez decyzji Pawła Claude dobiera samodzielnie tylko elementy bierne.
@@ -85,8 +86,9 @@ Ogólne:
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
 | `bilans_logu.py` | Czarna skrzynka i podział S25FL128L |
 | `bilans_map.py` | Rozmiar profilu map i RAM na mapy (profil aktywny + „następny”) |
-| `model_kata.py` | Model błędu kąta zapłonu dla obliczenia z poprzednich obrotów (`firmware.md` C.1.2) |
-| `prognoza_iskry.py` | Moment iskry i kontrola sygnału wału (`firmware.md` C.1.4, C.1.6): porównanie sposobów na zmierzonych obrotach Bety, symulacja wolnych obrotów, przegazówek i blokowania koła, próg za wczesnej iskry, reakcja na usterki sygnału; błąd = kod 1 (ok. 25 s) |
+| `model_kata.py` | Model błędu kąta zapłonu dla obliczenia z poprzednich obrotów — od 30.12.2026 tylko materiał dla B/C (`firmware.md` C.1.2) |
+| `zaplon.py` | **Wzorcowy zapis zasady zapłonu A** (`firmware.md` C.1.3–C.1.12; klasa `Zaplon` do przepisania na C) i próby na modelu płytki: zmierzone kopnięcia, rozrusznik, koło w przód i w tył, 6 skrajnych MAX9926, stałe obroty, 17 usterek; dane w `scripts/dane/pomiary_zaplonu.npz`; błąd = kod 1 (ok. 20 s) |
+| `zaplon_wal.py` | Ta sama zasada na modelu wału: słabe kopnięcia, puszczony rozrusznik, przegazówki, zablokowane koło, zatrzymanie wału; granice 1200 obr/min i 15 %, skutek iskry za wcześnie; błąd = kod 1 (ok. 70 s) |
 | `ogranicznik_obrotow.py` | Ogranicznik obrotów (`firmware.md` C.2.2): prędkość i przyspieszenie tłoka, symulacja odcięcia całkowitego, stopniowego i płynnego (wybrane 27.12.2026) na biegach, w powietrzu i przy ograniczeniu do 5000 obr/min |
 | `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
 | `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |
@@ -104,7 +106,7 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 | `esd_wejscia.py` | (4.2, 4.3, 5.2) O-077: wyładowanie ±8 kV (150 pF i 330 pF) na wejściach z wiązki — START_SW, koło i wałek (TVS + 1 kΩ), wejścia analogowe (TVS), kill; ładunek liczony z pojemnością malejącą pod napięciem; błąd = kod 1 |
 | `dc_bias.py` | Z61: pojemność MLCC X7R/X7S pod napięciem pracy (C3244, VDD5, VDD3_3, VBUS izolatora, VBAT_PROT, VDD6) wobec wymagań; funkcji `zachowana()` używa `esd_wejscia.py`; błąd = kod 1 |
 | `podtrzymanie.py` | (1.3) Domena podtrzymywana z ogniwa CR2032, bilans uśpienia |
-| `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie, straty, klucz kill, prąd uzwojenia, obwiednia cieplna z płytą Al (złącza, PMIC, PTC) |
+| `blok_cdi.py` | (3.1) AC-CDI: próg ogranicznika, rozładowanie i prąd powrotny diody D3101, straty, klucz Q3103 przy ładowaniu i kill, prąd uzwojenia, obwiednia cieplna z płytą Al (złącza, PMIC, PTC) |
 | `bramka_tyrystora.py` | (3.2) Impuls bramki tyrystora — najgorszy przypadek |
 | `kill_progi.py` | (3.2) Progi okna kill obu ścieżek |
 | `pomiary_wn.py` | (3.3) Dzielniki pomiarowe WN: kondensator i uzwojenie wzbudzające |

@@ -10,6 +10,7 @@ for (r,p),s in siec.items(): pins[r][p]=s
 def fp(r):
     o=el[r]['obudowa']; L=r[0]
     if r in ('C3103',): return 'C_1210_WN_gap2.4'
+    if r=='R4109': return 'C_0603_1608Metric'          # w miejscu dawnego C4103 (29.12.2026): pola i miedź płytki bez zmian
     if re.match(r'^C310[1245]$',r): return 'C_Film_L26.5mm_W13.0mm_P22.50mm'
     if re.match(r'^[RC]\d|^RT|^FB',r):
         k={'0603':'0603_1608','0805':'0805_2012','0805 albo 1206':'0805_2012','1206':'1206_3216','1210':'1210_3225','2010':'2010_5025'}.get(o)

@@ -268,7 +268,7 @@ Złącza z powrotem połączyć.
 
 ## Krok 7 — Zbocze elektryczne VR z tarczą z wydruku (decyzja Pawła 27.12.2026 — zamiast enkodera; O-005, O-006, ECU-IGN-037) — na prototypie ECU
 
-**Cel:** kąt zbocza MAX9926 przed GMP (θ_el) z dokładnością **±0,15°** i elektryczna długość wypustu **±0,1°**, w funkcji obrotów (Z13). Obliczenia: `scripts/kat_vr.py`.
+**Cel:** kąt początku (θ_el) i końca wypustu, jakie widzi ECU, względem GMP z dokładnością **±0,15°**, **w całym zakresie obrotów** (Z13; decyzja Pawła 29.12.2026). Z sygnału z 30.12.2026: 32,3° przed i 0,4° po GMP. Obliczenia: `scripts/kat_vr.py`.
 
 **Zasada.** Tarcza z kreskami obraca się z wałem, a dwa czujniki szczelinowe naprzeciw siebie zamieniają kreski na impulsy. Oscyloskop zapisuje je razem z COUT1 i COUT2, a skrypt liczy kąt zbocza z czasu między sąsiednimi kreskami. Tarcza przyklejona krzywo zawyża kąt na jednym czujniku i zaniża na drugim — średnia usuwa ten błąd. Z jednym czujnikiem błąd wyszedłby ok. ±0,24°, więc potrzebne są dwa.
 
@@ -316,7 +316,7 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 | Kształt impulsu na pierwotnym cewki | CH3 | Napięcie i czas impulsu — wymagania dla tyrystora |
 | **Najwyższe napięcie kondensatora fabrycznego CDI w funkcji obrotów** | CH3, szczyt impulsu | **Próg ogranicznika ładowania** (ECU-IGN-034) |
 | Ograniczenie prądu ładowania: szczyt napięcia uzwojenia / jego rezystancja | MATH + krok 2 | Narastanie napięcia na tyrystorze (Z23) |
-| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze (płytka bez dławika — decyzja Pawła 3.12.2026) | Narastanie prądu tyrystora (Z22): wymagane ≥ 1,8 µH przy 355 V |
+| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze (płytka bez dławika — decyzja Pawła 3.12.2026) | Narastanie prądu tyrystora (Z22): wymagane ≥ 1,8 µH przy 355 V; prąd powrotny diody D3101 (Z55): ≥ 90 µH |
 | Cewka przekaźnika rozrusznika | Krok 2 (rezystancja), krok 5c (dioda, czas puszczania) | Prąd kanału i klucza masy, energia wyłączenia, Zener (ECU-PWR-013, Z25) |
 | Napięcie i tętnienia akumulatora | Krok 5a | Wymaganie odporności na tętnienia (×2 zmierzonych) |
 | Bilans ładowania z oświetleniem | Krok 5a, średnia CH4 przy światłach | Z33 — średnia wyraźnie powyżej napięcia spoczynkowego akumulatora przy obrotach jazdy oznacza dodatni bilans; **prądu nie mierzymy** (brak cęgów DC), więc mocy uzwojenia nie wyznaczę — tylko wystarczalność dla obecnego obciążenia |
@@ -324,7 +324,7 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 | Pick-up przy cofnięciu wobec obrotu do przodu | Krok 6a, CH4 | Czy kierunek da się rozpoznać z sygnału (ECU-IGN-019, O-009) |
 | Iskra i ładowanie kondensatora przy cofnięciu | Krok 6a, CH3 i MATH | Czy fabryczne CDI chroni się przed iskrą wsteczną fizyką uzwojenia |
 | **Zbocze elektryczne VR θ_el w funkcji obrotów** | Krok 7 | α_max (ECU-IGN-015), błąd statyczny (ECU-IGN-037), O-005 |
-| **Elektryczna długość wypustu** | Krok 7 | Estymata prędkości (C.1.4), ECU-IGN-037 |
+| **Początek i koniec wypustu, jakie widzi ECU** | Krok 7 | Kąt iskry z mapy (C.1.4) i miejsce iskry przy rozruchu, ECU-IGN-037 |
 | Liczba obrotów wału na kopnięcie | Krok 6b | Koszt potwierdzenia kierunku (do jednego obrotu na kopnięcie), kryterium A14 |
 
 **Prześlij:** zip z plikami CSV i PNG, zdjęcie karty notatek i zdjęcie miejsc wpięcia sond.

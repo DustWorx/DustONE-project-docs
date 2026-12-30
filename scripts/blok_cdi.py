@@ -6,8 +6,10 @@ włączonym PMIC); kondensator 1 µF + miejsce na drugi. Od 21.12.2026 (decyzja 
 (AEC-Q200) = 0,94 µF ±5 %; opcja 1,88 µF (C3104 + C3105) usunięta 23.12.2026 (decyzja Pawła: mniejsza płytka).
 Decyzje Pawła 8.12.2026 (uniwersalność — różne cewki, jedna naraz): blok liczony na obwiednię zamiast na Betę —
 prąd zwarcia uzwojenia wzbudzającego ≤ 3,5 A szczytu (ECU mierzy go sam i ostrzega powyżej, ECU-IGN-042), cewka WN o
-indukcyjności pierwotnej ≥ 3 µH (Z55); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
+indukcyjności pierwotnej ≥ 3 µH (Z55; od 30.12.2026 przy 250 V ≥ 90 µH ze względu na D3101, p. 5); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
 izolacyjne (Z54). Beta: ładowanie fabrycznego kondensatora 0,8–2,3 V/µs → 0,8–2,3 A przy 1 µF (pojemność nieznana, Z45).
+Od 30.12.2026 (decyzja Pawła) ładuje ECU: Q3103 zwiera i puszcza uzwojenie, koniec ładowania przy 250 V (scripts/zaplon.py); ogranicznik jest tylko
+zabezpieczeniem. Uzwojenie bez obciążenia daje ok. 0,046 V na obr/min (pomiar 30.12.2026), nie 0,4 V — Z37 obalone.
 Źródła: Bourns SMBJ-Q (SMBJ130A-Q: VBR 144–159 V przy 1 mA, VC 209 V przy 2,9 A, IR ≤ 1 µA, AEC-Q101; od 22.12.2026 zamiast Littelfuse TPSMB130A-VR o tych samych danych);
   αT: Littelfuse TPSMB-VR ≤ 0,108 %/K (maks.), Bourns typowo 0,1 %/K — w obliczeniach 0,108 %/K (założenie Z63);
 ST TN3050H Rev 3 (IGT 10–50 mA, VGT ≤ 1,3 V w 25 °C; produkt.md 3.2); Infineon IPBE65R145CFD7A Rev 2.1
@@ -82,6 +84,14 @@ p_dis = LIM_MAX ** 2 / R_DIS
 P_RESZTA = p_chg + p_snub + p_dis
 
 
+T_MILLER = 12e-9 / ((12 - 5) / 3.3e3)            # s — Q3103 załącza się przy naładowanym kondensatorze: Qgd 12 nC, bramka przez 3,3 kΩ z 12 V
+
+
+def przelaczanie(i_pk, u=261.):
+    """Q3103 ładuje kondensator (30.12.2026): na obrót 1 załączenie przy pełnym napięciu i ≤ 2 wyłączenia z prądem (≤ 1 µs)."""
+    return .5 * u * i_pk * (T_MILLER + 2 * 1e-6) * f_max
+
+
 def straty(i_pk, r_on=R_ON_HOT, n=400):
     """Średnie straty [W]: tyrystor ogranicznika, S3M (cały ujemny), dioda ciała (cały ujemny), Q3103 w STOP."""
     thy = s3m = ciala = mos = 0.0
@@ -100,6 +110,10 @@ for i_pk, opis in ((I_BETA, 'Beta przy 1 µF'), (I_GRANICA, 'granica uniwersalna
     thy, s3m, ciala, mos = straty(i_pk)
     print(f'   I_zw {i_pk:.1f} A ({opis}): ogranicznik {thy:.2f} W, półokres ujemny ≤ {max(s3m, ciala):.2f} W, '
           f'reszta {P_RESZTA:.2f} W → praca {thy + max(s3m, ciala) + P_RESZTA:.2f} W; Q3103 w STOP {mos:.2f} W')
+
+for i_pk, opis in ((I_BETA, 'Beta — dawny szacunek'), (I_GRANICA, 'granica uniwersalna')):
+    print(f'   Q3103 w pracy (ładuje kondensator, liczone jakby zwierał cały czas): przewodzenie {straty(i_pk)[3]:.2f} W + przełączanie {przelaczanie(i_pk):.2f} W '
+          f'przy {i_pk} A ({opis}); Beta w modelu zaplon.py najwyżej 1,7 A')
 
 # ---------------- 4. sterowanie bramki MOSFET-u kill (rew. C, 4.12.2026) ----------------
 print('\n4. Bramka MOSFET-u kill (IPBE65R145CFD7A) — rew. C: R3112 3,3 kΩ, C3110 4,7 nF, bazy 22 kΩ')
@@ -134,25 +148,50 @@ for v in (12.0, 7.0):
     assert szczyt <= U_PROJ, 'pojedyncza usterka ogranicznika przekracza napięcie projektowe ECU-IGN-027'
 print('   Dawna wartość „≤ 410 V” w ECU-IGN-041 pomijała czas załączenia MOSFET-u (przy R3112 10 kΩ i C3110 10 nF szczyt byłby ~600 V)')
 
-# ---------------- 5. obwód rozładowania tyrystora (Z22) ----------------
+# ---------------- 5. obwód rozładowania tyrystora (Z22, Z55, O-080) — poprawione 30.12.2026 ----------------
+# Impuls 20 µs na cewce to ĆWIARTKA okresu drgań LC, nie połowa (15 iskier z 2.12.2026): fabryczne CDI ma diodę przy cewce, która obcina dalszy ciąg.
+# U nas tej diody nie ma — po przejściu napięcia przez zero prąd cewki wraca przez D3102 i D3101.
 T_IMP = 20e-6                                    # zmierzony czas impulsu na cewce (wynik-pomiaru-wzbudzajacego.md)
-print('\n5. Obwód rozładowania (Z22)')
+U_REG = 261.0                                    # V — najwyższe napięcie iskry przy ładowaniu do 250 V z błędem pomiaru (pomiary_wn.py)
+print('\n5. Obwód rozładowania (Z22): impuls 20 µs = ćwiartka okresu')
 for c in (0.47e-6, C_NOM, 2 * C_NOM):
-    L = (T_IMP / math.pi) ** 2 / c
-    print(f'   C = {c*1e6:.2f} µF → L ≈ {L*1e6:5.1f} µH, szczyt prądu {LIM_MAX/math.sqrt(L/c):4.0f} A, '
-          f'di/dt maks. {LIM_MAX/L/1e6:4.1f} A/µs (limit 200 A/µs)')
-print(f'   Narastanie napięcia na kondensatorze przy rozładowaniu: π·U/T ≈ {math.pi*LIM_MAX/T_IMP/1e6:.0f} V/µs '
-      '(niezależne od C) — wymaganie dla kondensatora ≥ 2×')
-L_MIN = LIM_MAX / 200e6
-print(f'   Wymagane L ≥ {L_MIN*1e6:.1f} µH przy {LIM_MAX:.0f} V (200 A/µs); spełnione dla każdej C fabrycznej ≤ {(T_IMP/math.pi)**2/L_MIN*1e6:.0f} µF, '
-      'jeśli impuls 20 µs jest półokresem drgań LC — bez dławika (decyzja Pawła 3.12.2026), pomiar na prototypie (Z22)')
+    L = (2 * T_IMP / math.pi) ** 2 / c
+    print(f'   Kondensator fabryczny {c*1e6:.2f} µF → L ≈ {L*1e6:5.0f} µH; u nas przy {U_REG:.0f} V szczyt prądu ≤ {U_REG/math.sqrt(L/C_NOM):3.0f} A, '
+          f'di/dt ≤ {U_REG/L/1e6:4.1f} A/µs, przy progu ogranicznika {LIM_MAX/L/1e6:4.1f} A/µs (limit 200 A/µs)')
 L_UNI = 600 / 200e6
 DUDT_C = 1500e6 * 630 / 600 / 2                  # R76PN34705050J przy 600 V, zapas 2× (każdy z dwóch niesie połowę prądu)
-print(f'   Uniwersalnie (Z55): cewka WN o indukcyjności pierwotnej ≥ {L_UNI*1e6:.0f} µH — 200 A/µs także przy 600 V (podwójna usterka); '
-      f'kondensator R76: przy L {L_UNI*1e6:.0f} µH i {C_NOM*1e6:.2f} µF dU/dt = {600/math.sqrt(L_UNI*C_NOM)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego); '
+print(f'   Tyrystor i kondensator (Z55): L ≥ {L_UNI*1e6:.0f} µH — 200 A/µs także przy 600 V (podwójna usterka); '
+      f'dU/dt = {600/math.sqrt(L_UNI*C_NOM)/1e6:.0f} V/µs ≤ {DUDT_C/1e6:.0f} V/µs (połowa dopuszczalnego); '
       f'szczyt prądu {600/math.sqrt(L_UNI/C_NOM):.0f} A — {600/math.sqrt(L_UNI/C_NOM)/2:.0f} A na kondensator ≤ 705 A')
 assert 600 / math.sqrt(L_UNI * C_NOM) <= DUDT_C
-print(f'   Energia iskry: {C_NOM*1e6:.2f} µF → {0.5*C_NOM*270**2*1e3:.0f}–{0.5*C_NOM*LIM_MAX**2*1e3:.0f} mJ (próg ogranicznika 270–{LIM_MAX:.0f} V)')
+
+
+def powrot(L, R, u=U_REG, c=C_NOM):
+    """Rozładowanie C przez cewkę L, R: szczyt prądu tyrystora i prądu powrotnego przez D3102 + D3101 (spadki 0,88 i 2 × 1,7 V)."""
+    i, v, dt, i1, i2 = 0.0, u, 2e-8, 0.0, 0.0
+    for _ in range(20000):
+        if i >= 0 and i2 == 0.0:
+            i += (v - R * i - 0.88) / L * dt
+            i1 = max(i1, i)
+            if i < 0:
+                i2 = 1e-9
+        else:
+            if v > -3.4 and i >= 0:
+                break
+            i += (v - R * i + 3.4) / L * dt
+            i2 = max(i2, -i)
+            if i > 0:
+                break
+        v -= i / c * dt
+    return i1, i2, v
+
+
+print(f'   Prąd powrotny przez D3101 (BYG23M, jednorazowo ≤ 30 A) przy {U_REG:.0f} V, bez obciążenia cewki iskrą:')
+for L, R, opis in ((172e-6, 0.4, 'Beta, L z pomiaru, R 0,4 Ω'), (172e-6, 3.5, 'Beta, R 3,5 Ω ze zmierzonego tłumienia'), (90e-6, 0.4, 'granica'), (40e-6, 0.4, 'mała cewka')):
+    i1, i2, vk = powrot(L, R)
+    print(f'      L {L*1e6:4.0f} µH, R {R:.1f} Ω ({opis}): tyrystor {i1:4.1f} A, powrót {i2:4.1f} A {"OK" if i2 <= 30 else "ZA DUŻO"}, na kondensatorze zostaje {vk:+4.0f} V')
+assert powrot(90e-6, 0.4)[1] <= 30
+print(f'   Energia iskry: {C_NOM*1e6:.2f} µF przy 250 V → {0.5*C_NOM*250**2*1e3:.0f} mJ (239–261 V: {0.5*C_NOM*239**2*1e3:.0f}–{0.5*C_NOM*261**2*1e3:.0f} mJ); fabryczne CDI 246–251 V')
 
 # ---------------- 7. obwiednia cieplna (8.12.2026) ----------------
 # Otoczenie 50 °C (SYS-ENV-003), reszta ECU: PMIC 1,5 W (najgorzej, scripts/bilans_szyn.py, 23.12.2026; wcześniej 0,5 W szacunku) + PROFET 0,36 W
@@ -170,10 +209,13 @@ WARIANTY = {  # opis: (tyrystor, S3M, MOSFET → płyta lub otoczenie wnętrza [
 
 
 def tj_maks(i_pk, rt, rs, rm, rp):
+    """Najgorsze z trzech: ogranicznik w każdym obrocie (Q3103 nie zwiera — usterka), Q3103 w STOP, Q3103 ładuje kondensator (praca od 30.12.2026)."""
     thy, s3m, ciala, mos = straty(i_pk)
+    p_q = mos + przelaczanie(i_pk)
+    t_lad = T_OT + rp * (p_q + P_RESZTA + P_ECU)
     t_praca = T_OT + rp * (thy + max(s3m, ciala) + P_RESZTA + P_ECU)
     t_stop = T_OT + rp * (mos + p_dis + P_ECU)
-    return max(t_praca + rt * thy, t_praca + rs * s3m, t_praca + rm * ciala, t_stop + rm * mos)
+    return max(t_praca + rt * thy, t_praca + rs * s3m, t_praca + rm * ciala, t_stop + rm * mos, t_lad + rm * p_q)
 
 
 print(f'\n7. Obwiednia cieplna — największy prąd uzwojenia przy złączu ≤ {TJ_DOP:.0f} °C, otoczenie {T_OT:.0f} °C:')

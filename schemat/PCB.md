@@ -133,8 +133,8 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 
 ### Arkusz 4.1 — Wejście wału — VR (MAX9926) i Hall [opcja]
 
-- Warianty A, B i C (czujnik VR — decyzja Pawła 4.12.2026): obsadzone U4101, R4101–R4108, C4101–C4106; ścieżka Halla nieobsadzona. Opcja Hall (motocykle spoza odniesienia): R4110–R4113, C4111, D4110, D4111, Q4110; R4106 i R4101 nieobsadzone; R4110 i D4110 tylko dla czujnika z otwartym kolektorem. Obsadzenie — produkt.md 3.3.
-- PCB: R4101–R4104, C4101–C4103 symetrycznie, przewody VR jako para; C4104 tuż przy pinach 14 i 11; strefa VR po przeciwnej stronie płytki niż strefa WN (produkt.md 4.4).
+- Warianty A, B i C (czujnik VR — decyzja Pawła 4.12.2026): obsadzone U4101, R4101–R4109, C4101, C4102, C4104–C4106; ścieżka Halla nieobsadzona. Opcja Hall (motocykle spoza odniesienia): R4110–R4113, C4111, D4110, D4111, Q4110; R4106 i R4101 nieobsadzone; R4110 i D4110 tylko dla czujnika z otwartym kolektorem. Obsadzenie — produkt.md 3.3.
+- PCB: R4101–R4104, R4109, C4101 i C4102 symetrycznie, przewody VR jako para; C4104 tuż przy pinach 14 i 11; strefa VR po przeciwnej stronie płytki niż strefa WN (produkt.md 4.4).
 - **R4111:** [opcja] Dzielnik bazy 22 k / 10 k: próg 1,28–2,83 V w −40…+125 °C, w oknie ECU-SEN-002 (niski ≤ 1,0 V, wysoki ≥ 3,5 V) — scripts/wejscie_vr.py; przy ±35 V na przewodzie 1,55 mA, 56 mW. Wejście z linii VR_A — w wariancie VR nieobsadzony (linia VR do 200 V nie trafia na ścieżkę Halla)
 
 ### Arkusz 4.2 — Wejścia analogowe z wiązki

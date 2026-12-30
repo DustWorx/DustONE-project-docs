@@ -28,9 +28,9 @@ Analiza wspierana modelem językowym nie jest niezależnym przeglądem ludzkim. 
 |---|---|---|
 | 0 | Wymagania (ECU + HMI + aplikacja) | ⬜ **otwarta** — **od 4.12.2026 brak wymagań bez wartości blokujących G0** (ECU-IGN-019 ustalone — mechanizm kierunku, decyzja Pawła). **G0 pozostaje otwarta — reguła nadrzędna stosowana dosłownie (decyzja Pawła 4.12.2026):** zamknie się dopiero po zamknięciu wszystkich pozycji P0 i bezpieczeństwa z listy „Co blokuje bramkę G0” (`otwarte.md`), także ich mechanizmu i dowodu; obwiednia środowiskowa (O-046) i budżet wykonalności (O-067) zamknięte 26.11.2026 |
 | 1 | Architektura systemu | ⚠️ warunkowo — brak diagramu elektrycznego |
-| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 27.12.2026) — schemat: arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak (`schemat/README.md`; licznik sprawdza `scripts/kontrola.py`); złącza wybrane (J8101 AMPSEAL 35, J3101 MX150L — O-030); **lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` z `scripts/bom.py`, zamienniki dla pozycji o słabej dostępności, koszty i zakup prowadzi Paweł; **schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); projekt płytki ECU zamknięty 27.12.2026 (decyzja Pawła), wiersz 4; **przegląd całego schematu 21.12.2026** (`schemat/PRZEGLAD.md`: 3 etykiety poprawione, nowe O-076 i Z62) i **wytyczne PCB** (`schemat/PCB.md`); niezależny przegląd (O-057) — wykonany 27.12.2026 przez Pawła i kolegę po fachu, na razie bez uwag |
+| 2-ECU | Projekt szczegółowy sprzętu ECU | 🔶 **w toku** (stan 27.12.2026) — schemat: arkusze narysowane: 24 (sprawdzone przez Pawła: 23, do przeglądu: 1); do narysowania: brak (`schemat/README.md`; licznik sprawdza `scripts/kontrola.py`); złącza wybrane (J8101 AMPSEAL 35, J3101 MX150L — O-030); **lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` z `scripts/bom.py`, zamienniki dla pozycji o słabej dostępności, koszty i zakup prowadzi Paweł; **schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); projekt płytki ECU zamknięty 27.12.2026 (decyzja Pawła), wiersz 4; **przegląd całego schematu 21.12.2026** (`schemat/PRZEGLAD.md`: 3 etykiety poprawione, nowe O-076 i Z62) i **wytyczne PCB** (`schemat/PCB.md`); niezależny przegląd (O-057) — wykonany 27.12.2026 przez Pawła i kolegę po fachu, na razie bez uwag |
 | 2-HMI | Projekt szczegółowy sprzętu HMI | ⚠️ warunkowo — drzewo zasilania, drabinka przycisków (osobna pamięć na płytce HMI usunięta 26.11.2026 — zasoby w pamięci modułu RVT35). **Plan (uzgodniony z Pawłem 21.12.2026): po ECU, tym samym trybem — makieta RVT35 + Nucleo STM32G474RE (HMI-UI-015, termika) → drzewo zasilania i drabinka przycisków → arkusze schematu jako kod (zasilanie z ECU, procesor, interfejs RVT35, CAN, przyciski, złącze, diody serwisowe; szac. 6–8 arkuszy) → przegląd Pawła → BOM → PCB (Paweł)** |
-| **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (wznowione 27.12.2026) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, E.1 (diody serwisowe, 2.12.2026), **E.2 (diagnostyka, 29.12.2026)**, F, H, I.1–I.3 (I.3 — konfiguracja procesora ze schematu), J (częściowo), K (27.11.2026). C.2 dla wariantu A gotowe 27.12.2026 (mapa startowa Bety, ogranicznik obrotów, wolne obroty, korekty od temperatury). Moment iskry i kontrola sygnału wału przebudowane 29.12.2026 na podstawie pomiarów i symulacji (C.1.4, C.1.6). Otwarte: C.2 dla B/C, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
+| **2-FW** | **Specyfikacja funkcjonalna firmware** | 🔶 **w toku** (wznowione 27.12.2026) — zapisane: A, B, C.1 (przebudowa 25.11.2026), C.3, D.1–D.4, E.1 (diody serwisowe, 2.12.2026), **E.2 (diagnostyka, 29.12.2026)**, F, H, I.1–I.3 (I.3 — konfiguracja procesora ze schematu), J (częściowo), K (27.11.2026). C.2 dla wariantu A gotowe 27.12.2026 (mapa startowa Bety, ogranicznik obrotów, wolne obroty, korekty od temperatury). **Zasada zapłonu napisana od nowa 30.12.2026** (C.1.2–C.1.12, decyzje Pawła): synchronizacja impulsami uzwojenia, ładowanie przez ECU, iskra na końcu wypustu przy każdej wątpliwości; wzorzec w `scripts/zaplon.py`. Otwarte: C.2 dla B/C, G, I (architektura zadań i budżet czasowy), reszta J — etap 5 planu |
 | 2-Desktop | Aplikacja desktop i protokoły komunikacji | 🔶 **w toku** (stan 27.11.2026) — przypadki użycia i wymagania aplikacji (O-052), znaczenie komend USB i CAN (O-043, `firmware.md` K). Zostaje: lista ramek DBC i zmiennych A2L, format pakietu aktualizacji, projekt aplikacji |
 | 3 | Prototyp funkcjonalny — **wyłącznie płytki dev, sygnały symulowane** | ⬜ |
 | 4 | Projekt PCB i wytyczne EMI | 🔶 **w toku** (27.12.2026) — **projekt płytki ECU zamknięty 27.12.2026 (decyzja Pawła)**; Claude w KiCad (`pcb/README.md`); etap 1 (footprinty, sieci, reguły, rozmieszczenie 80 × 112 mm, opisy, modele 3D) sprawdzony przez Pawła 24.12.2026; **etap 2 (ścieżki, 6 warstw) sprawdzony przez Pawła 26.12.2026; footprinty porównane z rysunkami producentów 26–27.12.2026**; **etap 3 (pliki produkcyjne, STEP) wykonany 27.12.2026** — `pcb/produkcja/`, producent JLCPCB (decyzja Pawła), możliwości sprawdzone; **przegląd O-057 wykonany 27.12.2026, na razie bez uwag — płytkę można zamawiać (zamawia Paweł)** |
@@ -65,10 +65,29 @@ Nadrzędne wobec bramek poszczególnych faz.
 | **G1 — Architektura** | Zasilanie, bezpieczeństwo, wejścia i wyjścia, protokoły i warianty spójne. Stan bezpieczny zdefiniowany per wyjście, analiza niezależności mechanizmów ochronnych wykonana |
 | **G2 — Projekt szczegółowy** | Schemat, macierz pinów i DMA, BOM z pełnymi numerami i arkuszami kwalifikacji, analiza najgorszego przypadku, wiązka, FMEA. **Przed wydaniem PCB: niezależny przegląd ludzki toru energii, odcięcia i synchronizacji** |
 | **G3 — Implementacja firmware** | Punkty A–J kompletne w zakresie MVP, interfejsy zamrożone, testy zdefiniowane i wykonane na stanowisku, standard kodowania i analiza statyczna wdrożone, build odtwarzalny |
-| **G4 — Wydanie PCB i integracja z silnikiem** | Kontrola elektryczna, przegląd projektu, testowalność, termika, lista kontrolna EMC. Aktywna integracja nowego ECU dopuszczona dopiero tutaj |
+| **G4 — Wydanie PCB i integracja z silnikiem** | Kontrola elektryczna, przegląd projektu, testowalność, termika, lista kontrolna EMC, **zaliczona próba na stole (3.1)**. Aktywna integracja nowego ECU dopuszczona dopiero tutaj |
 | **G5 — Walidacja w pojazdzie** | Testy wstrzykiwania usterek i stanu bezpiecznego zaliczone, środowisko i czytelność potwierdzone w rzeczywistym enduro |
 
 **Żadna bramka nie służy do pierwszego ustalania podstawowych parametrów bezpieczeństwa.** Próby terenowe potwierdzają wymagania, nie ustalają ich.
+
+---
+
+### 3.1 Próba na stole przed podłączeniem do motocykla (decyzja Pawła 29.12.2026)
+
+**ECU nie jest podłączane do motocykla, dopóki każdy punkt nie jest zaliczony i zapisany.** Dotyczy wszystkich funkcji ECU, najpierw zapłonu.
+
+| # | Próba | Zaliczone, gdy |
+|---|---|---|
+| 1 | **Elementy toru zapłonu:** czas wyłączania i napięcie Q3103, wykrycie skoku (Z67), prąd D3101 i tyrystora z cewką RC01 IG5128, prąd bramki, zapas 380 V przy 7 i 12 V (O-080) | w granicach kart i `scripts/blok_cdi.py` |
+| 2 | **Program w C i wzorzec `scripts/zaplon.py`** na tych samych zapisach | ta sama decyzja w każdym obrocie, chwila iskry w ±5 µs |
+| 3 | **Nagrane sygnały Bety z generatora:** kopnięcia, słabe kopnięcia, rozrusznik, koło ręką w przód i w tył, 1500–9600 obr/min | iskry jak w `firmware.md` C.1.4 i C.1.8; przy cofaniu 0 iskier |
+| 4 | **Obroty 0–10 500 i z powrotem, przegazówki, zablokowane koło** z modelu wału | granice ECU-IGN-022, 0 fałszywych kodów |
+| 5 | **Usterki** z tabeli `firmware.md` C.1.6, pojedyncze i trwałe, każda przy kilku obrotach | żadnej iskry w złym miejscu, iskra wraca sama |
+| 6 | **Przerwania pracy:** kill, reset, zanik zasilania, 7 V, aktualizacja | 0 nieplanowanych iskier (A13) |
+| 7 | **Najmniejszy sygnał czujnika wału** każdej sztuki | 0,33–1,24 V (ECU-SEN-020) |
+| 8 | **Pozostałe funkcje ECU:** rozrusznik, pompa i ich blokady, światła, wentylator, czujniki, CAN i HMI, USB, uśpienie, usterki K1–K4 | testy T-xxx z fazą 6 w `wymagania.md` rozdz. 20 |
+
+Generator musi oddać oba sygnały naraz: czujnik wału i uzwojenie wzbudzające, które ECU zwiera (źródło z rezystancją i indukcyjnością uzwojenia).
 
 ---
 
@@ -83,7 +102,7 @@ Wyrób uznaje się za gotowy, gdy **wszystkie** poniższe są spełnione i udoku
 | A1 | Rozruch kickstarterem na zimnym silniku | ≤ 3 kopnięcia, 10 prób z rzędu | Protokół z Fazy 8 |
 | A2 | Rozruch kickstarterem na rozgrzanym silniku | ≤ 2 kopnięcia, 10 prób | jw. |
 | A3 | Praca ciągła w całym zakresie obrotów bez przerw w zapłonie | 800–10 000 obr/min | Rejestracja przerw |
-| A4 | Dokładność momentu zapłonu | wg ECU-IGN-002 (≤ 1,0° w 99,9 %) **oraz w 100 % zapłonów wcześniej ≤ 2° (ECU-IGN-022), najpóźniej w GMP (ECU-IGN-045)**; w rozruchu iskra w GMP (ECU-IGN-019) | T-IGN-002, T-IGN-019, T-IGN-022, T-IGN-045 |
+| A4 | Dokładność momentu zapłonu | wg ECU-IGN-002 (≤ 1,0° w 99,9 %) **oraz za wcześnie ≤ 2°, przekroczenia najwyżej 2 na 100 obrotów (ECU-IGN-022), najpóźniej w GMP (ECU-IGN-045)**; w rozruchu iskra w GMP (ECU-IGN-019) | T-IGN-002, T-IGN-019, T-IGN-022, T-IGN-045 |
 | A5 | Każdy mechanizm klasy K4 zweryfikowany wstrzykiwaniem usterki | 100% pozycji | Protokoły T-SAF-* |
 | A6 | Pobór prądu w uśpieniu | ECU ≤ 150 µA, zestaw ≤ 250 µA (bilans: ≤ 131,0 / ≤ 191,0 µA — przeliczone 29.11.2026, domena podtrzymywana z ogniwa CR2032) | T-PWR-001, T-PWR-002 |
 | A7 | Przejazd terenowy bez usterki krytycznej i bez fałszywego odcięcia | **10 godzin** pracy silnika w terenie | Log czarnej skrzynki |
@@ -129,10 +148,10 @@ Kolejność wynika z jednej reguły: **dane wejściowe przed decyzjami, które o
 | Multimetr, miernik µA | Rezystancje, pobór w uśpieniu (T-PWR-001/002) | jest |
 | ST-LINK na płytce Nucleo | Programowanie i debugowanie przez SWD | jest |
 | Zasilacz laboratoryjny 0–30 V / 5 A | 7 V (A14), 18 V, −14 V (zamiana przewodów), zapady | do kupienia |
-| **Symulator VR na Nucleo z DAC** | Testy zapłonu na stanowisku: obroty, hamowanie wału, zakłócenia, **wyjście cyfrowe „prawdziwego kąta” jako niezależne odniesienie** | do zbudowania |
+| **Symulator VR na Nucleo z DAC**, od 30.12.2026 także z sygnałem uzwojenia wzbudzającego | Próba na stole (3.1): obroty, hamowanie wału, zakłócenia, nagrane sygnały Bety, **wyjście cyfrowe „prawdziwego kąta” jako niezależne odniesienie** | do zbudowania |
 | **Stanowisko zakłóceń** (O-039, 11.11.2026): fabryczna cewka RC01 IG5128 z iskrownikiem, makieta wiązki wg `produkt.md` 4.4.1, przekaźniki jako obciążenia indukcyjne, symulator VR z wyjściem analogowym do 100 V szczytowo | SYS-ENV-011: 0 fałszywych i 0 zgubionych zboczy na 10 mln, zero resetów | do zbudowania |
 | **Generator ESD własny** (O-039, 11.11.2026): moduł WN do ~10 kV, rezystor ładujący ~100 MΩ, kondensator WN 150 pF, 330 Ω z kilku rezystorów szeregowo, końcówka kulista; sonda WN 1000:1; **zapalarka piezoelektryczna** do prób przesiewowych | SYS-ENV-012 | do zbudowania |
-| **Tarcza z wydruku (180 kresek) i 2 czujniki szczelinowe z komparatorem** (zamiast enkodera — decyzja Pawła 27.12.2026) | Zbocze elektryczne VR θ_el i długość wypustu (ECU-IGN-037, `measurements/pomiar-wzbudzajacego.md` krok 7) | do zrobienia (Paweł; plik do druku Claude) |
+| **Tarcza z wydruku (180 kresek) i 2 czujniki szczelinowe z komparatorem** (zamiast enkodera — decyzja Pawła 27.12.2026) | Początek i koniec wypustu, jakie widzi ECU, w całym zakresie obrotów (ECU-IGN-037, `measurements/pomiar-wzbudzajacego.md` krok 7) | do zrobienia (Paweł; plik do druku Claude) |
 | **Miernik nasłonecznienia (W/m²), luksomierz do ≥ 100 klx, termopara K** (O-034, 11.11.2026) | Makieta HMI w słońcu: temperatura szkła panelu (SYS-ENV-003a), czytelność przy 80 klx (HMI-UI-005) | do kupienia (Paweł) |
 | Adapter USB-CAN (typu CANable) | Podgląd i wstrzykiwanie ramek — **niezależny od ECU** | do kupienia |
 | STEVAL-MKI218V1 + STEVAL-MKI109D | Drgania w miejscu montażu (O-047) | do kupienia |

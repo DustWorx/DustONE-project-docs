@@ -4,6 +4,7 @@ Decyzje Pawła 2.12.2026: oba kanały MAX9926 z przeciwną polaryzacją (kanał 
 kanał 2 — płat krawędzi spływu → PB5 HRTIM1_EEV6); wybór VR/Hall zworką lutowaną (rezystory 0 Ω, obsadzenie wariantowe);
 ECU-SEN-001 0,1–100 V. Rew. C (decyzja Pawła 20.12.2026): Hall [opcja] na tym samym pinie złącza co VR+ (VR_A) — ścieżki
 rozdzielone obsadzeniem (wariant VR: ścieżka Halla nieobsadzona; wariant Hall: R4101 nieobsadzony), C4110 usunięty (rolę pełni C4101). Obliczenia: scripts/wejscie_vr.py.
+Rew. E (decyzja Pawła 29.12.2026): R4109 1 kΩ w miejsce C4103 100 pF — te same pola lutownicze, miedź bez zmian.
 Źródła: ADI MAX9924–MAX9927 19-4283 Rev 5 (s. 2 wartości graniczne, s. 3 charakterystyki, s. 7 piny, s. 12 tab. 1 tryby,
 s. 13–14 tryb A2, filtr wejściowy, odsprzęganie); ADI MAX9926U EV kit (2 × 4,99 kΩ na wejście); Nexperia BC847x-Q;
 onsemi SBAS116LT1G (BAS116LT1/D) — jak arkusz 1.3; ST STM32_open_pin_data (PB5 = HRTIM1_EEV6,
@@ -14,8 +15,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '4.1', 'Wejście wału — VR (MAX9926) i Hall [opcja]'
-REW, DATA = 'D', '2026-12-22'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'E', '2026-12-29'
+STATUS = 'DO PRZEGLĄDU — R4109 1 kΩ zamiast C4103'
 MAX = 'ADI MAX9924–MAX9927 19-4283 Rev 5'
 SKR = 'scripts/wejscie_vr.py'
 
@@ -29,7 +30,7 @@ def rysuj():
     for r in ('R4101', 'R4102', 'R4103', 'R4104'):
         E(r, '10 kΩ 0,1 % 0,25 W ≥ 200 V', 'cienkowarstwowy — numer w O-063', '1206',
           f'{MAX} s. 14: rezystor szeregowy 10 kΩ ogranicza prąd diod ESD przy sygnale > VCC; EV kit: 2 × 4,99 kΩ na wejście. '
-          f'Dwa w szeregu na przewód: przy 200 V ≤ 49 V i ≤ 0,24 W impulsowo na rezystor; prąd do VDD5 ≤ 4,9 mA ({SKR}). '
+          f'Dwa w szeregu na przewód, z R4109 tworzą dzielnik: przy 200 V ≤ 49 V i ≤ 0,24 W impulsowo na rezystor ({SKR}). '
           '0,1 % — tłumienie zakłóceń wspólnych (masa silnika)'
           + ('. **W wariancie Hall [opcja] nieobsadzony** — odcina MAX9926 od linii Halla na wspólnym pinie VR+ (decyzja Pawła 20.12.2026)'
              if r == 'R4101' else ''))
@@ -39,15 +40,17 @@ def rysuj():
           'z czujnikiem 88 Ω bez wpływu na sygnał; para dopasowana (C0G ±5 %)'
           + ('. Obsadzony w obu wariantach — w wariancie Hall [opcja] chroni linię Halla na wspólnym pinie (zastępuje dawny C4110, 20.12.2026)'
              if r == 'C4101' else ''))
-    E('C4103', '100 pF 50 V C0G', 'do doboru (O-063)', '0603',
-      f'{MAX} s. 14: kondensator między wejściami ogranicza pasmo; τ = 2 × 20 kΩ × 100 pF = 4 µs (0,24° przy 10 000 obr/min, '
-      f'stałe w czasie — kompensowane jak t_op, Z27); napięcie ≤ VCC + 0,6 V (diody ESD) — {SKR}')
+    E('R4109', '1,0 kΩ 1 %', 'do doboru (O-063)', '0603',
+      f'Dzielnik sygnału czujnika ok. 1:41 między pinami układu (decyzja Pawła 29.12.2026; do rew. D kondensator C4103 100 pF). '
+      f'Bez niego układ nasyca się od ok. 3–6 V, a Beta daje do 39 V: próg 1/3 szczytu liczy się wtedy od uciętego sygnału i miejsce zbocza zależy od obrotów. '
+      f'Z nim nasycenie od ok. 103 V, próg minimalny na przewodzie 0,17 / 0,63 / 1,27 V (4 / 15 / 30 mV), przy 200 V piny 0,04…4,88 V i brak prądu do VDD5 — {SKR}. '
+      '24 mW przy 200 V. Dla innego czujnika (B/C) wartość dobiera się do jego amplitudy')
     E('C4104', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', f'{MAX} s. 14: 10 nF najbliżej pinów VCC i GND')
     E('C4105', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', f'{MAX} s. 14: 0,1 µF równolegle')
     E('C4106', '1 µF 16 V X7R', 'do doboru (O-063)', '0805',
       f'{MAX} s. 14: 1 µF równolegle; suma na VDD5 po arkuszu 4.1 = 3,51 µF w granicy 1–5 µF (karta PMIC 4.5)')
     E('R4105', '1,0 kΩ 1 % 0,125 W', 'do doboru (O-063)', '0805',
-      f'Stałe obciążenie VDD5 5 mA ≥ prąd wpychany przez diody ESD wejść VR przy 200 V (4,9 mA, {SKR}). '
+      f'Stałe obciążenie VDD5 5 mA. Od rew. E sygnał do 200 V nie wpycha prądu do VDD5; rezystor chroni szynę już tylko przy przerwie R4109 (4,8 mA przy 200 V, {SKR}). '
       'VDD5 to stabilizator liniowy — nie pobiera prądu; bez obciążenia szyna mogłaby dojść do progu przepięcia PMIC '
       '(5,20–5,45 V) i zdjąć ENDRV. 25 mW')
     E('R4106', '0 Ω', 'do doboru (O-063)', '0603',
@@ -99,7 +102,7 @@ def rysuj():
         a.dwojnik('R', r2, (21, y), (25, y), siec_m, siec_n, '10 kΩ')
         a.kreska([(25, y), (29, y)], siec_n)
     a.kropka((29, YA), 'VR_A_N'); a.kropka((29, YB), 'VR_B_N')
-    a.dwojnik('C', 'C4103', (29, YA), (29, YB), 'VR_A_N', 'VR_B_N', '100 pF', strona='left')
+    a.dwojnik('R', 'R4109', (29, YA), (29, YB), 'VR_A_N', 'VR_B_N', '1,0 kΩ', strona='left')
     # szyny: VR_A_N na x=36, VR_B_N na x=37,5; kanał 1: IN1+ = A, IN1− = B; kanał 2: IN2+ = B, IN2− = A
     XA, XB = 36.0, 37.5
     ys = {p: P[p][1] for p in ('16', '15', '9', '10')}
@@ -127,7 +130,7 @@ def rysuj():
             a.kropka((xx, 33.5), 'VDD5')
         a.dwojnik('R' if ref.startswith('R') else 'C', ref, (xx, 33.5), (xx, 31), 'VDD5', 'GND', opis, strona='left')
         a.masa((xx, 31))
-    a.tekst((x - 12, 36.6), 'R4105: stałe obciążenie VDD5 ≥ prąd z wejść VR (≤ 4,9 mA przy 200 V)', fontsize=6.5, color='#b45309')
+    a.tekst((x - 12, 36.6), 'R4105: stałe obciążenie VDD5 5 mA (przy przerwie R4109 i 200 V z wejść VR do 4,8 mA)', fontsize=6.5, color='#b45309')
 
     # --- piny trybu A2 i BIAS do masy ---
     for pin in ('11', '3', '6', '1', '8'):
@@ -191,14 +194,14 @@ def rysuj():
         'Odwrotnie podłączony pick-up zamienia role kanałów — wybór zdarzenia startującego timer iskry jest parametrem kalibracji.',
         'Karta Rev 5 s. 7: nazwy pinów 15 = IN1−, 16 = IN1+ (jak 9 = IN2+, 10 = IN2−), ale kolumna opisu ma je zamienione — przyjęte nazwy z rysunku wyprowadzeń (Z41). '
         'Gdyby było odwrotnie, oba kanały widzą ten sam płat — sprawdzenie generatorem przy uruchomieniu (T-SEN-001).',
-        'Warianty A, B i C (czujnik VR — decyzja Pawła 4.12.2026): obsadzone U4101, R4101–R4108, C4101–C4106; ścieżka Halla nieobsadzona. Opcja Hall (motocykle spoza odniesienia): R4110–R4113, C4111, D4110, D4111, Q4110; '
+        'Warianty A, B i C (czujnik VR — decyzja Pawła 4.12.2026): obsadzone U4101, R4101–R4109, C4101, C4102, C4104–C4106; ścieżka Halla nieobsadzona. Opcja Hall (motocykle spoza odniesienia): R4110–R4113, C4111, D4110, D4111, Q4110; '
         'R4106 i R4101 nieobsadzone; R4110 i D4110 tylko dla czujnika z otwartym kolektorem. Obsadzenie — produkt.md 3.3.',
         'Wspólny pin VR+ / Hall (decyzja Pawła 20.12.2026 — jedno złącze AMPSEAL 35, arkusz 8.1): czujnik Halla [opcja] podłączany do pinu VR+ (12), '
         'zasilanie +5 V (34) i masa czujników (35). Wariant VR: na linii tylko C4101 i R4101 — żaden element Halla nie widzi napięcia VR do 200 V '
         '(R4110, D4110, R4111 nieobsadzone, węzeł HALL_B bez połączenia). Wariant Hall: R4101 nieobsadzony, linia ±35 V (ECU-SEN-002) obciążona C4101 '
         '(630 V) i dzielnikiem 22 k / 10 k — progi bez zmian ({SKR}); pin VR− (23) bez połączenia. Obu wariantów naraz nie obsadzać.'.format(SKR=SKR),
-        'Uśpienie: VDD5 wyłączone; impulsy VR przy kopnięciu zasilają wstecznie VDD5 przez diody ESD najwyżej 0,94 mA (39 V) — bez skutków (scripts/wejscie_vr.py).',
-        'PCB: R4101–R4104, C4101–C4103 symetrycznie, przewody VR jako para; C4104 tuż przy pinach 14 i 11; strefa VR po przeciwnej stronie płytki niż strefa WN (produkt.md 4.4).',
+        'Uśpienie: VDD5 wyłączone; impulsy VR przy kopnięciu (do 39 V) dają na R4109 poniżej 1 V — diody ESD nie zasilają wstecznie VDD5 (scripts/wejscie_vr.py).',
+        'PCB: R4101–R4104, R4109, C4101 i C4102 symetrycznie, przewody VR jako para; C4104 tuż przy pinach 14 i 11; strefa VR po przeciwnej stronie płytki niż strefa WN (produkt.md 4.4).',
     ]
     U = a.uzasadnij
     U('U4101', '16', 'Wejście nieodwracające kanału 1 ← VR_A (płat krawędzi natarcia dodatni).')

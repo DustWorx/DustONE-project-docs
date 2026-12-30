@@ -46,7 +46,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 | GOTOWOŚĆ | **Wykryto obroty bez naciśniętego przycisku** (kopnięcie) | ROZRUCH (bez rozrusznika) |
 | GOTOWOŚĆ | 30 min bez pracy silnika i bez interakcji | UŚPIENIE |
 | GOTOWOŚĆ | 3 min bez interakcji (tylko HMI — ECU pozostaje w GOTOWOŚĆ) | *wygaszenie ekranu* |
-| ROZRUCH | Obroty > próg (600-800 obr/min) i stabilne → **ECU automatycznie wyłącza rozrusznik**. Iskra z mapy dopiero po 2 poprawnych obrotach (ECU-IGN-036) — do tego czasu na krawędzi spływu | PRACA |
+| ROZRUCH | Obroty > próg (600-800 obr/min) i stabilne → **ECU automatycznie wyłącza rozrusznik**. Iskra z mapy od 1200 obr/min i po dobrym poprzednim obrocie (ECU-IGN-036) — do tego czasu na końcu wypustu (GMP) | PRACA |
 | ROZRUCH | Zwolnienie przycisku startu | Rozrusznik wyłączony; jeśli wał się zatrzyma → GOTOWOŚĆ |
 | ROZRUCH | **Przekroczenie 5 s ciągłego kręcenia** | Rozrusznik wyłączony, komunikat na HMI |
 | ROZRUCH | Zanik obrotów | GOTOWOŚĆ |
@@ -105,7 +105,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 
 **Wymagania FW przy starcie (każdy start jest startem od zera):**
 
-**Pierwsza czynność (od 2.12.2026):** UCPD1_DBDIS = 1 (PWR_CR3) przed konfiguracją GPIO — wyłącza wewnętrzne 5,1 kΩ do masy na PB4 i PB6, włączane stanem wysokim PA10 i PA9 (funkcja dead battery UCPD, uwaga w karcie DS12288); potem test diod serwisowych 0,5 s (E.1). **PB4 (EXC_CHG_EN, od 3.12.2026):** w resecie wejście NJTRST z podciąganiem + 10 kΩ na płytce = ładowanie kondensatora dozwolone; firmware przełącza PB4 na wyjście w stanie wysokim bez przejścia przez stan niski (najpierw ODR = 1, potem MODER) — kopnięcie nie traci impulsów ładujących.
+**Pierwsza czynność (od 2.12.2026):** UCPD1_DBDIS = 1 (PWR_CR3) przed konfiguracją GPIO — wyłącza wewnętrzne 5,1 kΩ do masy na PB4 i PB6, włączane stanem wysokim PA10 i PA9 (funkcja dead battery UCPD, uwaga w karcie DS12288); potem test diod serwisowych 0,5 s (E.1). **PB4 (EXC_CHG_EN, od 3.12.2026):** w resecie wejście NJTRST z podciąganiem + 10 kΩ na płytce = ładowanie kondensatora dozwolone; firmware przełącza PB4 na wyjście w stanie wysokim bez przejścia przez stan niski (najpierw ODR = 1, potem MODER) — kopnięcie nie traci impulsów ładujących. Od 30.12.2026 tym pinem ECU steruje ładowaniem (C.1.5), od pierwszego impulsu uzwojenia.
 
 1. Transceiver w **Listen-only** → odczyt **Pwon** z ERR_N (zasilanie BAT zanikło — akumulator był odłączony; zegar i dane nie są ciągłe). Odczekanie ok. 8 µs po każdej zmianie trybu (jednostka do potwierdzenia w oryginale karty)
 2. Transceiver w **Normal** → odczyt **źródła wybudzenia** z ERR_N przed czwartym zboczem nadawania (lokalne: przycisk START — od 12.12.2026 USB nie budzi; brak: magistrala). Flaga jest też ustawiana przy pierwszym zasileniu — interpretacja razem z Pwon
@@ -168,7 +168,7 @@ Uzasadnienie: w enduro silnik pełni również funkcję hamulca silnikowego i st
 | 3 | Reset watchdoga | ECU-SAF-003 | Przyczyna nieznana, stan sterowania nieokreślony |
 | 4 | Zapaść napięcia (brown-out) | ECU-SAF-004 | Stan rejestrów i przebieg przerwanej operacji nieokreślone |
 | 5 | Przekroczenie progu ogranicznika obrotów | ECU-IGN-006 | Odcięcie **chwilowe, bez zatrzasku** — funkcja normalna, nie usterka |
-| 6 | **Utrata wiarygodnego sygnału obrotów przy pracującym silniku** *(przemianowane 2026-10-11 — patrz C.1.7)* | K4, decyzja 2026-09-20; od 29.12.2026 tylko gdy **uzwojenie wzbudzające pokazuje, że wał się obraca** (C.1.6) | Bez sygnału obrotów nie ma bazy czasu — nie da się wyznaczyć momentu zapłonu. Alternatywą byłoby wyzwalanie w losowej fazie. Odcięcie jest tu jawnym zachowaniem zamiast stanu nieokreślonego. **Zwykłe zgaśnięcie silnika nie jest usterką** (decyzja Pawła 27.12.2026) |
+| ~~6~~ | ~~Utrata wiarygodnego sygnału obrotów przy pracującym silniku~~ | **Wycofane 30.12.2026** (decyzja Pawła) | Bez zgodnego sygnału czujnika i uzwojenia nie ma iskry w danym obrocie — wynika to z samej zasady zapłonu (C.1.3), bez zatrzasku. Iskra wraca sama, gdy sygnał jest dobry; kody DTC-IGN-01 i -02 tylko do odczytu (C.1.6). Dawny zatrzask K4 niczego nie chronił, a blokował rozruch po ustąpieniu usterki |
 | 7 | **Wtryskiwacz zablokowany otwarty** | K4, decyzja 2026-09-20 | Zwarcie kanału zgłoszone przez TLE9104SH. Zalanie cylindra: uderzenie hydrauliczne w 4T, spłukanie filmu olejowego z gładzi w 2T |
 | ~~8~~ | ~~Driver zapłonu zablokowany w stanie załączonym~~ | **Wycofane 2026-09-20** | Po lekturze karty katalogowej VBG08H-E: **firmware nie ma czym tego wykryć**. Wyjście diagnostyczne C.F. odnosi się wyłącznie do stanu wejścia sterującego, więc zwarty tranzystor wyjściowy nie daje sygnału zwrotnego. Zapisanie reakcji na niewykrywalną usterkę byłoby ochroną pozorną. Zagrożenie pokrywają: ograniczenie prądu i miękkie wyłączenie w samym układzie, sprzętowy sufit czasu ładowania (B.2.3) oraz okno watchdoga — analiza w B.2.3 |
 | 9 | **Przegrzanie elektroniki ECU — próg T3** *(dopisane 25.10.2026, decyzja Pawła)* | ECU-SAF-020, DTC-SYS-15 | **Ochrona sprzętu, nie bezpieczeństwo kierowcy.** Próg 120 °C wewnątrz obudowy przy projektowanej wartości ≤ 82 °C (`produkt.md` 9.2) — występuje tylko przy usterce (obudowa przy wydechu, uszkodzony blok CDI, utrata kontaktu termicznego). Warunki: zgodność dwóch niezależnych czujników przez 10 s; niewiarygodny czujnik wyłącza tę pozycję zamiast ją wyzwalać |
@@ -190,7 +190,7 @@ Uzasadnienie: w enduro silnik pełni również funkcję hamulca silnikowego i st
 | 3 | Reset watchdoga | Nieokreślony stan sterowania zapłonem | watchdog PMIC (ENDRV, NRES) | okno watchdoga — **nie jest ochroną pojedynczej iskry** (O-012); tę zapewniają ECU-IGN-023 i ECU-IGN-019 | Reset od zakłóceń w jeździe — EMC (O-039), log przyczyny |
 | 4 | Zapaść napięcia | Przerwana operacja, nieokreślone rejestry | BOR MCU | sprzętowo | Z akumulatorem kwasowym i regulatorem nie występuje w jeździe (rozdz. 13.1 `produkt.md`) |
 | 5 | Ogranicznik obrotów | Przekręcenie silnika | FW, chwilowe | jeden obrót | Błędny próg — zakres 3000–12 000 walidowany w ECU (ECU-IGN-006) |
-| 6 | Utrata sygnału obrotów | Brak podstawy czasu — iskry nie da się wyznaczyć | DTC-IGN-01, -02 | 2 obroty | Przegazówka, zgaśnięcie, zablokowane koło: policzone — brak zadziałania (`scripts/prognoza_iskry.py` C, I). Wcześniejsze ostrzeżenie: DTC-IGN-03a |
+| ~~6~~ | ~~Utrata sygnału obrotów~~ | wycofane 30.12.2026 | Brak iskry w obrotach bez zgodnego sygnału (C.1.6) — nie jest zatrzymaniem z zatrzaskiem | — | Przegazówka, zgaśnięcie, zablokowane koło, słabe kopnięcie: policzone — bez kodu (`scripts/zaplon.py`, `scripts/zaplon_wal.py`) |
 | 9 | Przegrzanie ECU (T3) | Ochrona sprzętu, nie kierowcy | 2 niezależne czujniki | 10 s (ECU-SAF-020) | Usterka czujnika wyłącza T3 zamiast go wyzwalać |
 
 **Uszkodzenia elementów wykonawczych**
@@ -199,6 +199,7 @@ Uzasadnienie: w enduro silnik pełni również funkcję hamulca silnikowego i st
 |---|---|---|---|
 | Tyrystor CDI | zwarcie lub przerwa | Brak iskry, silnik gaśnie | Bezpieczne — kod usterki |
 | Prostownik / kondensator CDI | zwarcie | Brak iskry | Bezpieczne |
+| Dioda ładująca D3101 | przerwa | Brak iskry; prąd uzwojenia przy każdym puszczeniu Q3103 kończy się na samym tranzystorze i może go uszkodzić | Bezpieczne dla silnika — kod DTC-IGN-09 |
 | Element zwierający uzwojenie wzbudzające | zwarcie | Silnik nie odpali | Bezpieczne |
 | **Element zwierający uzwojenie wzbudzające** | **przerwa** | Kill działa tylko przez blokadę tyrystora | **Uszkodzenie ukryte → test przy każdym zgaszeniu (ECU-SAF-021)** |
 | **Blokada wyzwalania tyrystora** | **nie blokuje** | Kill działa tylko przez zwarcie wzbudzającego | **Uszkodzenie ukryte → ECU-SAF-021** |
@@ -236,7 +237,7 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 | 2 | Ścieżka 2 kill: bramka AND (komparator ścieżki 2, LM2903B-Q1) | STOP, przerwę przewodu, brak zasilania komparatora ścieżki 2 lub bramki | uszkodzenie bramki przepuszczające impuls mimo braku zezwolenia; komparator ścieżki 2 utknięty w RUN (pokrywa ścieżka 1) | przewód i przycisk kill | niezależna od firmware i od komparatora ścieżki 1 |
 | 3 | Rozrusznik: dwa klucze z różnych źródeł polecenia | pojedyncze zwarcie dowolnego klucza; polecenie firmware bez przycisku; usterkę jednego progu | zwarcie obu kluczy; przycisk START zwarty (np. woda) **i** jednocześnie polecenie firmware | przekaźnik; przycisk START (także budzenie) | niezależne parami |
 | 4 | Bramka impulsowa tyrystora (ECU-IGN-005) | wyjście HRTIM zawieszone w stanie wysokim lub niskim, zamrożony zegar — najwyżej 1 iskra | wyjście, które się przełącza: każde zbocze = iskra (błędny kod, programowe wymuszenie, zakłócenie na linii) | brak — elementy bierne | niezależna, **tylko dla stanów zawieszonych** |
-| 5 | Start timera zboczem natarcia (ECU-IGN-023) | błąd prognozy przy poprawnym firmware | **błędne firmware:** HRTIM ma programowe wymuszenie wyjścia (rejestr SETxR, bit SST — „Software Set trigger”, zapis 1 wymusza stan aktywny); źródło zdarzenia i opóźnienie zapisuje firmware | procesor, firmware, konfiguracja HRTIM | **nie jest niezależny od firmware** — brzmienie poprawione 1.11.2026; **MPU** (ECU-SAF-023): zapis tylko z modułu zapłonu; sprzętowe okno kątowe do oceny z O-009 |
+| 5 | Start timera początkiem wypustu (ECU-IGN-023) | błąd obliczenia przy poprawnym firmware | **błędne firmware:** HRTIM ma programowe wymuszenie wyjścia (rejestr SETxR, bit SST — „Software Set trigger”, zapis 1 wymusza stan aktywny); źródło zdarzenia i opóźnienie zapisuje firmware | procesor, firmware, konfiguracja HRTIM | **nie jest niezależny od firmware** — brzmienie poprawione 1.11.2026; **MPU** (ECU-SAF-023): zapis tylko z modułu zapłonu; sprzętowe okno kątowe do oceny z O-009 |
 | 6 | Watchdog (dawniej TPS3430-Q1) | zawieszenie, kod poza oknem czasowym, awarię zegara procesora | pojedynczą błędną iskrę (O-012, dopuszczalny czas 0); procesor zatrzaśnięty (latch-up) — reset go nie przywraca; pętlę, która poprawnie obsługuje watchdog (O-012) | szyna 3,3 V z procesorem; **skutek wyłącznie przez reakcję procesora na reset** | **rozwiązane 1.11.2026:** watchdog PMIC opuszcza ENDRV → bramka AND i rozrusznik zablokowane bez udziału procesora |
 | 7 | BOR w STM32G474 | spadek 3,3 V poniżej progu | próg ustawiony za nisko (bajty opcji); uszkodzenie procesora | struktura chronionego procesora | **rozwiązane 1.11.2026:** niezależny nadzór UV/OV w PMIC (reset, ENDRV); BOR zostaje jako druga warstwa |
 | 8 | Power Good przetwornic (do 1.11.2026) | wykrycie szyny poza tolerancją | reakcję — sygnał trafia tylko do firmware | firmware | przetwornice zastąpione PMIC — nadzór z reakcją sprzętową |
@@ -251,7 +252,7 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 
 ### B.2 Macierz usterek
 
-*Wszystkie cztery grupy zamknięte: 1 i 2 — 2026-09-20, 3 — 2026-09-20, 4 — 2026-09-22. **Macierz usterek jest kompletna** — 79 kodów DTC (stan 27.12.2026). Domyka pozycję audytu F-023.*
+*Wszystkie cztery grupy zamknięte: 1 i 2 — 2026-09-20, 3 — 2026-09-20, 4 — 2026-09-22. **Macierz usterek jest kompletna** — 80 kodów DTC (stan 30.12.2026). Domyka pozycję audytu F-023.*
 
 **Schemat kodu usterki:** `DTC-[OBSZAR]-[NUMER]`, obszary jak w `wymagania.md` (SEN, IGN, INJ, PWR, COM, SAF, SYS).
 
@@ -297,18 +298,19 @@ Uzasadnienie modelu narastającego: stała wartość jest zawsze błędna w jedn
 
 | DTC | Usterka | Wykrycie | Potwierdzenie | Klasa | Reakcja |
 |---|---|---|---|---|---|
-| DTC-IGN-01 | **Brak sygnału czujnika wału przy obracającym się wale** — przerwa, zwarcie, wypięta wtyczka (od 29.12.2026) | uzwojenie wzbudzające daje impulsy, a zbocza natarcia nie ma: **dziewiąty impuls od ostatniego zbocza** (dwa wypusty z rzędu bez sygnału), odstępy impulsów ≤ 12,5 ms | 2 obroty | **K4 w PRACY**; w ROZRUCHU i GOTOWOŚCI bez zatrzasku | PRACA: odcięcie + zatrzask. ROZRUCH: brak iskry, komunikat „BRAK SYGNAŁU CZUJNIKA WAŁU”, po naprawie rozruch bez odblokowania. **Zatrzymanie wału (brak impulsów i zboczy) — bez kodu** |
-| DTC-IGN-02 | **Sygnał obrotów niewiarygodny** — czujnik wału i uzwojenie wzbudzające nie zgadzają się ze sobą (od 29.12.2026) | między przyjętymi zboczami natarcia **liczba impulsów uzwojenia inna niż 4** (C.1.6) | **2 kolejne obroty wału** | **K4 — wyłącznie w PRACY** (od 25.11.2026, O-009) | Odcięcie + zatrzask; pierwszy zły obrót — iskra w GMP. W ROZRUCHU i GOTOWOŚCI — DTC-IGN-11 |
-| DTC-IGN-03 | **Odrzucone zbocze pojedyncze** | zbocze natarcia przed czwartym impulsem uzwojenia (C.1.6) | — | **K0** | **Zbocze ignorowane**, następna iskra bez zmian. Wyłącznie licznik |
+| DTC-IGN-01 | **Brak sygnału czujnika wału przy obracającym się wale** — przerwa, zwarcie, wypięta wtyczka (zmiana 30.12.2026) | uzwojenie wzbudzające daje impulsy, a czujnik nie daje żadnego sygnału: **dziewiąty impuls z rzędu** (dwa pełne obroty), powyżej 1200 obr/min albo przy wciśniętym START | 2 obroty | **K1** | Brak iskry, dopóki nie ma sygnału; komunikat „BRAK SYGNAŁU CZUJNIKA WAŁU”. Bez zatrzasku — po naprawie rozruch od razu. **Zatrzymanie wału (brak impulsów i sygnału) — bez kodu** |
+| DTC-IGN-02 | **Sygnał obrotów niewiarygodny** — czujnik wału i uzwojenie wzbudzające nie zgadzają się ze sobą, np. jedno z nich podłączone odwrotnie (zmiana 30.12.2026) | **trzynasty impuls od ostatniego dobrego wypustu** (dwa pełne obroty bez dobrego), powyżej 1200 obr/min (C.1.6) | 2 obroty | **K1** | Brak iskry w złych obrotach, wraca sama w pierwszym dobrym. Bez zatrzasku (dawniej K4) — decyzja Pawła 30.12.2026 |
+| DTC-IGN-03 | **Pominięty początek wypustu** | sygnał czujnika bez 2 impulsów uzwojenia przed nim albo później niż X po ostatnim (C.1.3, zasada 2) | — | **K0** | **Pominięty**, następna iskra bez zmian. Wyłącznie licznik |
 | DTC-IGN-03a | **Podwyższona liczba odrzuceń** — jakość sygnału | > 5 odrzuceń na 100 obrotów | 100 obrotów | **K1** | Ostrzeżenie o jakości sygnału; wskazuje na zakłócenia lub luźny czujnik |
-| **DTC-IGN-08** | **Brak napięcia uzwojenia wzbudzającego przy obracającym się wale** | dzielnik wzbudzającego → ADC: **ani jednego impulsu > 30 V między zboczami natarcia**, poza zwarciem uzwojenia przez kill albo ECU | 3 obroty | **K1** | Kod usterki „ZAPŁON — BRAK ZASILANIA CDI”; **bez impulsów nie ma iskry — silnik gaśnie, bez zatrzasku (decyzja Pawła 29.12.2026)**, także przy uszkodzonym samym pomiarze; ponowny rozruch niemożliwy do naprawy (brak kierunku, ECU-IGN-019). Rozróżnia przerwę w uzwojeniu/wiązce od usterki ECU (dawne DTC-IGN-04 i -05 dla cewki indukcyjnej wycofane 25.10.2026) |
-| **DTC-IGN-09** | **Brak odczytu napięcia kondensatora przy pracującym silniku** | łańcuch pomiarowy (ECU-IGN-028): odczyt **< 100 V** w chwili zaplanowanej iskry, w PRACY przy iskrze z mapy, przy obecnym napięciu wzbudzającego. Sprawny układ ma tu ok. 250–323 V, przerwa łańcucha daje ok. 0 V | 10 kolejnych zaplanowanych iskier | **K1** | Kod usterki „POMIAR CDI”; silnik pracuje dalej, jeśli iskra jest. Przerwa łańcucha pomiarowego albo usterka ładowania (wtedy silnik gaśnie z braku iskry) |
+| **DTC-IGN-08** | **Brak napięcia uzwojenia wzbudzającego przy obracającym się wale** | dzielnik wzbudzającego → ADC: **ani jednego impulsu > 8 V między wypustami** odległymi o ≤ 0,2 s, poza kill i zdjętym ENDRV | 3 obroty | **K1** | Kod usterki „ZAPŁON — BRAK ZASILANIA CDI”; **bez impulsów nie ma iskry — silnik gaśnie, bez zatrzasku (decyzja Pawła 29.12.2026)**, także przy uszkodzonym samym pomiarze; ponowny rozruch niemożliwy do naprawy (brak synchronizacji, C.1.3). Obejmuje przerwę w uzwojeniu i wiązce oraz klucz Q3103 stale zwarty (dawne DTC-IGN-04 i -05 dla cewki indukcyjnej wycofane 25.10.2026) |
+| **DTC-IGN-09** | **Brak odczytu napięcia kondensatora przy pracującym silniku** | łańcuch pomiarowy (ECU-IGN-028): odczyt **< 100 V** w chwili zaplanowanej iskry, w PRACY przy iskrze z mapy, przy obecnym napięciu wzbudzającego. Sprawny układ ma tu 239–277 V (C.1.5), przerwa łańcucha daje ok. 0 V | 10 kolejnych zaplanowanych iskier | **K1** | Kod usterki „POMIAR CDI”; silnik pracuje dalej, jeśli iskra jest. Przerwa łańcucha pomiarowego albo usterka ładowania (wtedy silnik gaśnie z braku iskry) |
 | **DTC-IGN-10** | **Kondensator CDI nie rozładowuje się** | po zatrzymaniu wału, przy stojącym wale: > 60 V po 5 s (ECU-IGN-029) | — | **K1** | Ostrzeżenie „CDI — RYZYKO PORAŻENIA PRZY SERWISIE”; na silnik bez wpływu. Sprawdzenie przerywane przy ruchu wału |
-| **DTC-IGN-11** | **Sygnał obrotów niewiarygodny w rozruchu** (od 25.11.2026, O-009) | liczba impulsów inna niż 4 między zboczami (C.1.6) albo ruch wsteczny (C.1.12) w ROZRUCHU albo GOTOWOŚCI | — | **K0** | Powrót do stanu synchronizacji BRAK, iskra zablokowana do ponownej synchronizacji; licznik w logu (C.1.12) |
-| **DTC-IGN-12** | **Napięcie kondensatora powyżej 380 V — ogranicznik ładowania niesprawny** (od 3.12.2026, ECU-IGN-041) | watchdog analogowy ADC na CAP_V_SENSE; firmware zwiera uzwojenie (EXC_CHG_EN niski) do następnej zaplanowanej iskry | natychmiast | **K1** | Ostrzeżenie „ogranicznik zapłonu”, zapis w logu; praca dalej z ograniczaniem przez firmware; test przy zgaszeniu nie dotyczy |
+| **DTC-IGN-11** | **Cofnięcie wału wykryte na końcu wypustu** (zmiana 30.12.2026) | skok napięcia uzwojenia > 5 V w 50 µs po puszczeniu (C.1.12) | — | **K0** | Bez iskry w tym przejściu; licznik w logu. Następne kopnięcie bez ograniczeń |
+| **DTC-IGN-12** | **Napięcie kondensatora powyżej 380 V — ogranicznik ładowania niesprawny** (od 3.12.2026, ECU-IGN-041) | watchdog analogowy ADC na CAP_V_SENSE; firmware zwiera uzwojenie (EXC_CHG_EN niski) do spadku napięcia poniżej 250 V (iskra albo samo rozładowanie) | natychmiast | **K1** | Ostrzeżenie „ogranicznik zapłonu”, zapis w logu; praca dalej z ograniczaniem przez firmware; test przy zgaszeniu nie dotyczy |
 | **DTC-IGN-13** | **Uzwojenie wzbudzające za mocne dla bloku CDI** (od 8.12.2026, ECU-IGN-042) | prąd uzwojenia z narastania napięcia kondensatora > 3,5 A | 10 kolejnych obrotów | **K1** | Ostrzeżenie „uzwojenie zapłonu za mocne — ryzyko przegrzania ECU”, wartość w aplikacji i w logu; na silnik bez wpływu |
-| **DTC-IGN-06** | **Wyzwolenie tyrystora niezgodne ze zleceniem** — usterka wykonania (firmware, timer, zakłócenie) | przechwycony moment wyzwolenia różni się od zleconego (z prognozy albo z krawędzi spływu) o więcej niż odpowiednik **1°** wału | **1 zdarzenie** | **K3** | Tryb zastępczy: iskra na krawędzi spływu (GMP) + limit **5000 obr/min**; ostrzeżenie (ECU-IGN-024). Trwa do zatrzymania wału (E.2.3) |
-| **DTC-IGN-07** | **Iskra za wczesna** przy wyzwoleniu zgodnym ze zleceniem — błąd obliczenia prędkości wału | kąt rzeczywisty, wyliczony wstecz z krawędzi spływu tego samego wypustu, wcześniejszy od zadanego o **> 2°** (decyzja Pawła 29.12.2026) | **3 w 100 obrotach** | **K3** | Jak DTC-IGN-06, ale powrót po **5 s bez przekroczenia** (E.2.3). Iskra spóźniona — tylko licznik, najpóźniej pada w GMP (ECU-IGN-045). Pojedyncze przekroczenia liczone i zapisywane jako K0 (E.2.6) |
+| **DTC-IGN-14** | **Iskra nie wyszła na cewkę** — spalony tyrystor albo odpięta cewka (od 30.12.2026, ECU-IGN-046) | napięcie kondensatora: (a) najniższa próbka w 100 µs po impulsie bramki **> 100 V** — tyrystor nie zadziałał; (b) **podczas ładowania**, później niż 200 µs po iskrze, wzrost **> 100 V między próbkami co 5 µs** — brak cewki (sprawny układ ≤ 20 V przy 3,5 A) | 10 kolejnych iskier | **K1** | Kod „ZAPŁON — BRAK ROZŁADOWANIA PRZEZ CEWKĘ”; nic nie blokuje (decyzja Pawła 29.12.2026) |
+| **DTC-IGN-06** | **Wyzwolenie tyrystora niezgodne ze zleceniem** — usterka wykonania (firmware, timer, zakłócenie) | przechwycony moment wyzwolenia różni się od zleconego (z mapy albo z końca wypustu) o więcej niż odpowiednik **1°** wału | **1 zdarzenie** | **K3** | Tryb zastępczy: iskra na końcu wypustu (GMP) + limit **5000 obr/min**; ostrzeżenie (ECU-IGN-024). Trwa do zatrzymania wału (E.2.3) |
+| **DTC-IGN-07** | **Iskra za wczesna** przy wyzwoleniu zgodnym ze zleceniem — błąd obliczenia prędkości wału | kąt rzeczywisty, wyliczony wstecz z końca tego samego wypustu, wcześniejszy od zadanego o **> 2°** (decyzja Pawła 29.12.2026) | **3 w 100 obrotach** | **K3** | Jak DTC-IGN-06, ale powrót po **5 s bez przekroczenia** (E.2.3). Iskra spóźniona — tylko licznik. Sprawny silnik: najwyżej 1 na 100 obrotów, przy zablokowanym kole (C.1.4). Pojedyncze przekroczenia liczone i zapisywane jako K0 (E.2.6) |
 | DTC-INJ-01 | Wtryskiwacz zablokowany otwarty | diagnostyka SPI TLE9104SH — zwarcie do masy | natychmiast | **K4** | Odcięcie + zatrzask |
 | DTC-INJ-02 | Wtryskiwacz — przerwa obciążenia | diagnostyka SPI | 3 kolejne wtryski | **K3** | Ograniczenie obrotów — w wariancie dwuwtryskiwaczowym praca na jednym daje ubogą mieszankę |
 | DTC-INJ-03 | Driver wtrysku — przegrzanie | diagnostyka SPI | natychmiast | **K3** | Ograniczenie obrotów |
@@ -324,9 +326,9 @@ Uzasadnienie modelu narastającego: stała wartość jest zawsze błędna w jedn
 
 **Przebudowa DTC-IGN-02 i 03 — korekta 2026-10-11 po pomiarach koła impulsowego.** Dotychczasowe brzmienie mówiło o wzorze zębów i zgubionym zębie, czyli opisywało detekcję właściwą dla koła 60-2. **Beta 300 RR ma jeden wypust na obrót**, więc nie ma wzoru zębów ani zgubionego zęba — oba zapisy opisywały mechanizm, którego nie da się zrealizować.
 
-W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym: silnik pali co obrót, jeden wypust to jedna iskra, nie ma dwuznaczności suwu do rozstrzygnięcia. Realnym zagrożeniem nie jest utrata fazy, tylko **fałszywe zbocze od instalacji zapłonowej**, które przesunęłoby iskrę w przypadkowy kąt.
+W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym: silnik pali co obrót, jeden wypust to jedna iskra, nie ma dwuznaczności suwu do rozstrzygnięcia. Realnym zagrożeniem nie jest utrata fazy, tylko **fałszywy sygnał od instalacji zapłonowej**, który przesunąłby iskrę w przypadkowy kąt.
 
-**Dlaczego DTC-IGN-03 jest klasy K0 i nie powoduje żadnej reakcji poza zliczeniem:** zbocze rozpoznane jako fałszywe jest **ignorowane**, a iskra pada od prawdziwego zbocza, po czwartym impulsie uzwojenia. Nie traci się iskry i nie gasi silnika. Dopiero dwa złe obroty z rzędu przechodzą w DTC-IGN-02, a podwyższona liczba odrzuceń w DTC-IGN-03a jako ostrzeżenie o jakości instalacji. Mechanizm — C.1.6.
+**Dlaczego DTC-IGN-03 jest klasy K0:** sygnał w miejscu, w którym wypustu być nie może, jest pomijany, a iskra pada od prawdziwego wypustu. Podwyższona liczba pominięć przechodzi w DTC-IGN-03a jako ostrzeżenie o jakości instalacji, a dwa obroty bez dobrego wypustu w DTC-IGN-02. Mechanizm — C.1.6.
 
 **Dlaczego zablokowany rozrusznik nie trafia do K4**, mimo że niszczy mechanikę: odcięcie zapłonu nic tu nie daje. Zwarty kanał wysokiego napięcia pozostaje zwarty niezależnie od tego, czy silnik pracuje, a zgaszenie silnika nie przerywa pracy rozrusznika. Jedyne skuteczne działanie jest po stronie kierowcy — odłączenie zasilania. Wpisanie tego do K4 dawałoby złudzenie ochrony.
 
@@ -338,13 +340,13 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 | Element | Rola | Wymaganie |
 |---|---|---|
-| Uzwojenie wzbudzające → dioda → kondensator zapłonowy | Ładowanie **bierne**, bez udziału firmware — kondensator ładuje się przez uzwojenie pierwotne cewki przy każdym półokresie | ECU-IGN-025, Z14 |
+| Uzwojenie wzbudzające → dioda → kondensator zapłonowy | **Ładowanie sterowane przez ECU** (od 30.12.2026): Q3103 zwiera uzwojenie, żeby narósł prąd, i puszcza je na kondensator; koniec przy 250 V (C.1.5). Samo uzwojenie daje przy kopnięciu tylko 19–51 V | ECU-IGN-025, Z14 |
 | Tyrystor | Rozładowanie kondensatora przez uzwojenie pierwotne = iskra. Wyłącza się sam po spadku prądu poniżej prądu podtrzymania | — |
 | **Bramka tyrystora sprzężona pojemnościowo** (kondensator szeregowy + dioda rozładowująca + rezystor bramka–katoda) | Zbocze z HRTIM daje jeden krótki impuls prądu bramki; **zawieszone wyjście w stanie wysokim daje najwyżej jedną iskrę** | **ECU-IGN-005** |
 | **Bramka AND w torze impulsu:** impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach | Druga ścieżka odcięcia (obok zwarcia uzwojenia wzbudzającego). **Komparator jest zezwoleniem, nie wetem:** zanik jego zasilania blokuje iskrę sprzętowo. Zastępuje tranzystor zwierający bramkę do katody (decyzja Pawła 1.11.2026) | ECU-SAF-001, -016 |
-| **Klucz kill zwierający uzwojenie wzbudzające — MOSFET Q3103** (arkusz 3.1), sterowany **komparatorem ścieżki 1** (KILL_EN1) **i zezwoleniem procesora EXC_CHG_EN (PB4)**: tranzystory ściągające bramkę połączone szeregowo — STOP albo zdjęte zezwolenie zwiera uzwojenie; procesor nie może znieść zwarcia od kill. Bramka z VBAT_PROT tylko przy VDD5 (decyzje Pawła 3.12.2026, O-072) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
+| **Klucz kill zwierający uzwojenie wzbudzające — MOSFET Q3103** (arkusz 3.1), sterowany **komparatorem ścieżki 1** (KILL_EN1) **i zezwoleniem procesora EXC_CHG_EN (PB4)**: tranzystory ściągające bramkę połączone szeregowo — STOP albo zdjęte zezwolenie zwiera uzwojenie; procesor nie może znieść zwarcia od kill. Bramka z VBAT_PROT tylko przy VDD5 (decyzje Pawła 3.12.2026, O-072) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. **Od 30.12.2026 tym samym kluczem ECU ładuje kondensator i sprawdza kierunek obrotu (C.1.5, C.1.12).** Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
 | **Klucz ogranicznika ładowania — tyrystor Q3102** (arkusz 3.1), osobny od klucza kill od 3.12.2026; odporność na narastanie napięcia **≥ 500 V/µs** (TN3050H: 1000 V/µs; 2× zmierzonych 230 V/µs) | Patrz „Ogranicznik ładowania” niżej | ECU-IGN-034 |
-| **Ogranicznik ładowania kondensatora** (próg WN zasilany z obwodu WN → klucz zwierający uzwojenie wzbudzające) | Zatrzymuje ładowanie, gdy napięcie kondensatora przekroczy próg; **bez firmware i bez zasilania ECU**. Szczegóły niżej | **ECU-IGN-034** |
+| **Ogranicznik ładowania kondensatora** (próg WN zasilany z obwodu WN → klucz zwierający uzwojenie wzbudzające) | **Zabezpieczenie** — zatrzymuje ładowanie, gdy napięcie kondensatora przekroczy próg; **bez firmware i bez zasilania ECU**. Szczegóły niżej | **ECU-IGN-034** |
 | **Obwód tłumiący RC na tyrystorze + rezystor bramka–katoda** | Odporność na zakłócenia z przewodu cewki | **ECU-IGN-035** |
 | Dzielnik napięcia uzwojenia wzbudzającego → ADC | Test obu ścieżek kill switcha przy zgaszeniu; diagnostyka utraty wzbudzającego; **moment iskry i kontrola sygnału wału (C.1.4, C.1.6)** | ECU-SAF-021, DTC-IGN-08, ECU-IGN-014 |
 | Przechwytywanie wyzwolenia (wejście timera) | Porównanie rzeczywistego wyzwolenia ze zleconym | ECU-IGN-024 |
@@ -358,22 +360,26 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 **MPU (od 1.11.2026, ECU-SAF-023):** rejestry HRTIM w obszarze dostępnym tylko dla modułu zapłonu w trybie uprzywilejowanym. Wymaga systemu czasu rzeczywistego z obsługą MPU (np. FreeRTOS-MPU) i podziału zadań na uprzywilejowane i zwykłe.
 
-**Pominięta iskra przeładowuje kondensator — poprawka 9.11.2026 (O-003).** Dawny zapis („kondensator pozostaje naładowany”) był błędny: uzwojenie wzbudzające ładuje kondensator dalej w każdym półokresie, a napięcie dąży do szczytu uzwojenia, który rośnie z obrotami. Bez rozładowania przekracza 1000 V i niszczy tyrystor (opis projektanta AC-CDI, transmic.fr). Dotyczy **każdej** pominiętej iskry: ogranicznik obrotów, K4 przy toczeniu, ENDRV, komparator, zawieszony procesor, przerwa w obwodzie cewki, a także **uśpione ECU przy wale obracanym na biegu**. Kill switch tego problemu nie ma — zwiera uzwojenie.
+**Pominięta iskra (O-003, poprawione 30.12.2026).** Uzwojenie bez obciążenia daje ok. 0,046 V na obr/min (pomiar), czyli ok. 440 V przy 9500 obr/min, a nie kilka kV. Gdy ładuje ECU, po naładowaniu do 250 V uzwojenie jest zwierane, więc pominięcie iskry nie podnosi napięcia (12 pominiętych z rzędu: do 272 V, `scripts/zaplon.py` D). Bez sterowania — uśpione ECU, zawieszony procesor, zdjęty ENDRV — kondensator ładuje się biernie, najwyżej do napięcia uzwojenia; powyżej progu zatrzymuje go ogranicznik.
 
-**Ogranicznik ładowania (ECU-IGN-034, decyzja Pawła 9.11.2026):** próg wysokonapięciowy na kondensatorze (od 3.12.2026 łańcuch TVS 2 × TPSMB130A-VR, arkusz 3.1) załącza **własny klucz — tyrystor Q3102**. Do 3.12.2026 był to klucz wspólny z kill; rozdzielony po O-072 (decyzja Pawła). Prąd sterujący pobiera z obwodu WN, więc **działa bez firmware i bez zasilania ECU**. Klucz w stanie zwarcia prawie nie grzeje. Odrzucony sam ogranicznik przepięć (TVS/warystor): przy długim odcięciu musiałby stale rozpraszać moc uzwojenia — szacunek z energii iskry ½·C·U² × liczba iskier: rzędu 10 W przy 10 000 obr/min.
+**Ogranicznik ładowania (ECU-IGN-034, decyzja Pawła 9.11.2026):** próg wysokonapięciowy na kondensatorze (od 3.12.2026 łańcuch TVS 2 × TPSMB130A-VR, arkusz 3.1) załącza **własny klucz — tyrystor Q3102**. Do 3.12.2026 był to klucz wspólny z kill; rozdzielony po O-072 (decyzja Pawła). Prąd sterujący pobiera z obwodu WN, więc **działa bez firmware i bez zasilania ECU**. Klucz w stanie zwarcia prawie nie grzeje. Odrzucony sam ogranicznik przepięć (TVS/warystor): przy długim odcięciu musiałby stale rozpraszać moc uzwojenia.
 - **Pokrywa:** wszystkie przyczyny pominiętej iskry wymienione wyżej. **Nie pokrywa:** rozwarcia własnego klucza Q3102 albo łańcucha TVS — od 3.12.2026 ścieżka 1 kill zostaje sprawna (osobny klucz Q3103), a zapasem dla napięcia jest zwarcie uzwojenia przez procesor (EXC_CHG_EN przy napięciu kondensatora > 380 V, ECU-IGN-041 — decyzja Pawła 3.12.2026); zakłóceń szybszych niż reakcja klucza — zostaje ochrona przepięciowa na kondensatorze.
 - **Próg: 300 V ±10 % (270–330 V) — decyzja Pawła 2.12.2026** po pomiarze: kondensator fabrycznego CDI 246–251 V od wolnych obrotów do 9600 obr/min (szczyty 259 V), kopnięcie do 249 V; **≤ 60 % VDRM tyrystora (720 V)** i poniżej napięcia znamionowego kondensatora. Reakcja w obrębie półokresu.
-- **Rola w normalnej pracy (pomiar 2.12.2026, Z37):** uzwojenie bez obciążenia daje przy pracy kilka kV, a jeden impuls ładujący przy 9500 obr/min doładowuje kondensator do ~190 V — **od ~1500 obr/min ogranicznik działa w każdym obrocie** jako regulator napięcia kondensatora (fabryczne CDI robi to samo przy ~250 V). Próg wyznacza napięcie robocze i energię iskry.
+- **Rola od 30.12.2026: tylko zabezpieczenie.** Ładowanie kończy ECU przy 250 V, poniżej najniższego progu ogranicznika 270 V. Dawny zapis „od 1500 obr/min ogranicznik działa w każdym obrocie jako regulator” opierał się na błędnym Z37. Ogranicznik przejmuje pracę, gdy Q3103 nie zwiera albo program źle steruje ładowaniem.
 - **Zasób współdzielony:** od 3.12.2026 żaden z kill (osobny klucz). Zależy tylko od kondensatora, uzwojenia i własnego tyrystora; nie zależy od zasilania ECU, zegara ani procesora.
-- **Zadziałanie bez usterki:** w pracy — zamierzone (regulacja, wyżej). Niepożądane przy rozruchu: za niski próg obciąłby energię iskry przy kopnięciu (narusza ECU-IGN-025). **Test negatywny:** kopnięcie i rozruch rozrusznikiem — ogranicznik nie działa (kondensator do ~250 V). Poprzedni test negatywny („w pełnym zakresie obrotów nie działa ani razu”) wycofany 2.12.2026 — sprzeczny z pomiarem (Z37).
+- **Zadziałanie bez usterki:** przy bardzo wolnym wale prąd uzwojenia może dociągnąć kondensator do ok. 277 V, więc egzemplarz z najniższym progiem (270 V, −40 °C) może krótko zadziałać — bez szkody dla iskry. **Test negatywny:** kopnięcie, rozruch rozrusznikiem i praca do 10 000 obr/min w temperaturze pokojowej — ogranicznik nie działa ani razu.
 
-**Zwieranie uzwojenia przez firmware (ECU-IGN-041, decyzja Pawła 3.12.2026).** PB4 (EXC_CHG_EN) niski zwiera uzwojenie kluczem kill Q3103: (1) przy napięciu kondensatora > 380 V — watchdog analogowy ADC1 na CAP_V_SENSE (PC0 w ciągłej konwersji, okres ≤ 5 µs, próbkowanie ≥ 92,5 cykla; arkusz 3.3), obsługa w przerwaniu o najwyższym priorytecie po przerwaniu wału (≤ 2 µs) → DTC-IGN-12; szczyt ≤ 499 V przy VBAT 12 V i ≤ 579 V przy VBAT 7 V (kondensator 0,94 µF − 5 %), prąd uzwojenia 3,5 A — w napięciu projektowym 600 V (ECU-IGN-027; `scripts/blok_cdi.py` p. 6); (2) przy ograniczaniu obrotów — na każdy cały obrót z pominiętą iskrą, od GMP do GMP; obrót przed wykonaną iskrą zawsze z ładowaniem (C.2.2, od 27.12.2026). Firmware nie może znieść zwarcia od kill — tranzystory ściągające bramkę są szeregowe. **Test negatywny (T-IGN-041):** w normalnej pracy i przy kopnięciu firmware nie zwiera uzwojenia ani razu.
+**Zapas przy niesprawnym ograniczniku (ECU-IGN-041, decyzja Pawła 3.12.2026).** Niezależnie od zwykłego sterowania ładowaniem watchdog analogowy ADC1 na CAP_V_SENSE (PC0, okres ≤ 5 µs, próbkowanie ≥ 92,5 cykla; arkusz 3.3) zwiera uzwojenie przy napięciu kondensatora **> 380 V** — przerwanie o najwyższym priorytecie po przerwaniu wału (≤ 2 µs) → DTC-IGN-12; szczyt ≤ 499 V przy VBAT 12 V i ≤ 579 V przy VBAT 7 V (kondensator 0,94 µF − 5 %), prąd uzwojenia 3,5 A — w napięciu projektowym 600 V (ECU-IGN-027; `scripts/blok_cdi.py` p. 6). **Koniec zwarcia:** napięcie poniżej 250 V — po iskrze albo po samym rozładowaniu, także bez synchronizacji. Firmware nie może znieść zwarcia od kill — tranzystory ściągające bramkę są szeregowe. **Test negatywny (T-IGN-041):** w normalnej pracy i przy kopnięciu watchdog 380 V nie działa ani razu.
 
-**Pomiar prądu uzwojenia wzbudzającego (ECU-IGN-042, decyzja Pawła 8.12.2026).** Te same próbki CAP_V_SENSE co watchdog (ADC1, okres ≤ 5 µs): w pierwszym impulsie ładującym po iskrze nachylenie na odcinku 50–200 V, I = C · dU/dt (C z konfiguracji: 0,94 µF — C3101 ‖ C3102; od 21.12.2026). Wynik = maksimum z obrotu, pokazywany w aplikacji i zapisywany w logu. Pomijane: rozładowanie przy iskrze (nachylenie ujemne) i ładowanie po odcięciu przez ECU-IGN-041. Przy niskich obrotach siła elektromotoryczna uzwojenia nie jest dużo większa od napięcia kondensatora, więc wynik jest zaniżony — bez znaczenia, bo ciepło liczy się przy wysokich. > 3,5 A w 10 kolejnych obrotach → DTC-IGN-13. Dokładność: błąd wzmocnienia łańcucha ≤ 3,8 % (przesunięcie się odejmuje) + tolerancja kondensatora → ±10 % w teście T-IGN-042.
+**Ogranicznik obrotów (C.2.2)** nie wymaga już zwierania uzwojenia na cały obrót: kondensator zostaje naładowany do 250 V i czeka na następną dozwoloną iskrę, a impulsy uzwojenia są liczone dalej.
+
+**Pomiar prądu uzwojenia wzbudzającego (ECU-IGN-042, decyzja Pawła 8.12.2026).** Te same próbki CAP_V_SENSE co watchdog (ADC1, okres ≤ 5 µs): w pierwszym impulsie ładującym po iskrze nachylenie na odcinku 50–200 V, I = C · dU/dt (C z konfiguracji: 0,94 µF — C3101 ‖ C3102; od 21.12.2026). Wynik = maksimum z obrotu, pokazywany w aplikacji i zapisywany w logu. Od 30.12.2026 ładowanie zaczyna się od prądu zwarcia, więc wynik jest bliżej szczytu. Pomijane: rozładowanie przy iskrze (nachylenie ujemne), ładowanie po odcięciu przez ECU-IGN-041 i ładowanie zaczęte powyżej 50 V — po iskrze na kondensatorze może zostać 100–230 V (O-080). Przy niskich obrotach siła elektromotoryczna uzwojenia nie jest dużo większa od napięcia kondensatora, więc wynik jest zaniżony — bez znaczenia, bo ciepło liczy się przy wysokich. > 3,5 A w 10 kolejnych obrotach → DTC-IGN-13. Dokładność: błąd wzmocnienia łańcucha ≤ 3,8 % (przesunięcie się odejmuje) + tolerancja kondensatora → ±10 % w teście T-IGN-042.
 
 **Samoczynne załączenie tyrystora przy przełączaniu odcięć — wykluczone (O-003).** Napięcie anody rośnie najwyżej z szybkością prąd uzwojenia / pojemność kondensatora, a prąd ogranicza od góry szczyt napięcia / rezystancja uzwojenia (pomiar, kroki 2 i 4; Z23). Szacunkowo pojedyncze V/µs wobec ≥ 1000 V/µs tyrystora. Realne zagrożenie to **zakłócenie z wiązki na przewodzie cewki**, które kondensator sprzęga wprost na anodę — stąd obwód RC i rezystor bramka–katoda (ECU-IGN-035). Pojedyncza iskra w złym kącie może dać odbicie kopniaka, więc chroni zapobieganie, nie wykrywanie.
 
 **Wartości elementów bramki** — tyrystor ST TN3050H-12GY-TR (`produkt.md` 3.2): impuls ≥ 2 × IGT maks. w −40 °C, narastanie ≤ 100 ns, tranzystor wzmacniający z VDD5 przed kondensatorem sprzęgającym, rezystor bramka–katoda 100–220 Ω. Indukcyjność uzwojenia pierwotnego cewki — pomiar (Z22).
+
+**Rozładowanie przez cewkę (poprawione 30.12.2026, O-080).** Impuls 20 µs na cewce to ćwiartka okresu drgań, nie połowa, więc cewka Bety ma ok. 170 µH przy 0,94 µF. Fabryczne CDI ma przy cewce diodę, nasz układ nie: po przejściu przez zero prąd wraca przez D3102 i D3101 (10–18 A w szczycie, karta BYG23M: jednorazowo 30 A), a na kondensatorze może zostać 100–230 V (`scripts/blok_cdi.py` p. 5). Dla iskry to bez szkody; prąd diody, wyłączanie tyrystora i cewki o małej indukcyjności — pomiar na prototypie.
 
 ##### Decyzja architektoniczna: impuls zapłonu generuje peryferium, nie program
 
@@ -477,9 +483,9 @@ Rozważany był podział na niezgodność `major` (dane wygaszone) i `minor` (da
 
 ##### Decyzja — kolejność diagnozowania przy awarii szyny 5 V (2026-09-20)
 
-**Przyjęte: przy jednoczesnym wystąpieniu DTC-PWR-08 i DTC-IGN-01 firmware zapisuje obie usterki, ale jako przyczynę zatrzasku podaje awarię zasilania.**
+**Przyjęte: przy jednoczesnym wystąpieniu DTC-PWR-08 i DTC-IGN-01 firmware zapisuje obie usterki, ale jako przyczynę podaje awarię zasilania.** (DTC-IGN-01 od 30.12.2026 bez zatrzasku.)
 
-Powód wynika z topologii, nie z preferencji: MAX9926 pracuje na szynie 5 V, więc jej awaria zabiera sygnał obrotów i silnik gaśnie przez DTC-IGN-01 (K4, zatrzask). Bez reguły pierwszeństwa w logu zostałby „brak sygnału obrotów", co poprowadziłoby diagnostykę do cewki VR i okablowania czujnika — czyli w miejsce, gdzie nic nie jest uszkodzone.
+Powód wynika z topologii, nie z preferencji: MAX9926 pracuje na szynie 5 V, więc jej awaria zabiera sygnał obrotów i silnik gaśnie z DTC-IGN-01. Bez reguły pierwszeństwa w logu zostałby „brak sygnału obrotów", co poprowadziłoby diagnostykę do cewki VR i okablowania czujnika — czyli w miejsce, gdzie nic nie jest uszkodzone.
 
 **Zasada ogólna:** gdy jedna usterka jest fizyczną przyczyną drugiej, macierz wskazuje przyczynę źródłową jako powód przejścia w stan awarii. Pozostałe zapisywane są jako towarzyszące. Druga para tego rodzaju to DTC-PWR-10 i usterki odczytu czujników.
 
@@ -695,7 +701,7 @@ Kryterium ograniczenia nie jest „jak poważna wydaje się usterka", tylko **ja
 | **G1 — wartość zastępcza wystarcza** | Temperatura powietrza, ciśnienie atmosferyczne. Wpływ na dawkę rzędu kilku procent | **Bez ograniczeń, pełny zakres obrotów.** Wartość zastępcza + ostrzeżenie | DTC-SEN-03, DTC-SEN-08 (klasa K2) |
 | **G2 — ochrona termiczna lub elektryczna** | Nic — dane są poprawne, problem jest po stronie sprzętu | **Limit obrotów 5000 obr/min, mapy bez zmian.** Cel: zdjęcie obciążenia z przegrzanego lub uszkodzonego elementu | DTC-INJ-03, DTC-OUT-01, DTC-INJ-04 (DTC-OUT-02 od 16.11.2026 tylko ostrzeżenie — ECU-DIA-005). *(DTC-SYS-01 — przegrzanie ECU — wycofany 25.10.2026, zastąpiony przez DTC-SYS-13…15, ECU-SAF-020)* |
 | **G3 — utrata sygnału obciążenia** | Położenie przepustnicy albo zasilanie czujników VSOUT1 — **tylko warianty B/C**. **W MVP-A od 1.11.2026 G3 nie występuje:** VSOUT1 poza zakresem obsługują wartości zastępcze czujników (ECU-PWR-008a) | **Osobna strategia (B.3.2)** — mapa awaryjna + limit 3500 obr/min | DTC-SEN-04, DTC-PWR-08a (B/C) |
-| **G4 — iskra nie w zadanym kącie** (27.12.2026) | Czy kąt z mapy zostanie wykonany | **Iskra na krawędzi spływu (GMP) + limit 5000 obr/min** (E.2.3) | DTC-IGN-06, DTC-IGN-07 |
+| **G4 — iskra nie w zadanym kącie** (27.12.2026) | Czy kąt z mapy zostanie wykonany | **Iskra na końcu wypustu (GMP) + limit 5000 obr/min** (E.2.3) | DTC-IGN-06, DTC-IGN-07 |
 
 Grupa G1 nie ogranicza niczego celowo. Podstawienie 20 °C za temperaturę powietrza albo 1013 hPa za ciśnienie zmienia dawkę o kilka procent — to mniej niż różnica między porankiem a popołudniem tego samego dnia. Ograniczanie obrotów z tego powodu byłoby karą bez przyczyny.
 
@@ -764,9 +770,9 @@ Realizacja graficzna — punkt J. Reguły pierwszeństwa i trwałości należą 
 
 ### B.4 Zatrzask i odblokowanie
 
-**Warunki wejścia w zatrzask:** zdarzenia **2, 3, 4, 6 i 7** z listy B.1.1 — potwierdzona wywrotka, reset watchdoga, zapaść napięcia, utrata sygnału czujnika przy obracającym się wale, wtryskiwacz zablokowany otwarty. Dodatkowo **przerwa w przewodzie kill switcha** (DTC-SAF-01, grupa 4).
+**Warunki wejścia w zatrzask:** zdarzenia **2, 3, 4 i 7** z listy B.1.1 — potwierdzona wywrotka, reset watchdoga, zapaść napięcia, wtryskiwacz zablokowany otwarty. Dodatkowo **przerwa w przewodzie kill switcha** (DTC-SAF-01, grupa 4).
 
-Poza zatrzaskiem pozostają: zdarzenie 1 — naciśnięcie kill switcha, bo jest normalnym sposobem gaszenia silnika; zdarzenie 5 — ogranicznik obrotów, który odcina chwilowo. *(Zdarzenie 8 zostało wycofane 2026-09-20 jako niewykrywalne — patrz B.1.1.)*
+Poza zatrzaskiem pozostają: zdarzenie 1 — naciśnięcie kill switcha, bo jest normalnym sposobem gaszenia silnika; zdarzenie 5 — ogranicznik obrotów, który odcina chwilowo. *(Zdarzenie 8 wycofane 2026-09-20 jako niewykrywalne, zdarzenie 6 — utrata sygnału obrotów — 30.12.2026; patrz B.1.1.)*
 
 **Odblokowanie (decyzja 2026-09-20): dwie równoważne drogi.**
 
@@ -922,267 +928,253 @@ Sesja live tuningu kończy się natychmiast, a mapy wracają do wartości zapisa
 |---|---|---|
 | Liczba wypustów na kole magnesowym | **1** | pomiar, potwierdzony pełnym obrotem wału |
 | Długość kątowa wypustu | **30° wału** | pomiar tarczą kątową |
-| Krawędź natarcia | **30° przed GMP** | pomiar |
-| Krawędź spływu | **dokładnie w GMP (0°)** | pomiar |
+| Krawędź natarcia / spływu | **30° przed GMP / dokładnie w GMP** | pomiar |
+| **Początek wypustu, jaki widzi ECU** | **32,3° przed GMP** | sygnał z 30.12.2026 przeliczony na MAX9926 z R4109 1 kΩ (arkusz 4.1 rew. E); **do potwierdzenia tarczą — krok 7** |
+| **Koniec wypustu, jaki widzi ECU** | **0,4° po GMP**, długość **32,7°** | jw. |
 | Rezystancja pick-upu | **95,7 Ω** | pomiar; mieści się w fabrycznej specyfikacji 100 Ω ±20% |
 | Szczelina czujnik–wypust | **0,18 mm** | pomiar |
 
-**Konsekwencja nadrzędna: punkt zapłonu leży wewnątrz wypustu.** Dwusuw tej klasy pali w zakresie od okolic GMP przy rozruchu do ok. 25° przed GMP w pracy, a cały ten zakres mieści się między krawędziami. Krawędź natarcia jest więc punktem odniesienia **tuż przed** iskrą, nie na przeciwnym końcu obrotu.
+**Początek wypustu** to zadziałanie kanału 1 MAX9926 na impulsie ujemnym czujnika, **koniec wypustu** — kanału 2 na impulsie dodatnim (C.1.12). To przekroczenia progu, a nie przejścia przez zero: próg rośnie razem z sygnałem, więc kąt prawie nie zależy od obrotów.
 
-**Dwusuw nie wymaga rozpoznania fazy.** Silnik pali co obrót, więc jeden wypust na obrót to jedna iskra na obrót. Nie ma dwuznaczności suwu, nie ma czujnika wałka rozrządu i **nie istnieje pojęcie utraty synchronizacji** w sensie, w jakim występuje w silnikach czterosuwowych. Ma to bezpośrednie konsekwencje dla macierzy usterek — patrz C.1.6 i C.1.7.
+**Konsekwencja nadrzędna: punkt zapłonu leży wewnątrz wypustu.** Dwusuw tej klasy pali w zakresie od okolic GMP przy rozruchu do ok. 25° przed GMP w pracy, a cały ten zakres mieści się między krawędziami. Początek wypustu jest punktem odniesienia **tuż przed** iskrą, a nie na przeciwnym końcu obrotu.
 
-#### C.1.2 Model błędu prognozy kąta (przebudowa 11.11.2026, odtworzona 25.11.2026, O-008)
+**Dwusuw nie wymaga rozpoznania fazy.** Silnik pali co obrót, więc jeden wypust na obrót to jedna iskra na obrót. Nie ma dwuznaczności suwu, nie ma czujnika wałka rozrządu i **nie istnieje pojęcie utraty synchronizacji** w sensie, w jakim występuje w silnikach czterosuwowych.
 
-**Wycofane:** tabela z 0,20° / 0,05° / 0,02° i „pięciokrotnym zapasem powyżej 3000 obr/min”. Wartości były bez równań, nieodtwarzalne i sugerowały zapas tam, gdzie wiążący jest przypadek nagłej zmiany przyspieszenia przy małym wyprzedzeniu.
+#### C.1.2 Dwa źródła na jednym wale: czujnik i uzwojenie wzbudzające (przebudowa 30.12.2026)
 
-**Mechanizm.** Iskra pada po czasie t = Δθ / ω_est od krawędzi natarcia, gdzie **Δθ = 30° − wyprzedzenie**. Błąd kąta ≈ Δθ × względny błąd estymaty prędkości na odcinku Δθ. Estymata E1 (C.1.4) jest dokładna przy stałym przyspieszeniu — błąd powstaje przy **zmianie przyspieszenia** między pomiarem a iskrą. Wielkość wejściowa: **zmiana prędkości na obrót w %** = 60·a / N² (a — przyspieszenie w obr/min/s, N — obroty). **Nie zależy od obrotów** — model daje ten sam błąd przy 1500 i 8000 obr/min.
+| Źródło | Co daje | Do czego służy |
+|---|---|---|
+| **Czujnik wału** | początek i koniec wypustu | kąt iskry |
+| **Uzwojenie wzbudzające** | **4 dodatnie impulsy na obrót, co 90°**; ostatni tuż przed wypustem | synchronizacja, prędkość tuż przed iskrą, kierunek obrotu, ładowanie kondensatora |
 
-**Model:** `scripts/model_kata.py` — całkowanie czasu po kącie wału dla trzech profili zmiany prędkości (liniowo w kącie, zmiana skokowa w najgorszej z 24 faz obrotu, 6 kolejnych iskier). Największa zmiana prędkości na obrót, przy której prognoza mieści się w budżecie **0,7° za wcześnie / 1,7° za późno** (podział budżetu ECU-IGN-022 — C.1.9):
+**Pomiar uzwojenia bez fabrycznego CDI (Paweł, 30.12.2026):** kopnięcia, słabe kopnięcia, rozrusznik, koło ręką w przód i w tył (`measurements/wynik-pomiaru-wzbudzajacego.md`).
+- Uzwojenie daje tylko **ok. 0,046 V na obr/min**: 19–51 V przy kopnięciu, ok. 440 V przy 9500 obr/min. Fabryczne 100–250 V bierze się ze zwierania i puszczania uzwojenia, nie z samego obrotu — dawne Z37 (kilka kV) było błędne.
+- **W przód napięcie w wypuście jest ujemne, przy cofaniu dodatnie** — to rozróżnia kierunek (uwaga Pawła 30.12.2026).
 
-| Wyprzedzenie (Δθ) | Hamowanie od stałej prędkości | Odwrócenie: przyspieszanie → hamowanie | Przyspieszanie od stałej prędkości |
-|---|---|---|---|
-| 2° (28°) | **4,6 %** | **2,5 %** | **11,6 %** |
-| 15° (15°) | 8,8 % | 5,1 % | 23,1 % |
+**Prędkość:** **X = czas między początkami dwóch ostatnich impulsów = 90° wału**, obroty = 15 / X (X w sekundach). To prędkość z tego samego obrotu, mierzona tuż przed wypustem, a nie średnia z poprzedniego obrotu.
 
-Hamowanie i odwrócenie dają iskrę za wcześnie, przyspieszanie — za późno. **Przykład:** 4 % na obrót przy 3000 obr/min to 120 obr/min w ciągu jednego obrotu (20 ms), czyli 6000 obr/min/s; przy 1500 obr/min — 1500 obr/min/s.
+*Wycofane 30.12.2026 dla wariantu A:* prognoza z czasu poprzedniego obrotu i jej model błędu (O-008, `scripts/model_kata.py`), „późniejsze z dwóch obliczeń”, współczynniki a i C oraz granica 4000 obr/min. Model zostaje jako materiał dla B/C (koło wielozębne).
 
-**Wnioski:**
-1. **Wiążące są małe wyprzedzenie (duże Δθ) i nagłe odwrócenie przyspieszenia** — przyspieszanie, a potem lądowanie albo szarpnięcie sprzęgłem. Nie zakres wysokich obrotów.
-2. **Korekta przyspieszenia jest konieczna:** bez niej (E0) obwiednia przy 2° to 2,3 % hamowania i 6,1 % przyspieszania — mniej więcej dwa razy węższa.
-3. **Warunek ECU-IGN-022: zmiana < 4 % na obrót i odwrócenie ≤ 2,5 % na obrót** (decyzje Pawła 11.11 i 25.11.2026). Poza warunkiem granica 100 % zapłonów nie jest gwarantowana — dlatego rozkład zmian prędkości w jeździe zapisuje czarna skrzynka (ECU-LOG-009); w Fazie 8 rozstrzyga on, czy warunek obejmuje rzeczywistą jazdę. **Zmiana 29.12.2026:** warunek zniesiony — na wolnych obrotach Bety zmiana to 5–8 % na obrót, więc nie był spełniony (Z26); zastępuje go drugie obliczenie (C.1.4).
-4. Ta sama metoda — prognoza z czasu poprzedniego obrotu — jest w nocie aplikacyjnej NXP AN4006 dla CDI z jednym wypustem, tam bez korekty przyspieszenia.
+#### C.1.3 Zasada zapłonu krok po kroku (decyzje Pawła 30.12.2026) — wzorzec: `scripts/zaplon.py`
 
-**Odtworzenie 25.11.2026:** model z 11.11.2026 przepadł razem ze środowiskiem roboczym; obecny skrypt napisano od nowa. Wobec wartości z 11.11 (4,4 / 2,9 / 12,2 %): hamowanie +0,2, odwrócenie −0,4, przyspieszanie −0,6 punktu procentowego. Próg odwrócenia w ECU-IGN-022 obniżony z 3 % do **2,5 %** (decyzja Pawła 25.11.2026) — przy 3 % nowy model daje iskrę 0,83° za wcześnie.
+**Klasa `Zaplon` w skrypcie jest wzorcem dla firmware** — ta sama kolejność i te same progi. Ma być przepisana do C bez zmian zasady, a obie wersje porównane na tych samych zapisach (T-IGN-014).
 
-**Ograniczenia modelu (Z26):** profile liniowe w kącie ze skokową zmianą; bez tętnienia prędkości w obrębie obrotu (pomiar wypustu w tej samej fazie znosi jego część systematyczną, C.1.4); błąd statyczny liczony osobno (C.1.9). Potwierdzenie: T-IGN-022 na symulatorze i rozkład z ECU-LOG-009.
-
-> **Zakres od 29.12.2026:** ten model dotyczy obliczenia z poprzednich obrotów (E1, C.1.4 poz. 2). Do 4000 obr/min drugie, niezależne obliczenie z uzwojenia wzbudzającego usuwa błąd starzenia estymaty; pełna symulacja jazdy — `scripts/prognoza_iskry.py`.
-
-#### C.1.3 Ciągły model kąta wału
-
-Firmware utrzymuje **ciągły model położenia wału**, a nie wyłącznie reakcję na zbocza. Model jest korygowany przy każdej ważnej krawędzi natarcia i ekstrapolowany między nimi.
-
-Do czego służy:
-
-| Powód | Wyjaśnienie |
+| # | Zasada |
 |---|---|
-| **Kontrola wejścia** | Bez wiedzy, gdzie jest wał, nie da się stwierdzić, że zbocze przyszło w złym miejscu — od 29.12.2026 liczą to impulsy uzwojenia wzbudzającego (C.1.6) |
+| 1 | **Impuls uzwojenia** zaczyna się powyżej **8 V**, kończy poniżej **4 V** (przez 30 µs albo 2 % X). Przez **60 ms** bez impulsu — wał stał: wszystko od nowa |
+| 2 | **Synchronizacja:** początek wypustu jest przyjęty tylko po **co najmniej 2 impulsach** od poprzedniego wypustu i nie później niż **jedno X** od ostatniego impulsu |
+| 3 | **Iskra z mapy**, gdy od poprzedniego wypustu były **dokładnie 4 impulsy**, X ≤ **12,5 ms** (≥ 1200 obr/min), X najwyżej **15 %** dłuższe niż w poprzednim obrocie i poprzedni wypust był dobry. Chwila iskry odliczona od początku wypustu (C.1.4) |
+| 4 | **W każdym innym przypadku iskra na końcu wypustu.** Przez cały wypust uzwojenie jest zwarte (Q3103). Na końcu ECU je puszcza i patrzy **50 µs**: skok napięcia **> 5 V** — wał się cofa, **bez iskry**; cisza — iskra. Gdy koniec okaże się chwilowy (sygnał wraca), ECU zwiera uzwojenie i czeka dalej |
+| 5 | **Tylko przy wciśniętym START:** koniec wypustu nie wcześniej niż po **88 %** długości poprzedniego wypustu (pierwszy: ¼ X) i trwający co najmniej **0,5 ms** — drgania od rozrusznika |
+| 6 | **Po puszczeniu START** pierwszy wypust poniżej 1200 obr/min zawsze bez iskry — wał może się wtedy cofnąć |
+| 7 | **Wypust bez końca:** po 60 ms (powyżej 1200 obr/min po jednym X) liczenie od nowa, bez iskry |
+| 8 | **100 µs po własnej iskrze** czujnik wału jest pomijany |
 
-**Rozdzielenie dokładności — kluczowe dla zrozumienia całości:**
+Jeden impuls bramki na wypust. Iskry nie ma, dopóki zasada 3 albo 4 jej nie dopuści — każda wątpliwość oznacza brak iskry w tym obrocie, a następny jest oceniany od nowa.
 
-| Zdarzenie | Źródło wyznaczenia | Wymagana dokładność | Skutek błędu |
-|---|---|---|---|
-| **Iskra** | krawędź natarcia + wyliczona zwłoka | **1,0° (ECU-IGN-002)** | moc, detonacja, uszkodzenie silnika |
+**Skąd wartości:**
 
-W AC-CDI nie ma ładowania cewki sterowanego przez firmware (25.10.2026) — model kąta służy restartowi w ruchu i kontroli rzeczywistego kąta iskry (ECU-IGN-024).
-
-#### C.1.4 Moment iskry — dwa niezależne obliczenia, wybrane późniejsze (przebudowa 29.12.2026, ECU-IGN-014)
-
-**Warunek Pawła (27.12.2026): rozwiązanie pewne, które nie uszkodzi silnika, z progami z pomiarów i symulacji.** Iskra spóźniona tylko osłabia silnik; za wczesna może go uszkodzić. Dlatego ECU liczy zwłokę od krawędzi natarcia dwa razy i **zawsze bierze dłuższą**.
-
-| | Obliczenie | Skąd prędkość | Zakres |
-|---|---|---|---|
-| 1 | **Z uzwojenia wzbudzającego, ten sam obrót** | X = czas między dwoma ostatnimi impulsami ładującymi przed wypustem (próg 30 V, PC4 — tor już istnieje, C.1.12) | do **4000 obr/min** (chwilowo, 15 000 / X w ms) |
-| 2 | **Z poprzednich obrotów (E1)** | czas przejścia wypustu w poprzednim obrocie × stosunek dwóch ostatnich okresów | cały zakres; powyżej 4000 obr/min jedyne |
-
-**Obliczenie 1.** Czas wypustu L = X / f(X), f(X) = a · (1 − C · X²), X w ms; z pomiaru Bety a = 2,334, C = 0,00087 — wyraz z C to zwalnianie wału przy sprężaniu. Poprawka z poprzedniego obrotu: L × (L_poprz · f(X_poprz) / X_poprz)^0,3 — tylko gdy X_poprz ≤ 12,5 ms. Zwłoka = L · (30° − wyprzedzenie) / 30°. a i C są kalibracją (C.1.10).
-
-**Obliczenie 2.** Wypust zajmuje te same 30° wału w każdym obrocie, więc czas jego przejścia daje prędkość w tej fazie wału, w której padnie iskra. Średnia z pełnego obrotu — odrzucona: przy sprężaniu wał zwalnia, więc dałaby błąd stały, który się nie uśrednia.
-
-**Iskra w GMP (krawędź spływu) zamiast z mapy**, gdy obliczenie nie może być pewne:
-
-| Warunek | Sens |
+| Wartość | Powód |
 |---|---|
-| X > **12,5 ms** (chwilowo < 1200 obr/min tuż przed wypustem) | wał prawie staje |
-| X > **1,15** × X z poprzedniego obrotu | gwałtowne hamowanie wału |
-| liczba impulsów od poprzedniego zbocza inna niż 4 (C.1.6) | sygnał niepewny |
-| w tym obrocie ECU samo zwierało uzwojenie (ECU-IGN-041, > 380 V) | brak impulsów do obliczenia |
+| **8 V / 4 V** | zakłócenia uzwojenia przy pracującym silniku ≤ 5,8 V; z błędem pomiaru impuls zaczyna się przy 6,1–9,9 V (`scripts/pomiary_wn.py`), najsłabsze kopnięcie daje ok. 20 V |
+| **60 ms** | wolniej niż 250 obr/min — wał praktycznie stoi |
+| **1200 obr/min** | w najgorszym przypadku wał z iskrą 17° przed GMP przechodzi GMP od 1167 obr/min (`scripts/zaplon_wal.py` E) |
+| **15 %** | przy zablokowanym kole najgorsza iskra 2–4° za wcześnie zamiast 13° (`scripts/zaplon_wal.py` C); decyzja Pawła: jedyna granica procentowa w jeździe |
+| **50 µs i 5 V** | przy cofaniu płynie co najmniej 6,7 mA i napięcie przekracza 5 V po ok. 25 µs (z załączaniem Q3103); przy kopnięciu opóźnia iskrę o najwyżej 0,3° |
+| **88 % i 0,5 ms** | zapisy rozrusznika: bez filtra 24 ze 106 iskier za wcześnie, do 14°; z filtrem 0 ze 130 |
 
-**Zawsze najpóźniej w GMP (ECU-IGN-045):** krawędź spływu wymusza iskrę, jeśli wyliczona chwila jeszcze nie nadeszła.
+**Czego nie zakłada:** kopii fabrycznego CDI ani stałej prędkości wału między obrotami.
 
-**Dowód** (`scripts/prognoza_iskry.py`; błąd kąta: minus = za wcześnie, plus = za późno):
+**Wykonanie:** ADC2 mierzy uzwojenie (PC4), ADC1 kondensator (PC0), oba w ciągłej konwersji z okresem **≤ 5 µs**. Początek wypustu startuje timer iskry sprzętowo (EEV10), koniec wypustu — drugi odcinek 50 µs (EEV6), który watchdog analogowy (> 5 V) kasuje. **Zwłoka bywa dłuższa niż jeden okres HRTIM** (najwyżej 1,54 ms przy 42,5 MHz; przy 1200 obr/min potrzeba 2,1 ms) — składana z pełnych okresów i reszty; przepełnienie nie może dać wcześniejszej iskry (T-IGN-023). Zlecona iskra jest kasowana, gdy uzwojenie zwiera kill albo ENDRV jest zdjęty. **Sposób ustawienia HRTIM do sprawdzenia na płytce Nucleo.**
 
-| Sposób | Zmierzone obroty Bety (2.12.2026, 35–36 obrotów) | Symulacja bez usterki | Błędny pomiar w ok. 2 obrotach na 100 (283 tys. obrotów) |
-|---|---|---|---|
-| Fabryczne CDI (z poprzedniego obrotu) | −3,3 … +14,7° | — | — |
-| Dotychczasowy zapis (sam E1) | −8,0 … +5,6° | do −18,3° | — |
-| Samo uzwojenie | −0,5 … +0,5° | do −1,4° | 611 iskier > 2° za wcześnie, do −10,7° |
-| **Późniejsze z dwóch (wybrane)** | **−0,5 … +5,6°** | **do −1,4°, najpóźniej GMP** | **38 iskier > 2° za wcześnie, najwyżej 1 na 100 obrotów** |
+#### C.1.4 Moment iskry z mapy (przebudowa 30.12.2026, ECU-IGN-014)
 
-Symulacja: nierówne wolne obroty, przegazówki od 1200, 1500 i 1800 obr/min, blokowanie tylnego koła co 0,5 s i 1 s przy 2000–8000 obr/min, dwie bezwładności wału. Przy momencie silnika ×1,4 i sprężaniu ×0,7…1,4: do −1,6°. **Granica 4000 obr/min z obliczeń:** do 3000 obr/min najgorszy błąd to −6,3°, do 4000 i wyżej −1,4°; powyżej ok. 6000 impulsy uzwojenia zmieniają położenie z obrotu na obrót (pomiar przy 7200 i 9500), więc X się nie nadaje.
+**Zwłoka od początku wypustu = r · X · (32,3° − wyprzedzenie) / 32,7°**
 
-**Koszt:** w 0,6 % obrotów iskra pada ponad 5° później niż z mapy (silny pierwszy zapłon po przerwie). Fabryczne CDI robi to samo.
+- **X** — z dwóch ostatnich impulsów **tego samego obrotu** (C.1.2), więc hamowanie i przyspieszanie z poprzednich obrotów nie wchodzą do wyniku.
+- **r** — ile X trwa wypust: środkowa wartość z 3 ostatnich dobrych wypustów. Uwzględnia zwalnianie wału przy sprężaniu, więc osobna korekta nie jest potrzebna. Przy kilku końcach wypustu (drgania) liczy się ten, który trwał najdłużej.
+- **32,3° i 32,7°** — kalibracja (C.1.10).
 
-**Czego nie sprawdzono na silniku:** przegazówek — nie ma ich w zapisach z 2.12.2026, są tylko z symulacji; oraz kształtu impulsów z naszym blokiem CDI (Z66).
+**Błąd kąta** (plus = za wcześnie; `scripts/zaplon.py`, `scripts/zaplon_wal.py`):
+
+| Sytuacja | Błąd | > 2° za wcześnie |
+|---|---|---|
+| Stałe obroty 1300–10 500, 3 skrajne tory | −0,5…+0,2° | 0 |
+| Zmierzone obroty Bety, od 3000 obr/min | −0,4…+0,1° | 0 |
+| Zmierzone obroty Bety, wolne obroty i pierwsze obroty po rozruchu | −2,9…+2,4° | 1 pojedyncza po kopnięciu |
+| Model: wolne obroty i przegazówki, silnik mocniejszy i słabszy | −5,9…+0,7° | 0 |
+| Model: koło zablokowane 80 / 160 / 300 Nm | do +1,6 / +2,1 / +3,7° | 0 / 1 / 1 na 100 obrotów |
+| jw. **bez granicy 15 %** | do +13,1° | 4–5 na 100 obrotów |
+
+Najpóźniejsza iskra z mapy w modelu: 9,4° przed GMP — **zawsze przed końcem wypustu (ECU-IGN-045)**. Dlatego koniec wypustu nie wymusza już iskry: chwilowe zakłócenie na końcu wypustu dałoby iskrę za wcześnie, a pożytku nie ma.
+
+**Wał gwałtownie zatrzymywany z zewnątrz** (model, 18 900 przypadków: 1000–5000 obr/min, 10–80 Nm od każdego miejsca obrotu): iskra cofnęła wał, który bez niej przeszedłby GMP, 3 razy; bez granicy 15 % — 9 razy, przy odliczaniu z poprzedniego obrotu jak w fabrycznym CDI — 54.
+
+**Przegazówek i blokowania koła nie ma w pomiarach** — są tylko z modelu; próba na silniku w T-IGN-022.
 
 **[B/C]:** brak uzwojenia wzbudzającego; koło wielozębne — sposób obliczenia przy etapie B/C (C.2).
 
-#### C.1.5 Ładowanie kondensatora CDI (przebudowa 25.10.2026)
+#### C.1.5 Ładowanie kondensatora przez ECU (decyzje Pawła 30.12.2026, ECU-IGN-025)
 
-W AC-CDI kondensator zapłonowy ładuje się **biernie** z uzwojenia wzbudzającego — firmware nie steruje ładowaniem. Dawna tabela czasów ładowania cewki indukcyjnej przestała dotyczyć (VBG08H-E usunięty 15.10.2026).
+**Bierny prostownik nie wystarcza:** uzwojenie daje przy kopnięciu 19–51 V, a iskra potrzebuje ok. 250 V. ECU robi więc to samo, co fabryczne CDI: **zwiera uzwojenie kluczem Q3103, żeby narósł w nim prąd, i puszcza je — prąd ładuje kondensator.** Płytka bez zmian: PB4 (EXC_CHG_EN), Q3103, D3101 i oba pomiary już są (arkusze 3.1 i 3.3).
 
-**Jedyne ograniczenie dla firmware:** iskra może paść tylko wtedy, gdy kondensator jest naładowany. Okno kątowe ładowania wynika z fazy uzwojenia wzbudzającego względem GMP — **założenie Z14**, potwierdzane pomiarem (`measurements/pomiar-wzbudzajacego.md`). Jeśli okno nie obejmie całej mapy wyprzedzenia, mapa zostanie ograniczona do zakresu, w którym kondensator jest naładowany.
+| Krok | Wartość |
+|---|---|
+| Od początku impulsu uzwojenie zwarte | **0,16 X** (14° wału), najwyżej **4 ms**; powyżej 5000 obr/min niepotrzebne |
+| Puszczenie — ładowanie kondensatora | do **250 V**; ECU uwzględnia 20 µs na zadziałanie Q3103 |
+| Po naładowaniu uzwojenie zwarte | do 0,42 X od początku impulsu (38°), powyżej 1200 obr/min do 0,55 X (50°); potem 100 µs sprawdzenia — jeśli prąd jeszcze płynie (skok > 5 V), dalej o 0,1 X |
+| W wypuście | koniec ładowania; uzwojenie zwarte do końca wypustu (zasada 4), a przy iskrze z mapy ładowanie po iskrze |
 
-#### C.1.6 Kontrola sygnału wału impulsami uzwojenia (przebudowa 29.12.2026; wymaganie Pawła z 11.10.2026)
+Podane kąty wyznaczają tylko czas ładowania. Nie decydują o tym, czy i kiedy pada iskra. Czasy są ograniczone do 1,3 × X wynikającego z ostatniego wypustu, żeby zgubiony impuls nie wydłużył zwarcia.
 
-**Zasada bez zmian: zbocze w miejscu, w którym wypustu być nie może, jest odrzucane.** Zmienia się miara miejsca. Uzwojenie wzbudzające i czujnik wału to dwa niezależne źródła na tym samym wale, a **między kolejnymi wypustami uzwojenie daje zawsze dokładnie 4 impulsy — 62 z 62 zmierzonych obrotów, 555–9587 obr/min** (`scripts/prognoza_iskry.py` H).
+**Napięcie 250 V (decyzja Pawła 30.12.2026):** 29 mJ, tyle co fabryczne CDI (246–251 V). Z błędem pomiaru 239–261 V, poniżej najniższego progu ogranicznika 270 V. Przy bardzo wolnym wale prąd z uzwojenia może dociągnąć kondensator do ok. 277 V — wtedy ogranicznik może krótko zadziałać, bez szkody.
 
-**Dlaczego nie okna w stopniach (±20° / ±10°) i stosunek okresów 0,5–2,0:** w zapisach rozruchu z 2.12.2026 zwykły silnik wypadał z nich po 2 i więcej obrotów z rzędu — stary zapis zgasiłby go w pierwszej sekundzie po każdym z 3 rozruchów. W symulacji to samo przy przegazówce (do 6 obrotów z rzędu) i zablokowanym kole (do 12).
+**Wynik w modelu** (`scripts/zaplon.py` A, D): kopnięcia 249–268 V już przy pierwszej iskrze, koło ręką 234–262 V, rozrusznik 128–158 V przy pierwszej iskrze i do 260 V przy następnych (fabryczne CDI: 87 V przy pierwszej), 700–10 500 obr/min 245–275 V. Prąd uzwojenia najwyżej 1,7 A.
+
+**Sprawdzić na płytce:** czas wyłączania Q3103, napięcie na nim przy puszczaniu, wykrycie skoku w 50 µs (`proces.md` rozdz. 3.1).
+
+#### C.1.6 Kontrola sygnału wału (przebudowa 30.12.2026)
+
+**Nie ma okien w stopniach ani oceny długości wypustu.** Kontrolą jest sama kolejność: impulsy uzwojenia, zaraz po nich początek wypustu, potem koniec, a na końcu próba kierunku.
 
 | Zdarzenie | Reakcja |
 |---|---|
-| Zbocze natarcia przed czwartym impulsem | odrzucone, licznik DTC-IGN-03; prawdziwe zbocze da iskrę normalnie |
-| Zbocze po **4** impulsach | ważne — iskra wg C.1.4, licznik od zera |
-| Zbocze po 5–8 impulsach | przyjęte, **iskra w GMP**, zły obrót; drugi z rzędu → DTC-IGN-02 |
-| **Dziewiąty impuls bez zbocza** (dwa wypusty bez sygnału), odstępy ≤ 12,5 ms | **DTC-IGN-01** |
-| Zbocza bez ani jednego impulsu przez 3 obroty | **DTC-IGN-08**; bez impulsów nie ma iskry od pierwszego obrotu, silnik gaśnie |
-| **Ani impulsów, ani zboczy** | wał stoi: **zwykłe zgaśnięcie, bez kodu i zatrzasku**, można od razu odpalać (decyzja Pawła 27.12.2026) |
+| Początek wypustu bez 2 impulsów przed nim albo później niż X po ostatnim | pominięty, licznik DTC-IGN-03 |
+| Wypust po innej liczbie impulsów niż 4 | iskra na końcu wypustu, po próbie kierunku |
+| Skok napięcia na końcu wypustu | wał się cofa — bez iskry, licznik DTC-IGN-11 |
+| **Dwa pełne obroty bez żadnego sygnału czujnika** — dziewiąty impuls; powyżej 1200 obr/min albo przy wciśniętym START | **DTC-IGN-01** |
+| **Dwa pełne obroty bez ani jednego dobrego wypustu** — trzynasty impuls od ostatniego dobrego; powyżej 1200 obr/min | **DTC-IGN-02** |
+| **Trzy obroty bez ani jednego impulsu**, wypusty co najwyżej 0,2 s | **DTC-IGN-08** |
+| **Ani impulsów, ani wypustów** | wał stoi: **zwykłe zgaśnięcie, bez kodu** |
 
-**Bez oceny:** obroty, w których uzwojenie zwiera kill albo ECU (ogranicznik C.2.2, ECU-IGN-041) — impulsów wtedy nie ma z założenia. Po zwarciu liczenie rusza od następnego zbocza.
+**Dobry wypust** — 4 impulsy przed nim, z końcem i bez cofania wału.
 
-**Reakcja na usterki — policzone (`scripts/prognoza_iskry.py` I):**
+**Iskry nie ma wtedy, gdy sygnał się nie zgadza, i wraca sama w pierwszym dobrym obrocie (decyzja Pawła 30.12.2026).** Kody są do odczytu; żaden nie blokuje zapłonu ani rozruchu. Zapis wymaga 2 obrotów, więc pojedyncze zakłócenie go nie wywoła.
 
-| Usterka | Skutek |
-|---|---|
-| Pojedynczy zgubiony impuls | 1 obrót bez iskry, 1 iskra w GMP, silnik pracuje |
-| Pojedynczy dodatkowy impuls | 1 iskra w GMP, silnik pracuje |
-| Pojedynczy zgubiony sygnał czujnika | 1 obrót bez iskry, 1 iskra w GMP, silnik pracuje |
-| Zakłócenie od własnej iskry w każdym obrocie | bez wpływu — wypada przy zerze impulsów |
-| Stale o impuls za mało albo za dużo | DTC-IGN-02 |
-| Przerwa czujnika wału | DTC-IGN-01 |
+**Dlaczego nie poniżej 1200 obr/min bez rozrusznika:** po słabym kopnięciu wał kołysze się między sprężaniami i daje impulsy bez wypustu. W modelu dawało to fałszywy kod w 3 z 560 kopnięć, po tym warunku — w żadnym.
 
-**Czego kontrola nie obejmuje:** zakłócenia udającego zbocze natarcia między czwartym impulsem a wypustem (ostatnie 10–48°). Najsilniejsze źródło, własna iskra, tam nie wypada. Pojedyncze takie zdarzenie daje jedną za wczesną iskrę, powtarzające się wykrywa DTC-IGN-07 (rzeczywisty kąt liczony od krawędzi spływu). Częstość — stanowisko zakłóceń w Fazie 6 (O-039, SYS-ENV-011).
+**Reakcja na pojedynczą usterkę** (`scripts/zaplon.py` E; 500–9500 obr/min):
 
-**Pierwsze dwie warstwy bez zmian:** filtr cyfrowy wejścia przechwytującego w STM32G474 i adaptacyjny próg MAX9926.
+| Usterka | Iskra w złym miejscu | Skutek |
+|---|---|---|
+| Brak jednego albo dwóch impulsów, fałszywy impuls 20 lub 300 µs | nie | najwyżej 1 obrót bez iskry |
+| Fałszywy początek albo koniec wypustu, zanik czujnika w wypuście | nie | najwyżej 1–2 obroty bez iskry |
+| Zakłócenie czujnika po każdej iskrze | nie | bez wpływu |
+| Wał staje w ciągu jednego obrotu | nie | bez kodu |
+| Czujnik martwy | nie | silnik gaśnie, DTC-IGN-01 |
+| Czujnik albo uzwojenie podłączone odwrotnie | nie | brak iskry, DTC-IGN-02 |
+| Uzwojenie odłączone albo Q3103 stale zwarty | nie | brak iskry, DTC-IGN-08 |
+| Q3103 nie zwiera | nie | część iskier brakuje, ładuje ogranicznik (do 312 V), DTC-IGN-02 |
+| Ogranicznik Q3102 nie działa | nie | bez wpływu, ładowanie kończy ECU |
+
+**Czego kontrola nie obejmuje:** kilku usterek naraz i zakłóceń dłuższych niż w próbach — próba na stole (`proces.md` rozdz. 3.1) i stanowisko zakłóceń (O-039, SYS-ENV-011).
 
 #### C.1.7 Kody sygnału wału
 
 | Kod | Zdarzenie | Klasa | Reakcja |
 |---|---|---|---|
-| **DTC-IGN-01** | Brak sygnału czujnika przy obracającym się wale | **K4** w PRACY | Odcięcie + zatrzask. W ROZRUCHU i GOTOWOŚCI: komunikat i kod bez zatrzasku (decyzja Pawła 29.12.2026) |
-| **DTC-IGN-02** | Liczba impulsów inna niż 4 w 2 kolejnych obrotach, **w PRACY** | **K4** | Odcięcie + zatrzask. W ROZRUCHU i GOTOWOŚCI: DTC-IGN-11, K0, powrót do BRAK (C.1.12) |
-| **DTC-IGN-03** | Odrzucone zbocze pojedyncze | **K0** | Wyłącznie licznik. Zapłon bez zmian |
-| **DTC-IGN-03a** | Podwyższona liczba odrzuceń — **> 5 na 100 obrotów** | **K1** | Ostrzeżenie o jakości sygnału; wskazuje na zakłócenia lub luźny czujnik |
+| **DTC-IGN-01** | Brak sygnału czujnika przy obracającym się wale | **K1** | Brak iskry, dopóki nie ma sygnału; komunikat „BRAK SYGNAŁU CZUJNIKA WAŁU” |
+| **DTC-IGN-02** | Czujnik i uzwojenie nie zgadzają się przez 2 obroty | **K1** | Brak iskry w złych obrotach, wraca sama |
+| **DTC-IGN-03** | Pominięty początek wypustu | **K0** | Wyłącznie licznik |
+| **DTC-IGN-03a** | Podwyższona liczba pominięć — **> 5 na 100 obrotów** | **K1** | Ostrzeżenie o jakości sygnału; zakłócenia lub luźny czujnik |
+| **DTC-IGN-08** | Brak napięcia uzwojenia wzbudzającego | **K1** | Brak iskry, dopóki nie ma impulsów |
+| **DTC-IGN-11** | Wykryte cofnięcie wału | **K0** | Wyłącznie licznik |
 
-**Wycofane 29.12.2026 — kryterium długości wypustu (±25 % od 30°):** przy sprężaniu wał zwalnia, więc przy kopnięciu wypust trwa do 2 razy dłużej, niż wynika z prędkości tuż przed nim (pomiar 2.12.2026: +72 … +109 % wobec +26 … +33 % w pracy). Kryterium blokowałoby iskrę przy zwykłym kopnięciu.
+**Od 30.12.2026 DTC-IGN-01 i -02 nie są zatrzaskiem (dawniej K4):** brak sygnału sam zabiera iskrę, więc zatrzask niczego nie chronił, a blokowałby rozruch po ustąpieniu usterki.
 
-Licznik odrzuceń jest dostępny w aplikacji desktop — przydatny przy uruchamianiu.
+**Historia:** do 11.10.2026 kody opisywały koło 60-2; do 29.12.2026 okna kątowe i stosunek okresów; 29.12.2026 liczba impulsów z zatrzaskiem K4.
 
-**Historia:** do 11.10.2026 DTC-IGN-02 i -03 opisywały koło 60-2; koło Bety ma jeden wypust, bez wzoru zębów. Do 29.12.2026 — okna kątowe ±20° / ±10° i stosunek okresów.
+#### C.1.8 Rozruch i bardzo wolny wał
 
-#### C.1.8 Sekwencja rozruchu
+**Pierwsza iskra przy pierwszym przejściu wypustu** (co najmniej 2 impulsy przed nim), na końcu wypustu, po próbie kierunku. To samo obowiązuje zawsze poniżej 1200 obr/min, także w czasie jazdy (C.2.4).
 
-> ⚠️ **Zmienione 25.10.2026 (decyzja Pawła, O-007): w stanie ROZRUCH iskra na krawędzi spływu (GMP), już przy pierwszym przejściu wypustu — ECU-IGN-019.** Powód: prognoza z czasu daje najwięcej błędu w kierunku za wczesnej iskry właśnie przy kopnięciu, kiedy sprężanie hamuje wał — ryzyko odbicia kopniaka. Poniższy tekst opisuje wersję z 11.10 i zostaje jako historia decyzji.
+| Próba | Wynik |
+|---|---|
+| Zmierzone kopnięcia, koło ręką w przód, rozrusznik × 6 egzemplarzy MAX9926 × 3 tory | 774 iskry, żadna za wcześnie |
+| Zmierzone słabe kopnięcia i koło ręką w tył | **0 iskier** |
+| Model: 560 słabych kopnięć | 867 wypustów do przodu — iskra w 739; wał zawrócił w wypuście 320 razy — **0 iskier** |
+| Model: 560 prób rozrusznika, puszczanego w losowej chwili | 4946 do przodu — iskra w 4439; zawrócił 214 razy — **0 iskier** |
 
-**Iskra od drugiego przejścia wypustu.** Pierwsze przejście służy wyłącznie do pomiaru: krawędź natarcia startuje pomiar, krawędź spływu go kończy, z czego powstaje pierwsza estymata prędkości i model kąta.
+**Koszt:** 10–15 % wypustów przy bardzo słabym kopnięciu i po puszczeniu rozrusznika zostaje bez iskry.
 
-Uzasadnienie: kickstarter obraca wał kilkakrotnie w jednym ruchu nogi, więc wypust przechodzi pod czujnikiem wielokrotnie w trakcie tego samego kopnięcia. **Strata pierwszego obrotu nie kosztuje kopnięcia.** W zamian cały układ ma jedną ścieżkę w kodzie zamiast dwóch i żadnego przypadku szczególnego.
+**Dlaczego filtr rozrusznika:** iskra o 9° za wcześnie cofnęłaby wał przy rozruchu w 2 % przypadków przy 500–650 obr/min i w 8,5 % przy 300–500 obr/min, a o 16° — w 8 i 22 % (`scripts/zaplon_wal.py` B).
 
-**Rozważone i odrzucone: iskra na pierwszym przejściu**, z ładowaniem na krawędzi natarcia i iskrą na krawędzi spływu, czyli w GMP przy zerowym wyprzedzeniu. Działało bez znajomości prędkości, ale wprowadzało drugą, zupełnie inną ścieżkę wyzwalania, używaną wyłącznie przez jeden obrót w całym cyklu życia uruchomienia.
+**Restart w ruchu** (silnik zgasł, koło napędza wał): te same zasady. Iskra z mapy od drugiego obrotu z 4 impulsami, wcześniej na końcu wypustu.
 
-**Przypadek szczególny do obsłużenia:** restart w ruchu, gdy silnik zgasł na biegu, a motocykl jedzie. Model kąta i estymata prędkości są wtedy **nadal ważne**, więc iskra musi pójść natychmiast z mapy, bez przechodzenia przez sekwencję rozruchową (przy wolnym wale — z krawędzi spływu, C.2.4).
-
-**Ograniczenie znane:** bardzo słabe lub krótkie kopnięcie dające tylko jeden obrót nie wywoła iskry. Wymaga powtórzenia kopnięcia.
-
-**Przejście z ROZRUCHU na iskrę z mapy (ECU-IGN-036, zmiana 29.12.2026):** po **2 kolejnych poprawnych obrotach** — po 4 impulsy uzwojenia i X ≤ 12,5 ms; do tego czasu iskra na krawędzi spływu (ECU-IGN-019). Dawny warunek (> 1000 obr/min i zmiana < 4 % na obrót przez 2 obroty) nie był spełniony na wolnych obrotach Bety ani razu — prędkość zmienia się tam o 5–8 % na obrót (pomiar 2.12.2026), więc silnik nie doczekałby się mapy.
-
-#### C.1.9 Limity wyprzedzenia i budżet od krawędzi do iskry (przebudowa 11.11.2026, odtworzona 25.11.2026, O-006)
-
-**Łańcuch od wypustu do iskry:**
+#### C.1.9 Limity wyprzedzenia i budżet od początku wypustu do iskry (11.11.2026, O-006; liczby 30.12.2026)
 
 | Ogniwo | Wartość | Uwagi |
 |---|---|---|
-| Krawędź mechaniczna wypustu | 30° przed GMP | pomiar tarczą (C.1.1) |
-| **Zbocze elektryczne VR, θ_el** | **prawdopodobnie 25–27°** | MAX9926 przełącza przy przejściu sygnału przez zero, czyli kilka stopni po krawędzi mechanicznej. Wartość z pomiaru tarczą z kreskami (`measurements/pomiar-wzbudzajacego.md` krok 7, O-005) |
-| Przechwycenie zbocza (HRTIM, filtr cyfrowy) | stała | w t_op |
-| Obliczenie i zapis zwłoki do rejestru | **≤ 10 µs** (ECU-IGN-038) | timer jednokrotny: zapis spóźniony = iskra pominięta i zliczona, nigdy iskra w przypadkowej chwili; kondensator doładowuje się wtedy do progu ogranicznika (ECU-IGN-034) |
-| Minimalna zwłoka δ_min | **2°** od zbocza elektrycznego (ECU-IGN-023) | iskra nigdy przed zboczem przy błędzie prognozy |
+| **Początek wypustu z MAX9926, θ_el** | **32,3°** przed GMP | przekroczenie progu na impulsie ujemnym, nie przejście przez zero (C.1.1); potwierdza krok 7 (O-005) |
+| Obliczenie i zapis zwłoki do rejestru | **≤ 10 µs** (ECU-IGN-038) | timer jednokrotny: zapis spóźniony = iskra pominięta i zliczona, nigdy iskra w przypadkowej chwili |
+| Minimalna zwłoka δ_min | **2°** od początku wypustu (ECU-IGN-023) | iskra nigdy przed początkiem wypustu |
 | Od zbocza do iskry łącznie, t_op | **~5–15 µs** (Z27) | tor wejściowy, impuls bramki, załączenie tyrystora, przebicie — pomiar na stanowisku |
 
-**Największe osiągalne wyprzedzenie: α_max = θ_el − δ_min − ω·t_op.**
-
-| θ_el | 1000 obr/min | 10 000 obr/min (t_op 15 µs = 0,9°) |
-|---|---|---|
-| 30° (zbocze = krawędź mechaniczna) | 27,9° | 27,1° |
-| 27° | 24,9° | 24,1° |
-| 26° | 23,9° | 23,1° |
-
-**Stałe 28° jest nieosiągalne** nawet wtedy, gdy zbocze elektryczne pokrywa się z mechanicznym. **Limit geometryczny (ECU-IGN-015) liczony z kalibracji θ_el i obrotów, z twardym ograniczeniem 28°** (decyzja Pawła 11.11.2026). Wyższa wartość z mapy jest obcinana i zapisywana jako zdarzenie. Poprzednia wersja przyjmowała stałe 28° = 30° − 2° bez łańcucha opóźnień.
+**Największe osiągalne wyprzedzenie: α_max = θ_el − δ_min − ω·t_op, nie więcej niż 28°** (ECU-IGN-015, decyzja Pawła 11.11.2026). Przy θ_el 32,3° wychodzi 30,2° (1000 obr/min) i 29,4° (10 000 obr/min), więc obowiązuje 28°. Gdyby krok 7 dał θ_el poniżej ok. 31°, limit maleje sam. Wyższa wartość z mapy jest obcinana i zapisywana jako zdarzenie.
 
 **Limit termodynamiczny** — bez zmian: niższy, z mapy, ustalany w Fazie 8 z obserwacją detonacji. **Limit geometryczny nie chroni silnika** przed detonacją, tylko przed błędem mapy.
 
-**Budżet za wczesnej iskry (ECU-IGN-022, zmiana 29.12.2026):**
+**Budżet za wczesnej iskry (ECU-IGN-022):** statyczny 0,3° (krok 7, ECU-IGN-037) + obliczenie (C.1.4). W zwykłej jeździe do +0,7°; pojedyncze iskry do ok. 2,4° w pierwszych obrotach po kopnięciu i do ok. 4° przy gwałtownym zablokowaniu koła, zawsze mniej niż 3 na 100 obrotów.
 
-| Składnik | Za wcześnie | Skąd |
-|---|---|---|
-| Statyczny: kalibracja θ_el, długość wypustu, kwantyzacja timera | 0,3° | krok 7: θ_el ±0,15°, długość wypustu ±0,1° (ECU-IGN-037) |
-| Obliczenie prędkości (C.1.4) | 1,4° | najgorszy przypadek symulacji jazdy bez usterki |
-| **Razem** | **1,7°** | **granica 2°** |
+**Co oznacza iskra za wcześnie** (3000 obr/min, 16°, pełny gaz; uproszczony model spalania, tylko do porównań — `scripts/zaplon_wal.py` F): o 2° — ciśnienie szczytowe +6 %, skłonność do spalania stukowego jak przy powietrzu cieplejszym o 16 °C; o 5° — +16 % i 42 °C.
 
-**Za późno:** najpóźniej GMP (ECU-IGN-045). **Co oznacza 2° za wcześnie** (3000 obr/min, 16°, pełny gaz; uproszczony model spalania, tylko do porównań — `scripts/prognoza_iskry.py` F): ciśnienie szczytowe +6 %, skłonność do spalania stukowego jak przy powietrzu cieplejszym o ok. 16 °C. Do 29.12.2026: +1° / −2° przy zmianie prędkości < 4 % na obrót — warunek niespełniony na wolnych obrotach.
+**Reguła przerwania (ECU-IGN-038):** obsługa początku wypustu ma najwyższy priorytet w systemie; zapis rejestru ≤ 10 µs w najgorszym przypadku przy jednoczesnej pracy logowania, CAN i USB.
 
-**Reguła przerwania (ECU-IGN-038):** obsługa zbocza wału ma najwyższy priorytet w systemie; zapis rejestru ≤ 10 µs po zboczu w najgorszym przypadku przy jednoczesnej pracy logowania, CAN i USB.
+#### C.1.9a Bezwzględne granice błędu kąta (O-007; decyzje Pawła 25.10, 27–30.12.2026)
 
-#### C.1.9a Bezwzględne granice błędu kąta (decyzje Pawła 25.10.2026, O-007)
-
-**Kierunek błędu prognozy:** iskra liczona z czasu od krawędzi natarcia wypada **wcześniej**, gdy wał hamuje szybciej niż zakładała estymata, i **później**, gdy przyspiesza. Za wczesna iskra jest groźniejsza: detonacja w pracy, **odbicie kopniaka przy rozruchu**.
+Za wczesna iskra jest groźniejsza od spóźnionej: spalanie stukowe w pracy, **odbicie kopniaka przy rozruchu**.
 
 | Środek | Rodzaj | Wymaganie |
 |---|---|---|
-| Iskra w ROZRUCHU na krawędzi spływu (GMP), bez prognozy | **zapobieganie** — usuwa najgorszy przypadek (hamowanie wału przy kopnięciu) | ECU-IGN-019 |
-| Timer startowany sprzętowo zboczem natarcia, minimalne opóźnienie 2° | **zapobieganie** — iskra przed zboczem niemożliwa **przy błędzie prognozy**; nie przy błędnym firmware (B.1.3, poz. 6) | ECU-IGN-023 |
-| Późniejsze z dwóch niezależnych obliczeń (C.1.4) | **zapobieganie** — pojedynczy błędny pomiar rzadko daje za wczesną iskrę | ECU-IGN-014 |
-| Iskra najpóźniej na krawędzi spływu | **zapobieganie** — spóźnienie ograniczone do GMP | ECU-IGN-045 |
-| Granica 2° za wcześnie w 100 % zapłonów poza rozruchem | wymaganie wobec obliczenia | ECU-IGN-022 |
-| Przechwytywanie rzeczywistego wyzwolenia tyrystora | **wykrywanie** — nie cofa pojedynczej złej iskry (dopuszczalny czas = 0), zapobiega powtórzeniom | ECU-IGN-024, DTC-IGN-06, -07 |
+| Poniżej 1200 obr/min iskra na końcu wypustu (GMP), po próbie kierunku | **zapobieganie** — bez obliczania czasu | ECU-IGN-019, -043 |
+| Prędkość z tego samego obrotu; przy nagłym hamowaniu (> 15 %) iskra na końcu wypustu | **zapobieganie** | ECU-IGN-014 |
+| Timer startowany sprzętowo początkiem wypustu, minimalne opóźnienie 2° | **zapobieganie** — iskra przed wypustem niemożliwa **przy błędzie obliczenia**; nie przy błędnym firmware (B.1.3, poz. 6) | ECU-IGN-023 |
+| Iskra z mapy zawsze przed końcem wypustu | wynika z obliczenia, sprawdzane próbą | ECU-IGN-045 |
+| Granica 2° za wcześnie, najwyżej 2 przekroczenia na 100 obrotów | wymaganie wobec obliczenia | ECU-IGN-022 |
+| Odczyt rzeczywistego wyzwolenia tyrystora | **wykrywanie** — nie cofa pojedynczej złej iskry, zapobiega powtórzeniom | ECU-IGN-024, DTC-IGN-06, -07 |
+| Sprawdzenie, że kondensator się rozładował | **wykrywanie** — spalony tyrystor, odpięta cewka | ECU-IGN-046, DTC-IGN-14 |
 
-**Dwa rodzaje przekroczeń, dwie reakcje:** usterka wykonania jest dowodem defektu — tryb zastępczy od pierwszego zdarzenia; za wczesna iskra przy prawidłowym wyzwoleniu to błąd obliczenia (nietypowe szarpnięcie wału, zakłócenie) — reakcja dopiero przy powtarzalności 3/100, żeby pojedyncze zdarzenie nie wrzucało trybu zastępczego. **Iskra spóźniona nie liczy się nigdy** (decyzja Pawła 27.12.2026) — jak u innych producentów: żaden ze sprawdzonych nie ogranicza obrotów za spóźnioną iskrę, a Mitsubishi wymusza ją przy GMP ([US 5188079](https://patents.google.com/patent/US5188079A/en)).
+**Dwa rodzaje przekroczeń, dwie reakcje:** usterka wykonania jest dowodem defektu — tryb zastępczy od pierwszego zdarzenia; za wczesna iskra przy prawidłowym wyzwoleniu to błąd obliczenia (gwałtowne szarpnięcie wału, zakłócenie) — reakcja dopiero przy 3 na 100. Sprawny silnik ma w modelu najwyżej 1 taką iskrę na 100 obrotów. **Iskra spóźniona nie liczy się nigdy** (decyzja Pawła 27.12.2026).
 
-**Tryb zastępczy jest z natury bezpieczny:** iskra na krawędzi spływu nie zależy od prognozy, więc nie może być za wczesna.
+**Tryb zastępczy jest z natury bezpieczny:** iskra na końcu wypustu nie zależy od obliczenia, więc nie może być za wczesna.
 
-**Krawędź spływu a zakłócenia (ECU-IGN-045):** krawędź spływu jest przyjmowana dopiero po **≥ 50 % przewidywanego czasu wypustu** (blokada w HRTIM) — fałszywa może wtedy przyspieszyć iskrę najwyżej do 15° przed GMP, mniej niż najwyższa wartość mapy (16°). Jeden impuls bramki na obrót: albo z porównania, albo z krawędzi spływu (EEV6, PB5). **Sposób ustawienia HRTIM do sprawdzenia na płytce Nucleo.**
+**Ograniczenie samokontroli:** rzeczywisty kąt liczony jest od końca wypustu z tego samego czujnika, więc wspólnego przesunięcia obu zboczy ECU nie zauważy. Chroni przed tym kalibracja (krok 7) i próba każdej sztuki (ECU-SEN-020).
 
 #### C.1.10 Wymagania kalibracyjne — do punktu G
 
 | Parametr | Pochodzenie | Uwaga |
 |---|---|---|
-| Długość kątowa wypustu (elektrycznie) | pomiar tarczą z kreskami (krok 7), **±0,1°**; domyślnie 30° | Baza estymaty prędkości — błąd przechodzi wprost do kąta (ECU-IGN-037) |
-| **Zbocze elektryczne VR θ_el** względem GMP | pomiar tarczą z kreskami (krok 7), **±0,15°** | Offset całej mapy i α_max (ECU-IGN-015, -037) |
+| **Początek wypustu θ_el** względem GMP | krok 7, **±0,15°**; do tego czasu 32,3° | Offset całej mapy i α_max (ECU-IGN-015, -037) |
+| **Koniec wypustu** względem GMP | krok 7, **±0,15°**; do tego czasu −0,4° | Miejsce iskry przy rozruchu i długość wypustu (ECU-IGN-037) |
 | **t_op** — od zbocza elektrycznego do iskry | pomiar na stanowisku (Z27) | Wchodzi do α_max (C.1.9) |
-| Liczba impulsów uzwojenia na obrót | pomiar 2.12.2026: **4** | C.1.6; inny stator = inna wartość |
-| a, C — zależność czasu wypustu od X | pomiar 2.12.2026: a = 2,334, C = 0,00087 | C.1.4; sprawdzić na prototypie z naszym blokiem CDI (Z66) |
+| Liczba impulsów uzwojenia na obrót | pomiar: **4**, co 90° | C.1.2; inny stator = inna wartość |
+| Pojemność kondensatora | 0,94 µF | ECU-IGN-042 |
 
-**Kalibracja musi być przechowywana jako dane, nie jako stałe w kodzie** — platforma ma obsługiwać różne silniki, a każdy ma inną geometrię koła.
+**Kalibracja musi być przechowywana jako dane, nie jako stałe w kodzie** — platforma ma obsługiwać różne silniki, a każdy ma inną geometrię koła. Progi z C.1.3 są stałymi zasady, nie nastawami użytkownika.
 
-#### C.1.12 Stany synchronizacji i dopuszczenie iskry (25.11.2026, O-009)
+#### C.1.12 Synchronizacja i kierunek obrotu (przebudowa 30.12.2026, O-009)
 
-Stan modelu kąta jest **niezależny od stanu silnika** (A.1) i decyduje, czy iskra w ogóle może zostać zlecona.
+Synchronizacja jest **niezależna od stanu silnika** (A.1) i decyduje, czy iskra w ogóle może zostać zlecona.
 
 | Stan | Wejście | Iskra |
 |---|---|---|
-| **BRAK** | start firmware; brak zbocza przez 3 ostatnie okresy, nie krócej niż 100 ms; niewiarygodny sygnał w ROZRUCHU lub GOTOWOŚCI (DTC-IGN-11); VDD5 < 4,55 V w ROZRUCHU lub GOTOWOŚCI (DTC-PWR-08b); wykryty ruch wsteczny | **zablokowana** |
-| **POMIAR** | pierwsze pełne przejście wypustu (zbocze natarcia, potem spływu) | **zablokowana** — trwa potwierdzanie kierunku |
-| **SYNCHRONIZACJA** | kierunek do przodu potwierdzony mechanizmem ECU-IGN-019 | ROZRUCH: na krawędzi spływu (ECU-IGN-019); PRACA: z mapy po ECU-IGN-036 |
+| **BRAK** | start firmware; 60 ms bez impulsu uzwojenia; wypust bez końca; kill albo ENDRV zdjęty; VDD5 < 4,55 V (DTC-PWR-08b) | **zablokowana** |
+| **SYNCHRONIZACJA** | początek wypustu zaraz po co najmniej 2 impulsach uzwojenia (C.1.3, zasada 2) | z mapy albo na końcu wypustu (C.1.3, zasady 3 i 4) |
 
-**Zasady (decyzje Pawła 25.11.2026):**
-- **Iskra wyłącznie w stanie SYNCHRONIZACJA** (ECU-IGN-040). Kryterium „brak nieplanowanej iskry” jest osobne i bezwzględne: **0 iskier poza SYNCHRONIZACJĄ** w teście T-IGN-019.
-- **Niewiarygodny sygnał w ROZRUCHU albo GOTOWOŚCI** (C.1.6) → powrót do BRAK, licznik DTC-IGN-11 (K0), **bez zatrzasku**. Nieudane kopnięcie z odbiciem wału daje właśnie taki sygnał; dwa takie kopnięcia nie mogą wymagać odblokowania K4. **W PRACY** bez zmian — DTC-IGN-01/02, K4.
-- **Zatrzymanie wału w wypuście:** pierwsze zdarzenie po ruszeniu to krawędź spływu bez poprzedzającej krawędzi natarcia — w stanie BRAK ignorowane; POMIAR zaczyna się dopiero od pełnego przejścia.
-- **Restart w ruchu** (silnik zgasł, koło napędza wał): SYNCHRONIZACJA trwa, dopóki między zboczami są 4 impulsy uzwojenia — iskra z mapy od razu (C.1.8).
-- **Odbicie wału przy kopnięciu (kickback):** ruch wsteczny wykryty mechanizmem kierunku → BRAK. Dodatkowo iskra tylko przy naładowanym kondensatorze (pomiar napięcia).
+*Stan POMIAR (25.11.2026) wycofany — kierunek jest sprawdzany w tym samym przejściu wypustu, tuż przed iskrą.*
 
-**Mechanizm potwierdzenia kierunku (decyzja Pawła 4.12.2026, ECU-IGN-019) — położenie impulsu ładującego uzwojenia wzbudzającego względem ujemnego impulsu czujnika, jak w fabrycznym CDI.** Pomiar 2.12.2026 (krok 6a, tylne koło na biegu, 200–600 obr/min): kolejność impulsów czujnika jest w obu kierunkach ta sama (najpierw ujemny, potem dodatni), więc sam czujnik kierunku nie rozróżnia. W przód duży impuls ładujący (145–207 V) wypada **15–30° przed** ujemnym impulsem, następny ~65° po nim; w tył — **0–15° po** ujemnym impulsie (wewnątrz wypustu 30°), poprzedni ~80° przed. Fabryczne CDI w tył nie dało ani jednej iskry.
+- **Iskra wyłącznie w stanie SYNCHRONIZACJA** (ECU-IGN-040): **0 iskier poza SYNCHRONIZACJĄ** w teście T-IGN-019.
+- **Zatrzymanie wału w wypuście:** po ruszeniu pierwszy sygnał to koniec bez początku — pomijany.
+- **Odbicie wału przy kopnięciu:** wykryte na końcu wypustu, bez iskry i bez zatrzasku; następne kopnięcie od razu działa.
 
-| Element | Wartość (zatwierdzona 4.12.2026) |
-|---|---|
-| Impuls ładujący | napięcie uzwojenia wzbudzającego **> 30 V**; znacznik czasu przejścia przez próg |
-| PRZÓD (→ SYNCHRONIZACJA) | w chwili zbocza spływu: ostatni impuls ładujący przed ujemnym impulsem czujnika w odstępie **≤ 1,5 × (t_spływu − t_natarcia)** (≤ 45° przy stałej prędkości) **i** brak impulsu ładującego między zboczem natarcia a spływu |
-| TYŁ (→ BRAK, ruch wsteczny) | impuls ładujący między zboczem natarcia a spływu |
-| Brak impulsu albo odstęp > 1,5 × | POMIAR trwa, bez iskry; ocena przy następnym przejściu |
+**Kierunek obrotu (ECU-IGN-019).** Czujnik wału daje w obu kierunkach tę samą kolejność impulsów, więc sam nie wystarcza. Rozstrzyga uzwojenie: ECU trzyma je zwarte przez cały wypust, a na końcu puszcza. Przy obrocie w przód prąd zwarcia jest wtedy ujemny i płynie dalej przez diodę — napięcie zostaje przy zerze. Przy cofaniu prąd jest dodatni i po puszczeniu przeskakuje na kondensator — napięcie skacze.
 
-**Scenariusze bez usterki, w których kryterium nie potwierdzi kierunku (przyjęte):** wciśnięty kill albo uzwojenie zwarte przez firmware (EXC_CHG_EN) — brak impulsów, brak iskry, zgodnie z intencją; bardzo słabe kopnięcie z impulsem < 30 V — iskra dopiero przy następnym przejściu (kopnięcie 6b: pierwszy obrót 740–880 obr/min, impulsy ≥ 76 V przy pustym kondensatorze). **Kryterium jest stosunkiem czasów**, więc nie zależy od obrotów; zmiana prędkości w wypuście (sprężanie) wydłuża mianownik i poszerza okno — bezpieczny kierunek (fałszywy PRZÓD wymagałby impulsu przed natarciem przy jeździe wstecz, którego geometria magnesów nie daje). **Test negatywny w T-IGN-019.**
+| | W przód | Cofanie |
+|---|---|---|
+| Prąd na końcu wypustu (najgorszy przypadek z pomiarów i modelu) | −0,147 A | +6,7 mA |
+| Napięcie w ciągu 50 µs od puszczenia | ok. −1 V | > 5 V |
 
-**Wykonanie (arkusz 3.3, 4.12.2026):** czas przejścia napięcia uzwojenia przez 30 V z rozdzielczością ≤ 20 µs (0,1° przy 900 obr/min) — PC4 (EXC_V_SENSE, dzielnik 1 : 501, filtr 4,7 µs) w ciągłej konwersji ADC2 z okresem ≤ 10 µs i watchdogiem analogowym; znacznik czasu z licznika w przerwaniu. Próg 30 V ± 2,7 V (`scripts/pomiary_wn.py`). Bez dodatkowego pinu i komparatora.
+**Scenariusze, w których iskry nie ma mimo obrotu w przód (przyjęte):** wciśnięty kill; bardzo wolny wał, poniżej ok. 200–250 obr/min (impulsy < 8 V); pierwszy wypust po puszczeniu START.
 
 **Warianty B/C (decyzja Pawła 5.12.2026, O-074):** brak uzwojenia wzbudzającego (zapłon DC-TCI). Kierunek z **znaku napięcia fazy alternatora w chwili zbocza z czujnika wału** — wirnik alternatora i koło wyzwalające są na jednym wale, więc przy tym samym kącie odwrócenie obrotu odwraca znak SEM (SEM = dΦ/dθ × ω). Ten sam tor: pin uzwojenia wzbudzającego w złączu zapłonu → dzielnik arkusza 3.3 w wartościach B/C (1 : 67,7) → PC4. Progi, kąt próbkowania względem zęba i kryterium „brak napięcia → brak iskry” — przy etapie B/C, po pomiarze na KTM 300 EXC TPI/TBI (kąt biegunów alternatora względem zęba nieznany). Jeśli wzór koła okaże się niesymetryczny względem odwrócenia, kierunek można brać także z samego czujnika.
 
@@ -1198,8 +1190,9 @@ Stan modelu kąta jest **niezależny od stanu silnika** (A.1) i decyduje, czy is
 | 2 | IN2+ = VR_B, IN2− = VR_A | krawędź spływu | CRANK_SIG2 → PB5 | EEV6 (filtr cyfrowy) — koniec pomiaru wypustu, odniesienie rozruchu |
 
 - **Obie krawędzie w jednej bazie czasu HRTIM** — jednostka czasowa przechwytuje oba zdarzenia (rejestry capture wyzwalane dowolnym EEV).
-- **Rola kanałów jest parametrem kalibracji** (ECU-IGN-012): odwrotnie podłączony pick-up zamienia kanały — firmware wybiera, które zdarzenie startuje timer iskry. Błąd polaryzacji w wiązce nie wymaga zmiany sprzętu.
-- **Które zbocze COUT jest odniesieniem** (uzbrojenie progiem czy przejście przez zero) — po kroku 7 (O-005). Z pomiaru 2.12.2026: przejście przez zero między płatami 21–26° po szczycie płata natarcia, a koniec płata spływu ma ogon −0,4…−1,7 V, więc przejście przez zero po płacie spływu istnieje.
+- **Rola kanałów jest parametrem kalibracji** (ECU-IGN-012): odwrotnie podłączony pick-up zamienia kanały — firmware wybiera, które zdarzenie startuje timer iskry. Błąd polaryzacji w wiązce nie wymaga zmiany sprzętu; ECU rozpoznaje go kodem DTC-IGN-02 i nie daje iskry.
+- **Odniesieniem jest zadziałanie progu** (30.12.2026), nie przejście przez zero: próg to 1/3 poprzedniego szczytu, więc kąt prawie nie zależy od obrotów. Przejście przez zero między płatami przesuwa się z obrotami (2–11° po szczycie, pomiar 2.12.2026). Położenie obu krawędzi względem GMP — krok 7 (O-005).
+- **R4109 1 kΩ między wejściami układu** (arkusz 4.1 rew. E, decyzja Pawła 29.12.2026, dawniej C4103 100 pF): najmniejszy sygnał na czujniku, który zadziała, 0,17–1,24 V zależnie od egzemplarza. Każda sztuka sprawdzana na stole: ma się mieścić w **0,33–1,24 V** (ECU-SEN-020).
 - Ścieżka Halla [B/C] daje obie krawędzie jednym sygnałem na CRANK_SIG; CRANK_SIG2 nieużywany.
 
 #### C.1.11 Pozycja otwarta — amplituda sygnału VR
@@ -1213,16 +1206,16 @@ Do zweryfikowania oscyloskopem na pracującym silniku i do uwzględnienia przy p
 
 *Rozpoczęte 27.12.2026.* **Dla wariantu A komplet:** mapa startowa Bety (C.2.1), ogranicznik obrotów (C.2.2, C.2.3), iskra przy bardzo wolnym wale (C.2.4), korekty od temperatury (C.2.5). Zostaje dla wariantów B/C: mapa rozruchowa, wzbogacenie przy rozgrzewaniu, mapy wtrysku, korekty (ciśnienie, napięcie akumulatora), odcięcie paliwa przy zamkniętej przepustnicy i mapa awaryjna przy utracie TPS (B.3.2).
 
-#### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12.2026)
+#### C.2.1 Mapa startowa Bety 300 RR 2015 (decyzje Pawła 27.12 i 29.12.2026)
 
-| Obroty | 1000–2000 | 3000–5000 | 6000 | ≥ 7200 |
+| Obroty | 1200–2000 | 3000–5000 | 6000 | ≥ 7200 |
 |---|---|---|---|---|
-| **Wyprzedzenie przed GMP** | **8°** (stałe) | **16°** | **14°** | **11°** (stałe) |
+| **Wyprzedzenie przed GMP** | **17°** (stałe) | **16°** | **14°** | **11°** (stałe) |
 | Fabryczne CDI (pomiar 2.12.2026) | −6…+10°, niestabilne | 15–17° | — | 11–12° przy 7200, 17–19° przy 9500 |
 
-Między punktami liniowo. Mapa startowa, nie docelowa — strojenie w Fazie 8 (ECU-IGN-016). Cała leży ≥ 6° poniżej α_max przy θ_el ≥ 25°. Kąty fabryczne zakładają, że ujemny szczyt pick-upu = 30° przed GMP — do poprawienia po kroku 7 (O-005).
+Między punktami liniowo; poniżej 1200 obr/min iskra na końcu wypustu (C.2.4). Mapa startowa, nie docelowa — strojenie w Fazie 8 (ECU-IGN-016). Cała leży ≥ 11° poniżej limitu 28° (C.1.9). Kąty fabryczne zakładają, że ujemny szczyt pick-upu = 30° przed GMP — do poprawienia po kroku 7 (O-005).
 
-- **Dół — stały kąt.** Gdy kąt rośnie z obrotami, wolne obroty falują: silnik zwalnia, dostaje późniejszą iskrę, słabnie i zwalnia dalej.
+- **Dół — stały kąt 17° (decyzja Pawła 29.12.2026, dawniej 8°).** Gdy kąt rośnie z obrotami, wolne obroty falują: silnik zwalnia, dostaje późniejszą iskrę, słabnie i zwalnia dalej. Przy 17° wał przechodzi GMP od 1167 obr/min w najgorszym przypadku — stąd próg 1200 (C.1.3).
 - **Góra — 11° zamiast fabrycznego wzrostu do 18°.** Późniejsza iskra daje gorętsze spaliny, fala w wydechu biegnie szybciej i silnik chętniej się wykręca; wczesna iskra odbiera mu tę chęć (F. Overmars, „Ignition curves”, opensimspark.org). **Uzasadnienie poprawione 27.12.2026:** ryzyko spalania stukowego jest największe między obrotami największego momentu a mocy (ok. 6000–8400), a powyżej mocy maksymalnej — małe (to samo źródło). W strojeniu tam uwaga; powyżej 8400 do sprawdzenia także 8–10°.
 
 #### C.2.2 Ogranicznik obrotów — czy dwusuw go potrzebuje (analiza na pytanie Pawła, 27.12.2026)
@@ -1276,7 +1269,7 @@ Ogranicznik dwustopniowy (najpierw 2 z 3 iskier pominięte, potem wszystkie) ma 
 **Decyzje Pawła 27.12.2026:** próg domyślny Bety **9500 obr/min**, najwyższy w profilu granic **10 000 obr/min** (do tylu gwarantowana dokładność kąta, ECU-IGN-022); **odcięcie płynne z trzymaniem obrotów** (O-079) — to samo dla progu 9500 i ograniczeń przy usterkach (B.3.1).
 
 **Działanie (ECU-IGN-006):**
-- **Raz na obrót, na krawędzi spływu (GMP), ECU decyduje o całym następnym obrocie:** iskra albo pominięcie. Przy pominięciu uzwojenie wzbudzające jest zwarte przez cały ten obrót (ECU-IGN-041), a przed każdą wykonaną iskrą kondensator ładuje się pełny obrót — napięcie iskry jak w normalnej pracy (ECU-IGN-025).
+- **Raz na obrót, na końcu wypustu (GMP), ECU decyduje o następnym obrocie:** iskra albo pominięcie. Przy pominięciu kondensator zostaje naładowany do 250 V, a ECU dalej liczy impulsy i mierzy prędkość — następna iskra ma pełne napięcie i właściwą chwilę (`scripts/zaplon.py` D: 12 pominięć z rzędu, kondensator do 272 V). Zmiana 30.12.2026; dawniej uzwojenie zwarte przez cały obrót.
 - Odsetek wykonywanych iskier = e / 300 + całka z e (0,20 s), w granicach 0–100 %; e = próg − 100 − obroty − 0,10 s × szybkość narastania obrotów. Pominięcia rozłożone równo, nie w grupach.
 - Trzyma **100 obr/min poniżej progu** (ECU-IGN-006a). Najwcześniejsze pominięcie **800 obr/min przed progiem** — tylko gdy obroty rosną szybko (niski bieg, koło w powietrzu). Na progu i powyżej — żadnej iskry.
 - Wartości 300, 0,10 s, 0,20 s i 800 są startowe — strojenie w Fazie 8.
@@ -1311,20 +1304,20 @@ Największy moment w połączeniu czopa z tarczą (`scripts/wal_wciskany.py`, 6 
 
 | Zagrożenie | Ochrona |
 |---|---|
-| Iskra za wcześnie przy rozruchu — odbicie wsteczne | iskra w GMP po potwierdzeniu kierunku (ECU-IGN-019) |
+| Iskra za wcześnie przy rozruchu — odbicie wsteczne | iskra w GMP po próbie kierunku (ECU-IGN-019) |
 | Iskra za wcześnie przez zakłócenie albo błąd mapy | limit α_max ≤ 28° (ECU-IGN-015), tylko w stanie SYNCHRONIZACJA (ECU-IGN-040), odczyt rzeczywistej iskry (ECU-IGN-024) |
 | Spalanie stukowe przy 6000–8400 obr/min — tłok, łożysko korbowodu, zatarcie | mapa startowa nie wcześniejsza niż fabryczna w zmierzonym punkcie 7200 obr/min; strojenie w Fazie 8 (ECU-IGN-016). **Brak czujnika stuku — ECU go nie wykryje** |
 | Zatarcie z przegrzania | tylko ostrzeżenie > 100 °C, bez ograniczania obrotów i mocy (ECU-DIA-005, decyzja Pawła 16.11.2026) |
 | Zbyt wysokie obroty bez obciążenia | ogranicznik (C.2.2) |
 | Uboga mieszanka, za mało oleju, zimny silnik pod pełnym gazem, zjazd z zamkniętym gazem na wysokich obrotach | **poza ECU w wariancie A** (gaźnik) |
 
-#### C.2.4 Iskra przy bardzo wolnym wale (decyzja Pawła 27.12.2026, próg przeliczony 29.12.2026, ECU-IGN-043)
+#### C.2.4 Iskra przy bardzo wolnym wale (decyzje Pawła 27.12, 29.12 i 30.12.2026, ECU-IGN-043)
 
-**W PRACY przy X > 12,5 ms (chwilowo < 1200 obr/min tuż przed wypustem) iskra jak w ROZRUCHU:** wprost z krawędzi spływu wypustu (GMP), bez prognozy. Powrót do mapy w pierwszym obrocie z 4 impulsami i X ≤ 12,5 ms. Dotyczy też restartu w ruchu (C.1.8).
+**Zawsze przy X > 12,5 ms (poniżej 1200 obr/min tuż przed wypustem) iskra pada na końcu wypustu (GMP), po próbie kierunku** — w ROZRUCHU i w PRACY tak samo, bez obliczania czasu (C.1.3). Powrót do mapy w pierwszym obrocie z 4 impulsami i X ≤ 12,5 ms po dobrym poprzednim wypuście. Dotyczy też restartu w ruchu (C.1.8).
 
-- **Powód:** wolny wał mocno zwalnia przy sprężaniu, więc prognoza z czasu daje iskrę za wcześnie — ryzyko odbicia.
-- **Dlaczego X zamiast 900 obr/min:** średnia z obrotu nie widzi, że wał właśnie staje. W symulacji zwalniającego wału dotychczasowy sposób dawał iskrę do 18° za wcześnie. X mierzy prędkość w tym samym obrocie, tuż przed sprężaniem. Równomierne wolne obroty Bety 1500–1800 to X = 8–10 ms — iskra z mapy.
-- **Koszt:** tuż przed zgaśnięciem silnik jest nieco słabszy niż przy 8°.
+- **Powód:** wolny wał mocno zwalnia przy sprężaniu i może stanąć albo się cofnąć — wtedy iskra 17° przed GMP by go odbiła. ECU czeka więc na fizyczny koniec wypustu, a nie na upływ czasu (uwaga Pawła 29.12.2026).
+- **Skąd 1200:** najgorszy przypadek przechodzi GMP od 1167 obr/min (`scripts/zaplon_wal.py` E). X mierzy prędkość tuż przed sprężaniem, w tym samym obrocie. Równomierne wolne obroty Bety 1500–1800 to X = 8–10 ms — iskra z mapy.
+- **Koszt:** tuż przed zgaśnięciem silnik jest nieco słabszy niż przy 17°.
 - **Jak robią inni:** fabryczne CDI Bety przy rozruchu daje iskrę na krawędzi spływu, ok. 0° (pomiar 2.12.2026; pracy 600–1500 obr/min nie zmierzono). Ignitech DCCDIP (instrukcja v109) i Zeeltronic PCDIS-A01T (instrukcja 20.02.2024): poniżej pierwszego punktu krzywej zapłon na końcu wypustu; Ignitech zaleca ten punkt powyżej wolnych obrotów. Kokusan, producent modułu Bety: iskra od tylnej krawędzi do zadanych obrotów, powyżej liczona (patent US 6 854 450).
 
 #### C.2.5 Korekty od temperatury (decyzja Pawła 27.12.2026, ECU-IGN-044)
@@ -1430,7 +1423,7 @@ W trybie dozwolone: zmiana profilu granic (tylko przy nieruchomym wale) oraz **a
 ### D.3 Atomowa aktywacja zestawu map (ECU-SAF-034)
 
 - **Dwa bufory:** aktywny i roboczy. Aktywacja = sprawdzenie kompletnego zestawu (suma kontrolna, zgodność z profilem granic) i **jedna atomowa zamiana wskaźnika**.
-- **Jeden właściciel wersji na zdarzenie zapłonu:** przerwanie krawędzi natarcia odczytuje wskaźnik zestawu (i przy przejściu między profilami — oba wskaźniki ze współczynnikiem mieszania) **raz, na początku**, i liczy z tej kopii całe zdarzenie, łącznie z ograniczeniami. Zamiana w trakcie nie zmienia już liczonej iskry.
+- **Jeden właściciel wersji na zdarzenie zapłonu:** przerwanie początku wypustu odczytuje wskaźnik zestawu (i przy przejściu między profilami — oba wskaźniki ze współczynnikiem mieszania) **raz, na początku**, i liczy z tej kopii całe zdarzenie, łącznie z ograniczeniami. Zamiana w trakcie nie zmienia już liczonej iskry.
 - **B/C (TCI):** wskaźnik pobierany przy decyzji o początku ładowania cewki; koniec ładowania i iskra z tej samej wersji — zmiana mapy nie rozdzieli decyzji o początku i końcu ładowania.
 - MVP-A: aktywacja przy rozbrojonym silniku (ECU-SAF-011) albo w trybie stanowiskowym (D.2).
 
@@ -1518,20 +1511,20 @@ Kod historyczny nie znika sam — zostaje do skasowania w aplikacji. **Praca sil
 
 #### E.2.3 Tryb zastępczy zapłonu (DTC-IGN-06, DTC-IGN-07, ECU-IGN-024)
 
-Iskra na krawędzi spływu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B.3.3). **Włącza go tylko iskra za wczesna albo inna niż zlecona** — spóźnione są liczone, bez reakcji. Próg 2°: C.1.9. Powrót zależy od przyczyny:
+Iskra na końcu wypustu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B.3.3). **Włącza go tylko iskra za wczesna albo inna niż zlecona** — spóźnione są liczone, bez reakcji. Próg 2°: C.1.9. Powrót zależy od przyczyny:
 
 | Przyczyna | Powrót |
 |---|---|
-| **DTC-IGN-07** — 3 iskry w 100 obrotach wcześniejsze o > 2° | **5 s bez przekroczenia**. ECU liczy prognozę dalej i porównuje ją z rzeczywistym ruchem wału, choć iskra z niej nie korzysta. Potem kąt wraca do mapy przez 0,5 s (jak zmiana profilu, C.3; decyzja Pawła 29.12.2026), a limit narasta 3 s |
+| **DTC-IGN-07** — 3 iskry w 100 obrotach wcześniejsze o > 2° | **5 s bez przekroczenia**. ECU dalej liczy iskrę z mapy i porównuje ją z rzeczywistym ruchem wału, choć jej nie używa. Potem kąt wraca do mapy przez 0,5 s (jak zmiana profilu, C.3; decyzja Pawła 29.12.2026), a limit narasta 3 s |
 | **DTC-IGN-06** — iskra inna niż zlecona: dowód usterki ECU | **dopiero po zatrzymaniu wału**; po rozruchu praca normalna, a pierwsze kolejne zdarzenie włącza tryb od nowa |
 
 #### E.2.4 Usterki skutkowe i chwile bez diagnostyki (ECU-DIA-008)
 
-**Zapisywane są wszystkie kody, także skutkowe (decyzja Pawła 27.12.2026)**, w kolejności wystąpienia. Przykład: brak zasilania czujników daje DTC-PWR-08a i kody każdego czujnika z wiązki — widać od razu, że najpierw sprawdza się zasilanie. Gdy usterka gasi silnik, zatrzask wskazuje przyczynę źródłową (B.2, DTC-PWR-08b przed DTC-IGN-01).
+**Zapisywane są wszystkie kody, także skutkowe (decyzja Pawła 27.12.2026)**, w kolejności wystąpienia. Przykład: brak zasilania czujników daje DTC-PWR-08a i kody każdego czujnika z wiązki — widać od razu, że najpierw sprawdza się zasilanie. Gdy usterka gasi silnik, komunikat wskazuje przyczynę źródłową (B.2, DTC-PWR-08b przed DTC-IGN-01).
 
 **Wyjątek — pomiar bez wartości:** przy DTC-SYS-17 (niezgodność odniesień ADC) DTC-IGN-09, -10 i DTC-SAF-08 są wstrzymane, bo wynik pomiaru nic nie znaczy (decyzja z 9.11.2026, bez zmian).
 
-**Diagnostyka wstrzymana:** czujniki — do wejścia w GOTOWOŚĆ (A.4); **DTC-PWR-06 — przy pracującym rozruszniku i 2 s po nim**, bo zapad poniżej 9 V przy zimnym rozruchu jest normalny, a rozrusznik może kręcić 5 s; DTC-COM-01 i -05 — podczas aktualizacji HMI (I.2); DTC-IGN-01, -02 i -08 — gdy uzwojenie zwiera kill albo ECU (C.1.6); DTC-OUT-07 — wg B.2.2.
+**Diagnostyka wstrzymana:** czujniki — do wejścia w GOTOWOŚĆ (A.4); **DTC-PWR-06 — przy pracującym rozruszniku i 2 s po nim**, bo zapad poniżej 9 V przy zimnym rozruchu jest normalny, a rozrusznik może kręcić 5 s; DTC-COM-01 i -05 — podczas aktualizacji HMI (I.2); DTC-IGN-01, -02 i -08 — gdy uzwojenie zwiera kill albo ENDRV jest zdjęty (C.1.6); zwieranie przy ładowaniu nie przeszkadza, bo ECU puszcza uzwojenie przed każdym impulsem; DTC-OUT-07 — wg B.2.2.
 
 #### E.2.5 Co widzi kierowca (HMI-UI-017)
 
@@ -1633,7 +1626,7 @@ Strumień zapisywany na bieżąco do pierścienia w S25FL128L — **ostatnie 8 m
 
 *Do opracowania*
 
-Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra czasowego), koło impulsowe (długość wypustu, położenie krawędzi natarcia względem GMP, opóźnienie detekcji w torze VR), a w wariantach z TPS także TPS (min/max).
+Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra czasowego), koło impulsowe (początek i koniec wypustu względem GMP, jakie widzi ECU — C.1.10), a w wariantach z TPS także TPS (min/max).
 
 ---
 

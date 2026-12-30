@@ -129,9 +129,9 @@ Zapisy po 1 M próbek na kanał (0,03–2 µs/próbkę). Pick-up na czerwonym pr
 | 7200 | 18,1 … 19,4° | ≈ 11–12° | ~430 µs |
 | 9500 | 11,4 … 12,7° | ≈ 17–19° | ~210 µs |
 
-**Analiza obrót po obrocie (27–29.12.2026, `scripts/prognoza_iskry.py`).** Z zapisów wyciągnięto 62 pełne obroty, 555–9587 obr/min.
+**Analiza obrót po obrocie (27–29.12.2026).** Z zapisów wyciągnięto 62 pełne obroty, 555–9587 obr/min.
 
-- **Uzwojenie wzbudzające: zawsze 4 impulsy między kolejnymi wypustami**, ostatni 10–48° przed krawędzią natarcia. Odstęp dwóch ostatnich wyznacza czas wypustu w tym samym obrocie: L = X / (2,334 · (1 − 0,00087 · X²)), X w ms; błąd kąta iskry ±0,5° (dopasowanie bez badanego zapisu).
+- **Uzwojenie wzbudzające: zawsze 4 impulsy między kolejnymi wypustami**, ostatni 10–48° przed krawędzią natarcia. Odstęp dwóch ostatnich wyznacza prędkość w tym samym obrocie. Od 30.12.2026 iskra liczona z niego wprost (`firmware.md` C.1.4, `scripts/zaplon.py`).
 - **Fabryczne CDI** po rozruchu daje iskrę w każdym obrocie i bierze zwłokę z poprzedniego obrotu (ok. 0,42 × poprzedni czas wypustu). Po mocnym pierwszym zapłonie obrót skraca się o 25–44 % (np. 765 → 1377 obr/min) i iskra spóźnia się, raz o ok. 8° za GMP. Nie gasi silnika.
 - **Wolne obroty:** prędkość zmienia się o 5–8 % na obrót. Bez spalania kolejny obrót jest dłuższy o 5–8 %.
 - **Brak w zapisach:** szybkich przegazówek.
@@ -144,7 +144,7 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 
 **Narastanie napięcia.** Kondensator (pierwszy impuls po iskrze, ładowanie od zera): **0,8–2,3 V/µs** w całym zakresie obrotów (rozruch 0,2–0,3 V/µs) — **Z23 potwierdzone, zapas ~20×** wobec 50 V/µs. **Zaciski uzwojenia** (zbocze, zanim dioda zacznie przewodzić): **do ~230 V/µs** przy rozruchu, 140–160 V/µs w pracy (poprawka wartości 25 V/µs z 1.12 — tamto przy próbkowaniu 8 µs) — **wymaganie odporności dv/dt dla elementu zwierającego uzwojenie przy kill (arkusz 3.2)**.
 
-**Napięcie jałowe uzwojenia wzbudzającego (oszacowanie).** Nasycenie ładowania przy rozruchu (~220–231 V przy 550–600 obr/min) wyznacza szczyt bez obciążenia ≈ **0,37–0,4 V na obr/min**; już przy 1500 obr/min przekracza 250 V (fabryczne CDI ogranicza). Przy proporcjonalności do obrotów — **rzędu 3,5 kV przy 9600 obr/min bez obciążenia** (Z37).
+**Napięcie jałowe uzwojenia wzbudzającego (oszacowanie — ❌ obalone pomiarem 30.12.2026: ok. 0,046 V na obr/min, patrz niżej).** Nasycenie ładowania przy rozruchu (~220–231 V przy 550–600 obr/min) wyznacza szczyt bez obciążenia ≈ **0,37–0,4 V na obr/min**; już przy 1500 obr/min przekracza 250 V (fabryczne CDI ogranicza). Przy proporcjonalności do obrotów — **rzędu 3,5 kV przy 9600 obr/min bez obciążenia** (Z37).
 
 **Obroty na kopnięcie (6b, ze sprężaniem, zapasowa świeca).** Ok. **3–3,5 obrotu wału**, 3 przejścia wypustu; pierwszy pełny obrót **740–880 obr/min**, trzeci 560–700 obr/min; fabryczne CDI daje **2 iskry na kopnięcie** (przejścia 1 i 2; trzecie poniżej progu ~3 V) — Z3 potwierdzone.
 
@@ -155,3 +155,22 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 **Uzwojenie ładujące bez regulatora (5b).** Szczyt CH1 − CH2: **±11,5 V (1840 obr/min), ±28,3 V (5290), ±37,1 V (7315)**; częstotliwość 4 × obroty; rośnie wolniej niż proporcjonalnie — ekstrapolacja do 9600 obr/min **~45 V**. Każdy przewód względem masy waha się do ±165 V wspólnie (pływające uzwojenie sprzęga się pojemnościowo) — bez znaczenia, gdy uzwojenie jest połączone z prostownikiem.
 
 **Przekaźnik rozrusznika (5c).** Przy naciśnięciu węzeł spada do 3,6–5,5 V (spadek na masie przy pracy rozrusznika i słabym akumulatorze), naciśnięcie ~130 ms; przy puszczeniu **+25 … +29,5 V i −19 … −23,5 V w ciągu 1 ms**, potem powrót do ~11 V. Z diodą równoległą napięcie nie przekroczyłoby ~12 V i nie zeszłoby poniżej zera — **przekaźnik nie ma diody (Z25 potwierdzone)**; szpilkę ogranicza iskrzenie na styku przycisku — klucz w ECU (bez iskrzenia) wymaga diody z Zenerem (ECU-PWR-013).
+
+## Sesja z oscyloskopem 30.12.2026 — uzwojenie bez fabrycznego CDI (Paweł, prowadzona krok po kroku)
+
+**Cel:** co uzwojenie wzbudzające daje samo z siebie i czym różni się obrót w przód od cofania. **Układ:** CDI odpięte, czarno-czerwony i zielony na masie silnika, CH1 — czerwono-biały, CH4 — czujnik wału. 16 zapisów CSV i PNG (nazwy na oscyloskopie z dopisanym zerem, np. `uzw_kop_10` = pierwsze kopnięcie); przeliczone dane w `scripts/dane/pomiary_zaplonu.npz`.
+
+| Zapisy | Co | Szczyt uzwojenia | Obroty między wypustami | Wał |
+|---|---|---|---|---|
+| `uzw_kop` 1–3 | mocne kopnięcie, świeca wkręcona | 45 / 48 / 51 V | 660–920 | 2–3 przejścia wypustu; na końcu odbicie |
+| `uzw_rez` 1–3 | jw. z rezystorem 16,3 Ω na uzwojeniu | 13,3 V na rezystorze | 460–890 | 3–4 przejścia |
+| `uzw_slabe` 1–4 | słabe kopnięcie | 19–31 V | — | nie przechodzi GMP, w 3 z 4 wał cofa się przez wypust |
+| `uzw_przod` 1–2 | tylne koło ręką w przód, bez świecy | 31–33 V | 320–660 | 5–6 przejść |
+| `uzw_tyl` 1–2 | tylne koło ręką w tył, bez świecy | 26–29 V | 310–580 | 5–6 przejść wstecz |
+| `uzw_rozrusznik` 1–2 | rozrusznik, świeca wkręcona | 40–43 V | 410–800 | 9 i 15 przejść |
+
+- **Napięcie bez obciążenia: ok. 0,046 V na obr/min w szczycie** — przeliczone na 9500 obr/min ok. 440 V, nie 3,5 kV (**Z37 obalone**). Przy kopnięciu uzwojenie samo nie naładuje kondensatora do 250 V; fabryczne CDI podbija napięcie, zwierając i puszczając uzwojenie. Nasze ECU robi to samo (`firmware.md` C.1.5).
+- **Uzwojenie jako źródło:** 13,9 Ω i ok. 0,09 H (z pary zapisów bez rezystora i z rezystorem 16,3 Ω; razem z uzwojeniem multimetr pokazał 7,5 Ω).
+- **Kierunek:** w przód napięcie w wypuście jest ujemne, przy cofaniu dodatnie. Kolejność impulsów czujnika jest w obu kierunkach ta sama — jak 2.12.2026.
+- **Rozrusznik zakłóca czujnik wału:** drgania dają fałszywe końce wypustu; stąd filtr 88 % i 0,5 ms działający tylko przy wciśniętym START.
+- **Geometria z sygnału, dla MAX9926 z R4109 1 kΩ:** początek wypustu 32,3° przed GMP, koniec 0,4° po GMP — do potwierdzenia tarczą (krok 7).

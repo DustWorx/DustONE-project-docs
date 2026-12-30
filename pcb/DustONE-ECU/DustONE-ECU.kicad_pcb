@@ -9808,16 +9808,16 @@
     (at 127.5 134.5 180)
     (descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
     (tags "capacitor")
-    (property "MPN" "AC0603JRNPO9BN101")
+    (property "MPN" "AC0603FR-071KL")
     (property "Producent" "Yageo")
     (property "Warianty" "A B C")
-    (path "/f416e1b3-871d-58ff-b566-32ae93d5ab30/fd13f0ad-5289-5f47-aae0-9bc0a7a66050")
+    (path "/f416e1b3-871d-58ff-b566-32ae93d5ab30/70621c5e-4819-55e7-b77b-a36650ae561e")
     (attr smd)
-    (fp_text reference "C4103" (at 0 -1.43) (layer "F.SilkS") hide
+    (fp_text reference "R4109" (at 0 -1.43) (layer "F.SilkS") hide
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp 4b4157e9-60d5-4c59-8433-ea7c89950c6c)
     )
-    (fp_text value "100 pF 50 V C0G" (at 0 1.43) (layer "F.Fab") hide
+    (fp_text value "1,0 kΩ 1 %" (at 0 1.43) (layer "F.Fab") hide
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp c5d5f84d-d41b-43e4-8a55-21609085cdfe)
     )
@@ -9849,7 +9849,7 @@
       (net 305 "VR_A_N") (tstamp d126f2c1-f5ac-43dc-bb9c-aedfd18b33c3))
     (pad "2" smd roundrect (at 0.775 0 180) (size 0.9 0.95) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25)
       (net 308 "VR_B_N") (tstamp 632d4fc3-be6b-4c24-8162-b50ef76beab7))
-    (model "${KICAD6_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.wrl"
+    (model "${KICAD6_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.wrl"
       (offset (xyz 0 0 0))
       (scale (xyz 1 1 1))
       (rotate (xyz 0 0 0))

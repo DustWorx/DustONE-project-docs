@@ -4,19 +4,21 @@
 Źródło danych układu: MAX9924–MAX9927 karta 19-4283 Rev 5 (Analog Devices):
   RIN 65/100/135 kΩ (s. 3), wzmocnienie wewnętrzne 1 V/V, próg minimalny 4/15/30 mV (s. 3),
   próg adaptacyjny = 1/3 szczytu poprzedniego cyklu, powrót do progu minimalnego po 45/85/140 ms bez przekroczenia (s. 3, 13),
-  zalecany rezystor szeregowy 10 kΩ na każde wejście i kondensator między wejściami (s. 14),
+  zalecany rezystor szeregowy 10 kΩ na każde wejście (s. 14),
   wejścia −0,3 V…VCC+0,3 V, prąd wejść ±40 mA (s. 2), VCC 4,5–5,5 V.
 Karta nie podaje topologii wewnętrznej — liczone dla dwóch interpretacji RIN:
   (1) każdy z czterech rezystorów wzmacniacza różnicowego = RIN, (2) różnicowa rezystancja wejściowa = RIN (R = RIN/2).
 Topologia: przewód VR_A i VR_B → 2 × 10 kΩ szeregowo → węzeł wspólny dla obu kanałów;
   kanał 1: IN1+ = VR_A, IN1− = VR_B (płat krawędzi natarcia); kanał 2: IN2+ = VR_B, IN2− = VR_A (płat krawędzi spływu).
+Od rew. E (decyzja Pawła 29.12.2026): między węzłami przy układzie rezystor R4109 1 kΩ zamiast kondensatora 100 pF — dzielnik ok. 1:41.
+Powód: przy 100 pF układ nasycał się już przy ok. 3–6 V z czujnika (Beta daje do 39 V), próg 1/3 szczytu malał względem sygnału,
+a kondensator przesuwał zbocza zależnie od amplitudy.
 """
 import numpy as np
 
 R_EXT = 2 * 10e3          # na przewód
 R_SENS = 88.0             # pick-up Bety (pomiar 30.11.2026: 87,9 Ω; 90,5 Ω przy 2 °C)
-C_DM = 100e-12            # kondensator różnicowy przy pinach
-VTH_MAX = 0.030           # próg minimalny MAX9926, maks.
+R_DM = 1000.0             # R4109 między węzłami przy pinach (rew. E; do rew. D kondensator 100 pF)
 VCC, VD_CLAMP = 5.0, 0.3  # szyna VDD5 nominalna, przewodzenie diod ESD (granica karty)
 
 def wzmocnienia(R):
@@ -31,9 +33,10 @@ def wzmocnienia(R):
     # KCL SB: prąd wpływający i = (B-SB)/R_EXT -> (SB-B)/R_EXT + i = 0
     M[1, SB] += g; M[1, B] -= g; M[1, I] += 1
     # KCL A: z SA przez R_EXT, do IN1+ (R do x1), do IN2- (R do x2, bo y2=x2)
-    M[2, A] += g + 2 * gr; M[2, SA] -= g; M[2, X1] -= gr; M[2, X2] -= gr
+    gd = 1 / R_DM
+    M[2, A] += g + 2 * gr + gd; M[2, B] -= gd; M[2, SA] -= g; M[2, X1] -= gr; M[2, X2] -= gr
     # KCL B: do IN1- (y1=x1), do IN2+ (x2)
-    M[3, B] += g + 2 * gr; M[3, SB] -= g; M[3, X1] -= gr; M[3, X2] -= gr
+    M[3, B] += g + 2 * gr + gd; M[3, A] -= gd; M[3, SB] -= g; M[3, X1] -= gr; M[3, X2] -= gr
     # wzmacniacz 1: x1 = (A + BIAS)/2 przez dzielnik R/R (BIAS = 0 w analizie małosygnałowej)
     M[4, X1] = 2; M[4, A] = -1
     # KCL na wejściu odwracającym 1 (y1=x1): (B-x1)/R = (x1-o1)/R
@@ -46,30 +49,39 @@ def wzmocnienia(R):
     v = np.linalg.solve(M, b)
     return v[O1], v[O2], (v[A] - v[B])
 
-print(f'R_EXT na przewód {R_EXT/1e3:.0f} kΩ, C_DM {C_DM*1e12:.0f} pF')
-gmin = 1.0
+print(f'R_EXT na przewód {R_EXT/1e3:.0f} kΩ, R_DM {R_DM/1e3:.1f} kΩ')
+gmin, gmax, vabmax = 1.0, 0.0, 0.0
 for interp, skala in [('(1) R = RIN', 1.0), ('(2) R = RIN/2', 0.5)]:
     for rin in (65e3, 100e3, 135e3):
         g1, g2, vab = wzmocnienia(rin * skala)
-        gmin = min(gmin, abs(g1), abs(g2))
-        print(f'{interp:14s} RIN {rin/1e3:5.0f} kΩ: wzmocnienie kanał 1 {g1:+.3f}, kanał 2 {g2:+.3f} (napięcie między pinami {vab:.3f} Vd)')
-print(f'Najmniejsze wzmocnienie {gmin:.3f} -> najmniejsza wykrywana amplituda {VTH_MAX/gmin*1e3:.0f} mV (ECU-SEN-001: 0,1 V)')
+        gmin = min(gmin, abs(g1), abs(g2)); gmax = max(gmax, abs(g1), abs(g2)); vabmax = max(vabmax, abs(vab))
+        print(f'{interp:14s} RIN {rin/1e3:5.0f} kΩ: wzmocnienie kanał 1 {g1:+.4f}, kanał 2 {g2:+.4f} (napięcie między pinami {vab:.4f} Vd)')
+VTH_MIN = (0.004, 0.015, 0.030)   # próg minimalny min., typ., maks. (karta s. 3)
+progi = [v / g for v, g in zip(VTH_MIN, (gmax, (gmin + gmax) / 2, gmin))]
+print(f'Najmniejsze wzmocnienie {gmin:.4f} -> próg minimalny na przewodzie czujnika: {progi[0]:.2f} / {progi[1]:.2f} / {progi[2]:.2f} V (4 / 15 / 30 mV)')
+SEN001, PIN_MIN = 1.3, 1.57        # ECU-SEN-001: amplituda, od której wejście musi działać; najmniejszy płat dodatni ze wszystkich nagrań Bety (6a, najwolniejsze przejście) [V]
+print(f'ECU-SEN-001: dolna granica {SEN001} V; najsłabszy zmierzony płat Bety {PIN_MIN} V (najwolniejsze przejście wału; pierwsze przejście przy kopnięciu 1,9 V) -> zapas {PIN_MIN/progi[2]:.2f}x')
+if progi[2] > SEN001: raise SystemExit('BŁĄD: próg minimalny powyżej granicy ECU-SEN-001')
+ZAKRES = 2.5                       # zakres liniowy wzmacniacza różnicowego wokół odniesienia 2,46 V (do szyn 0–5 V)
+print(f'Nasycenie wzmacniacza: ok. {ZAKRES/gmax:.0f} V z czujnika (Beta: 39 V przy 9470 obr/min); przy 100 pF było ok. 3–6 V')
 
-# Prąd wstrzykiwany przez diody ESD do VDD5 przy dużym sygnale: pętla czujnik – R_EXT – dioda do VCC – VDD5 – masa – dioda – R_EXT
+# Napięcie na pinach przy dużym sygnale: czujnik pływa, środek trzyma wewnętrzne odniesienie 2,46 V (tryb A2)
+VBIAS = 2.46
 for vd in (15, 39, 100, 200):
-    i = max(0.0, (vd - (VCC + 2 * VD_CLAMP)) / (2 * R_EXT + R_SENS))
-    p = i * i * R_EXT / 2
-    print(f'Vd {vd:4d} V: prąd do VDD5 ≤ {i*1e3:5.2f} mA, napięcie na rezystorze 10 kΩ ≤ {i*10e3:5.1f} V, moc ≤ {p*1e3:5.1f} mW (impulsowo)')
-print('Wniosek: obciążenie minimalne VDD5 musi być większe niż prąd wstrzykiwany przy 200 V -> rezystor stałego obciążenia (arkusz 4.1)')
+    i = vd / (2 * R_EXT + R_DM + R_SENS); d = vabmax * vd / 2
+    wstrzyk = max(0.0, VBIAS + d - (VCC + VD_CLAMP), d - VBIAS - VD_CLAMP)
+    print(f'Vd {vd:4d} V: piny {VBIAS-d:5.2f}…{VBIAS+d:4.2f} V (granica −0,3…{VCC+VD_CLAMP:.1f} V), diody ESD {"nie przewodzą" if wstrzyk == 0 else "PRZEWODZĄ"}, '
+          f'rezystory 10 kΩ po {i*i*R_EXT/2*1e3:.0f} mW, R4109 {i*i*R_DM*1e3:.0f} mW')
+    if wstrzyk: raise SystemExit('BŁĄD: prąd do VDD5')
+print('Wniosek: od rew. E sygnał czujnika do 200 V nie wpycha prądu do VDD5; R4105 (stałe obciążenie 5 mA) zostaje na płytce, choć nie jest już potrzebny')
 
-# Opóźnienie filtra różnicowego
-tau = 2 * R_EXT * C_DM
-for rpm in (1000, 5000, 10000):
-    print(f'{rpm:6d} obr/min: τ = {tau*1e6:.1f} µs = {tau*rpm*6:.2f}° (stałe w czasie — kompensowane jak t_op, Z27)')
-# Uśpienie: czujnik daje impulsy przy kopnięciu, ECU śpi (VDD5 = 0)
+# Przerwa R4109: wejście wraca do stanu bez dzielnika — sygnał jest, ale układ się nasyca (jak w rew. D bez kondensatora)
+i = (200 - (VCC + 2 * VD_CLAMP)) / (2 * R_EXT + R_SENS)
+print(f'Przerwa R4109 przy 200 V: prąd do VDD5 {i*1e3:.1f} mA — mniej niż R4105 pobiera ({VCC/1.0:.1f} mA); zwarcie R4109: brak sygnału, silnik nie pracuje')
+
+# Uśpienie: czujnik daje impulsy przy kopnięciu, ECU śpi (VDD5 = 0); prąd wsteczny dopiero, gdy na R4109 > 2 diody (1,2 V)
 for vd in (15, 39):
-    i = max(0.0, (vd - 2 * 0.6) / (2 * R_EXT))
-    print(f'Uśpienie, kopnięcie Vd {vd} V: zasilanie wsteczne VDD5 ≤ {i*1e3:.2f} mA impulsowo')
+    print(f'Uśpienie, kopnięcie Vd {vd} V: na R4109 {vd*R_DM/(2*R_EXT+R_DM+R_SENS):.2f} V < 1,2 V -> bez zasilania wstecznego VDD5')
 
 # ---- Ścieżka Halla [opcja] (ECU-SEN-002): wejście 22 kΩ / 10 kΩ na bazę BC847B-Q, kolektor na CRANK_SIG (2,2 kΩ do 3,3 V)
 # Od 20.12.2026 (decyzja Pawła) na pinie VR+ (VR_A): w wariancie Hall R4101 nieobsadzony, linię obciąża tylko C4101 4,7 nF i dzielnik —
@@ -95,13 +107,11 @@ for v in (35, -35):
 # Gdy przez T_WD nic nie przekroczy progu, próg wraca do minimum 4/15/30 mV. Przy N płatach dodatnich na obrót
 # na kanał okres między płatami = 60 / (N × obr/min).
 T_WD = (0.045, 0.085, 0.140)   # min., typ., maks. [s]
-VTH_MIN = (0.004, 0.015, 0.030)
 print('\nPowrót progu do minimum (watchdog 45/85/140 ms):')
 for n, opis in ((1, 'Beta — jeden płat na obrót na kanał'),):
     rpm_zawsze = 60 / (n * T_WD[0])   # powyżej: okres < 45 ms, próg zawsze adaptacyjny
     rpm_nigdy = 60 / (n * T_WD[2])    # poniżej: okres > 140 ms, próg zawsze wraca do minimum
     print(f'  {opis}: próg adaptacyjny pewny powyżej {rpm_zawsze:.0f} obr/min, '
           f'zawsze minimalny poniżej {rpm_nigdy:.0f} obr/min (pomiędzy — zależnie od egzemplarza)')
-gmax = 0.771  # największe wzmocnienie (interpretacja 1, RIN 135 kΩ)
-print(f'  Przy progu minimalnym zakłócenie różnicowe na przewodzie ≥ {VTH_MIN[0]/gmax*1e3:.0f}–{VTH_MAX/gmin*1e3:.0f} mV '
+print(f'  Przy progu minimalnym zakłócenie różnicowe na przewodzie ≥ {progi[0]:.2f}–{progi[2]:.2f} V '
       f'(egzemplarz, interpretacja RIN) przełącza komparator — kopnięcie z iskrą do sprawdzenia na prototypie ECU (Z48)')
