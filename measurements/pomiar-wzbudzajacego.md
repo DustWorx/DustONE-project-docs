@@ -306,19 +306,21 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 
 ## Krok 8 — Pojemność kondensatora w fabrycznym CDI (przy stole, O-081)
 
-**Po co:** od niej zależy, jaką energię ma fabryczna iskra i czy nasz kondensator 0,94 µF zostaje. **Zasada:** bateria 9 V ładuje kondensator CDI przez rezystor 10 kΩ, a szybkość ładowania daje pojemność.
+**Po co:** od niej zależy, jaką energię ma fabryczna iskra i czy nasz kondensator 0,94 µF zostaje. **Zasada:** bateria ładuje kondensator CDI przez rezystor 10 kΩ, a szybkość ładowania daje pojemność.
+
+**Zasilanie kroków 8 i 9:** bateria 9 V albo akumulator 12 V. Akumulator **wyjęty z motocykla albo z odpiętymi obiema klemami**, bez podłączonej ładowarki — krokodylek oscyloskopu jest połączony z uziemieniem gniazdka. Rezystor przypiąć od razu przy klemie, wtedy zwarcie przewodu za nim niczym nie grozi; drugi przewód trzymać z dala od przeciwnej klemy.
 
 **CDI odłączone od motocykla.** Najpierw przewód cewki zapłonowej z CDI zewrzeć na minutę z jego masą i sprawdzić multimetrem 0 V; zapisać też rezystancję między nimi.
 
 | Punkt | Podłączenie |
 |---|---|
 | Wspólny węzeł | czerwono-biały + czarno-czerwony (uzwojenie) + czarny (masa) z wtyczki CDI złączone razem |
-| Bateria 9 V (osobna, nie akumulator motocykla) | **plus do wspólnego węzła**; minus przez rezystor 10 kΩ na przewód, który idzie z CDI do cewki zapłonowej |
+| Bateria 9 V albo akumulator 12 V | **plus do wspólnego węzła**; minus przez rezystor 10 kΩ na przewód, który idzie z CDI do cewki zapłonowej |
 | Oscyloskop | CH1 na przewód do cewki, krokodylek masy na wspólny węzeł |
 
 **Ustawienia:** CH1 10X, DC, 2 V/dz, zero 1 działka od góry; 20 ms/dz; wyzwalanie CH1, zbocze opadające, −1 V, Single; chwila wyzwolenia 1–2 działki od lewej.
 
-**Pomiar:** podłączyć baterię na końcu — napięcie opada łagodnie do ok. −8…−9 V. Trzy zapisy `cdi_poj_1…3` (CSV i PNG). Między próbami odłączyć baterię i zewrzeć przewód cewki z węzłem na minutę (kondensator rozładowuje się tylko przez rezystor w środku CDI). Gdy następny zapis od razu skacze do −8 V, bez łagodnego zbocza — kondensator był jeszcze naładowany, czekać dłużej. Zapisać zmierzone napięcie baterii i rezystancję rezystora.
+**Pomiar:** podłączyć baterię na końcu — napięcie opada łagodnie do ok. −8 V (bateria 9 V) albo −12 V (akumulator). Trzy zapisy `cdi_poj_1…3` (CSV i PNG). Między próbami odłączyć baterię i zewrzeć przewód cewki z węzłem na minutę (kondensator rozładowuje się tylko przez rezystor w środku CDI). Gdy następny zapis od razu skacze do końcowej wartości, bez łagodnego zbocza — kondensator był jeszcze naładowany, czekać dłużej. Zapisać zmierzone napięcie baterii i rezystancję rezystora.
 
 **Odczyt na oko:** czas do 63 % końcowego napięcia ≈ 9 ms przy 0,94 µF, 22 ms przy 2,2 µF, 30 ms przy 3 µF. Napięcie końcowe niższe od baterii oznacza rezystor wewnątrz CDI — poprawka przy analizie. Brak łagodnego zbocza: przerwać i przysłać zapis.
 
@@ -326,14 +328,14 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 
 **Po co:** po przełączeniu D3102 w szereg napięcie uzwojenia po zaniku prądu przeskakuje poza wartość ustaloną; tu widać o ile. **Zasada:** przerwać mały prąd w uzwojeniu i zapisać drgania.
 
-**Wtyczka CDI wypięta, silnik nie obraca się.** Bateria 9 V: plus przez rezystor 10 kΩ na czerwono-biały, minus na czarno-czerwony (strona stojana). CH1 na czerwono-biały, krokodylek na czarno-czerwony.
+**Wtyczka CDI wypięta, silnik nie obraca się.** Zasilanie jak w kroku 8: plus przez rezystor na czerwono-biały, minus na czarno-czerwony (strona stojana). **CH1 sondą P4100 (w menu kanału 100X)** na czerwono-biały, krokodylek na czarno-czerwony. Sonda Rigol ×10 nie nadaje się do prób z 1 kΩ — ma granicę 300 V.
 
-| Próba | Rezystor | CH1 (10X, DC) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
+| Próba | Rezystor | CH1 (100X, DC) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
 |---|---|---|---|---|
-| `uzw_drg_1…3` | 10 kΩ | 5 V/dz | 50 µs/dz | −2 V |
+| `uzw_drg_1…3` | 10 kΩ | 10 V/dz | 50 µs/dz | −2 V |
 | `uzw_drg_4…6` | 1 kΩ | 100 V/dz | 50 µs/dz | −20 V |
 
-**Pomiar:** baterię podłączyć na ok. 1 s, włączyć Single, szybko odłączyć przewód baterii. Oscyloskop zapisze drgania. Przy 1 kΩ pojawia się na ułamek milisekundy do ok. 300 V (energia znikoma, 4 µJ) — nie trzymać gołych końcówek palcami. CSV i PNG każdej próby.
+**Pomiar:** podłączyć zasilanie na ok. 1 s, włączyć Single, szybko oderwać przewód z rezystorem od czerwono-białego (nie od klemy akumulatora). Oscyloskop zapisze drgania. Przy 1 kΩ pojawia się na ułamek milisekundy do ok. 400 V (energia znikoma, 8 µJ) — nie trzymać gołych końcówek palcami. CSV i PNG każdej próby.
 
 **Wynik:** stosunek drugiego szczytu do pierwszego ≤ 30 % — D3102 w szereg bez dodatków; więcej — obwód tłumiący na wejściu uzwojenia.
 
