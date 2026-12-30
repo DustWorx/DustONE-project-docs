@@ -20,7 +20,7 @@ import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
 REW, DATA = 'S', '2026-12-30'
-STATUS = 'DO PRZEGLĄDU — tylko opisy'
+STATUS = 'SPRAWDZONY przez Pawła 30.12.2026'
 BC = 'scripts/blok_cdi.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / Diodes BC807-40Q-7-F (AEC-Q101)'
