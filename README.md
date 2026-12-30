@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu) — płytkę można zamawiać; w toku specyfikacja firmware (2-FW): C.2 dla wariantu A (27.12.2026), diagnostyka E.2 (29.12.2026), zasada zapłonu napisana od nowa i opisy kodów usterek według UDS (30.12.2026) gotowe; dalej I, G i J** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu); zamówienie płytek wstrzymane 30.12.2026 — zmiana przy uzwojeniu zapłonu (O-081); w toku specyfikacja firmware (2-FW): C.2 dla wariantu A (27.12.2026), diagnostyka E.2 (29.12.2026), zasada zapłonu napisana od nowa i opisy kodów usterek według UDS (30.12.2026) i podział pracy procesora I (30.12.2026) gotowe; dalej G i J** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
@@ -32,8 +32,8 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 | Kody usterek w macierzy | 80 |
 | Kody UDS pokazywane użytkownikowi | 112 |
 | Identyfikatory testów | 239 |
-| Pozycje otwarte | 79 |
-| Założenia (5 obalone, 2 wycofane, 11 potwierdzonych, 51 niepotwierdzonych) | 69 |
+| Pozycje otwarte | 80 |
+| Założenia (5 obalone, 2 wycofane, 11 potwierdzonych, 52 niepotwierdzonych) | 70 |
 
 ---
 
@@ -41,7 +41,7 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 **Schemat ECU — arkusze narysowane: 24 (sprawdzone przez Pawła: 24, do przeglądu: 0); do narysowania: brak** (tabela arkuszy: `schemat/README.md`, słownik skrótów i nazw sieci: `schemat/SKROTY.md`); arkusz 9.1 (diody serwisowe) narysowany 20.12.2026. Złącza wybrane 20.12.2026: J8101 TE AMPSEAL 35 (złocone) — całe ECU poza wysokim napięciem, J3101 Molex MX150L 2×2 — wyjście CDI.
 
-**Lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` (do zakupu: 131 pozycji, 447 szt. na ECU A, zamienniki dla 23 pozycji o słabej dostępności) i `ECU-BOM.csv` (pełna, A/B/C) — generuje `scripts/bom.py` z arkuszy i `schemat/dane/bom.py`. Koszty i zakup prowadzi Paweł; kolejne zamienniki na jego pytanie. **Przegląd całego schematu** (`schemat/PRZEGLAD.md`) i **wytyczne PCB** (`schemat/PCB.md`) — 21.12.2026. **Schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); po tym dniu zmienione: 4.1 rew. E (R4109 1 kΩ, sprawdzony 30.12.2026) i 3.1 rew. S (tylko opisy, sprawdzony 30.12.2026); bieżące rewizje w `schemat/README.md`. Kolejność dalej: **projekt płytki ECU zamknięty 27.12.2026 (decyzja Pawła)** — 80 × 112 mm, 6 warstw, footprinty wszystkich 536 elementów porównane (`pcb/README.md`, wytyczne `schemat/PCB.md`); **pliki produkcyjne gotowe 27.12.2026** (`pcb/produkcja/`, producent JLCPCB, ustawienia zamówienia w `pcb/README.md`); przegląd O-057 przed zamówieniem płytki wykonany 27.12.2026, na razie bez uwag (Paweł i kolega po fachu). Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 (kąt zbocza VR) na prototypie, z tarczą z wydruku zamiast enkodera. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026); **zasada zapłonu od nowa 30.12.2026** (`firmware.md` C.1.2–C.1.12, wzorzec `scripts/zaplon.py`): ECU samo ładuje kondensator do 250 V i daje iskrę tylko wtedy, gdy czujnik wału zgadza się z uzwojeniem. **Przed podłączeniem do motocykla — próba na stole** (`proces.md` 3.1).
+**Lista materiałowa — etap zamknięty 23.12.2026 (decyzja Pawła):** `schemat/wynik/ECU-BOM.xlsx` (do zakupu: 131 pozycji, 447 szt. na ECU A, zamienniki dla 23 pozycji o słabej dostępności) i `ECU-BOM.csv` (pełna, A/B/C) — generuje `scripts/bom.py` z arkuszy i `schemat/dane/bom.py`. Koszty i zakup prowadzi Paweł; kolejne zamienniki na jego pytanie. **Przegląd całego schematu** (`schemat/PRZEGLAD.md`) i **wytyczne PCB** (`schemat/PCB.md`) — 21.12.2026. **Schemat — etap zamknięty 23.12.2026:** wszystkie 24 arkusze sprawdzone przez Pawła, także poprawka ESD (O-077); po tym dniu zmienione: 4.1 rew. E (R4109 1 kΩ, sprawdzony 30.12.2026) i 3.1 rew. S (tylko opisy, sprawdzony 30.12.2026); bieżące rewizje w `schemat/README.md`. Kolejność dalej: **projekt płytki ECU zamknięty 27.12.2026 (decyzja Pawła)** — 80 × 112 mm, 6 warstw, footprinty wszystkich 536 elementów porównane (`pcb/README.md`, wytyczne `schemat/PCB.md`); **pliki produkcyjne gotowe 27.12.2026** (`pcb/produkcja/`, producent JLCPCB, ustawienia zamówienia w `pcb/README.md`); przegląd O-057 przed zamówieniem płytki wykonany 27.12.2026, na razie bez uwag (Paweł i kolega po fachu). **Nie zamawiać z obecnych plików (30.12.2026):** dioda w szeregu z uzwojeniem wzbudzającym zmieni płytkę (O-081); najpierw dwa pomiary Pawła — kondensator fabrycznego CDI i drgania uzwojenia (`measurements/pomiar-wzbudzajacego.md`, kroki 8 i 9). Potem HMI tym samym trybem co ECU: makieta RVT35 + Nucleo, drzewo zasilania i drabinka przycisków, arkusze, BOM, PCB. Pomiary na fabrycznym motocyklu wykonane 30.11–2.12.2026; zostaje krok 7 (kąt zbocza VR) na prototypie, z tarczą z wydruku zamiast enkodera. Tor zapłonu MVP-A: AC-CDI z fabryczną cewką i energią z uzwojenia wzbudzającego (decyzja 18.10.2026); **zasada zapłonu od nowa 30.12.2026** (`firmware.md` C.1.2–C.1.12, wzorzec `scripts/zaplon.py`): ECU samo ładuje kondensator do 250 V i daje iskrę tylko wtedy, gdy czujnik wału zgadza się z uzwojeniem. **Przed podłączeniem do motocykla — próba na stole** (`proces.md` 3.1).
 
 ---
 
@@ -53,7 +53,7 @@ Każdy plik odpowiada na jedno pytanie.
 |---|---|
 | [`produkt.md`](produkt.md) | **Co budujemy i jak to jest zbudowane?** Zakres, warianty, decyzje sprzętowe z uzasadnieniami i odrzuconymi alternatywami, komponenty, zasilanie, złącze, uśpienie, HMI, budżety, obudowy, obwiednia środowiskowa |
 | [`wymagania.md`](wymagania.md) | **Co musi być spełnione i czym to udowodnimy?** Wymagania (liczba w tabeli stanu wyżej) z wartościami i metodą weryfikacji + tabela pokrycia od wymagania do dowodu |
-| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; otwarte C.2 dla B/C, G, reszta I i J (stan w `proces.md`, wiersz 2-FW) |
+| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; otwarte C.2 dla B/C, G i reszta J (stan w `proces.md`, wiersz 2-FW) |
 | [`otwarte.md`](otwarte.md) | **Czego jeszcze nie wiemy i co może być fałszywe?** Jedyny rejestr pozycji otwartych, założenia, ryzyka zaakceptowane świadomie |
 | [`proces.md`](proces.md) | **W jakiej kolejności i kiedy można przejść dalej?** Fazy, bramki, kryteria odbioru wyrobu, plan prac |
 | [`HISTORIA.md`](HISTORIA.md) | **Co się zmieniło i dlaczego?** Jedna linia na zmianę merytoryczną, najnowsze u góry |

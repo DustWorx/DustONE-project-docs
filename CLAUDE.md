@@ -83,6 +83,7 @@ Ogólne:
 | `wytyczne_pcb.py` | Sekcja „Wskazówki z arkuszy” w `schemat/PCB.md` z uwag arkuszy i opisów elementów; aktualność sprawdza `kontrola.py` |
 | `bom.py` | Lista materiałowa z arkuszy i `schemat/dane/bom.py` → `schemat/wynik/ECU-BOM.xlsx` (do zakupu: ECU A z zamiennikami, różnice B i C, nieobsadzone, wtyki i narzędzia) i `ECU-BOM.csv` (pełna, A/B/C, kwalifikacja, status); błąd przy elemencie bez numeru i niezgodności arkusz ↔ BOM; `--sprawdz` wywołuje `kontrola.py`. Po każdej zmianie arkusza albo numeru — razem z `generuj.py` (numery „(BOM)” w PDF) |
 | `budzet_wykonalnosci.py` | Budżet ECU i HMI: pamięć, RAM, procesor, CAN, S25FL128L |
+| `harmonogram.py` | Podział pracy procesora ECU (`firmware.md` I.4): najgorszy czas reakcji przerwań zapłonu (≤ 10 µs), najgorszy koniec każdego zadania wobec terminu, obciążenie przy pełnych przydziałach wobec 60 %, zapas; po zmianie zadań, okresów albo przydziałów; błąd = kod 1 |
 | `szkielet/build.sh` (uruchamiać przez `bash`) | Pomiar rozmiaru bibliotek ST kompilacją szkieletu (pobiera kompilator xPack i biblioteki ST) |
 | `bilans_logu.py` | Czarna skrzynka i podział S25FL128L |
 | `bilans_map.py` | Rozmiar profilu map i RAM na mapy (profil aktywny + „następny”) |
@@ -128,5 +129,5 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 
 - ECU: STM32G474VET3 (LQFP100). HMI: STM32G474RET3 (LQFP64) + Riverdi RVT35HHBFWN00 (EVE4 BT817Q, pamięć 32 MB w module). Płytka deweloperska dla obu: Nucleo z STM32G474RE.
 - **Piny procesora wyjść PROFET (decyzja Pawła 26.12.2026; arkusze 5.1 rew. G i 2.2 rew. L):** PF9 = światła postojowe (OUT1), PD12 = wentylator (OUT2), PB9 = światła mijania (OUT7), PA1 = światła drogowe (OUT8). Zapisy sprzed 26.12.2026 (PD12 postojowe, PF9 wentylator, PA1 mijania, PB9 drogowe) są nieaktualne — nie wracać do nich. W BTS7008-2EPA piny 12–14 to OUT0 (wejście IN0), a 8–10 to OUT1 (IN1). DSEL (PB0) niski = pomiar OUT2, 4, 6, 8, wysoki = OUT1, 3, 5, 7. Pełna tabela 8 kanałów: `firmware.md` C.3.
-- Firmware jeszcze nie istnieje; specyfikacja w `firmware.md` — otwarte punkty C.2 dla B/C, G, I, część J.
+- Firmware jeszcze nie istnieje; specyfikacja w `firmware.md` — otwarte punkty C.2 dla B/C, G, część J.
 - Pomiary na motocyklu i makiety wykonuje Paweł wg `measurements/`.

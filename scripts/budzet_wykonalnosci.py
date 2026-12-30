@@ -103,9 +103,7 @@ RAM = [
 # --- procesor ECU przy 10 000 obr/min: (zrodlo, zdarzen/s, us min, us max) - szacunek
 OBR_S = 10_000 / 60
 CPU = [
-    ('zbocza VR (2 na obrot): przechwyt, estymator', 2 * OBR_S, 3, 6),
-    ('planowanie iskry: mapa, alfa_max, HRTIM', OBR_S, 3, 6),
-    ('ADC wstrzykiwane: kondensator, wzbudzajacy', 2 * OBR_S, 2, 3),
+    ('zaplon: wypust, progi napiecia, terminy (do 24 na obrot, harmonogram.py)', 24 * OBR_S, 2, 5),
     ('petla 1 kHz: stany, wyjscia, 80 kontroli DTC', 1000, 30, 80),
     ('czarna skrzynka: rekord 100 Hz', 100, 20, 40),
     ('akcelerometr 200 Hz, wywrotka', 200, 5, 10),

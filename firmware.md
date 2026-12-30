@@ -126,8 +126,8 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 
 ### A.5 Pozostaje do doprecyzowania (przy punkcie I)
 
-- Czasy i warunki szczegółowe przejść między stanami (ustępowanie usterek — E.2.2)
-- Maksymalny czas trwania stanu ZATRZYMYWANIE (ile na dokończenie zapisu logów)
+- Czasy i warunki przejść: ustępowanie usterek — E.2.2; pozostałe wynikają z tabeli A.3 i okresu zadania bezpieczeństwa 1 ms (I.4).
+- **ZATRZYMYWANIE nie czeka na zapis logów — propozycja z 30.12.2026, do akceptacji Pawła.** Kończy się, gdy wyjścia są wygaszone (jeden przebieg zadania wyjść, ≤ 10 ms); logi dopisuje zadanie w tle już w GOTOWOŚCI. Powód: po zgaśnięciu na podjeździe kierowca kopie od razu, a zapis stron do pamięci trwałby setki milisekund. Test negatywny: kopnięcie 100 ms po zgaśnięciu, w trakcie zapisu zdarzenia — iskra jak zwykle, zdarzenie zapisane w całości.
 
 ---
 
@@ -236,8 +236,8 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 | 1 | Ścieżka 1 kill: zwarcie wzbudzającego (komparator ścieżki 1, TLV1822-Q1; klucz Q3103 osobny od ogranicznika od 3.12.2026) | STOP i przerwę przewodu przy dowolnym stanie firmware; odcina energię kolejnych iskier | już naładowany kondensator (jeszcze jedna iskra — pokrywa ścieżka 2); utrata VDD5 (wyjście RUN przez podciągnięcie do VDD3_3 — pokrywa ścieżka 2: bramka AND i impuls bramki też z VDD5); przetarcie przewodu kill do akumulatora (wejścia TLV1822 poza zakresem — pokrywa ścieżka 2) | przewód i przycisk kill (O-015); VDD5 (okno ratiometryczne z podciągnięciem kill — wspólne z ścieżką 2 z konieczności) | niezależna od firmware i od komparatora ścieżki 2 |
 | 2 | Ścieżka 2 kill: bramka AND (komparator ścieżki 2, LM2903B-Q1) | STOP, przerwę przewodu, brak zasilania komparatora ścieżki 2 lub bramki | uszkodzenie bramki przepuszczające impuls mimo braku zezwolenia; komparator ścieżki 2 utknięty w RUN (pokrywa ścieżka 1) | przewód i przycisk kill | niezależna od firmware i od komparatora ścieżki 1 |
 | 3 | Rozrusznik: dwa klucze z różnych źródeł polecenia | pojedyncze zwarcie dowolnego klucza; polecenie firmware bez przycisku; usterkę jednego progu | zwarcie obu kluczy; przycisk START zwarty (np. woda) **i** jednocześnie polecenie firmware | przekaźnik; przycisk START (także budzenie) | niezależne parami |
-| 4 | Bramka impulsowa tyrystora (ECU-IGN-005) | wyjście HRTIM zawieszone w stanie wysokim lub niskim, zamrożony zegar — najwyżej 1 iskra | wyjście, które się przełącza: każde zbocze = iskra (błędny kod, programowe wymuszenie, zakłócenie na linii) | brak — elementy bierne | niezależna, **tylko dla stanów zawieszonych** |
-| 5 | Start timera początkiem wypustu (ECU-IGN-023) | błąd obliczenia przy poprawnym firmware | **błędne firmware:** HRTIM ma programowe wymuszenie wyjścia (rejestr SETxR, bit SST — „Software Set trigger”, zapis 1 wymusza stan aktywny); źródło zdarzenia i opóźnienie zapisuje firmware | procesor, firmware, konfiguracja HRTIM | **nie jest niezależny od firmware** — brzmienie poprawione 1.11.2026; **MPU** (ECU-SAF-023): zapis tylko z modułu zapłonu; sprzętowe okno kątowe do oceny z O-009 |
+| 4 | Bramka impulsowa tyrystora (ECU-IGN-005) | wyjście licznika zapłonu zawieszone w stanie wysokim lub niskim, zamrożony zegar — najwyżej 1 iskra | wyjście, które się przełącza: każde zbocze = iskra (błędny kod, programowe wymuszenie, zakłócenie na linii) | brak — elementy bierne | niezależna, **tylko dla stanów zawieszonych** |
+| 5 | Start timera początkiem wypustu (ECU-IGN-023) | błąd obliczenia przy poprawnym firmware | **błędne firmware:** licznik ma programowe wymuszenie wyjścia (TIM3: tryb „force active” w rejestrze CCMR2; w B/C HRTIM: bit SST w SETxR); źródło zdarzenia i opóźnienie zapisuje firmware | procesor, firmware, konfiguracja licznika | **nie jest niezależny od firmware** — brzmienie poprawione 1.11.2026; **MPU** (ECU-SAF-023): zapis tylko z modułu zapłonu; sprzętowe okno kątowe do oceny z O-009 |
 | 6 | Watchdog (dawniej TPS3430-Q1) | zawieszenie, kod poza oknem czasowym, awarię zegara procesora | pojedynczą błędną iskrę (O-012, dopuszczalny czas 0); procesor zatrzaśnięty (latch-up) — reset go nie przywraca; pętlę, która poprawnie obsługuje watchdog (O-012) | szyna 3,3 V z procesorem; **skutek wyłącznie przez reakcję procesora na reset** | **rozwiązane 1.11.2026:** watchdog PMIC opuszcza ENDRV → bramka AND i rozrusznik zablokowane bez udziału procesora |
 | 7 | BOR w STM32G474 | spadek 3,3 V poniżej progu | próg ustawiony za nisko (bajty opcji); uszkodzenie procesora | struktura chronionego procesora | **rozwiązane 1.11.2026:** niezależny nadzór UV/OV w PMIC (reset, ENDRV); BOR zostaje jako druga warstwa |
 | 8 | Power Good przetwornic (do 1.11.2026) | wykrycie szyny poza tolerancją | reakcję — sygnał trafia tylko do firmware | firmware | przetwornice zastąpione PMIC — nadzór z reakcją sprzętową |
@@ -342,8 +342,8 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 |---|---|---|
 | Uzwojenie wzbudzające → dioda → kondensator zapłonowy | **Ładowanie sterowane przez ECU** (od 30.12.2026): Q3103 zwiera uzwojenie, żeby narósł prąd, i puszcza je na kondensator; koniec przy 250 V (C.1.5). Samo uzwojenie daje przy kopnięciu tylko 19–51 V | ECU-IGN-025, Z14 |
 | Tyrystor | Rozładowanie kondensatora przez uzwojenie pierwotne = iskra. Wyłącza się sam po spadku prądu poniżej prądu podtrzymania | — |
-| **Bramka tyrystora sprzężona pojemnościowo** (kondensator szeregowy + dioda rozładowująca + rezystor bramka–katoda) | Zbocze z HRTIM daje jeden krótki impuls prądu bramki; **zawieszone wyjście w stanie wysokim daje najwyżej jedną iskrę** | **ECU-IGN-005** |
-| **Bramka AND w torze impulsu:** impuls z HRTIM × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach | Druga ścieżka odcięcia (obok zwarcia uzwojenia wzbudzającego). **Komparator jest zezwoleniem, nie wetem:** zanik jego zasilania blokuje iskrę sprzętowo. Zastępuje tranzystor zwierający bramkę do katody (decyzja Pawła 1.11.2026) | ECU-SAF-001, -016 |
+| **Bramka tyrystora sprzężona pojemnościowo** (kondensator szeregowy + dioda rozładowująca + rezystor bramka–katoda) | Zbocze z licznika zapłonu (TIM3) daje jeden krótki impuls prądu bramki; **zawieszone wyjście w stanie wysokim daje najwyżej jedną iskrę** | **ECU-IGN-005** |
+| **Bramka AND w torze impulsu:** impuls z licznika zapłonu × zezwolenie z komparatora kill switcha, rezystory ściągające na obu wejściach | Druga ścieżka odcięcia (obok zwarcia uzwojenia wzbudzającego). **Komparator jest zezwoleniem, nie wetem:** zanik jego zasilania blokuje iskrę sprzętowo. Zastępuje tranzystor zwierający bramkę do katody (decyzja Pawła 1.11.2026) | ECU-SAF-001, -016 |
 | **Klucz kill zwierający uzwojenie wzbudzające — MOSFET Q3103** (arkusz 3.1), sterowany **komparatorem ścieżki 1** (KILL_EN1) **i zezwoleniem procesora EXC_CHG_EN (PB4)**: tranzystory ściągające bramkę połączone szeregowo — STOP albo zdjęte zezwolenie zwiera uzwojenie; procesor nie może znieść zwarcia od kill. Bramka z VBAT_PROT tylko przy VDD5 (decyzje Pawła 3.12.2026, O-072) | Pierwsza ścieżka odcięcia: odcina energię kolejnych iskier. **Od 30.12.2026 tym samym kluczem ECU ładuje kondensator i sprawdza kierunek obrotu (C.1.5, C.1.12).** Bez zasilania rozwiera się — zanik zasilania pokrywa bramka AND | ECU-SAF-001 |
 | **Klucz ogranicznika ładowania — tyrystor Q3102** (arkusz 3.1), osobny od klucza kill od 3.12.2026; odporność na narastanie napięcia **≥ 500 V/µs** (TN3050H: 1000 V/µs; 2× zmierzonych 230 V/µs) | Patrz „Ogranicznik ładowania” niżej | ECU-IGN-034 |
 | **Ogranicznik ładowania kondensatora** (próg WN zasilany z obwodu WN → klucz zwierający uzwojenie wzbudzające) | **Zabezpieczenie** — zatrzymuje ładowanie, gdy napięcie kondensatora przekroczy próg; **bez firmware i bez zasilania ECU**. Szczegóły niżej | **ECU-IGN-034** |
@@ -352,13 +352,13 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 | Przechwytywanie wyzwolenia (wejście timera) | Porównanie rzeczywistego wyzwolenia ze zleconym | ECU-IGN-024 |
 | Rozładowanie kondensatora po zatrzymaniu | Bezpieczeństwo serwisu | ECU-IGN-026 |
 
-**Wymaganie dla firmware (bramka AND):** przez cały czas, gdy kill switch jest w STOP, wyjście HRTIM musi być w stanie niskim, a zapłon może wrócić dopiero po ponownej synchronizacji. Inaczej zwolnienie przycisku w chwili wysokiego stanu wyjścia przepuści zbocze i da jedną iskrę w przypadkowym kącie (`produkt.md` rozdz. 7, scenariusze negatywne).
+**Wymaganie dla firmware (bramka AND):** przez cały czas, gdy kill switch jest w STOP, wyjście licznika zapłonu (PC8) musi być w stanie niskim, a zapłon może wrócić dopiero po ponownej synchronizacji. Inaczej zwolnienie przycisku w chwili wysokiego stanu wyjścia przepuści zbocze i da jedną iskrę w przypadkowym kącie (`produkt.md` rozdz. 7, scenariusze negatywne).
 
 **Czego impulsowa bramka nie robi:** nie chroni przed procesorem generującym fałszywe zbocza — każde zbocze to impuls. Przed tym chronią ECU-IGN-024 (reakcja od pierwszego zdarzenia), watchdog i obie ścieżki kill switcha.
 
-**Pomiar napięcia kondensatora (od 1.11.2026, ECU-IGN-028):** HRTIM wyzwala przetwornik ADC sprzętowo tuż przed zaplanowanym impulsem bramki — kondensator jest wtedy naładowany, a napięcie stoi. Po zatrzymaniu wału firmware śledzi rozładowanie (ECU-IGN-029).
+**Pomiar napięcia kondensatora (od 1.11.2026, ECU-IGN-028):** ADC1 mierzy kondensator bez przerwy, co ≤ 5 µs; zapisana zostaje ostatnia próbka przed impulsem bramki — kondensator jest wtedy naładowany, a napięcie stoi. Po zatrzymaniu wału firmware śledzi rozładowanie (ECU-IGN-029).
 
-**MPU (od 1.11.2026, ECU-SAF-023):** rejestry HRTIM w obszarze dostępnym tylko dla modułu zapłonu w trybie uprzywilejowanym. Wymaga systemu czasu rzeczywistego z obsługą MPU (np. FreeRTOS-MPU) i podziału zadań na uprzywilejowane i zwykłe.
+**MPU (od 1.11.2026, ECU-SAF-023):** rejestry licznika zapłonu (TIM3 w A, HRTIM w B/C) w obszarze dostępnym tylko dla modułu zapłonu w trybie uprzywilejowanym. Wymaga systemu czasu rzeczywistego z obsługą MPU (np. FreeRTOS-MPU) i podziału zadań na uprzywilejowane i zwykłe.
 
 **Pominięta iskra (O-003, poprawione 30.12.2026).** Uzwojenie bez obciążenia daje ok. 0,046 V na obr/min (pomiar), czyli ok. 440 V przy 9500 obr/min, a nie kilka kV. Gdy ładuje ECU, po naładowaniu do 250 V uzwojenie jest zwierane, więc pominięcie iskry nie podnosi napięcia (12 pominiętych z rzędu: do 272 V, `scripts/zaplon.py` D). Bez sterowania — uśpione ECU, zawieszony procesor, zdjęty ENDRV — kondensator ładuje się biernie, najwyżej do napięcia uzwojenia; powyżej progu zatrzymuje go ogranicznik.
 
@@ -383,11 +383,11 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 ##### Decyzja architektoniczna: impuls zapłonu generuje peryferium, nie program
 
-**Decyzja 2026-09-20.** Impuls sterujący driverem zapłonu powstaje w peryferium HRTIM mikrokontrolera, a nie przez zapis do rejestru portu z poziomu zadania.
+**Decyzja 2026-09-20.** Impuls sterujący driverem zapłonu powstaje w liczniku mikrokontrolera, a nie przez zapis do rejestru portu z poziomu zadania. **W wariancie A jest to TIM3 (decyzja Pawła 30.12.2026)**, w B/C HRTIM. Powód: HRTIM liczy najdłużej 1,54 ms, a przy 1200 obr/min potrzeba 2,1 ms, więc zwłokę trzeba by składać z części. TIM3 ma te same cztery piny (PC6, PB5, PC8, PB7), przy 10 MHz liczy do 6,5 ms z krokiem 0,1 µs (0,006° przy 10 500 obr/min) i też startuje sprzętowo od czujnika.
 
 Uzasadnienie liczbowe: przy 6000 obr/min jeden stopień obrotu wału trwa 27,8 µs, przy 10 000 obr/min — 16,7 µs. Wymaganie ECU-IGN-002 dopuszcza błąd ≤ 1,0° w 99,9 percentylu. Wyjście przełączane z poziomu zadania podlega opóźnieniom obsługi przerwań i szeregowania rzędu dziesiątek mikrosekund, czyli rzędu całego budżetu błędu — **wymaganie byłoby niespełnialne niezależnie od jakości kodu**. Układ porównania w timerze wystawia zbocze z jitterem rzędu nanosekund.
 
-To jest standard branżowy, nie rozwiązanie autorskie: NXP eTPU to osobny procesor z własnym rdzeniem i pamięcią, z gotowymi funkcjami *Spark and Dwell Time*, sterowania wtryskiem i trybem kątowym; Infineon AURIX ma GTM, Renesas RH850 ma ATU. Decyzja porządkuje też wybór STM32G474 — układ wybrano właśnie za HRTIM, a przy sterowaniu programowym HRTIM byłby zbędny.
+To jest standard branżowy, nie rozwiązanie autorskie: NXP eTPU to osobny procesor z własnym rdzeniem i pamięcią, z gotowymi funkcjami *Spark and Dwell Time*, sterowania wtryskiem i trybem kątowym; Infineon AURIX ma GTM, Renesas RH850 ma ATU. Decyzja porządkuje też wybór STM32G474 — układ wybrano za HRTIM, potrzebny w B/C do zapłonu TCI i dwóch wtryskiwaczy.
 
 ##### Impulsowa bramka tyrystora — domknięcie ECU-IGN-005 (25.10.2026)
 
@@ -470,7 +470,7 @@ Sprzęt: `produkt.md` 5.1. VREF+ = VDDA (VDD3/5 przez filtr LC).
 - **Kontrola krzyżowa co 100 ms:** VMON_BG PMIC (2,5 V ±2 %, multiplekser PMIC A.8, pin PD9) daje VREF+ drugą drogą. **Rozbieżność > 5 % przez 1 s → DTC-SYS-17** (decyzja Pawła 9.11.2026). Najgorszy przypadek tolerancji: VMON_BG ±2 % + VREFINT ±0,6 % (Z24) + offset ADC i ustalanie ±0,3 % ≈ 2,9 %; błąd wzmocnienia ADC się znosi, bo oba odniesienia mierzy ten sam przetwornik.
 - **Druga droga pomiaru szyn** (VDD5/2, VSOUT1/4, VBATP/10 z multipleksera PMIC) służy do rozstrzygnięcia, czy przy DTC-PWR-08a/08b uszkodzona jest szyna, czy dzielnik — bez własnego progu.
 - **Multiplekser PMIC:** przełączanie od wysokich napięć do niskich (karta 5.4.9.1), czas ustalania przed próbką, czas próbkowania ADC dopasowany do rezystancji wyjścia (3–15 kΩ dla VMON_BG, do 200 kΩ dla VBATP). Pin DIAG_OUT wspólny z multiplekserem cyfrowym — podział czasowy.
-- **Próbki poza chwilą wyładowania CDI** — chwila iskry jest znana z HRTIM.
+- **Próbki poza chwilą wyładowania CDI** — chwila iskry jest znana z licznika zapłonu.
 - **Zadziałanie bez usterki:** skrajne temperatury, stan przejściowy po przełączeniu multipleksera, za krótki czas próbkowania, zakłócenie od iskry. Przeciwdziała filtr 1 s, czas ustalania i próbkowanie poza iskrą. **Test negatywny:** −40…+85 °C i praca do 10 000 obr/min — brak DTC-SYS-17.
 
 ##### Decyzja — niezgodność wersji protokołu (2026-09-20)
@@ -533,7 +533,7 @@ Zapis ten zostaje w dokumencie jako ostrzeżenie: rozdz. 6.4 dokumentu procesu *
 | DTC-SYS-07 | Brak wolnych sektorów lub zużycie pamięci | licznik cykli kasowania sektora | — | **K0** | Nadpisywanie najstarszych wpisów, zapis zdarzenia |
 | DTC-SYS-08 | Zegar utracił czas | domena podtrzymywana nieważna przy starcie (od 29.11.2026: wyczerpane lub wyjęte ogniwo CR2032 — odłączenie akumulatora domeny nie kasuje) | — | **K0** | Znaczniki czasu względne od startu, **oznaczone w logu jako niepewne**; czas ustawia aplikacja desktop |
 | DTC-SYS-10 | Niespójny licznik motogodzin | suma kontrolna rekordu | — | **K1** | Odtworzenie z ostatniego spójnego zapisu, zdarzenie w logu |
-| **DTC-SYS-11** | **Naruszenie ochrony pamięci (MPU)** | wyjątek MemManage — zapis do chronionego obszaru, np. rejestrów HRTIM spoza modułu zapłonu (ECU-SAF-023) | natychmiast | **K4** | Reset z zapisem migawki i przyczyny, jak DTC-SAF-02; wlicza się do licznika resetów (ECU-SAF-006) |
+| **DTC-SYS-11** | **Naruszenie ochrony pamięci (MPU)** | wyjątek MemManage — zapis do chronionego obszaru, np. rejestrów licznika zapłonu spoza modułu zapłonu (ECU-SAF-023) | natychmiast | **K4** | Reset z zapisem migawki i przyczyny, jak DTC-SAF-02; wlicza się do licznika resetów (ECU-SAF-006) |
 | **DTC-SYS-12** | **Utrata domeny podtrzymywanej** (od 4.11.2026; od 29.11.2026 niezależnie od Pwon) | domena nieważna przy starcie (B.4) | — | **K1** | Log, ostrzeżenie; czas niepewny jak DTC-SYS-08. Wskazuje wyczerpane lub wyjęte ogniwo CR2032, usterkę gniazda albo diody (arkusz 1.3) |
 | **DTC-SYS-13** | Temperatura wnętrza ECU — próg T1 | **> 85 °C** (cieplejszy z dwóch NTC); ustąpienie < 80 °C | 5 s | **K1** | Ostrzeżenie na HMI (ECU-SAF-020) |
 | **DTC-SYS-14** | Temperatura wnętrza ECU — próg T2 | **> 95 °C** (jw.); ustąpienie < 90 °C | 5 s | **K1** | Wyłączenie świateł i wyjść aux; wentylator chłodnicy i rozrusznik pozostają (ECU-SAF-020) |
@@ -985,7 +985,7 @@ Jeden impuls bramki na wypust. Iskry nie ma, dopóki zasada 3 albo 4 jej nie dop
 
 **Czego nie zakłada:** kopii fabrycznego CDI ani stałej prędkości wału między obrotami.
 
-**Wykonanie:** ADC2 mierzy uzwojenie (PC4), ADC1 kondensator (PC0), oba w ciągłej konwersji z okresem **≤ 5 µs**. Początek wypustu startuje timer iskry sprzętowo (EEV10), koniec wypustu — drugi odcinek 50 µs (EEV6), który watchdog analogowy (> 5 V) kasuje. **Zwłoka bywa dłuższa niż jeden okres HRTIM** (najwyżej 1,54 ms przy 42,5 MHz; przy 1200 obr/min potrzeba 2,1 ms) — składana z pełnych okresów i reszty; przepełnienie nie może dać wcześniejszej iskry (T-IGN-023). Zlecona iskra jest kasowana, gdy uzwojenie zwiera kill albo ENDRV jest zdjęty. **Sposób ustawienia HRTIM do sprawdzenia na płytce Nucleo.**
+**Wykonanie:** ADC2 mierzy uzwojenie (PC4), ADC1 kondensator (PC0), oba w ciągłej konwersji z okresem **≤ 5 µs**. **Licznik zapłonu to TIM3** (decyzja Pawła 30.12.2026; 10 MHz, najwyżej 6,5 ms, tryb jednokrotny): początek wypustu (PC6, CH1) zeruje go i startuje sprzętowo, iskra wychodzi z porównania na PC8 (CH3), koniec wypustu (PB5, CH2) i odczyt rzeczywistego impulsu (PB7, CH4) są przechwytywane w tej samej skali czasu. Od końca wypustu odmierza też 50 µs próby kierunku; watchdog analogowy (> 5 V) kasuje iskrę. Przepełnienie licznika nie może dać iskry (T-IGN-023). Zlecona iskra jest kasowana, gdy uzwojenie zwiera kill albo ENDRV jest zdjęty. **Ustawienie TIM3 do sprawdzenia na płytce Nucleo.**
 
 #### C.1.4 Moment iskry z mapy (przebudowa 30.12.2026, ECU-IGN-014)
 
@@ -1028,6 +1028,8 @@ Najpóźniejsza iskra z mapy w modelu: 9,4° przed GMP — **zawsze przed końce
 Podane kąty wyznaczają tylko czas ładowania. Nie decydują o tym, czy i kiedy pada iskra. Czasy są ograniczone do 1,3 × X wynikającego z ostatniego wypustu, żeby zgubiony impuls nie wydłużył zwarcia.
 
 **Napięcie 250 V (decyzja Pawła 30.12.2026):** 29 mJ, tyle co fabryczne CDI (246–251 V). Z błędem pomiaru 239–261 V, poniżej najniższego progu ogranicznika 270 V. Przy bardzo wolnym wale prąd z uzwojenia może dociągnąć kondensator do ok. 277 V — wtedy ogranicznik może krótko zadziałać, bez szkody.
+
+**Granica obecnej płytki (znaleziona 30.12.2026, O-081):** ujemny prąd uzwojenia płynie przez D3102 i diodę w Q3103 i musi zaniknąć, zanim narośnie dodatni. Po uwzględnieniu tego w modelu 250 V wychodzi tylko do ok. 4500 obr/min, a przy 9400 obr/min ok. 185 V (16 mJ). Poniższy wynik dla wyższych obrotów jest za dobry — model z tą poprawką wejdzie razem ze zmianą płytki. „Tyle co fabryczne” też czeka na pomiar kondensatora CDI (`measurements/pomiar-wzbudzajacego.md`, krok 8).
 
 **Wynik w modelu** (`scripts/zaplon.py` A, D): kopnięcia 249–268 V już przy pierwszej iskrze, koło ręką 234–262 V, rozrusznik 128–158 V przy pierwszej iskrze i do 260 V przy następnych (fabryczne CDI: 87 V przy pierwszej), 700–10 500 obr/min 245–275 V. Prąd uzwojenia najwyżej 1,7 A.
 
@@ -1184,12 +1186,12 @@ Synchronizacja jest **niezależna od stanu silnika** (A.1) i decyduje, czy iskra
 
 **Jeden kanał MAX9926 widzi tylko płat dodatni** (Z40): uzbraja się progiem adaptacyjnym (1/3 poprzedniego szczytu) i przełącza przy przejściu przez zero w dół (karta Rev 5 s. 13–14). Pick-up Bety daje na wypust płat ujemny na krawędzi natarcia (−15…−39 V) i dodatni na krawędzi spływu (+6…+18 V, 36–40° później; pomiar 2.12.2026, przy obciążeniu fabrycznym CDI). Jeden kanał dałby więc jedną krawędź.
 
-| Kanał | Wejścia | Płat | Sieć → pin | Zdarzenie HRTIM |
+| Kanał | Wejścia | Płat | Sieć → pin | Zdarzenie licznika: A (TIM3) / B, C (HRTIM) |
 |---|---|---|---|---|
-| 1 | IN1+ = VR_A, IN1− = VR_B | krawędź natarcia | CRANK_SIG → PC6 | EEV10 (filtr cyfrowy) — start timera iskry (ECU-IGN-023) |
-| 2 | IN2+ = VR_B, IN2− = VR_A | krawędź spływu | CRANK_SIG2 → PB5 | EEV6 (filtr cyfrowy) — koniec pomiaru wypustu, odniesienie rozruchu |
+| 1 | IN1+ = VR_A, IN1− = VR_B | krawędź natarcia | CRANK_SIG → PC6 | CH1 / EEV10 (filtr cyfrowy) — start timera iskry (ECU-IGN-023) |
+| 2 | IN2+ = VR_B, IN2− = VR_A | krawędź spływu | CRANK_SIG2 → PB5 | CH2 / EEV6 (filtr cyfrowy) — koniec pomiaru wypustu, odniesienie rozruchu |
 
-- **Obie krawędzie w jednej bazie czasu HRTIM** — jednostka czasowa przechwytuje oba zdarzenia (rejestry capture wyzwalane dowolnym EEV).
+- **Obie krawędzie w jednej bazie czasu** — jeden licznik przechwytuje oba zdarzenia (A: TIM3 CH1 i CH2; B/C: HRTIM, rejestry capture wyzwalane dowolnym EEV).
 - **Rola kanałów jest parametrem kalibracji** (ECU-IGN-012): odwrotnie podłączony pick-up zamienia kanały — firmware wybiera, które zdarzenie startuje timer iskry. Błąd polaryzacji w wiązce nie wymaga zmiany sprzętu; ECU rozpoznaje go kodem DTC-IGN-02 i nie daje iskry.
 - **Odniesieniem jest zadziałanie progu** (30.12.2026), nie przejście przez zero: próg to 1/3 poprzedniego szczytu, więc kąt prawie nie zależy od obrotów. Przejście przez zero między płatami przesuwa się z obrotami (2–11° po szczycie, pomiar 2.12.2026). Położenie obu krawędzi względem GMP — krok 7 (O-005).
 - **R4109 1 kΩ między wejściami układu** (arkusz 4.1 rew. E, decyzja Pawła 29.12.2026, dawniej C4103 100 pF): najmniejszy sygnał na czujniku, który zadziała, 0,17–1,24 V zależnie od egzemplarza. Każda sztuka sprawdzana na stole: ma się mieścić w **0,33–1,24 V** (ECU-SEN-020).
@@ -1883,7 +1885,7 @@ Sekwencja komend USB — K.4 (podzbiór PGM z XCP). Pozostaje do rozpisania w pu
 
 ## I. Architektura zadań czasu rzeczywistego
 
-*Do opracowania*
+Podział pracy procesora — I.4; kolejność odpuszczania przy przeciążeniu — I.5; odzyskiwanie CAN, USB i logów — I.6.
 
 ### I.2 Nadzór funkcji — watchdog i odzyskiwanie (O-012, decyzje Pawła 4.11.2026)
 
@@ -1910,7 +1912,7 @@ Watchdog PMIC jest zaprojektowany do nadzoru procesora (karta PMIC rozdz. 5.4.10
 
 **Poza watchdogiem — z własnym odzyskiwaniem (ECU-SAF-027):** CAN i HMI, USB, logi. Ich awaria nie gasi silnika (SYS-COM-008). Jeśli zablokuje procesor, funkcje bezpieczeństwa przestaną się odmeldowywać i watchdog zadziała pośrednio.
 
-**Drabinka odzyskiwania (zasada, decyzja Pawła):** ponowienie → sprzętowy reset układu (kontroler CAN i transceiver przez STB_N/EN, stos USB, pamięć logów) → kod usterki i praca ograniczona, **z limitem prób**. Wartości dla każdej funkcji — przy specyfikacji zadań (punkt I).
+**Drabinka odzyskiwania (zasada, decyzja Pawła):** ponowienie → sprzętowy reset układu (kontroler CAN i transceiver przez STB_N/EN, stos USB, pamięć logów) → kod usterki i praca ograniczona, **z limitem prób**. Wartości dla każdej funkcji — I.6.
 
 **Odzyskiwanie HMI (SYS-COM-010):** (1) watchdog wewnętrzny procesora HMI (HMI-SYS-001); (2) brak ramek z HMI przez **5 s** przy obudzonym ECU → ECU odcina zasilanie HMI na **0,5 s** (ECU-PWR-011); (3) najwyżej **3 próby pod rząd**, potem DTC-COM-05 i **jedna próba co 60 s**. Nadzór wstrzymany podczas aktualizacji firmware HMI.
 
@@ -1918,7 +1920,7 @@ Watchdog PMIC jest zaprojektowany do nadzoru procesora (karta PMIC rozdz. 5.4.10
 - kasowanie wewnętrznej pamięci Flash (wstrzymuje procesor) — tylko przy stojącym silniku;
 - autotest logiczny PMIC w stanie ACTIVE opuszcza ENDRV na 21 ms — wyłącznie w stanie DIAGNOSTIC przy starcie;
 - zadania wyzwalane zboczem wału nadzorowane tylko przy ważnej synchronizacji;
-- priorytety przerwań tak, by CAN, USB i logi nie mogły zagłodzić funkcji bezpieczeństwa (punkt I).
+- priorytety przerwań tak, by CAN, USB i logi nie mogły zagłodzić funkcji bezpieczeństwa (I.4).
 
 ### I.1 Errata STM32G474 (ES0430) — obejścia obowiązkowe (O-028, 3.11.2026)
 
@@ -1932,17 +1934,14 @@ Rewizje krzemu: Z, Y, X. Lista obowiązujących pozycji do potwierdzenia dla rew
 | 2.2.4 Niestabilny LSI przy taktowaniu RTC | RTC | **RTC z kwarcu LSE** (decyzja Pawła 3.11.2026) |
 | 2.2.8 Kwarc LSE zaburzany przez przełączanie PC13 (bez obejścia) | LSE | PC13 nieużywany, statyczny |
 | 2.2.1 Pełny JTAG niedostępny przy PB4 jako GPIO | PB4 = GPIO | Debug wyłącznie przez SWD |
-| 2.11.1 Fałszywa aktualizacja rejestrów HRTIM w trybie liczenia góra–dół | HRTIM | Tryb góra–dół nieużywany |
-| 2.11.3 Błędny stan wyjścia HRTIM w trybie PWM z porównaniem „większe niż” | HRTIM | Konfiguracja bez tego trybu albo obejście wg errata |
+| 2.11.1 Fałszywa aktualizacja rejestrów HRTIM w trybie liczenia góra–dół | HRTIM [B/C] | Tryb góra–dół nieużywany |
+| 2.11.3 Błędny stan wyjścia HRTIM w trybie PWM z porównaniem „większe niż” | HRTIM [B/C] | Konfiguracja bez tego trybu albo obejście wg errata |
+| 2.12.1 Licznik w trybie jednokrotnym „zerowanie + start” gubi wyzwolenie, gdy bit MSM = 1 (ES0430 rew. 10) | TIM3 — zapłon A | MSM = 0 |
 | 2.19.1 Rozsynchronizowanie FDCAN przy włączonym filtrowaniu zbocza | CAN | Filtrowanie zbocza wyłączone |
 | 2.19.2 Odwrócona kolejność ramek w Tx FIFO przy określonym użyciu buforów | CAN | Wg errata |
-| 2.7.x ADC: kolejki kontekstów wstrzykiwanych, wpływ jednej instancji ADC na dokładność innej (2.7.11) | ADC — 17 kanałów na kilku instancjach, próbkowanie z HRTIM | Wg errata; próba dokładności przy jednoczesnej pracy instancji |
+| 2.7.x ADC: kolejki kontekstów wstrzykiwanych, wpływ jednej instancji ADC na dokładność innej (2.7.11) | ADC — 17 kanałów na kilku instancjach; ADC1 i ADC2 w ciągłej konwersji | Wg errata; próba dokładności przy jednoczesnej pracy instancji |
 | 2.20.2 Błędna suma CRC16 w buforze USB (bez obejścia) | USB — aktualizacja i logi | **Integralność na poziomie aplikacji** — suma kontrolna każdego pakietu i CRC-32 obrazu (ECU-BTL-004) |
 | 2.18.1 Bit BSY SPI może zostać ustawiony po wyłączeniu SPI | SPI1–3 | Wg errata |
-
-Zakres: priorytety przerwań, budżet czasowy, obsługa watchdoga okienkowego, rozdział rdzeń real-time / zadania tła.
-
----
 
 ### I.3 Konfiguracja procesora wynikająca ze schematu (arkusz 2.1, 29.11.2026)
 
@@ -1952,6 +1951,59 @@ Zakres: priorytety przerwań, budżet czasowy, obsługa watchdoga okienkowego, r
 - **Bajty opcji (produkcja, przez SWD):** nSWBOOT0 = 0, nBOOT0 = 1 — start z Flash niezależnie od pinu PB8-BOOT0 (ściągniętego R2101); próg BOR wg B.1 (pozycja 7). Bootloader zabezpieczony przed zapisem (ECU-BTL-006).
 - **SWO (PB3):** wyjście śledzenia SWV dla diagnostyki deweloperskiej; w eksploatacji nieużywane (pin w stanie po resecie).
 - **VBAT:** ładowanie VBAT wyłączone (VBE = 0), mostek VBAT/3 tylko na pomiar (B.4, ECU-PWR-014).
+
+### I.4 Podział pracy procesora (30.12.2026)
+
+**Zasada:** iskra nie czeka na nic. Zapłon działa w przerwaniach, których system operacyjny (FreeRTOS z ochroną pamięci, ECU-SAF-023) nie wstrzymuje. Reszta to siedem zadań o stałej ważności: ważniejsze zawsze przerywa mniej ważne.
+
+**Przerwania, od najważniejszego:**
+
+| Poziom | Przerwanie | Co robi | Najdłużej |
+|---|---|---|---|
+| 0 | ADC1 i ADC2 (wspólny wektor) | Tylko strażnik: kondensator > 380 V → PB4 niski, uzwojenie zwarte (ECU-IGN-041). Próg uzwojenia i 250 V przekazuje na poziom 1 | 1 µs (granica 2 µs) |
+| 1 | Zapłon: TIM3 i progi z poziomu 0 | Cała zasada C.1.3. Zdarzenia nie przerywają się nawzajem i nie wywołują systemu. Przed puszczeniem uzwojenia sprawdza, czy strażnik go nie zwarł | 5 µs; reakcja z czekaniem ≤ 10 µs |
+| 5 | CAN, USB, SPI/DMA, takt 1 ms | Tylko przepisanie danych do kolejki i obudzenie zadania | 8 µs |
+| 15 | Przełączanie zadań | — | 5 µs |
+
+System wstrzymuje najwyżej poziomy 5–15 (`configMAX_SYSCALL_INTERRUPT_PRIORITY` = 5), więc nie opóźnia zapłonu ani strażnika.
+
+**Zadania, od najważniejszego** (przydział = górna granica, której program nie może przekroczyć; najgorszy koniec = razem ze wszystkim, co może je przerwać, przy 10 500 obr/min):
+
+| # | Zadanie | Co ile | Przydział | Najgorszy koniec | Termin |
+|---|---|---|---|---|---|
+| 1 | Bezpieczeństwo: stany (A.3), kill switch, blokady rozrusznika i pompy, ogranicznik obrotów | 1 ms | 80 µs | 0,19 ms | 1 ms |
+| 2 | Nadzór: punkty kontrolne i odpowiedź dla PMIC (I.2), watchdog wewnętrzny | 5 ms | 60 µs | 0,27 ms | 5 ms |
+| 3 | Czujniki: AIS2IH (wywrotka), KP464 | 5 ms | 100 µs | 0,38 ms | 5 ms |
+| 4 | Wyjścia i diagnostyka: PROFET, wentylator, światła, kody usterek | 10 ms | 500 µs | 0,91 ms | 10 ms |
+| 5 | Ekran: ramki CAN do i z HMI | 10 ms | 300 µs | 1,40 ms | 10 ms |
+| 6 | Logi: rekord 100 Hz, zapis stron do S25FL128L | 10 ms | 500 µs | 1,93 ms | 100 ms |
+| 7 | Laptop: podgląd na żywo, strojenie | 10 ms | 1000 µs | 3,33 ms | 50 ms |
+
+**Obciążenie przy pełnych przydziałach: 43 %** (zapłon 2,5 %, przerwania systemowe 4,4 %, zadania 36 %) wobec granicy 60 % (SYS-RES-001). Pierwsze zadanie przestaje zdążać dopiero przy przydziałach 3,3 × większych. Szacunek rzeczywistego obciążenia jest dużo niższy (`produkt.md` rozdz. 9). Obliczenie: `scripts/harmonogram.py`; dowód na płytce: T-RES-001 i T-IGN-038.
+
+- **Uprzywilejowane** (dostęp do licznika zapłonu i PB4): zapłon, zadania 1 i 2. Pozostałe zadania zwykłe — próba zapisu daje DTC-SYS-11.
+- Zapis i kasowanie S25FL128L wykonuje sama pamięć; zadanie 6 tylko sprawdza, czy skończyła, i nie czeka w pętli.
+- W B/C dochodzi wtrysk na poziomie zapłonu — przeliczyć przy O-065.
+
+**Watchdog wewnętrzny — propozycja z 30.12.2026, do akceptacji Pawła: 300 ms.** Najpierw ma zadziałać PMIC: ENDRV niski w ≤ 100 ms, reset po 8 złych odpowiedziach co ok. 20 ms, czyli po ok. 160 ms. Watchdog wewnętrzny jest rezerwą na wypadek, gdyby PMIC nie zadziałał. Kasuje go tylko zadanie 2, po komplecie punktów kontrolnych. Najdłuższa przerwa zadania 2 w sprawnym ECU: 5 ms + 0,3 ms. Test negatywny: pełne obciążenie CAN i USB z zapisem logów przy 10 000 obr/min przez godzinę — zero resetów.
+
+### I.5 Co ECU odpuszcza, gdy nie nadąża (decyzja Pawła 30.12.2026)
+
+**Kolejność: laptop → logi → ekran.** Zapłon, kill switch, blokady rozrusznika i nadzór — nigdy. Nie ma do tego osobnego mechanizmu: wynika z kolejności zadań w I.4, bo brakujący czas zabiera zawsze najmniej ważnemu zadaniu.
+
+- Laptop: podgląd odświeża się rzadziej. Logi: rekordy, które się nie zmieściły, są pomijane i liczone. Ekran: wskazania rzadsze; po 1 s bez ramek DTC-COM-01.
+- Liczba spóźnień każdego zadania i największe obciążenie widoczne w aplikacji i w logu, bez wpływu na pracę silnika.
+- Gdy nie nadąża zadanie 1–3, brakuje punktów kontrolnych i działa nadzór PMIC (I.2).
+
+### I.6 Odzyskiwanie CAN, USB i logów (ECU-SAF-027)
+
+Silnik pracuje przez cały czas odzyskiwania.
+
+| Funkcja | Ponowienie | Reset układu | Koniec prób |
+|---|---|---|---|
+| CAN | Kontroler wraca sam po bus-off (DTC-COM-03) | 3 bus-off w 10 s → reset kontrolera i transceivera (STB_N, EN) | HMI: 3 odcięcia zasilania, potem DTC-COM-05 i próba co 60 s (SYS-COM-010) |
+| Logi (S25FL128L) | 3 odczyty albo zapisy, zapis na innym sektorze (DTC-SYS-05, -06) | Programowy reset pamięci po 3. nieudanej próbie, jedna próba od nowa | Logowanie wyłączone do następnego włączenia ECU, kod zostaje |
+| USB | Laptop ponawia pakiet (K.2) | **Propozycja z 30.12.2026, do akceptacji Pawła:** brak postępu przez 2 s przy podłączonym laptopie → reset stosu USB, najwyżej 3 razy | USB wyłączone do wyjęcia i włożenia wtyczki; wpis w logu, bez kodu na ekranie |
 
 ## J. Firmware HMI
 
