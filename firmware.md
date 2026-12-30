@@ -379,7 +379,7 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 **Wartości elementów bramki** — tyrystor ST TN3050H-12GY-TR (`produkt.md` 3.2): impuls ≥ 2 × IGT maks. w −40 °C, narastanie ≤ 100 ns, tranzystor wzmacniający z VDD5 przed kondensatorem sprzęgającym, rezystor bramka–katoda 100–220 Ω. Indukcyjność uzwojenia pierwotnego cewki — pomiar (Z22).
 
-**Rozładowanie przez cewkę (poprawione 30.12.2026, O-080).** Impuls 20 µs na cewce to ćwiartka okresu drgań, nie połowa, więc cewka Bety ma ok. 170 µH przy 0,94 µF. Fabryczne CDI ma przy cewce diodę, nasz układ nie: po przejściu przez zero prąd wraca przez D3102 i D3101 (10–18 A w szczycie, karta BYG23M: jednorazowo 30 A), a na kondensatorze może zostać 100–230 V (`scripts/blok_cdi.py` p. 5). Dla iskry to bez szkody; prąd diody, wyłączanie tyrystora i cewki o małej indukcyjności — pomiar na prototypie.
+**Rozładowanie przez cewkę (poprawione 30.12.2026, O-080).** Impuls 20 µs na cewce to ćwiartka okresu drgań, nie połowa, a fabryczny kondensator ma ok. 2,5 µF, więc cewka Bety ma ok. 61 µH. Fabryczne CDI ma przy cewce diodę, nasz układ nie: po przejściu przez zero prąd wraca przez D3102 i D3101 (22–28 A w szczycie, karta BYG23M: jednorazowo 30 A), a na kondensatorze może zostać 150–215 V (`scripts/blok_cdi.py` p. 5). Od jednej trzeciej do dwóch trzecich energii wraca wtedy na kondensator, zamiast iść w iskrę; dioda przy cewce — propozycja w O-081. Prąd diody, wyłączanie tyrystora i cewki o małej indukcyjności — pomiar na prototypie.
 
 ##### Decyzja architektoniczna: impuls zapłonu generuje peryferium, nie program
 

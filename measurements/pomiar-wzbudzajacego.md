@@ -308,28 +308,9 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 
 Ładowanie z akumulatora na stole nie działa, a pomiar przy kopnięciu odpada (stator zdemontowany). Pojemność policzona z zapisów z 2.12.2026 — wynik i ograniczenia: `wynik-pomiaru-wzbudzajacego.md`. Dalszych prób na CDI nie robić.
 
-## Krok 9 — Drgania własne uzwojenia wzbudzającego (stator na stole, bez koła magnesowego, O-081, Z70)
+## Krok 9 — Drgania własne uzwojenia wzbudzającego — WYKONANY 30.12.2026 (O-081, Z70)
 
-**Zrobić przed oddaniem statora do przewinięcia.**
-
-**Po co:** po przełączeniu D3102 w szereg napięcie uzwojenia po zaniku prądu przeskakuje poza wartość ustaloną; tu widać o ile. **Zasada:** przerwać mały prąd w uzwojeniu i zapisać drgania. Bez koła magnesowego drgania powinny gasnąć wolniej niż w silniku (mniej strat w żelazie), więc wynik jest po bezpiecznej stronie.
-
-**Zasilanie:** akumulator 12 V odłączony od motocykla i ładowarki (krokodylek oscyloskopu jest połączony z uziemieniem gniazdka) albo bateria 9 V; rezystor przypiąć od razu przy klemie plus.
-
-| Co | Podłączenie |
-|---|---|
-| Minus zasilania | czarno-czerwony |
-| Plus zasilania | przez rezystor na czerwono-biały — **to połączenie przerywać ręką** |
-| CH1 — **P4100, w menu 100X** (sonda ×10 ma granicę 300 V) | czerwono-biały; krokodylek na czarno-czerwony |
-
-| Próba | Rezystor | CH1 (DC, zero w środku) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
-|---|---|---|---|---|
-| `uzw_drg_1…3` | 10 kΩ | 10 V/dz | 50 µs/dz | −3 V |
-| `uzw_drg_4…6` | 1 kΩ | 100 V/dz | 50 µs/dz | −20 V |
-
-**Pomiar:** podłączyć na ok. 1 s, włączyć Single, szybko oderwać przewód z rezystorem od czerwono-białego. Przy 1 kΩ pojawia się na ułamek milisekundy do ok. 400 V (energia znikoma, 8 µJ) — nie trzymać gołych końcówek palcami. CSV i PNG każdej próby. **Jeśli jest kondensator foliowy 10–100 nF:** jeszcze jedna próba z 10 kΩ i tym kondensatorem równolegle do uzwojenia (`uzw_drg_7`) — rozdziela indukcyjność i pojemność własną.
-
-**Wynik:** stosunek drugiego szczytu do pierwszego ≤ 30 % — D3102 w szereg bez dodatków; więcej — obwód tłumiący na wejściu uzwojenia.
+Stator na stole, bez koła magnesowego: przerwany mały prąd w uzwojeniu (akumulator 12 V przez 10 kΩ albo 1 kΩ) i zapis drgań sondą 100X, na końcu z drugą sondą na 1X jako dodatkową pojemnością. Wynik w `wynik-pomiaru-wzbudzajacego.md`: drugi szczyt 26 % pierwszego, z dodatkową pojemnością 31 %. Sama S3M w szeregu się nie nadaje — potrzebna szybka dioda i obwód tłumiący.
 
 ## Co z tego wyliczę
 
@@ -343,7 +324,7 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 | Kształt impulsu na pierwotnym cewki | CH3 | Napięcie i czas impulsu — wymagania dla tyrystora |
 | **Najwyższe napięcie kondensatora fabrycznego CDI w funkcji obrotów** | CH3, szczyt impulsu | **Próg ogranicznika ładowania** (ECU-IGN-034) |
 | Ograniczenie prądu ładowania: szczyt napięcia uzwojenia / jego rezystancja | MATH + krok 2 | Narastanie napięcia na tyrystorze (Z23) |
-| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze (płytka bez dławika — decyzja Pawła 3.12.2026) | Narastanie prądu tyrystora (Z22): wymagane ≥ 1,8 µH przy 355 V; prąd powrotny diody D3101 (Z55): ≥ 90 µH |
+| Indukcyjność obwodu rozładowania | Prototyp: okres oscylacji rozładowania przy znanym kondensatorze (płytka bez dławika — decyzja Pawła 3.12.2026) | Narastanie prądu tyrystora (Z22): wymagane ≥ 1,8 µH przy 355 V; prąd powrotny diody D3101 (Z55): ≥ 60 µH; Beta z kształtu impulsu ok. 61 µH (30.12.2026) |
 | Cewka przekaźnika rozrusznika | Krok 2 (rezystancja), krok 5c (dioda, czas puszczania) | Prąd kanału i klucza masy, energia wyłączenia, Zener (ECU-PWR-013, Z25) |
 | Napięcie i tętnienia akumulatora | Krok 5a | Wymaganie odporności na tętnienia (×2 zmierzonych) |
 | Bilans ładowania z oświetleniem | Krok 5a, średnia CH4 przy światłach | Z33 — średnia wyraźnie powyżej napięcia spoczynkowego akumulatora przy obrotach jazdy oznacza dodatni bilans; **prądu nie mierzymy** (brak cęgów DC), więc mocy uzwojenia nie wyznaczę — tylko wystarczalność dla obecnego obciążenia |

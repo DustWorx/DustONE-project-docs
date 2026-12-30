@@ -6,7 +6,7 @@ włączonym PMIC); kondensator 1 µF + miejsce na drugi. Od 21.12.2026 (decyzja 
 (AEC-Q200) = 0,94 µF ±5 %; opcja 1,88 µF (C3104 + C3105) usunięta 23.12.2026 (decyzja Pawła: mniejsza płytka).
 Decyzje Pawła 8.12.2026 (uniwersalność — różne cewki, jedna naraz): blok liczony na obwiednię zamiast na Betę —
 prąd zwarcia uzwojenia wzbudzającego ≤ 3,5 A szczytu (ECU mierzy go sam i ostrzega powyżej, ECU-IGN-042), cewka WN o
-indukcyjności pierwotnej ≥ 3 µH (Z55; od 30.12.2026 przy 250 V ≥ 90 µH ze względu na D3101, p. 5); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
+indukcyjności pierwotnej ≥ 3 µH (Z55; od 30.12.2026 przy 250 V ≥ 60 µH ze względu na D3101, p. 5); obudowa z tworzywa + płyta aluminiowa pod ECU, połączona z PCB przez podkładki
 izolacyjne (Z54). Beta: ładowanie fabrycznego kondensatora 0,8–2,3 V/µs → 0,8–2,3 A przy 1 µF (pojemność nieznana, Z45).
 Od 30.12.2026 (decyzja Pawła) ładuje ECU: Q3103 zwiera i puszcza uzwojenie, koniec ładowania przy 250 V (scripts/zaplon.py); ogranicznik jest tylko
 zabezpieczeniem. Uzwojenie bez obciążenia daje ok. 0,046 V na obr/min (pomiar 30.12.2026), nie 0,4 V — Z37 obalone.
@@ -151,11 +151,11 @@ print('   Dawna wartość „≤ 410 V” w ECU-IGN-041 pomijała czas załącze
 # ---------------- 5. obwód rozładowania tyrystora (Z22, Z55, O-080) — poprawione 30.12.2026 ----------------
 # Impuls 20 µs na cewce to ĆWIARTKA okresu drgań LC, nie połowa (15 iskier z 2.12.2026): fabryczne CDI ma diodę przy cewce, która obcina dalszy ciąg.
 # U nas tej diody nie ma — po przejściu napięcia przez zero prąd cewki wraca przez D3102 i D3101.
-T_IMP = 20e-6                                    # zmierzony czas impulsu na cewce (wynik-pomiaru-wzbudzajacego.md)
+LC_BETA = 1.52e-10                               # s² — dopasowanie do impulsów na cewce (2.12.2026, 7000 obr/min), błąd 0,3 V; stan z palącym się łukiem
 U_REG = 261.0                                    # V — najwyższe napięcie iskry przy ładowaniu do 250 V z błędem pomiaru (pomiary_wn.py)
-print('\n5. Obwód rozładowania (Z22): impuls 20 µs = ćwiartka okresu')
-for c in (0.47e-6, C_NOM, 2 * C_NOM):
-    L = (2 * T_IMP / math.pi) ** 2 / c
+print('\n5. Obwód rozładowania (Z22): impuls na cewce = ćwiartka okresu')
+for c in (2.1e-6, 2.5e-6, 2.8e-6):               # pojemność fabrycznego CDI policzona 30.12.2026
+    L = LC_BETA / c
     print(f'   Kondensator fabryczny {c*1e6:.2f} µF → L ≈ {L*1e6:5.0f} µH; u nas przy {U_REG:.0f} V szczyt prądu ≤ {U_REG/math.sqrt(L/C_NOM):3.0f} A, '
           f'di/dt ≤ {U_REG/L/1e6:4.1f} A/µs, przy progu ogranicznika {LIM_MAX/L/1e6:4.1f} A/µs (limit 200 A/µs)')
 L_UNI = 600 / 200e6
@@ -187,10 +187,11 @@ def powrot(L, R, u=U_REG, c=C_NOM):
 
 
 print(f'   Prąd powrotny przez D3101 (BYG23M, jednorazowo ≤ 30 A) przy {U_REG:.0f} V, bez obciążenia cewki iskrą:')
-for L, R, opis in ((172e-6, 0.4, 'Beta, L z pomiaru, R 0,4 Ω'), (172e-6, 3.5, 'Beta, R 3,5 Ω ze zmierzonego tłumienia'), (90e-6, 0.4, 'granica'), (40e-6, 0.4, 'mała cewka')):
+for L, R, opis in ((61e-6, 0.4, 'Beta, L z pomiaru, R 0,4 Ω'), (61e-6, 1.3, 'Beta, R 1,3 Ω ze zmierzonego tłumienia'), (90e-6, 0.4, 'większa cewka'), (40e-6, 0.4, 'mała cewka')):
     i1, i2, vk = powrot(L, R)
     print(f'      L {L*1e6:4.0f} µH, R {R:.1f} Ω ({opis}): tyrystor {i1:4.1f} A, powrót {i2:4.1f} A {"OK" if i2 <= 30 else "ZA DUŻO"}, na kondensatorze zostaje {vk:+4.0f} V')
-assert powrot(90e-6, 0.4)[1] <= 30
+assert powrot(60e-6, 0.4)[1] <= 30                 # granica Z55
+print(f'   Kondensator 1,64 µF i cewka Bety: powrót {powrot(61e-6, 1.3, c=1.64e-6)[1]:.0f}–{powrot(61e-6, 0.4, c=1.64e-6)[1]:.0f} A — potrzebna dioda przy cewce (O-081)')
 print(f'   Energia iskry: {C_NOM*1e6:.2f} µF przy 250 V → {0.5*C_NOM*250**2*1e3:.0f} mJ (239–261 V: {0.5*C_NOM*239**2*1e3:.0f}–{0.5*C_NOM*261**2*1e3:.0f} mJ); fabryczne CDI 246–251 V')
 
 # ---------------- 7. obwiednia cieplna (8.12.2026) ----------------

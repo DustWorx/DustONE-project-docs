@@ -90,6 +90,7 @@ Ogólne:
 | `model_kata.py` | Model błędu kąta zapłonu dla obliczenia z poprzednich obrotów — od 30.12.2026 tylko materiał dla B/C (`firmware.md` C.1.2) |
 | `zaplon.py` | **Wzorcowy zapis zasady zapłonu A** (`firmware.md` C.1.3–C.1.12; klasa `Zaplon` do przepisania na C) i próby na modelu płytki: zmierzone kopnięcia, rozrusznik, koło w przód i w tył, 6 skrajnych MAX9926, stałe obroty, 17 usterek; dane w `scripts/dane/pomiary_zaplonu.npz`; błąd = kod 1 (ok. 20 s) |
 | `zaplon_wal.py` | Ta sama zasada na modelu wału: słabe kopnięcia, puszczony rozrusznik, przegazówki, zablokowane koło, zatrzymanie wału; granice 1200 obr/min i 15 %, skutek iskry za wcześnie; błąd = kod 1 (ok. 70 s) |
+| `drgania_uzwojenia.py` | Napięcie na przewodzie uzwojenia wzbudzającego po zaniku prądu za diodą szeregową (O-081): model z pomiaru drgań 30.12.2026, wolna i szybka dioda, tłumik RC wobec 600 V; błąd = kod 1 |
 | `ogranicznik_obrotow.py` | Ogranicznik obrotów (`firmware.md` C.2.2): prędkość i przyspieszenie tłoka, symulacja odcięcia całkowitego, stopniowego i płynnego (wybrane 27.12.2026) na biegach, w powietrzu i przy ograniczeniu do 5000 obr/min |
 | `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
 | `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |

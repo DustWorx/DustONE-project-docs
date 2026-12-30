@@ -182,3 +182,21 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 **Obliczenie z zapisów z 2.12.2026: ok. 2,5 µF, granice 2,1–2,8 µF.** Prąd uzwojenia policzony ze zmierzonego napięcia i napięcia bez obciążenia (pomiar z 30.12.2026; 13,9 Ω, 0,08–0,11 H), pojemność = ładunek / przyrost napięcia w pierwszym impulsie po iskrze. Zapisy przy stałych obrotach: 3000 obr/min 2,3–2,8 µF, 7000 obr/min 2,1–2,7 µF. Rozruch i kopnięcie dają mediany 2,3–3,1 µF, ale z dużym rozrzutem (nierówny ruch wału) — tylko potwierdzenie rzędu wielkości. Wcześniejszy szacunek 1,0–2,4 µF był błędny: zakładał stałe napięcie uzwojenia podczas ładowania.
 
 **Wniosek:** przy 250 V fabryczne CDI ma ok. 78 mJ (66–88 mJ), a nasze 0,94 µF — 29 mJ.
+
+**Cewka zapłonowa (poprawka 30.12.2026):** z kształtu impulsu na cewce (7000 obr/min, dopasowanie z błędem 0,3 V) iloczyn L·C = 1,52·10⁻¹⁰ s². Przy 2,5 µF daje to **ok. 61 µH i 1,3 Ω** (54–72 µH dla 2,8–2,1 µF), a nie 170 µH — tamta wartość zakładała 0,94 µF w fabrycznym CDI. Stan z palącym się łukiem na świecy.
+
+## Drgania własne uzwojenia wzbudzającego (30.12.2026, krok 9, O-081, Z70)
+
+**Układ:** stator na stole, bez koła magnesowego; akumulator 12,83 V przez rezystor na czerwono-biały, minus na czarno-czerwony; przewód z rezystorem odrywany ręką; CH1 sonda P4100. W `uzw_drg_5` równolegle druga sonda Rigol na 1X jako dodatkowa pojemność. Szczyty po odjęciu poziomu zera:
+
+| Zapis | Rezystor | Szczyty | Drugi do pierwszego | Pół okresu |
+|---|---|---|---|---|
+| `uzw_drg_1` | 9,66 kΩ | −23,6 / +6,1 / −4,0 V | 26 % | 5,8 µs |
+| `uzw_drg_2` | 9,66 kΩ | −21,8 / +5,6 / −3,8 V | 26 % | 5,5 µs |
+| `uzw_drg_3` | 9,66 kΩ | −19,1 / +4,5 / −3,3 V | 24 %, iskrzenie styku na zboczu | 5,8 µs |
+| `uzw_drg_4` | 1 kΩ | −142 / +31 / −22 V | 22 %, iskrzenie styku przed szczytem (−189 V) | 6,2 µs |
+| `uzw_drg_5` | 9,66 kΩ, z sondą 1X | −17,6 / +5,5 / −3,2 V | **31 %** | 8,5 µs |
+
+- **Uzwojenie:** ok. 87 pF razem z sondą P4100 i 0,07 H przy tych częstotliwościach; sonda 1X dodała ok. 81 pF. Model odtwarza zapisy z błędem 0,08–0,09 V (`scripts/drgania_uzwojenia.py`).
+- **Więcej pojemności = słabsze tłumienie.** Przewody i dioda na płytce dodadzą jej jeszcze trochę, więc granica 30 % nie jest dotrzymana.
+- **Ważniejsza jest szybkość diody.** S3M (trr 2,5 µs) przewodzi chwilę wstecz i przewód dochodzi do −870 V przy 10 000 obr/min, gorąca jeszcze dalej. Szybka dioda (75 ns): do −593 V bez tłumika, do −517 V z tłumikiem 15 kΩ + 1 nF; granica 600 V (ECU-IGN-027).
