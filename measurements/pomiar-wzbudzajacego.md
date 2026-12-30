@@ -304,38 +304,30 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 
 **Wynik:** θ_el i długość wypustu w funkcji obrotów, rozrzut ≤ ±0,15° i ±0,1° (T-IGN-037); wartości do profilu granic (C.1.10). **Dokładność z symulacji** (`scripts/kat_vr.py`, 95 % prób, przy powyższych kryteriach): θ_el ±0,04°, długość wypustu ±0,06°. Symulacja nie obejmuje luzu łożysk wału i wpływu zdjętej pokrywy (Z51).
 
-## Krok 8 — Pojemność kondensatora w fabrycznym CDI (na motocyklu, O-081)
+## Krok 8 — Pojemność kondensatora w fabrycznym CDI — ZAMKNIĘTY 30.12.2026 obliczeniem: ok. 2,5 µF (O-081)
 
-**Po co:** od niej zależy, jaką energię ma fabryczna iskra i czy nasz kondensator 0,94 µF zostaje.
+Ładowanie z akumulatora na stole nie działa, a pomiar przy kopnięciu odpada (stator zdemontowany). Pojemność policzona z zapisów z 2.12.2026 — wynik i ograniczenia: `wynik-pomiaru-wzbudzajacego.md`. Dalszych prób na CDI nie robić.
 
-**Próba na stole 30.12.2026 — metoda odrzucona.** Ładowanie z akumulatora przez 9,66 kΩ (12,8 V, potem 25 V z kondensatorem 470 µF w szeregu), węzeł czerwono-biały + czarno-czerwony + czarny na plusie: napięcie skacze od razu do pełnej wartości, bez łuku (`cdi_poj_1…3`). Styk sprawdzony (1,8 MΩ na końcówce sondy). Przy tak niskim napięciu CDI nie przepuszcza prądu do kondensatora — budowa wewnętrzna inna, niż założono. **Szacunek z zapisów z 2.12.2026** (kształt narastania napięcia przy ładowaniu, L uzwojenia 0,095 H): 1,0–2,4 µF — za szeroko na decyzję.
+## Krok 9 — Drgania własne uzwojenia wzbudzającego (stator na stole, bez koła magnesowego, O-081, Z70)
 
-**Zasada:** CDI ładuje kondensator samo przy kopnięciu i rozładowuje go przez tyrystor, ale zamiast w cewkę zapłonową — w znany rezystor. Pojemność = stała czasowa opadania / rezystancja.
+**Zrobić przed oddaniem statora do przewinięcia.**
 
-**Zestaw zamiast cewki:** 1 kΩ + 330 Ω szeregowo, a równolegle do nich dioda 1N4007 (albo inna ≥ 400 V, 1 A): **anoda do przewodu CDI, pasek do masy**. Dioda przepuszcza prąd ładowania; bez niej kondensator się nie naładuje. Wpięta odwrotnie zwiera kondensator przez tyrystor — kierunek sprawdzić multimetrem przed podłączeniem. Rezystancję zmierzyć przed próbami i po nich.
+**Po co:** po przełączeniu D3102 w szereg napięcie uzwojenia po zaniku prądu przeskakuje poza wartość ustaloną; tu widać o ile. **Zasada:** przerwać mały prąd w uzwojeniu i zapisać drgania. Bez koła magnesowego drgania powinny gasnąć wolniej niż w silniku (mniej strat w żelazie), więc wynik jest po bezpiecznej stronie.
+
+**Zasilanie:** akumulator 12 V odłączony od motocykla i ładowarki (krokodylek oscyloskopu jest połączony z uziemieniem gniazdka) albo bateria 9 V; rezystor przypiąć od razu przy klemie plus.
 
 | Co | Podłączenie |
 |---|---|
-| CDI | na miejscu, wszystkie wtyczki spięte poza przewodem niebiesko-białym do cewki; cewka odłączona, silnik nie odpali |
-| Zestaw | między niebiesko-białym od strony CDI a śrubą masy |
-| CH1 — P4100, 100X | niebiesko-biały; krokodylek na śrubę masy |
+| Minus zasilania | czarno-czerwony |
+| Plus zasilania | przez rezystor na czerwono-biały — **to połączenie przerywać ręką** |
+| CH1 — **P4100, w menu 100X** (sonda ×10 ma granicę 300 V) | czerwono-biały; krokodylek na czarno-czerwony |
 
-**Ustawienia:** CH1 DC, 50 V/dz, zero 1 działka od góry; 2 ms/dz; wyzwalanie CH1, zbocze opadające, −50 V, Single; chwila wyzwolenia 1 działka od lewej. Przycisk kill puszczony. Na niebiesko-białym jest do 250 V — nie dotykać przy kopaniu.
-
-**Pomiar:** trzy zwykłe kopnięcia, zapisy `cdi_roz_1…3` (CSV i PNG). **Odczyt na oko:** czas od szczytu do 37 % szczytu ≈ 1,3 ms przy 1 µF, 2,7 ms przy 2 µF, 4 ms przy 3 µF.
-
-## Krok 9 — Drgania własne uzwojenia wzbudzającego (silnik stoi, O-081, Z70)
-
-**Po co:** po przełączeniu D3102 w szereg napięcie uzwojenia po zaniku prądu przeskakuje poza wartość ustaloną; tu widać o ile. **Zasada:** przerwać mały prąd w uzwojeniu i zapisać drgania.
-
-**Wtyczka CDI wypięta, silnik nie obraca się.** **Zasilanie:** bateria 9 V albo akumulator 12 V. Akumulator wyjęty z motocykla albo z odpiętymi obiema klemami, bez ładowarki (krokodylek oscyloskopu jest połączony z uziemieniem gniazdka); rezystor przypiąć od razu przy klemie. Plus przez rezystor na czerwono-biały, minus na czarno-czerwony (strona stojana). **CH1 sondą P4100 (w menu kanału 100X)** na czerwono-biały, krokodylek na czarno-czerwony. Sonda Rigol ×10 nie nadaje się do prób z 1 kΩ — ma granicę 300 V.
-
-| Próba | Rezystor | CH1 (100X, DC) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
+| Próba | Rezystor | CH1 (DC, zero w środku) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
 |---|---|---|---|---|
-| `uzw_drg_1…3` | 10 kΩ | 10 V/dz | 50 µs/dz | −2 V |
+| `uzw_drg_1…3` | 10 kΩ | 10 V/dz | 50 µs/dz | −3 V |
 | `uzw_drg_4…6` | 1 kΩ | 100 V/dz | 50 µs/dz | −20 V |
 
-**Pomiar:** podłączyć zasilanie na ok. 1 s, włączyć Single, szybko oderwać przewód z rezystorem od czerwono-białego (nie od klemy akumulatora). Oscyloskop zapisze drgania. Przy 1 kΩ pojawia się na ułamek milisekundy do ok. 400 V (energia znikoma, 8 µJ) — nie trzymać gołych końcówek palcami. CSV i PNG każdej próby.
+**Pomiar:** podłączyć na ok. 1 s, włączyć Single, szybko oderwać przewód z rezystorem od czerwono-białego. Przy 1 kΩ pojawia się na ułamek milisekundy do ok. 400 V (energia znikoma, 8 µJ) — nie trzymać gołych końcówek palcami. CSV i PNG każdej próby. **Jeśli jest kondensator foliowy 10–100 nF:** jeszcze jedna próba z 10 kΩ i tym kondensatorem równolegle do uzwojenia (`uzw_drg_7`) — rozdziela indukcyjność i pojemność własną.
 
 **Wynik:** stosunek drugiego szczytu do pierwszego ≤ 30 % — D3102 w szereg bez dodatków; więcej — obwód tłumiący na wejściu uzwojenia.
 

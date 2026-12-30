@@ -4,6 +4,7 @@ Jedna linia na zmianę, najnowsze u góry. Pełny diff każdej zmiany jest w his
 
 | Data | Zmiana | Pliki | Powód |
 |---|---|---|---|
+| 2026-12-30 | **Pojemność fabrycznego CDI policzona z zapisów z 2.12.2026: ok. 2,5 µF (2,1–2,8), ok. 78 mJ wobec naszych 29 mJ** — krok 8 zamknięty, poprawiony błędny szacunek 1,0–2,4 µF i zapis „tyle co fabryczne CDI”; krok 9 na stole, bez koła magnesowego, przed oddaniem statora | `measurements/`, `firmware.md` (C.1.5), `otwarte.md`, `README.md`, `proces.md`, `pcb/README.md` | Stator zdemontowany (Paweł); pomiar na stole bez wyniku |
 | 2026-12-30 | **Pojemność fabrycznego CDI: próba z akumulatorem nie działa** (12,8 V i 25 V — brak łuku ładowania); krok 8 przepisany na rozładowanie w znany rezystor przy kopnięciu; szacunek z zapisów z 2.12: 1,0–2,4 µF | `measurements/pomiar-wzbudzajacego.md` | Pomiary Pawła 30.12.2026 (O-081) |
 | 2026-12-30 | **Kroki pomiarowe 8 i 9: zasilanie także z akumulatora 12 V** (odłączonego od motocykla); w kroku 9 sonda P4100 100:1 zamiast sondy ×10, bo przy 1 kΩ napięcie dochodzi do jej granicy 300 V | `measurements/pomiar-wzbudzajacego.md` | Pytanie Pawła; poprawka wyboru sondy |
 | 2026-12-30 | **Cztery dodatki do podziału pracy procesora przyjęte przez Pawła:** watchdog wewnętrzny 300 ms, najwyżej 3 resety USB po 2 s bez postępu, ZATRZYMYWANIE bez czekania na logi, licznik spóźnionych zadań w aplikacji | `firmware.md` (A.5, I.4–I.6) | Odpowiedź Pawła 30.12.2026 („dodatki są ok”) |

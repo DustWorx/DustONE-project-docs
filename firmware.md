@@ -1027,9 +1027,9 @@ Najpóźniejsza iskra z mapy w modelu: 9,4° przed GMP — **zawsze przed końce
 
 Podane kąty wyznaczają tylko czas ładowania. Nie decydują o tym, czy i kiedy pada iskra. Czasy są ograniczone do 1,3 × X wynikającego z ostatniego wypustu, żeby zgubiony impuls nie wydłużył zwarcia.
 
-**Napięcie 250 V (decyzja Pawła 30.12.2026):** 29 mJ, tyle co fabryczne CDI (246–251 V). Z błędem pomiaru 239–261 V, poniżej najniższego progu ogranicznika 270 V. Przy bardzo wolnym wale prąd z uzwojenia może dociągnąć kondensator do ok. 277 V — wtedy ogranicznik może krótko zadziałać, bez szkody.
+**Napięcie 250 V (decyzja Pawła 30.12.2026):** to samo napięcie co w fabrycznym CDI (246–251 V). Energia przy 0,94 µF 29 mJ; fabryczne CDI ma ok. 2,5 µF, czyli ok. 78 mJ (obliczenie 30.12.2026, `measurements/wynik-pomiaru-wzbudzajacego.md`) — wielkość C3101 i C3102 do decyzji w O-081. Z błędem pomiaru 239–261 V, poniżej najniższego progu ogranicznika 270 V. Przy bardzo wolnym wale prąd z uzwojenia może dociągnąć kondensator do ok. 277 V — wtedy ogranicznik może krótko zadziałać, bez szkody.
 
-**Granica obecnej płytki (znaleziona 30.12.2026, O-081):** ujemny prąd uzwojenia płynie przez D3102 i diodę w Q3103 i musi zaniknąć, zanim narośnie dodatni. Po uwzględnieniu tego w modelu 250 V wychodzi tylko do ok. 4500 obr/min, a przy 9400 obr/min ok. 185 V (16 mJ). Poniższy wynik dla wyższych obrotów jest za dobry — model z tą poprawką wejdzie razem ze zmianą płytki. „Tyle co fabryczne” też czeka na pomiar kondensatora CDI (`measurements/pomiar-wzbudzajacego.md`, krok 8).
+**Granica obecnej płytki (znaleziona 30.12.2026, O-081):** ujemny prąd uzwojenia płynie przez D3102 i diodę w Q3103 i musi zaniknąć, zanim narośnie dodatni. Po uwzględnieniu tego w modelu 250 V wychodzi tylko do ok. 4500 obr/min, a przy 9400 obr/min ok. 185 V (16 mJ). Poniższy wynik dla wyższych obrotów jest za dobry — model z tą poprawką wejdzie razem ze zmianą płytki.
 
 **Wynik w modelu** (`scripts/zaplon.py` A, D): kopnięcia 249–268 V już przy pierwszej iskrze, koło ręką 234–262 V, rozrusznik 128–158 V przy pierwszej iskrze i do 260 V przy następnych (fabryczne CDI: 87 V przy pierwszej), 700–10 500 obr/min 245–275 V. Prąd uzwojenia najwyżej 1,7 A.
 

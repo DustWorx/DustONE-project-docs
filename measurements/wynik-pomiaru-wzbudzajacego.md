@@ -174,3 +174,11 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 - **Kierunek:** w przód napięcie w wypuście jest ujemne, przy cofaniu dodatnie. Kolejność impulsów czujnika jest w obu kierunkach ta sama — jak 2.12.2026.
 - **Rozrusznik zakłóca czujnik wału:** drgania dają fałszywe końce wypustu; stąd filtr 88 % i 0,5 ms działający tylko przy wciśniętym START.
 - **Geometria z sygnału, dla MAX9926 z R4109 1 kΩ:** początek wypustu 32,3° przed GMP, koniec 0,4° po GMP — do potwierdzenia tarczą (krok 7).
+
+## Pojemność kondensatora fabrycznego CDI (30.12.2026, O-081)
+
+**Próba na stole — bez wyniku.** Akumulator przez 9,66 kΩ, plus na czerwono-biały + czarno-czerwony + czarny, minus na niebiesko-biały: 12,8 V, a potem 25 V (z kondensatorem 470 µF w szeregu). Napięcie skacze od razu do pełnej wartości, bez łuku; styk sprawdzony. Powód widać w zapisach z 2.12.2026: gdy CDI ładuje kondensator, na niebiesko-białym nie ma śladu tego prądu (średnia z 38 i 11 impulsów, zmiana < 1 V) — prąd ładowania wraca wewnątrz CDI, nie przez przewód cewki.
+
+**Obliczenie z zapisów z 2.12.2026: ok. 2,5 µF, granice 2,1–2,8 µF.** Prąd uzwojenia policzony ze zmierzonego napięcia i napięcia bez obciążenia (pomiar z 30.12.2026; 13,9 Ω, 0,08–0,11 H), pojemność = ładunek / przyrost napięcia w pierwszym impulsie po iskrze. Zapisy przy stałych obrotach: 3000 obr/min 2,3–2,8 µF, 7000 obr/min 2,1–2,7 µF. Rozruch i kopnięcie dają mediany 2,3–3,1 µF, ale z dużym rozrzutem (nierówny ruch wału) — tylko potwierdzenie rzędu wielkości. Wcześniejszy szacunek 1,0–2,4 µF był błędny: zakładał stałe napięcie uzwojenia podczas ładowania.
+
+**Wniosek:** przy 250 V fabryczne CDI ma ok. 78 mJ (66–88 mJ), a nasze 0,94 µF — 29 mJ.
