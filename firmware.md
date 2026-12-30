@@ -127,7 +127,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 ### A.5 Pozostaje do doprecyzowania (przy punkcie I)
 
 - Czasy i warunki przejść: ustępowanie usterek — E.2.2; pozostałe wynikają z tabeli A.3 i okresu zadania bezpieczeństwa 1 ms (I.4).
-- **ZATRZYMYWANIE nie czeka na zapis logów — propozycja z 30.12.2026, do akceptacji Pawła.** Kończy się, gdy wyjścia są wygaszone (jeden przebieg zadania wyjść, ≤ 10 ms); logi dopisuje zadanie w tle już w GOTOWOŚCI. Powód: po zgaśnięciu na podjeździe kierowca kopie od razu, a zapis stron do pamięci trwałby setki milisekund. Test negatywny: kopnięcie 100 ms po zgaśnięciu, w trakcie zapisu zdarzenia — iskra jak zwykle, zdarzenie zapisane w całości.
+- **ZATRZYMYWANIE nie czeka na zapis logów (decyzja Pawła 30.12.2026).** Kończy się, gdy wyjścia są wygaszone (jeden przebieg zadania wyjść, ≤ 10 ms); logi dopisuje zadanie w tle już w GOTOWOŚCI. Powód: po zgaśnięciu na podjeździe kierowca kopie od razu, a zapis stron do pamięci trwałby setki milisekund. Test negatywny: kopnięcie 100 ms po zgaśnięciu, w trakcie zapisu zdarzenia — iskra jak zwykle, zdarzenie zapisane w całości.
 
 ---
 
@@ -1985,14 +1985,14 @@ System wstrzymuje najwyżej poziomy 5–15 (`configMAX_SYSCALL_INTERRUPT_PRIORIT
 - Zapis i kasowanie S25FL128L wykonuje sama pamięć; zadanie 6 tylko sprawdza, czy skończyła, i nie czeka w pętli.
 - W B/C dochodzi wtrysk na poziomie zapłonu — przeliczyć przy O-065.
 
-**Watchdog wewnętrzny — propozycja z 30.12.2026, do akceptacji Pawła: 300 ms.** Najpierw ma zadziałać PMIC: ENDRV niski w ≤ 100 ms, reset po 8 złych odpowiedziach co ok. 20 ms, czyli po ok. 160 ms. Watchdog wewnętrzny jest rezerwą na wypadek, gdyby PMIC nie zadziałał. Kasuje go tylko zadanie 2, po komplecie punktów kontrolnych. Najdłuższa przerwa zadania 2 w sprawnym ECU: 5 ms + 0,3 ms. Test negatywny: pełne obciążenie CAN i USB z zapisem logów przy 10 000 obr/min przez godzinę — zero resetów.
+**Watchdog wewnętrzny: 300 ms (decyzja Pawła 30.12.2026).** Najpierw ma zadziałać PMIC: ENDRV niski w ≤ 100 ms, reset po 8 złych odpowiedziach co ok. 20 ms, czyli po ok. 160 ms. Watchdog wewnętrzny jest rezerwą na wypadek, gdyby PMIC nie zadziałał. Kasuje go tylko zadanie 2, po komplecie punktów kontrolnych. Najdłuższa przerwa zadania 2 w sprawnym ECU: 5 ms + 0,3 ms. Test negatywny: pełne obciążenie CAN i USB z zapisem logów przy 10 000 obr/min przez godzinę — zero resetów.
 
 ### I.5 Co ECU odpuszcza, gdy nie nadąża (decyzja Pawła 30.12.2026)
 
 **Kolejność: laptop → logi → ekran.** Zapłon, kill switch, blokady rozrusznika i nadzór — nigdy. Nie ma do tego osobnego mechanizmu: wynika z kolejności zadań w I.4, bo brakujący czas zabiera zawsze najmniej ważnemu zadaniu.
 
 - Laptop: podgląd odświeża się rzadziej. Logi: rekordy, które się nie zmieściły, są pomijane i liczone. Ekran: wskazania rzadsze; po 1 s bez ramek DTC-COM-01.
-- Liczba spóźnień każdego zadania i największe obciążenie widoczne w aplikacji i w logu, bez wpływu na pracę silnika.
+- Liczba spóźnień każdego zadania i największe obciążenie widoczne w aplikacji i w logu, bez wpływu na pracę silnika (decyzja Pawła 30.12.2026).
 - Gdy nie nadąża zadanie 1–3, brakuje punktów kontrolnych i działa nadzór PMIC (I.2).
 
 ### I.6 Odzyskiwanie CAN, USB i logów (ECU-SAF-027)
@@ -2003,7 +2003,7 @@ Silnik pracuje przez cały czas odzyskiwania.
 |---|---|---|---|
 | CAN | Kontroler wraca sam po bus-off (DTC-COM-03) | 3 bus-off w 10 s → reset kontrolera i transceivera (STB_N, EN) | HMI: 3 odcięcia zasilania, potem DTC-COM-05 i próba co 60 s (SYS-COM-010) |
 | Logi (S25FL128L) | 3 odczyty albo zapisy, zapis na innym sektorze (DTC-SYS-05, -06) | Programowy reset pamięci po 3. nieudanej próbie, jedna próba od nowa | Logowanie wyłączone do następnego włączenia ECU, kod zostaje |
-| USB | Laptop ponawia pakiet (K.2) | **Propozycja z 30.12.2026, do akceptacji Pawła:** brak postępu przez 2 s przy podłączonym laptopie → reset stosu USB, najwyżej 3 razy | USB wyłączone do wyjęcia i włożenia wtyczki; wpis w logu, bez kodu na ekranie |
+| USB | Laptop ponawia pakiet (K.2) | Brak postępu przez 2 s przy podłączonym laptopie → reset stosu USB, najwyżej 3 razy (decyzja Pawła 30.12.2026) | USB wyłączone do wyjęcia i włożenia wtyczki; wpis w logu, bez kodu na ekranie |
 
 ## J. Firmware HMI
 
