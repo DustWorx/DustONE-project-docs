@@ -304,31 +304,31 @@ Kreski liczone od znacznika. Długość wypustu = różnica kątów zboczy COUT1
 
 **Wynik:** θ_el i długość wypustu w funkcji obrotów, rozrzut ≤ ±0,15° i ±0,1° (T-IGN-037); wartości do profilu granic (C.1.10). **Dokładność z symulacji** (`scripts/kat_vr.py`, 95 % prób, przy powyższych kryteriach): θ_el ±0,04°, długość wypustu ±0,06°. Symulacja nie obejmuje luzu łożysk wału i wpływu zdjętej pokrywy (Z51).
 
-## Krok 8 — Pojemność kondensatora w fabrycznym CDI (przy stole, O-081)
+## Krok 8 — Pojemność kondensatora w fabrycznym CDI (na motocyklu, O-081)
 
-**Po co:** od niej zależy, jaką energię ma fabryczna iskra i czy nasz kondensator 0,94 µF zostaje. **Zasada:** bateria ładuje kondensator CDI przez rezystor 10 kΩ, a szybkość ładowania daje pojemność.
+**Po co:** od niej zależy, jaką energię ma fabryczna iskra i czy nasz kondensator 0,94 µF zostaje.
 
-**Zasilanie kroków 8 i 9:** bateria 9 V albo akumulator 12 V. Akumulator **wyjęty z motocykla albo z odpiętymi obiema klemami**, bez podłączonej ładowarki — krokodylek oscyloskopu jest połączony z uziemieniem gniazdka. Rezystor przypiąć od razu przy klemie, wtedy zwarcie przewodu za nim niczym nie grozi; drugi przewód trzymać z dala od przeciwnej klemy.
+**Próba na stole 30.12.2026 — metoda odrzucona.** Ładowanie z akumulatora przez 9,66 kΩ (12,8 V, potem 25 V z kondensatorem 470 µF w szeregu), węzeł czerwono-biały + czarno-czerwony + czarny na plusie: napięcie skacze od razu do pełnej wartości, bez łuku (`cdi_poj_1…3`). Styk sprawdzony (1,8 MΩ na końcówce sondy). Przy tak niskim napięciu CDI nie przepuszcza prądu do kondensatora — budowa wewnętrzna inna, niż założono. **Szacunek z zapisów z 2.12.2026** (kształt narastania napięcia przy ładowaniu, L uzwojenia 0,095 H): 1,0–2,4 µF — za szeroko na decyzję.
 
-**CDI odłączone od motocykla.** Najpierw przewód cewki zapłonowej z CDI zewrzeć na minutę z jego masą i sprawdzić multimetrem 0 V; zapisać też rezystancję między nimi.
+**Zasada:** CDI ładuje kondensator samo przy kopnięciu i rozładowuje go przez tyrystor, ale zamiast w cewkę zapłonową — w znany rezystor. Pojemność = stała czasowa opadania / rezystancja.
 
-| Punkt | Podłączenie |
+**Zestaw zamiast cewki:** 1 kΩ + 330 Ω szeregowo, a równolegle do nich dioda 1N4007 (albo inna ≥ 400 V, 1 A): **anoda do przewodu CDI, pasek do masy**. Dioda przepuszcza prąd ładowania; bez niej kondensator się nie naładuje. Wpięta odwrotnie zwiera kondensator przez tyrystor — kierunek sprawdzić multimetrem przed podłączeniem. Rezystancję zmierzyć przed próbami i po nich.
+
+| Co | Podłączenie |
 |---|---|
-| Wspólny węzeł | czerwono-biały + czarno-czerwony (uzwojenie) + czarny (masa) z wtyczki CDI złączone razem |
-| Bateria 9 V albo akumulator 12 V | **plus do wspólnego węzła**; minus przez rezystor 10 kΩ na przewód, który idzie z CDI do cewki zapłonowej |
-| Oscyloskop | CH1 na przewód do cewki, krokodylek masy na wspólny węzeł |
+| CDI | na miejscu, wszystkie wtyczki spięte poza przewodem niebiesko-białym do cewki; cewka odłączona, silnik nie odpali |
+| Zestaw | między niebiesko-białym od strony CDI a śrubą masy |
+| CH1 — P4100, 100X | niebiesko-biały; krokodylek na śrubę masy |
 
-**Ustawienia:** CH1 10X, DC, 2 V/dz, zero 1 działka od góry; 20 ms/dz; wyzwalanie CH1, zbocze opadające, −1 V, Single; chwila wyzwolenia 1–2 działki od lewej.
+**Ustawienia:** CH1 DC, 50 V/dz, zero 1 działka od góry; 2 ms/dz; wyzwalanie CH1, zbocze opadające, −50 V, Single; chwila wyzwolenia 1 działka od lewej. Przycisk kill puszczony. Na niebiesko-białym jest do 250 V — nie dotykać przy kopaniu.
 
-**Pomiar:** podłączyć baterię na końcu — napięcie opada łagodnie do ok. −8 V (bateria 9 V) albo −12 V (akumulator). Trzy zapisy `cdi_poj_1…3` (CSV i PNG). Między próbami odłączyć baterię i zewrzeć przewód cewki z węzłem na minutę (kondensator rozładowuje się tylko przez rezystor w środku CDI). Gdy następny zapis od razu skacze do końcowej wartości, bez łagodnego zbocza — kondensator był jeszcze naładowany, czekać dłużej. Zapisać zmierzone napięcie baterii i rezystancję rezystora.
-
-**Odczyt na oko:** czas do 63 % końcowego napięcia ≈ 9 ms przy 0,94 µF, 22 ms przy 2,2 µF, 30 ms przy 3 µF. Napięcie końcowe niższe od baterii oznacza rezystor wewnątrz CDI — poprawka przy analizie. Brak łagodnego zbocza: przerwać i przysłać zapis.
+**Pomiar:** trzy zwykłe kopnięcia, zapisy `cdi_roz_1…3` (CSV i PNG). **Odczyt na oko:** czas od szczytu do 37 % szczytu ≈ 1,3 ms przy 1 µF, 2,7 ms przy 2 µF, 4 ms przy 3 µF.
 
 ## Krok 9 — Drgania własne uzwojenia wzbudzającego (silnik stoi, O-081, Z70)
 
 **Po co:** po przełączeniu D3102 w szereg napięcie uzwojenia po zaniku prądu przeskakuje poza wartość ustaloną; tu widać o ile. **Zasada:** przerwać mały prąd w uzwojeniu i zapisać drgania.
 
-**Wtyczka CDI wypięta, silnik nie obraca się.** Zasilanie jak w kroku 8: plus przez rezystor na czerwono-biały, minus na czarno-czerwony (strona stojana). **CH1 sondą P4100 (w menu kanału 100X)** na czerwono-biały, krokodylek na czarno-czerwony. Sonda Rigol ×10 nie nadaje się do prób z 1 kΩ — ma granicę 300 V.
+**Wtyczka CDI wypięta, silnik nie obraca się.** **Zasilanie:** bateria 9 V albo akumulator 12 V. Akumulator wyjęty z motocykla albo z odpiętymi obiema klemami, bez ładowarki (krokodylek oscyloskopu jest połączony z uziemieniem gniazdka); rezystor przypiąć od razu przy klemie. Plus przez rezystor na czerwono-biały, minus na czarno-czerwony (strona stojana). **CH1 sondą P4100 (w menu kanału 100X)** na czerwono-biały, krokodylek na czarno-czerwony. Sonda Rigol ×10 nie nadaje się do prób z 1 kΩ — ma granicę 300 V.
 
 | Próba | Rezystor | CH1 (100X, DC) | Podstawa czasu | Wyzwalanie CH1, opadające, Single |
 |---|---|---|---|---|
