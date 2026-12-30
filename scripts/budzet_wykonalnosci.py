@@ -71,7 +71,7 @@ EVE_DL_WZOR = (600, 1000)  # polecen na klatke ekranu wzorcowego, szacunek
 # --- logika aplikacji ECU: (modul, KB min, KB max) - szacunek
 LOGIKA = [
     ('A  maszyna stanow, rozrusznik, usypianie', 3, 5),
-    ('B  macierz 79 DTC z progami, limp-home, zatrzask, interlocki', 8, 14),
+    ('B  macierz 80 DTC z progami, limp-home, zatrzask, interlocki', 8, 14),
     ('C.1 synchronizacja, estymator E1, alfa_max, ogranicznik', 6, 10),
     ('C.2 mapy i korekty (interpolacja)', 3, 6),
     ('C.3 wentylator, swiatla, profile, liczniki, RTC', 3, 5),
@@ -94,7 +94,7 @@ RAM = [
     ('mapy: profil aktywny + nastepny, profil <= 8 KB (bilans_map.py, D.3)', MIEJSCA_MAP * PROFIL_KB, MIEJSCA_MAP * PROFIL_KB),
     ('bufory stron czarnej skrzynki (bilans_logu.py)', 2, 2),
     ('bufory CAN, kolejki ramek', 1, 2),
-    ('stan 79 DTC, liczniki potwierdzen, tabela kodow 1,6 KB (E.2.6)', 3.6, 4.6),
+    ('stan 80 DTC, liczniki potwierdzen, tabela kodow 2 KB (E.2.6)', 4.0, 5.0),
     ('rekord usterki w budowie, kopiowanie zdarzen', 1, 2),
     ('zmienne sterowania, kalibracja, konfiguracja', 4, 8),
     ('FreeRTOS-MPU (ECU-SAF-023): jadro i stosy ~7 zadan', 5, 9),  # do 27.11.2026 blednie 0-4 KB
@@ -106,7 +106,7 @@ CPU = [
     ('zbocza VR (2 na obrot): przechwyt, estymator', 2 * OBR_S, 3, 6),
     ('planowanie iskry: mapa, alfa_max, HRTIM', OBR_S, 3, 6),
     ('ADC wstrzykiwane: kondensator, wzbudzajacy', 2 * OBR_S, 2, 3),
-    ('petla 1 kHz: stany, wyjscia, 79 kontroli DTC', 1000, 30, 80),
+    ('petla 1 kHz: stany, wyjscia, 80 kontroli DTC', 1000, 30, 80),
     ('czarna skrzynka: rekord 100 Hz', 100, 20, 40),
     ('akcelerometr 200 Hz, wywrotka', 200, 5, 10),
     ('CAN: ramki nadawane i odbierane', 200, 3, 6),

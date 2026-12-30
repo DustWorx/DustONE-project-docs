@@ -254,9 +254,9 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 
 *Wszystkie cztery grupy zamknięte: 1 i 2 — 2026-09-20, 3 — 2026-09-20, 4 — 2026-09-22. **Macierz usterek jest kompletna** — 80 kodów DTC (stan 30.12.2026). Domyka pozycję audytu F-023.*
 
-**Schemat kodu usterki:** `DTC-[OBSZAR]-[NUMER]`, obszary jak w `wymagania.md` (SEN, IGN, INJ, PWR, COM, SAF, SYS).
+**Schemat kodu usterki:** `DTC-[OBSZAR]-[NUMER]`, obszary jak w `wymagania.md` (SEN, IGN, INJ, PWR, COM, SAF, SYS). To numer własny, używany w dokumentach. **Użytkownik widzi kod UDS i opis z tabeli E.3** (decyzja Pawła 30.12.2026).
 
-**Zasada wykrywania dla wejść analogowych:** czujnik pracuje z rezystorem podciągającym do szyny 5 V. Przerwa w przewodzie wypycha napięcie do górnej granicy, zwarcie do masy ściąga do zera — obie awarie dają odczyt poza fizycznie możliwym zakresem. Progi: **< 3% i > 97% zakresu przetwornika**, liczone względem rzeczywistego napięcia szyny 5 V (kompensacja ratiometryczna, ECU-SEN-011). Margines 3% pokrywa tolerancję czujnika i spadki na złączach, a żaden realny odczyt tam nie sięga. **Domyka wartości `[DO USTALENIA]` w ECU-SEN-007.**
+**Zasada wykrywania dla wejść analogowych:** czujnik temperatury pracuje z rezystorem podciągającym do szyny 5 V: przerwa w przewodzie wypycha napięcie do górnej granicy, zwarcie do masy ściąga do zera. Wejścia biegu i przepustnicy mają dzielnik do masy (arkusz 4.2): tam przerwa daje zero, a zwarcie do plusa górną granicę. Każda z tych awarii daje odczyt poza fizycznie możliwym zakresem. Progi: **< 3% i > 97% zakresu przetwornika**, liczone względem rzeczywistego napięcia szyny 5 V (kompensacja ratiometryczna, ECU-SEN-011). Margines 3% pokrywa tolerancję czujnika i spadki na złączach, a żaden realny odczyt tam nie sięga. **Domyka wartości `[DO USTALENIA]` w ECU-SEN-007.**
 
 #### B.2.1 Grupa 1 — czujniki (decyzja 2026-09-20)
 
@@ -320,7 +320,7 @@ Uzasadnienie modelu narastającego: stała wartość jest zawsze błędna w jedn
 | DTC-OUT-03 | Kanał świateł — zwarcie lub przeciążenie, **osobno dla postojowych, mijania i drogowych** (od 25.11.2026, ECU-AUX-004) | jw. | 3 próby | **K1** | Wyłączony tylko uszkodzony kanał; pozostałe światła pracują. Komunikat wskazuje kanał |
 | DTC-OUT-04 | Kanał rozrusznika zablokowany załączony | napięcie na wyjściu mimo wyłączonego sterowania — IIS(OLOFF) przy DEN wysokim: U_IS > 0,20 V, pomiar ≥ 100 ms po wyłączeniu (arkusz 5.1, C.3; próg — decyzja Pawła 8.12.2026) | 200 ms | **K1** | Komunikat „ODŁĄCZ AKUMULATOR" |
 | **DTC-OUT-05** | **Rozrusznik pracuje bez polecenia — sklejone styki przekaźnika** (od 11.11.2026, O-029) | obroty 100–800 obr/min > 3 s bez polecenia rozrusznika **i** napięcie akumulatora niższe o > 1,5 V od ostatniego spoczynkowego | 3 s | — | **Blokada startu (zapłon zablokowany)** + komunikat „ROZRUSZNIK PRACUJE BEZ POLECENIA — ODŁĄCZ AKUMULATOR”; ustępuje po zatrzymaniu wału |
-| **DTC-OUT-06** | **Kanał aux — zwarcie lub przeciążenie, osobno dla aux 1 i aux 2** (od 25.11.2026) | diagnostyka BTS7008-2EPA | 3 próby | **K1** | Wyłączony tylko uszkodzony kanał; komunikat wskazuje kanał |
+| **DTC-OUT-06** | **Kanał aux — zwarcie lub przeciążenie, osobno dla aux 1, aux 2 i — w wariancie A — aux 3 (OUT5)** (od 25.11.2026; aux 3 od 30.12.2026) | diagnostyka BTS7008-2EPA | 3 próby | **K1** | Wyłączony tylko uszkodzony kanał; komunikat wskazuje kanał |
 | **DTC-OUT-07** | **Wyjście PWM jasności lampy LED — przerwa linii, zwarcie do masy albo do plusa** (od 26.11.2026, ECU-AUX-005) | odczyt zwrotny poziomu linii (PA3) niezgodny ze stanem tranzystora: **faza wyłączenia — linia < 1,0 V** (przerwa albo zwarcie do masy; norma ≥ 2,4 V), **faza załączenia — linia > 3,0 V** (zwarcie do plusa; norma ≤ 0,5 V); między 1,0 a 1,6 V w fazie wyłączenia — bez decyzji. **Tylko gdy kanał mijania zasila lampę ≥ 100 ms, poza rozruchem i przy VBAT ≥ 9 V** (lampa bez zasilania ma linię na 0 V). Progi i warunki — decyzja Pawła 8.12.2026 (`scripts/lampa_pwm.py` p. 5) | 200 ms | **K1** | Komunikat „ŚWIATŁA — STEROWANIE JASNOŚCIĄ NIESPRAWNE”; przy zwarciu do plusa wyjście wyłączone; lampa dalej zasilana — jasność według jej ustawienia domyślnego |
 | **DTC-OUT-08** | **Przerwa obciążenia kanału PROFET** (od 8.12.2026, C.3) — np. spalona żarówka, odłączony odbiornik | prąd w stanie WŁ. poniżej progu kanału z konfiguracji (domyślnie 0,1 A; 0 = wyłączone) | 500 ms | **K1** | Komunikat wskazuje funkcję i numer kanału; kanał sterowany dalej |
 
@@ -1472,12 +1472,14 @@ Lista kodów i klas — B.2 i B.1; wygląd na HMI — B.3.4; zatrzask K4 — B.4
 
 #### E.2.1 Stany kodu
 
-| Stan | Kiedy | Kierowca widzi |
-|---|---|---|
-| **Aktywny** | warunek z B.2 trwał przez czas potwierdzenia | poziom P1–P3 (B.3.4) |
-| **Trzymany** | trzecie wystąpienie w jednej pracy silnika (E.2.2) | jak aktywny |
-| **Historyczny** | usterka ustąpiła | **mała ikona wykrzyknika**, szczegóły w menu (E.2.5) |
-| **Skasowany** | polecenie z aplikacji przy zatrzymanym wale (K.4) | nic |
+| Stan | Kiedy | Kierowca widzi | Bajt stanu UDS |
+|---|---|---|---|
+| **Aktywny** | warunek z B.2 trwał przez czas potwierdzenia | poziom P1–P3 (B.3.4) | bity 0, 3, 7 = 1 |
+| **Trzymany** | trzecie wystąpienie w jednej pracy silnika (E.2.2) | jak aktywny | jak aktywny, gdy usterka trwa; po jej ustąpieniu bit 0 = 0, bity 3 i 7 = 1 |
+| **Historyczny** | usterka ustąpiła | **mała ikona wykrzyknika**, szczegóły w menu (E.2.5) | bit 3 = 1, bity 0 i 7 = 0 |
+| **Skasowany** | polecenie z aplikacji przy zatrzymanym wale (K.4) | nic | 0x50 (bity 4 i 6 = 1: jeszcze niesprawdzony) |
+
+**Bajt stanu ma 8 bitów jak w ISO 14229-1** (od 30.12.2026, ECU-DIA-010): 0 — usterka teraz trwa, 1 — wystąpiła w tym cyklu, 2 — wystąpiła w tym albo poprzednim cyklu, 3 — potwierdzona, zapisana, 4 — niesprawdzona od skasowania, 5 — wystąpiła od skasowania, 6 — niesprawdzona w tym cyklu, 7 — kierowca widzi ostrzeżenie. Cykl = od wybudzenia ECU do uśpienia. Kod K0 nie ustawia bitów 3 i 7, bo jest tylko licznikiem.
 
 Kod historyczny nie znika sam — zostaje do skasowania w aplikacji. **Praca silnika** = od wejścia w PRACĘ do zatrzymania wału (≥ 2 s bez zbocza, ECU-SAF-029).
 
@@ -1531,19 +1533,19 @@ Iskra na końcu wypustu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B
 - **Ikona wykrzyknika (decyzja Pawła):** gdy usterka K1–K3 wystąpiła i sama ustąpiła, na ekranie zostaje mała ikona. Jest inna niż symbol usterki, która trwa. Widać ją także po wyłączeniu i włączeniu ECU.
 - **Ikona gaśnie** po otwarciu historii w menu albo po skasowaniu kodów w aplikacji; nowe zdarzenie zapala ją znowu.
 - **Bez ikony:** K0 (tylko dziennik), K4 (kierowca potwierdził przyczynę przy odblokowaniu), DTC-SAF-07.
-- **Menu → historia usterek:** kod, nazwa po polsku, liczba wystąpień, data i godzina ostatniego („czas niepewny” po utracie zegara) i dane zamrożone z chwili wykrycia: obroty, temperatury, napięcie, prędkość (F.4). Najnowsze u góry, także kody K4.
+- **Menu → historia usterek:** kod UDS i opis po polsku (E.3.3), liczba wystąpień, data i godzina ostatniego („czas niepewny” po utracie zegara) i dane zamrożone z chwili wykrycia: obroty, temperatury, napięcie, prędkość (F.4). Najnowsze u góry, także kody K4.
 - Kasowanie — tylko w aplikacji.
 - Ikona i symbol usterki mają **stałe miejsce**, nad układem użytkownika — nie da się ich zasłonić ani usunąć (decyzja Pawła 29.12.2026, HMI-UI-012).
 
 #### E.2.6 Zapis (ECU-DIA-001, ECU-LOG-013)
 
-**Tabela kodów** — 16 B na kod: stan, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). W RAM ok. 1,6 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
+**Tabela kodów** — 16 B na kod UDS: kod (3 B), bajt stanu, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). 112 kodów, miejsce na 128. W RAM ok. 2 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
 
 **Ochrona dziennika przed zalaniem:** pełny rekord dla **pierwszych 3 wystąpień** kodu w jednej pracy silnika i dla jego ustąpień, dalej tylko licznik; przy zatrzymaniu silnika jeden rekord z sumą. Najwyżej 7 rekordów na kod, więc migający błąd wypełniłby dziennik dopiero po ok. 580 jazdach (`scripts/bilans_logu.py`). Zdarzenia, które nie są usterkami (kill switch, wywrotka, wybudzenie) — zawsze pełny rekord.
 
 #### E.2.7 Aplikacja (APP-DIA-001)
 
-Przy każdym kodzie: co oznacza, jak wpływa na silnik, **co sprawdzić po kolei**, liczba wystąpień i dane zamrożone. Przykład dla DTC-SEN-01: *wtyczka czujnika na głowicy → przewód → czujnik (rezystancja wg tabeli)*. Raport do pliku: kody, dane zamrożone, wersje firmware, przebieg i motogodziny.
+Przy każdym kodzie UDS (E.3): opis po polsku, w szczegółach angielska nazwa z normy, co oznacza, jak wpływa na silnik, **co sprawdzić po kolei**, liczba wystąpień i dane zamrożone. Przykład dla P0115-15 (DTC-SEN-01): *wtyczka czujnika na głowicy → przewód → czujnik (rezystancja wg tabeli)*. Raport do pliku: kody, dane zamrożone, wersje firmware, przebieg i motogodziny.
 
 #### E.2.8 Test wyjść (decyzja Pawła, ECU-DIA-009)
 
@@ -1557,6 +1559,194 @@ Zwykły użytkownik włącza z aplikacji **wentylator, światła i aux** i spraw
 | Potem | kanał wraca do zwykłego sterowania; test tylko włącza, nie wyłącza tego, co już pracuje |
 | Wynik | zmierzony prąd i ocena wg progów C.3: działa / przerwa / zwarcie |
 | Wentylator | przed włączeniem ostrzeżenie „Wentylator ruszy. Odsuń ręce.” z potwierdzeniem |
+
+### E.3 Kody usterek według UDS (decyzja Pawła 30.12.2026, ECU-DIA-010)
+
+**Decyzja Pawła:** na ekranie i w aplikacji widać **kod UDS i polski opis**, np. „P0335-31 Czujnik wału: brak sygnału”. Angielska nazwa z normy — tylko w aplikacji, w szczegółach kodu. **Protokołu UDS w projekcie nie ma:** kody czyta ekran i nasza aplikacja (K.1); można go dodać później samym firmware.
+
+#### E.3.1 Z czego składa się kod
+
+- **3 bajty** (ISO 14229-1): numer części albo obwodu i **typ usterki** (Failure Type Byte). P0335-31 = 0x033531. Litera: P — silnik i ECU, C — podwozie, B — nadwozie i ekran, U — komunikacja.
+- **Numer z normy** (SAE J2012: P0, P2, U0) tylko wtedy, gdy jego nazwa odpowiada usterce. Pozostałe mają **numer producenta** (P1, B1, C1): P12 wtrysk, P13 zapłon i kill switch, P16 ECU i aux, B10 ekran, B11 światła, C10 przechył.
+- **Numer własny DTC-…** zostaje w dokumentach. To on ma klasę, progi i reakcję (B.2). Jeden numer własny może mieć kilka kodów UDS, bo UDS rozdziela np. przerwę i zwarcie.
+- **Trzecie wystąpienie w jednej pracy silnika** (E.2.2) liczy się dla numeru własnego: luźna wtyczka może dawać na przemian przerwę i zwarcie.
+- **Bajt stanu** — jak w UDS, tabela w E.2.1.
+
+#### E.3.2 Typy usterek
+
+| Typ | Nazwa w normie | Opis po polsku |
+|---|---|---|
+| **11** | Circuit Short To Ground | zwarcie do masy |
+| **12** | Circuit Short To Battery | zwarcie do plusa |
+| **13** | Circuit Open | przerwa w obwodzie |
+| **14** | Circuit Short To Ground or Open | zwarcie do masy albo przerwa |
+| **15** | Circuit Short To Battery or Open | zwarcie do plusa albo przerwa |
+| **16** | Circuit Voltage Below Threshold | napięcie za niskie |
+| **17** | Circuit Voltage Above Threshold | napięcie za wysokie |
+| **19** | Circuit Current Above Threshold | prąd za duży |
+| **1C** | Circuit Voltage Out of Range | napięcie poza zakresem |
+| **1F** | Circuit Intermittent | chwilowy zanik |
+| **29** | Signal Invalid | sygnał nieprawidłowy |
+| **2A** | Signal Stuck In Range | sygnał się nie zmienia |
+| **2F** | Signal Erratic | sygnał niestabilny |
+| **31** | No Signal | brak sygnału |
+| **41** | General Checksum Failure | błędna suma kontrolna |
+| **42** | General Memory Failure | błąd pamięci |
+| **44** | Data Memory Failure | błąd pamięci danych |
+| **45** | Program Memory Failure | błąd pamięci programu |
+| **47** | Watchdog / Safety µC Failure | reset watchdoga |
+| **48** | Supervision Software Failure | błąd programu |
+| **4B** | Over Temperature | przegrzanie |
+| **55** | Not Configured | brak konfiguracji |
+| **56** | Invalid / Incompatible Configuration | konfiguracja niezgodna |
+| **57** | Invalid / Incompatible Software Component | wersja programu niezgodna |
+| **61** | Signal Calculation Failure | błąd obliczenia |
+| **62** | Signal Compare Failure | sygnały się nie zgadzają |
+| **64** | Signal Plausibility Failure | sygnał niewiarygodny |
+| **68** | Event Information | — (opis zdarzenia) |
+| **73** | Actuator Stuck Closed | zablokowany w stanie załączonym |
+| **78** | Alignment or Adjustment Incorrect | złe ustawienie |
+| **82** | Alive / Sequence Counter Incorrect / Not Updated | zły licznik ramek |
+| **83** | Value of Signal Protection Calculation Incorrect | zła suma kontrolna ramki |
+| **87** | Missing Message | brak komunikatów |
+| **88** | Bus Off | magistrala wyłączona |
+| **8F** | Erratic | powtarzające się błędy |
+| **92** | Performance or Incorrect Operation | nie działa prawidłowo |
+| **93** | No Operation | nie działa |
+| **94** | Unexpected Operation | działa niezgodnie z poleceniem |
+| **96** | Component Internal Failure | uszkodzony element |
+| **98** | Component or System Over Temperature | temperatura za wysoka |
+
+**Czujnik temperatury i czujnik na dzielniku zachowują się odwrotnie:** przerwa przewodu NTC wypycha napięcie do góry (typ 15), a przerwa przewodu czujnika biegu albo przepustnicy ściąga je do zera przez dzielnik 47 k / 10 k (typ 14, arkusz 4.2). ECU nie odróżni przerwy od zwarcia, jeśli obie dają ten sam odczyt — dlatego typ mówi „albo”.
+
+#### E.3.3 Tabela kodów
+
+| Numer własny | Kod UDS | Opis na ekranie i w aplikacji | Nazwa w normie SAE J2012 |
+|---|---|---|---|
+| **Czujniki i silnik** | | | |
+| DTC-SEN-01 | **P0115-15** | Czujnik temperatury cieczy: zwarcie do plusa albo przerwa | Engine Coolant Temperature Circuit |
+| DTC-SEN-02 | **P0115-11** | Czujnik temperatury cieczy: zwarcie do masy | Engine Coolant Temperature Circuit |
+| DTC-SEN-03 | **P0110-15** | Czujnik temperatury powietrza: zwarcie do plusa albo przerwa | Intake Air Temperature Sensor 1 Circuit |
+| DTC-SEN-03 | **P0110-11** | Czujnik temperatury powietrza: zwarcie do masy | Intake Air Temperature Sensor 1 Circuit |
+| DTC-SEN-04 [B/C] | **P0120-14** | Czujnik przepustnicy: zwarcie do masy albo przerwa | Throttle/Pedal Position Sensor/Switch "A" Circuit |
+| DTC-SEN-04 [B/C] | **P0120-12** | Czujnik przepustnicy: zwarcie do plusa | Throttle/Pedal Position Sensor/Switch "A" Circuit |
+| DTC-SEN-05 | **P0560-1C** | Pomiar napięcia akumulatora: napięcie poza zakresem | System Voltage |
+| DTC-SEN-06 | **P0500-31** | Czujnik prędkości koła: brak sygnału | Vehicle Speed Sensor "A" |
+| DTC-SEN-07 | **P0914-14** | Czujnik biegu: zwarcie do masy albo przerwa | Gear Shift Position Circuit |
+| DTC-SEN-07 | **P0914-12** | Czujnik biegu: zwarcie do plusa | Gear Shift Position Circuit |
+| DTC-SEN-07 | **P0914-78** | Czujnik biegu: złe ustawienie | Gear Shift Position Circuit |
+| DTC-SEN-08 | **P2226-31** | Czujnik ciśnienia powietrza: brak sygnału | Barometric Pressure Circuit |
+| DTC-SEN-08 | **P2226-96** | Czujnik ciśnienia powietrza: uszkodzony element | Barometric Pressure Circuit |
+| DTC-SEN-09 | **C1001-31** | Czujnik przechyłu: brak sygnału | numer producenta |
+| DTC-ENG-01 | **P0217-98** | Ciecz chłodząca: temperatura za wysoka | Engine Coolant Over Temperature Condition |
+| **Zapłon** | | | |
+| DTC-IGN-01 | **P0335-31** | Czujnik wału: brak sygnału | Crankshaft Position Sensor "A" Circuit |
+| DTC-IGN-02 | **P0335-62** | Czujnik wału i uzwojenie: sygnały się nie zgadzają | Crankshaft Position Sensor "A" Circuit |
+| DTC-IGN-03 | **P0335-64** | Czujnik wału: sygnał niewiarygodny | Crankshaft Position Sensor "A" Circuit |
+| DTC-IGN-03a | **P0335-2F** | Czujnik wału: sygnał niestabilny | Crankshaft Position Sensor "A" Circuit |
+| DTC-IGN-06 | **P1305-94** | Wyzwolenie iskry: działa niezgodnie z poleceniem | numer producenta |
+| DTC-IGN-07 | **P1305-61** | Moment iskry: błąd obliczenia | numer producenta |
+| DTC-IGN-08 | **P1301-31** | Uzwojenie wzbudzające: brak sygnału | numer producenta |
+| DTC-IGN-09 | **P1302-16** | Pomiar kondensatora zapłonowego: napięcie za niskie | numer producenta |
+| DTC-IGN-10 | **P1302-17** | Kondensator zapłonowy po zgaszeniu: napięcie za wysokie | numer producenta |
+| DTC-IGN-11 | **P1306-68** | Wał cofnął się przy rozruchu | numer producenta |
+| DTC-IGN-12 | **P1303-17** | Ogranicznik ładowania zapłonu: napięcie za wysokie | numer producenta |
+| DTC-IGN-13 | **P1301-19** | Uzwojenie wzbudzające: prąd za duży | numer producenta |
+| DTC-IGN-14 | **P1304-93** | Tyrystor zapłonowy: nie działa | numer producenta |
+| DTC-IGN-14 | **P0351-13** | Cewka zapłonowa: przerwa w obwodzie | Ignition Coil "A" Primary/Secondary Circuit |
+| **Wtrysk [B/C]** | | | |
+| DTC-INJ-01 [B/C] | **P0201-11** | Wtryskiwacz 1: zwarcie do masy | Injector Circuit/Open - Cylinder 1 |
+| DTC-INJ-01 [B/C] | **P1201-11** | Wtryskiwacz 2: zwarcie do masy | numer producenta |
+| DTC-INJ-02 [B/C] | **P0201-13** | Wtryskiwacz 1: przerwa w obwodzie | Injector Circuit/Open - Cylinder 1 |
+| DTC-INJ-02 [B/C] | **P1201-13** | Wtryskiwacz 2: przerwa w obwodzie | numer producenta |
+| DTC-INJ-03 [B/C] | **P062D-4B** | Sterownik wtryskiwaczy: przegrzanie | Fuel Injector Driver Circuit Performance ² |
+| DTC-INJ-04 [B/C] | **P062D-55** | Sterownik wtryskiwaczy: brak konfiguracji | Fuel Injector Driver Circuit Performance ² |
+| **Wyjścia mocy** | | | |
+| DTC-OUT-01 [B/C] | **P0230-19** | Pompa paliwa: prąd za duży | Fuel Pump Primary Circuit |
+| DTC-OUT-01 [B/C] | **P0230-12** | Pompa paliwa: zwarcie do plusa | Fuel Pump Primary Circuit |
+| DTC-OUT-02 | **P0480-19** | Wentylator: prąd za duży | Fan 1 Control Circuit |
+| DTC-OUT-02 | **P0480-12** | Wentylator: zwarcie do plusa | Fan 1 Control Circuit |
+| DTC-OUT-03 | **B1101-19** | Światła postojowe: prąd za duży | numer producenta |
+| DTC-OUT-03 | **B1101-12** | Światła postojowe: zwarcie do plusa | numer producenta |
+| DTC-OUT-03 | **B1102-19** | Światła mijania: prąd za duży | numer producenta |
+| DTC-OUT-03 | **B1102-12** | Światła mijania: zwarcie do plusa | numer producenta |
+| DTC-OUT-03 | **B1103-19** | Światła drogowe: prąd za duży | numer producenta |
+| DTC-OUT-03 | **B1103-12** | Światła drogowe: zwarcie do plusa | numer producenta |
+| DTC-OUT-04 | **P0615-12** | Obwód rozrusznika: zwarcie do plusa | Starter Relay Circuit ² |
+| DTC-OUT-05 | **P0615-73** | Przekaźnik rozrusznika: zablokowany w stanie załączonym | Starter Relay Circuit ² |
+| DTC-OUT-06 | **P1611-19** | Wyjście aux 1: prąd za duży | numer producenta |
+| DTC-OUT-06 | **P1611-12** | Wyjście aux 1: zwarcie do plusa | numer producenta |
+| DTC-OUT-06 | **P1612-19** | Wyjście aux 2: prąd za duży | numer producenta |
+| DTC-OUT-06 | **P1612-12** | Wyjście aux 2: zwarcie do plusa | numer producenta |
+| DTC-OUT-06 | **P1613-19** | Wyjście aux 3: prąd za duży | numer producenta |
+| DTC-OUT-06 | **P1613-12** | Wyjście aux 3: zwarcie do plusa | numer producenta |
+| DTC-OUT-07 | **B1104-14** | Linia jasności lampy LED: zwarcie do masy albo przerwa | numer producenta |
+| DTC-OUT-07 | **B1104-12** | Linia jasności lampy LED: zwarcie do plusa | numer producenta |
+| DTC-OUT-08 [B/C] | **P0230-13** | Pompa paliwa: przerwa w obwodzie | Fuel Pump Primary Circuit |
+| DTC-OUT-08 | **P0480-13** | Wentylator: przerwa w obwodzie | Fan 1 Control Circuit |
+| DTC-OUT-08 | **P0615-13** | Obwód rozrusznika: przerwa w obwodzie | Starter Relay Circuit ² |
+| DTC-OUT-08 | **B1101-13** | Światła postojowe: przerwa w obwodzie | numer producenta |
+| DTC-OUT-08 | **B1102-13** | Światła mijania: przerwa w obwodzie | numer producenta |
+| DTC-OUT-08 | **B1103-13** | Światła drogowe: przerwa w obwodzie | numer producenta |
+| DTC-OUT-08 | **P1611-13** | Wyjście aux 1: przerwa w obwodzie | numer producenta |
+| DTC-OUT-08 | **P1612-13** | Wyjście aux 2: przerwa w obwodzie | numer producenta |
+| DTC-OUT-08 | **P1613-13** | Wyjście aux 3: przerwa w obwodzie | numer producenta |
+| **Ekran i komunikacja** | | | |
+| DTC-COM-01 | **U0155-87** | Ekran: brak komunikatów | Lost Communication With Instrument Panel Cluster (IPC) Control Module |
+| DTC-COM-02 | **U0423-82** | Ramka z ekranu: zły licznik ramek | Invalid Data Received From Instrument Panel Control Module |
+| DTC-COM-02 | **U0423-83** | Ramka z ekranu: zła suma kontrolna ramki | Invalid Data Received From Instrument Panel Control Module |
+| DTC-COM-02a | **U0423-8F** | Komunikacja z ekranem: powtarzające się błędy | Invalid Data Received From Instrument Panel Control Module |
+| DTC-COM-03 | **U0073-88** | Sieć CAN: magistrala wyłączona | Control Module Communication Bus Off |
+| DTC-COM-04 | **U0323-57** | Ekran: wersja programu niezgodna | Software Incompatibility with Instrument Panel Control Module ³ |
+| DTC-COM-05 | **U0155-93** | Ekran mimo restartów: nie działa | Lost Communication With Instrument Panel Cluster (IPC) Control Module |
+| DTC-HMI-01 | **B1001-1C** | Przyciski na kierownicy: napięcie poza zakresem | numer producenta |
+| DTC-HMI-02 | **B1001-2A** | Przycisk na kierownicy: sygnał się nie zmienia | numer producenta |
+| DTC-HMI-03 | **B1002-98** | Panel ekranu: temperatura za wysoka | numer producenta |
+| DTC-HMI-04 | **B1003-56** | Układ ekranu: konfiguracja niezgodna | numer producenta |
+| DTC-HMI-05 | **B1004-29** | Czujnik światła ekranu: sygnał nieprawidłowy | numer producenta |
+| **Zasilanie** | | | |
+| DTC-PWR-05 | **P2503-16** | Ładowanie akumulatora: napięcie za niskie | Charging System Voltage Low ² |
+| DTC-PWR-06 | **P0562-16** | Akumulator: napięcie za niskie | System Voltage Low |
+| DTC-PWR-07 | **P0563-17** | Akumulator: napięcie za wysokie | System Voltage High |
+| DTC-PWR-08a | **P0641-1C** | Zasilanie czujników 5 V: napięcie poza zakresem | Sensor Reference Voltage "A" Circuit/Open ² |
+| DTC-PWR-08b | **P1601-1C** | Zasilanie ECU 5 V: napięcie poza zakresem | numer producenta |
+| DTC-PWR-09 | **P1602-1C** | Zasilanie ECU 3,3 V: napięcie poza zakresem | numer producenta |
+| DTC-PWR-10 | **P0641-93** | Zasilanie czujników 5 V: nie działa | Sensor Reference Voltage "A" Circuit/Open ² |
+| **Bezpieczeństwo** | | | |
+| DTC-SAF-01 | **P1310-15** | Kill switch: zwarcie do plusa albo przerwa | numer producenta |
+| DTC-SAF-02 | **P0606-47** | Procesor ECU: reset watchdoga | ECM/PCM Processor |
+| DTC-SAF-03 | **P0607-47** | Procesor ECU, trzeci raz: reset watchdoga | Control Module Performance |
+| DTC-SAF-04 | **P0561-1F** | Zasilanie ECU: chwilowy zanik | System Voltage Unstable ² |
+| DTC-SAF-05 | **C1001-68** | Wywrotka motocykla | numer producenta |
+| DTC-SAF-06 | **P1311-93** | Odcięcie zapłonu, ścieżka 1: nie działa | numer producenta |
+| DTC-SAF-06 | **P1312-93** | Odcięcie zapłonu, ścieżka 2: nie działa | numer producenta |
+| DTC-SAF-07 | **P1310-11** | Kill switch: wciśnięty albo zwarcie do masy | numer producenta |
+| DTC-SAF-08 | **P1310-62** | Kill switch: sygnały się nie zgadzają | numer producenta |
+| **ECU** | | | |
+| DTC-SYS-02 | **P0605-45** | Program ECU: błąd pamięci programu | Internal Control Module Read Only Memory (ROM) Error ² |
+| DTC-SYS-03a | **P1621-41** | Mapy zapłonu i sterowania: błędna suma kontrolna | numer producenta |
+| DTC-SYS-03b | **P1622-41** | Ustawienia użytkownika: błędna suma kontrolna | numer producenta |
+| DTC-SYS-03c | **P1623-41** | Kalibracja i granice: błędna suma kontrolna | numer producenta |
+| DTC-SYS-04 | **P0604-44** | Pamięć RAM ECU: błąd pamięci danych | Internal Control Module Random Access Memory (RAM) Error ² |
+| DTC-SYS-05 | **P062F-93** | Pamięć zapisu ECU: nie działa | Internal Control Module EEPROM Error ² |
+| DTC-SYS-06 | **P062F-42** | Pamięć zapisu ECU: błąd pamięci | Internal Control Module EEPROM Error ² |
+| DTC-SYS-07 | **P062F-92** | Pamięć zapisu ECU zużyta: nie działa prawidłowo | Internal Control Module EEPROM Error ² |
+| DTC-SYS-08 | **P1631-29** | Zegar ECU: sygnał nieprawidłowy | numer producenta |
+| DTC-SYS-10 | **P1633-41** | Licznik motogodzin: błędna suma kontrolna | numer producenta |
+| DTC-SYS-11 | **P060C-48** | Procesor ECU: błąd programu | Internal Control Module Main Processor Performance ² |
+| DTC-SYS-12 | **P0603-44** | Pamięć podtrzymywana ECU: błąd pamięci danych | Internal Control Module Keep Alive Memory (KAM) Error ² |
+| DTC-SYS-13 | **P1634-98** | Wnętrze ECU, próg 1: temperatura za wysoka | numer producenta |
+| DTC-SYS-14 | **P1635-98** | Wnętrze ECU, próg 2: temperatura za wysoka | numer producenta |
+| DTC-SYS-15 | **P0634-98** | Wnętrze ECU, próg 3: temperatura za wysoka | PCM/ECM/TCM Internal Temperature Too High ² |
+| DTC-SYS-16 | **P0666-1C** | Czujnik temperatury ECU: napięcie poza zakresem | PCM/ECM/TCM Internal Temperature Sensor Circuit ² |
+| DTC-SYS-16 | **P0666-62** | Czujnik temperatury ECU: sygnały się nie zgadzają | PCM/ECM/TCM Internal Temperature Sensor Circuit ² |
+| DTC-SYS-17 | **P060B-62** | Pomiar napięć w ECU: sygnały się nie zgadzają | Internal Control Module A/D Processing Performance ² |
+| DTC-SYS-18 | **P0610-56** | Wariant sprzętu ECU: konfiguracja niezgodna | Control Module Vehicle Options Error ² |
+| DTC-SYS-19 | **P1632-16** | Bateria CR2032 w ECU: napięcie za niskie | numer producenta |
+
+Bez znaku — nazwa z publicznej wersji SAE J2012:2002. **²** — nazwa z publicznych list kodów, wersji 2002 nie potwierdzono. **³** — nazwa z J2012:2002, numer do sprawdzenia. Bieżące wydanie J2012-DA jest płatne; sprawdzenie przed pierwszym wydaniem firmware (Z69).
+
+**Wyjścia:** typ 19 — zwarcie albo przeciążenie, 12 — napięcie na wyłączonym wyjściu, 13 — przerwa obciążenia (progi C.3). Kod idzie za funkcją, nie za numerem kanału; numer kanału jest w danych zamrożonych.
 
 ---
 
@@ -1833,7 +2023,7 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 | USB (aplikacja, narzędzia) | **XCP** (ASAM MCD-1 XCP), transport szeregowy SxI przez **USB CDC**; opis zmiennych i map w pliku **A2L** generowanym przy budowaniu z pliku ELF | Standard pomiaru i kalibracji ECU — dane na żywo (DAQ), kalibracja stronami, programowanie (PGM), dostęp do pamięci, ochrona zasobów wyzwaniem–odpowiedzią. Działa z gotowymi narzędziami: **pyXCP** (LGPLv3+) do testów, CANape i INCA opcjonalnie. USB CDC — bez sterowników (APP-PLT-001) |
 | CAN ECU ↔ HMI | **Ramki cykliczne** opisane w pliku **DBC**, z licznikiem i sumą kontrolną; **ISO-TP** (ISO 15765-2) do dużych transferów | Klasyczny CAN 500 kbit/s (SYS-COM-001). DBC czytają analizatory, ISO-TP to standardowa segmentacja przy ramkach 8 B |
 
-**Podzbiór, nie całość:** z XCP używamy komend wymienionych w K.4; komendy własne (transakcje, kasowanie, tryby) idą przez `USER_CMD`. Bootloader (H.4) obsługuje tylko połączenie, identyfikację i PGM.
+**Podzbiór, nie całość:** z XCP używamy komend wymienionych w K.4; komendy własne (transakcje, kasowanie, tryby) idą przez `USER_CMD`. **Protokołu UDS nie ma** — według UDS są tylko numery, opisy i bajt stanu kodów usterek (decyzja Pawła 30.12.2026, E.3). Bootloader (H.4) obsługuje tylko połączenie, identyfikację i PGM.
 
 
 **Sprzęt USB (arkusz 6.2, decyzje Pawła 12.12.2026, SYS-COM-016):** port izolowany galwanicznie (ISOUSB211-Q1). **USB_DET (PC13)** = obecność kabla (strona laptopa izolatora zasilona z VBUS). Reguły: (1) USB_DET czytany najwcześniej **10 ms** po starcie (start izolatora ≤ 8 ms); (2) podciąganie D+ procesora (DPPU) włączane **tylko przy USB_DET wysokim** — izolator odbija je na stronę laptopa, więc procesor decyduje, kiedy ECU zgłasza się laptopowi (aplikacja i bootloader w trybie odzyskiwania, H.4, dopiero gdy stos USB gotowy); (3) **opadnięcie USB_DET = utrata USB** (K.2 „Własność sesji”, ECU-SAF-011a): wycofanie transakcji i koniec sesji bez czekania na timeout; (4) USB_DET wysoki bez enumeracji (ładowarka USB-C bez linii danych) — stan normalny, bez usterki; (5) USB nie budzi ECU — uśpione ECU nie widzi kabla, po wybudzeniu przyciskiem USB_DET jest aktualny. PC13: wejście bez przerwania w trybach niskiego poboru — zbocza tylko przy włożeniu/wyjęciu kabla (errata LSE, produkt.md 3.1).

@@ -65,7 +65,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Język:** nazwy sieci, nazwy pinów układów i złączy, oznaczenia na sitodruku — po angielsku; każdy skrót wyjaśniony w `schemat/SKROTY.md` (nowa sieć → rozwinięcie w `scripts/skroty.py`) (decyzja Pawła 21.12.2026; sieci sprawdza `kontrola.py`, piny — `schemat/kontrola_schematu.py`); opisy (uwagi, komentarze przy etykietach, tabele elementów, dokumenty) — po polsku.
 - **Wymagania:** `ECU|HMI|APP|SYS-XXX-nnn[a]`; znaczniki **[A]**, **[B/C]**, **[HW]**, **[poza G0]**; `[DO USTALENIA]` = wartość nieustalona (dla MVP-A blokuje G0). Decyzje zapisywane jako „Decyzja Pawła DD.MM.RRRR (O-nnn)”.
 - **Testy:** `T-XXX-nnn`; każde wymaganie ma wiersz w tabeli pokrycia.
-- **Usterki:** `DTC-GGG-nn`, grupy COM, HMI, ENG, IGN, INJ, OUT, PWR, SAF, SEN, SYS; klasy K1–K4; numer nie może się powtórzyć.
+- **Usterki:** `DTC-GGG-nn`, grupy COM, HMI, ENG, IGN, INJ, OUT, PWR, SAF, SEN, SYS; klasy K1–K4; numer nie może się powtórzyć. To numery do dokumentów; na ekranie i w aplikacji **kod UDS i polski opis** (`firmware.md` E.3.3, decyzja Pawła 30.12.2026) — nowy kod od razu dostaje tam wiersz.
 - **Pozycje otwarte:** `O-nnn` ze statusami D (decyzja) / M (mechanizm) / W (dowód); założenia `Znn` z warunkiem „Fałsz:”; ryzyka przyjęte — `otwarte.md` rozdz. 9.
 - **Granice zasobów** (SYS-RES-001…003): procesor ≤ 60 %, pamięć programu, RAM, pamięci zewnętrzne i CAN ≤ 50 % (CAN ≤ 80 % tylko przy aktualizacji), pamięć graficzna i lista wyświetlania EVE4 ≤ 75 %.
 
@@ -75,7 +75,7 @@ Ogólne:
 
 | Skrypt | Do czego |
 |---|---|
-| `kontrola.py` | Spójność dokumentów i liczniki; wiersze skryptów w CLAUDE.md; wycofane części poza zapisem o zmianie; rewizja i status arkuszy w `schemat/README.md` i licznik postępu schematu w `README.md` i `proces.md`; PDF i netlista nowsze niż arkusze; pliki produkcyjne z bieżącej płytki; PNG diagramów nowsze niż źródło — po każdej zmianie |
+| `kontrola.py` | Spójność dokumentów i liczniki; każdy kod usterki ma kod UDS i opis (`firmware.md` E.3.3), bez powtórzeń; wiersze skryptów w CLAUDE.md; wycofane części poza zapisem o zmianie; rewizja i status arkuszy w `schemat/README.md` i licznik postępu schematu w `README.md` i `proces.md`; PDF i netlista nowsze niż arkusze; pliki produkcyjne z bieżącej płytki; PNG diagramów nowsze niż źródło — po każdej zmianie |
 | `skroty.py` | Generuje tabelę sieci w `schemat/SKROTY.md` (rozwinięcia skrótów, znaczenie, arkusze) — po każdej zmianie nazw sieci; kompletność sprawdza `kontrola.py` |
 | `schemat/generuj.py` | Arkusze schematu PDF + netlista CSV + kontrola schematu (`schemat/README.md`) — po każdej zmianie arkusza |
 | `przeglad_schematu.py` | Przegląd całego schematu na netliście: etykiety międzyarkuszowe, sieci z jednym połączeniem, odsprzęganie, napięcia znamionowe C i R, piny procesora z podciągnięciem > 3,6 V, rozwarty dolny rezystor dzielnika ADC, elementy wariantowe na sieciach wspólnych — po każdej zmianie arkusza (wyniki: `schemat/PRZEGLAD.md`) |

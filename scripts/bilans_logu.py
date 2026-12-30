@@ -28,7 +28,7 @@ GRANICA = 0.50                # SYS-RES-002
 DZIENNIK = 256 * 1024         # B, dziennik usterek i zdarzen (F.4)
 REKORD = 64                   # B, rekord dziennika z ramka danych (F.4)
 PELNE = 3                     # pelne rekordy wystapien kodu w jednej pracy silnika (E.2.6, ECU-DIA-007)
-KODY, KODY_MAX, WPIS = 79, 100, 16   # kody DTC, miejsca w tabeli kodow, B na kod (E.2.6)
+KODY, KODY_MAX, WPIS = 112, 128, 16   # kody UDS (E.3.3), miejsca w tabeli kodow, B na kod (E.2.6)
 OBRAZ = 448 * 1024            # obszar obrazu aplikacji ECU (firmware.md H.1)
 
 def strumien():

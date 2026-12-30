@@ -16,7 +16,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '4.1', 'Wejście wału — VR (MAX9926) i Hall [opcja]'
 REW, DATA = 'E', '2026-12-29'
-STATUS = 'DO PRZEGLĄDU — R4109 1 kΩ zamiast C4103'
+STATUS = 'SPRAWDZONY przez Pawła 30.12.2026'
 MAX = 'ADI MAX9924–MAX9927 19-4283 Rev 5'
 SKR = 'scripts/wejscie_vr.py'
 

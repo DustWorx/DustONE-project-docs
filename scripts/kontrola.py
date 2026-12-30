@@ -168,6 +168,41 @@ def kody_dwukrotnie(firmware):
         bledy.append('Kod usterki zdefiniowany w macierzy więcej niż raz: %s' % ', '.join(podwojne))
 
 
+# ------------------------------------------ 5a. kody UDS (firmware.md E.3)
+def kody_uds(firmware):
+    """Każdy kod macierzy ma kod UDS i opis; numery z normy i producenta w swoich zakresach; bez powtórzeń."""
+    typy = dict(re.findall(r'^\| \*\*([0-9A-F]{2})\*\* \| [^|]+ \| ([^|]+?) \|$', firmware, re.M))
+    wiersze = re.findall(r'^\| (DTC-[A-Z]{3}-\d{2}[a-z]?)(?: \[B/C\])? \| \*\*([PCBU])([0-3])([0-9A-F]{3})-([0-9A-F]{2})\*\* \| ([^|]+?) \| ([^|]+?) \|$', firmware, re.M)
+    macierz = set(re.findall(r'^\|\s*\*{0,2}(DTC-[A-Z]{3}-\d{2}[a-z]?)\*{0,2}[^|]*\|(?:[^|\n]*\|){5,}', firmware, re.M))
+    for kod in sorted(macierz - {w[0] for w in wiersze}):
+        bledy.append('firmware.md E.3.3: %s nie ma kodu UDS' % kod)
+    for kod in sorted({w[0] for w in wiersze} - macierz):
+        bledy.append('firmware.md E.3.3: %s nie występuje w macierzy B.2' % kod)
+    widziane, opisy = {}, {}
+    for dtc, litera, cyfra, reszta, typ, opis, norma in wiersze:
+        uds = '%s%s%s-%s' % (litera, cyfra, reszta, typ)
+        if uds in widziane:
+            bledy.append('firmware.md E.3.3: kod %s użyty dwa razy (%s, %s)' % (uds, widziane[uds], dtc))
+        widziane[uds] = dtc
+        if opis in opisy:
+            bledy.append('firmware.md E.3.3: ten sam opis „%s” przy %s i %s' % (opis, opisy[opis], uds))
+        opisy[opis] = uds
+        if (cyfra == '1') != (norma == 'numer producenta'):
+            bledy.append('firmware.md E.3.3: %s — zakres numeru nie zgadza się z kolumną normy' % uds)
+        if typ not in typy:
+            bledy.append('firmware.md E.3.3: %s — typu %s nie ma w E.3.2' % (uds, typ))
+        elif typ != '68' and not opis.endswith(typy[typ]):
+            bledy.append('firmware.md E.3.3: %s — opis „%s” nie kończy się na „%s”' % (uds, opis, typy[typ]))
+        if len(opis) > 64:
+            bledy.append('firmware.md E.3.3: %s — opis dłuższy niż 64 znaki' % uds)
+    for typ in sorted(set(typy) - {w[4] for w in wiersze}):
+        bledy.append('firmware.md E.3.2: typ %s nieużywany' % typ)
+    m = re.search(r'(\d+) kodów, miejsce na (\d+)', firmware)
+    if not m or int(m[1]) != len(wiersze) or len(wiersze) > int(m[2]):
+        bledy.append('firmware.md E.2.6: liczba kodów UDS inna niż w tabeli E.3.3 (%d)' % len(wiersze))
+    return len(wiersze)
+
+
 # ------------------------------------------------- 6. liczniki w README
 def readme(licz, pokryte, zdefiniowane):
     if not os.path.exists('README.md'):
@@ -177,6 +212,7 @@ def readme(licz, pokryte, zdefiniowane):
         'Wymagania z identyfikatorem': str(licz['wymagania']),
         'Pokrycie w tabeli traceability': '%d / %d' % (len(pokryte), len(zdefiniowane)),
         'Kody usterek w macierzy': str(licz['kody usterek DTC']),
+        'Kody UDS pokazywane użytkownikowi': str(licz['kody UDS (E.3.3)']),
         'Identyfikatory testów': str(licz['identyfikatory testów']),
         'Pozycje otwarte': str(licz['pozycje otwarte']),
         'Wymagania bez ustalonej wartości — **blokują G0**': str(licz['wymagania otwarte MVP-A (blokują G0)']),
@@ -429,6 +465,7 @@ def main():
     uzyte = odwolania(pozycje)
     osierocone()
     kody_dwukrotnie(firmware)
+    licz['kody UDS (E.3.3)'] = kody_uds(firmware)
     readme(licz, pokryte, zdefiniowane)
     claude_md()
     skroty()

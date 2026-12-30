@@ -212,7 +212,7 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `ENDRV_LA` | ENDRV LED Anode | Anoda D9106. | 9.1 |
 | `ENDRV_LD` | ENDRV LED Drain | Dren Q9103. | 9.1 |
 | `EN_IGN` | ENable IGNition | Zezwolenie zapłonu = KILL_OK2 × ENDRV. | 3.2, 3.4 |
-| `EXC_CHG_EN` | EXCiter CHarGe ENable | PB4: wysoki = ładowanie dozwolone, niski = procesor zwiera uzwojenie (zapas ogranicznika, odcięcie obrotów). | 2.2, 3.1, 3.4 |
+| `EXC_CHG_EN` | EXCiter CHarGe ENable | PB4: wysoki = uzwojenie puszczone, niski = procesor zwiera uzwojenie (ładowanie do 250 V, próba kierunku, zapas ogranicznika). | 2.2, 3.1, 3.4 |
 | `EXC_HOT` | EXCiter, HOT end | Uzwojenie wzbudzające, czerwono-biały — ładowanie dodatnim półokresem, jak fabrycznie. | 3.1, 3.3 |
 | `EXC_V_SENSE` | EXCiter Voltage SENSE | Napięcie uzwojenia / 501 → PC4 (ADC2_IN5). | 2.2, 3.3 |
 | `EXC_V_SENSE_D1` | EXC Voltage SENSE, Divider node 1 | Węzeł łańcucha rezystorów WN dzielnika pomiarowego. | 3.3 |
