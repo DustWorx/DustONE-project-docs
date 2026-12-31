@@ -6,7 +6,7 @@ Warstwa sterownikow (HAL + USB) ZMIERZONA kompilacja szkieletu: scripts/szkielet
 Logika aplikacji, czasy obslugi i ramki CAN - SZACUNEK (min, max); po zmianie tabel
 skrypt przelicza wszystko. Kod wyjscia 1, gdy gorny szacunek przekracza granice.
 HMI: STM32G474RE (512 KB, dwa banki) - bootloader 32 KB, sloty po 224 KB (firmware.md H.1);
-pamiec modulu wyswietlacza 32 MB i pamiec graficzna EVE4 1 MB (firmware.md J.1).
+pamiec zasobow 32 MB na plytce HMI i pamiec graficzna EVE4 1 MB (firmware.md J.1).
 """
 import sys
 from bilans_logu import podzial, PAMIEC, GRANICA as GRANICA_W25Q
@@ -28,14 +28,14 @@ SZK_HMI_FLASH, SZK_HMI_RAM, SZK_HMI_BOOT = 14.8, 5.2, 6.2
 # --- HMI STM32G474RE: 170 MHz Cortex-M4F, 128 KB RAM (od 26.11.2026); ekran wzorcowy HMI-UI-015 przy 60 Hz
 HMI_SLOT_KB, HMI_BOOT_KB, HMI_RAM_KB, HMI_MHZ = 224, 32, 128, 170
 HMI_LOGIKA = [
-    ('sterownik EVE4 BT817Q: koprocesor, Quad-SPI z DMA, flash modulu', 6, 12),
+    ('sterownik EVE4 BT818Q: koprocesor, Quad-SPI z DMA, flash zasobow, start panelu ILI9488', 6, 12),
     ('silnik animacji: krzywe, przejscia, sekwencje klatek', 3, 6),
     ('interpreter ukladow (3 profile), widgety z efektami', 8, 16),
     ('ekrany systemowe: menu, DTC, K4, komunikaty, przejscia', 10, 20),
     ('teksty, formatowanie liczb', 3, 6),
     ('protokol CAN, swiezosc danych, wygladzanie wskazan', 4, 8),
     ('dostep do pamieci HMI z trybu deweloperskiego (D.4)', 1, 2),
-    ('aktualizacja, rekordy, zarzadzanie pamiecia modulu (J.1)', 4, 8),
+    ('aktualizacja, rekordy, zarzadzanie pamiecia zasobow (J.1)', 4, 8),
     ('przyciski, czujniki swiatla i temperatury, jasnosc', 2, 4),
     ('usypianie, watchdog, zgloszenia DTC', 1, 3),
 ]
@@ -56,7 +56,7 @@ HMI_CPU = [  # (zrodlo, zdarzen/s, us min, us max) przy 170 MHz
     ('czujniki I2C 10 Hz', 10, 30, 60),
     ('SysTick, watchdog', 1000, 0.5, 1),
 ]
-# --- pamiec modulu wyswietlacza 32 MB (firmware.md J.1) i EVE4
+# --- pamiec zasobow HMI 32 MB (firmware.md J.1) i EVE4
 MODUL_KB = 32 * 1024
 MODUL = [
     ('sterownik flash koprocesora', 4),
@@ -65,7 +65,7 @@ MODUL = [
     ('ustawienia HMI (rekordy H.3)', 64),
 ]
 EVE_RAM_G_KB, EVE_DL = 1024, 2048
-EVE_RAM_G = (250, 550)   # KB, szacunek: czcionki, obrazy czeste, stale fragmenty listy, dekodowanie animacji startowej
+EVE_RAM_G = (400, 700)   # KB, szacunek: czcionki, obrazy czeste, stale fragmenty listy, dekodowanie animacji startowej 480 x 320 x 2 B = 300 KB (320 x 240: 150 KB)
 EVE_DL_WZOR = (600, 1000)  # polecen na klatke ekranu wzorcowego, szacunek
 
 # --- logika aplikacji ECU: (modul, KB min, KB max) - szacunek
@@ -202,12 +202,12 @@ def main():
         lo += 100 * f * a * 1e-6; hi += 100 * f * b * 1e-6
     ok &= ocena('razem', lo, hi, 100 * G_CPU, '%')
 
-    print('\nHMI - pamiec modulu wyswietlacza (%d MB)' % (MODUL_KB // 1024))
+    print('\nHMI - pamiec zasobow (%d MB)' % (MODUL_KB // 1024))
     for n, v in MODUL:
         wiersz(n, v, v, 'KB')
     uz = sum(v for _, v in MODUL)
     ok &= ocena('razem', uz, uz, 0.5 * MODUL_KB, 'KB')
-    print('\nHMI - EVE4 (szacunek, dowod na makiecie T-UI-015)')
+    print('\nHMI - EVE4 (szacunek, dowod na gotowej plytce T-UI-015)')
     ok &= ocena('pamiec graficzna RAM_G', EVE_RAM_G[0], EVE_RAM_G[1], G_EVE * EVE_RAM_G_KB, 'KB')
     ok &= ocena('lista wyswietlania (polecen)', EVE_DL_WZOR[0], EVE_DL_WZOR[1], G_EVE * EVE_DL, '')
 

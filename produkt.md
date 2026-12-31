@@ -893,7 +893,8 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 |---|---|---|---|
 | H.1 | Własny procesor | Tak | Obsługa CAN, przycisków, wyświetlacza, lokalnej konfiguracji |
 | H.2 | Procesor | **STM32G474RET3** — ten sam procesor co ECU w obudowie LQFP-64: Cortex-M4 z FPU 170 MHz, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; −40…+125 °C (T3, margines SYS-ENV-003b przy panelu do 70 °C). **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. Wolne piny Quad-SPI i FDCAN w LQFP-64 — do sprawdzenia przy przydziale pinów |
-| H.3 | Wyświetlacz | Riverdi **RVT35HHBFWN00** — 3,5", 320×240, IPS, koprocesor EVE4, SPI/QSPI, 1000 cd/m², bez dotyku, metalowa ramka | Koprocesor graficzny daje animacje bez obciążania pamięci procesora |
+| H.3 | Wyświetlacz | **Goły panel Riverdi RVT35HITNWC00-B** — 3,5", IPS, 480×320 w układzie poziomym (panel ma fizycznie 320×480, obraz obraca EVE), szkło przednie klejone optycznie, 1200 cd/m² przy 100 mA, złącze RGB i SPI (sterownik ILI9488 na szkle), szkło 93,34 × 59,56 mm, grubość 5,66 mm; dotyk nieużywany. **Podświetlenie do 80 mA** (960 cd/m²), żeby zmieścić się w prądzie z ECU. **Decyzja Pawła 31.12.2026** — zamiast gotowego modułu RVT35HHBFWN00 (karta: Rev 1.2) | Własna płytka i tak jest potrzebna; panel ze szkłem jest tańszy od modułu bez szkła, jaśniejszy i ma dwa razy więcej punktów. Kontrast w słońcu 3,4:1 (rozdz. 8.2) |
+| H.3a | Układ graficzny | **Bridgetek BT818Q-R (EVE4) na płytce HMI**, wyjście 24-bit RGB do panelu, Quad-SPI do procesora, kwarc 12 MHz, zasilanie 3,3 V. −40…+85 °C, **bez AEC-Q — odstępstwo zatwierdzone przez Pawła 31.12.2026** (`otwarte.md` rozdz. 9) | Te same możliwości co BT817Q z modułu; animacje i przezroczystości bez obciążania procesora. BT818 różni się od BT817 tylko wejściami dotyku, których nie używamy |
 | H.4 | Przyciski | 4 szt. (góra, dół, wybór, wstecz), IP6K7 + IP6K9K (SYS-ENV-005), automotive-grade, 1 M cykli, złocone styki | — |
 | H.5 | Lokalizacja | **Na kierownicy**, nie w obudowie | Ergonomia obsługi w jeździe |
 | H.6 | Okablowanie przycisków | Drabinka rezystorowa — 4 przyciski na jednym wejściu analogowym, **masa drabinki wraca kablem przycisków do masy HMI** | Ogranicza liczbę żył. **Analiza najgorszego przypadku: rozdz. 8.3 (O-035, 9.11.2026)** |
@@ -901,11 +902,11 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | Deutsch DTM04-4P: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) | DTM to miniaturowa wersja DT: styki rozmiaru 20, 7,5 A/pin przy 125 °C (13 A ma DT z rozmiarem 16 — poprawione 18.12.2026); te same styki co Deutsch DRC |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | Dwie przetwornice: 5 V (wyświetlacz i koprocesor) i 3,3 V (procesor). **Obie włączane wyjściem INH transceivera HMI; w uśpieniu obie wyłączone** (zmiana 18.10.2026) | Ta sama architektura co ECU (rozdz. 6). TJA1043 HMI zasilany z +12 V stałego ze złącza DTM04 |
-| H.12 | Pamięć zasobów | **Pamięć flash 256 Mbit (32 MB) wbudowana w moduł RVT35**, podłączona do BT817Q osobnym QSPI — dostęp przez polecenia koprocesora. **Osobny układ W25Q na płytce HMI usunięty (26.11.2026, decyzja Pawła 26.11.2026)** | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). Pojemność 32 MB z karty wersji RVT35HHBNWN00 — **do potwierdzenia w karcie wersji z ramką (…BFWN00)** |
+| H.11 | Zasilanie | Dwie przetwornice: 5 V i 3,3 V, do tego przetwornica podświetlenia (ok. 14 V, 80 mA) i zasilanie panelu 2,5–3,3 V (karta: powyżej 3,3 V uszkodzenie) — **podział do przeliczenia przy drzewie zasilania HMI** (dawniej 5 V zasilało moduł wyświetlacza). **Obie włączane wyjściem INH transceivera HMI; w uśpieniu obie wyłączone** (zmiana 18.10.2026) | Ta sama architektura co ECU (rozdz. 6). TJA1043 HMI zasilany z +12 V stałego ze złącza DTM04 |
+| H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; numer do doboru przy arkuszu (od 31.12.2026; dawniej w module wyświetlacza) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | Cyfrowy na PCB, blisko wyświetlacza | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
-| H.15 | Czujnik światła (od 25.11.2026, O-055) | Cyfrowy, I²C (wspólna magistrala z czujnikiem temperatury), AEC-Q100 — **do doboru przy schemacie HMI** (arkusz 11 pól); rozdzielczość ≤ 1 lx w dolnym zakresie, nasycenie powyżej ~1000 lx dopuszczalne. Zasilany z szyn HMI — w uśpieniu wyłączony | Automatyczna jasność (HMI-UI-014). **Montaż za szybą ekranu, poza polem aktywnym** — bez dodatkowego otworu; w szybie przezroczyste miejsce nad czujnikiem (konstrukcja obudowy — Paweł) |
+| H.15 | Czujnik światła (od 25.11.2026, O-055) | Cyfrowy, I²C (wspólna magistrala z czujnikiem temperatury), AEC-Q100 — **do doboru przy schemacie HMI** (arkusz 11 pól); rozdzielczość ≤ 1 lx w dolnym zakresie, nasycenie powyżej ~1000 lx dopuszczalne. Zasilany z szyn HMI — w uśpieniu wyłączony | Automatyczna jasność (HMI-UI-014). **Miejsce do ustalenia:** szkło panelu ma czarny brzeg bez okienka, więc czujnik nie może być za nim — potrzebne okienko w ramce obudowy (O-082) |
 
 ### 8.1 Uśpienie HMI
 
@@ -950,52 +951,48 @@ W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera
 
 **Czego układ nie wykrywa:** przerwy w kablu przycisków — wygląda jak brak naciśnięcia. Kierowca widzi brak reakcji; odblokowanie K4 zostaje dostępne kill switchem. **Zablokowany przycisk lub zwarcie kabla w uśpieniu:** ~93 µA przez Rexbias do usunięcia usterki (ryzyko zaakceptowane).
 
-### 8.2 Termika i czytelność HMI (przebudowa 11.11.2026, odtworzona 25.11.2026, O-034, decyzje Pawła)
+### 8.2 Termika i czytelność HMI (przebudowa 11.11.2026, przeliczona na nowy panel 31.12.2026, O-034, decyzje Pawła)
 
-**Punkt projektowy (SYS-ENV-003a):** powietrze **+45 °C**, słońce **1000 W/m²** prostopadle do ekranu, postój bez wiatru — **panel ≤ 65 °C w modelu** (5 K zapasu do 70 °C z karty). Dawne „+70 °C otoczenia” było niewykonalne: przy granicy panelu 70 °C nie zostawiało miejsca na słońce ani na własne ciepło.
+**Punkt projektowy (SYS-ENV-003a):** powietrze **+45 °C**, słońce **1000 W/m²** prostopadle do ekranu, postój bez wiatru — **panel ≤ 70 °C** (granica z karty; decyzja Pawła 31.12.2026: bez daszka, dawniej 65 °C z zapasem 5 K).
 
-**Model:** `scripts/termika_hmi.py` — sieć cieplna 4 węzłów (szkło LCD, tył modułu, szyba, obudowa), stan ustalony. Geometria i optyka to założenie Z30; model porównuje warianty, temperaturę potwierdza T-ENV-003a. **Karta modułu** (RVT35HHBNWN00 Rev 1.3, ta sama matryca): praca −20…70 °C, przechowywanie −30…80 °C (s. 6), IPS normalnie czarny, transmisyjny, 1000 cd/m², podświetlenie 5 V × 150 mA = **0,75 W** (s. 7) — dawne 1,25 W bez źródła.
-
-**Bilans na postoju w słońcu:** ekran pochłania ~3 W, nasłoneczniona czarna obudowa ~4,5 W, elektronika ~2,2 W (z tego podświetlenie 0,75 W; procesor STM32G474 od 26.11.2026 +0,11 W). **Słońce to ~80 % ciepła.**
+**Model:** `scripts/termika_hmi.py` — sieć cieplna 4 węzłów (szkło LCD, podświetlenie z płytką, szkło przednie, obudowa), stan ustalony. Geometria i optyka to założenie Z30; model porównuje warianty, temperaturę potwierdza T-ENV-003a. **Karta panelu** (RVT35HITNWC00-B Rev 1.2): próba pracy −20 i +70 °C, przechowywania −30 i +80 °C, podświetlenie 14 V × 100 mA. Przyjęte 80 mA: **1,27 W** z przetwornicą.
 
 | Wykonanie (postój, bez wiatru) | Panel przy 40 °C | Panel przy 45 °C |
 |---|---|---|
-| Aluminium czarne, kontakt cieplny modułu 2 W/K, szyba PC | 70,9 °C | 75,9 °C ❌ |
-| jw., podświetlenie 30 % | 69,4 °C | 74,4 °C ❌ |
-| Aluminium czarne **bez kontaktu cieplnego** | 87,5 °C | 92,5 °C ❌ |
-| Tworzywo czarne bez kontaktu | 102,2 °C | 107,2 °C ❌ |
-| Aluminium **jasne**, kontakt | 63,8 °C | 68,8 °C ❌ |
-| Jasne, kontakt ≥ 0,70 W/K, **szyba z filtrem podczerwieni** | 58,0 °C | **63,0 °C ✅** |
-| Jasne, kontakt, szkło klejone optycznie z filtrem podczerwieni | 56,1 °C | **61,1 °C ✅** |
-| Jasne, kontakt, **daszek zasłaniający ekran** | 47,5 °C | **52,5 °C ✅** |
-| Czarne, kontakt, jazda 11 km/h | 56,7 °C | 61,7 °C ✅ |
-| Zapłon wyłączony: czarne aluminium z kontaktem / tworzywo czarne | 65,1 / 87,3 °C | 70,1 / **92,3 °C ❌ > 80 °C przechowywania** |
+| **Aluminium jasne, kontakt cieplny 2 W/K, ramka obudowy zasłania czarny brzeg szkła** (wybrane) | 61,5 °C | **66,5 °C ✅** |
+| jw., czarny brzeg szkła odkryty | 65,6 °C | 70,6 °C ❌ |
+| jw., podświetlenie 30 % | 59,2 °C | 64,2 °C ✅ |
+| Aluminium czarne, kontakt | 70,8 °C | 75,8 °C ❌ |
+| Aluminium jasne **bez kontaktu cieplnego** | 75,6 °C | 80,6 °C ❌ |
+| Tworzywo jasne bez kontaktu | 84,3 °C | 89,3 °C ❌ |
+| Daszek zasłaniający ekran (odrzucony 31.12.2026) | 48,3 °C | 53,3 °C |
+| Wykonanie wybrane, jazda 11 km/h | 50,4 °C | 55,4 °C ✅ |
+| Zapłon wyłączony: wykonanie wybrane / tworzywo czarne | 55,6 / 82,9 °C | 60,6 / **87,9 °C ❌ > 80 °C przechowywania** |
 
 **Wnioski:**
-1. **Podświetlenie to ~10 % ciepła** — ściemnianie w zakresie pracy daje 1–1,5 K i zabiera jasność w pełnym słońcu. Do 70 °C jasność pełna (HMI-UI-004).
-2. **Kontakt cieplny moduł → obudowa jest warunkiem koniecznym** — bez niego 87–92 °C. Przy czarnej obudowie działa w obie strony: nasłoneczniona obudowa grzeje moduł od tyłu.
-3. **Przy 45 °C sam jasny kolor nie wystarcza** — potrzebny filtr podczerwieni na szybie albo daszek.
+1. **Bez daszka zapas do granicy karty to 3,5 °C** (rozrzut pochłaniania słońca daje 64–69 °C). Warunki, bez których się nie mieści: jasna obudowa z aluminium, kontakt cieplny i zasłonięty czarny brzeg szkła.
+2. **Kontakt cieplny panelu i płytki z obudową jest konieczny** — bez niego 81–89 °C.
+3. **Ściemnianie daje ok. 2 K** i zabiera jasność w pełnym słońcu. Do 70 °C jasność pełna (HMI-UI-004).
 4. **Tworzywo bez kontaktu cieplnego wykluczone** — po zgaszeniu silnika na słońcu przekracza granicę przechowywania panelu (80 °C): trwałe uszkodzenie, na które firmware nie ma wpływu.
 
-**Wymagania funkcjonalne dla obudowy HMI** (konstrukcja i wybór zestawu — Paweł; każdy wariant sprawdzany skryptem):
-- panel ≤ 65 °C w punkcie projektowym;
-- kolor jasny — czarna obudowa nie przechodzi przy żadnym kontakcie cieplnym;
-- kontakt cieplny moduł → obudowa: z filtrem podczerwieni **≥ 0,70 W/K** (0,65 W/K przed zmianą procesora HMI, 26.11.2026), z daszkiem wystarczy minimalny;
-- przy 45 °C dodatkowo **filtr podczerwieni albo daszek**;
-- osłona ekranu: **suma odbić lustrzanych ≤ 5 %** (niżej).
+**Wymagania funkcjonalne dla obudowy HMI** (konstrukcja — Paweł; każdy wariant sprawdzany skryptem):
+- panel ≤ 70 °C w punkcie projektowym;
+- **kolor jasny, aluminium** — czarna obudowa nie przechodzi przy żadnym kontakcie cieplnym;
+- **ramka obudowy zasłania czarny brzeg szkła** (szkło 93,34 × 59,56 mm, pole przezroczyste ok. 74 × 49,6 mm);
+- **kontakt cieplny panelu i płytki z obudową ≥ 0,5 W/K** (z odkrytym brzegiem byłoby ≥ 3,9 W/K);
+- bez dodatkowej szyby przed panelem — odbicia z drugiej szczeliny powietrznej psują kontrast.
 
-**Czytelność (decyzja Pawła 11.11.2026):** o czytelności w słońcu decyduje odbicie jasnego nieba w osłonie, nie jasność panelu. Model: niebo 6000 cd/m² odbite lustrzanie, 80 klx rozproszone (HMI-UI-005), panel 1000 cd/m².
+**Czytelność (decyzje Pawła 11.11.2026 i 31.12.2026):** o czytelności w słońcu decyduje odbicie jasnego nieba od szkła. Model: niebo 6000 cd/m² odbite lustrzanie, 80 klx rozproszone (HMI-UI-005), kontrast panelu 700:1 (karta).
 
-| Osłona ekranu | Suma odbić | Kontrast w słońcu |
+| Ekran | Suma odbić | Kontrast w słońcu |
 |---|---|---|
-| Szyba PC ze szczeliną powietrzną, bez powłok (3 powierzchnie) | ~15 % | 1,8:1 ❌ |
-| Szyba ze szczeliną, powłoka antyrefleksyjna obustronnie | ~5 % | 3,1:1 ✅ |
-| Szkło klejone optycznie do panelu | ~4 % | 3,5:1 ✅ |
-| Szkło klejone + powłoka antyrefleksyjna na zewnątrz | ~0,5 % | 7:1 ✅ |
+| **Szkło klejone optycznie, 80 mA, 960 cd/m²** (wybrane) | ~4 % | **3,4:1 ✅** |
+| Szkło klejone, 100 mA, 1200 cd/m² | ~4 % | 4,0:1 ✅ |
+| Dla porównania: szyba ze szczeliną powietrzną, bez powłok | ~15 % | 1,8:1 ❌ |
 
-**Kryterium projektowe: suma odbić ≤ 5 %, kontrast w modelu ≥ 3:1**; potwierdzenie testem HMI-UI-005. Klejenie optyczne obniża temperaturę panelu tylko o ~3 K — to środek na czytelność, nie na termikę. Daszek pomaga w obu: zasłania słońce i niebo odbijane w ekranie.
+**Kryterium projektowe: suma odbić ≤ 5 %, kontrast w modelu ≥ 3:1**; potwierdzenie testem HMI-UI-005. Kontrast 3:1 wymaga ≥ 810 cd/m² przy 80 mA; karta podaje tylko jasność typową, bez najmniejszej (O-082).
 
-**Ograniczenia modelu:** pochłanianie słońca w module (wrażliwość ±3 K), postój bez wiatru jako najgorszy przypadek (pominięte chłodzenie przez zimne niebo), kontakt cieplny jako jedna liczba, odbicia z typowych współczynników — wszystko do zweryfikowania na makiecie (Z30).
+**Ograniczenia modelu:** pochłanianie słońca w panelu (wrażliwość ±2,5 K), postój bez wiatru jako najgorszy przypadek (pominięte chłodzenie przez zimne niebo), kontakt cieplny jako jedna liczba, odbicia z typowych współczynników — do zweryfikowania na gotowym HMI (Z30).
 
 ---
 
@@ -1008,7 +1005,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, koprocesor, podświetlenie, LED przycisków | ~210 mA | ~2,3 W (STM32G474 od 26.11.2026) |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~222 mA | ~2,4 W na szynach (nowy panel, 31.12.2026); do przeliczenia przy drzewie zasilania HMI. Granica: bezpiecznik F5401 w ECU trzyma 240 mA przy 82 °C |
 | **System sterujący razem** | **~330 mA** | **~3,9 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
@@ -1090,11 +1087,11 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | **HMI** — bootloader (32 KB) | 6,2 KB sterowniki + 3–5 KB logika = **9–11 KB** | 16 KB | ✅ |
 | **HMI** — RAM (128 KB) | **32–59 KB** | 64 KB | ✅ |
 | **HMI** — procesor przy ekranie wzorcowym 60 Hz | **~2–4 %** | 60 % | ✅ |
-| **HMI** — pamięć modułu wyświetlacza (32 MB) | **~14,1 MB (44 %)** — `firmware.md` J.1 | 16 MB | ✅ |
-| **HMI** — pamięć graficzna EVE4 (1 MB) | **250–550 KB** — szacunek z animacją startową, dowód na makiecie (HMI-UI-015) | 768 KB (75 %, decyzja Pawła) | ✅ |
-| **HMI** — lista wyświetlania EVE4 (2048 poleceń) | **600–1000** przy ekranie wzorcowym — szacunek, dowód na makiecie | 1536 (75 %) | ✅ |
+| **HMI** — pamięć zasobów (32 MB, H.12) | **~14,1 MB (44 %)** — `firmware.md` J.1 | 16 MB | ✅ |
+| **HMI** — pamięć graficzna EVE4 (1 MB) | **400–700 KB** — szacunek z animacją startową w 480×320, dowód na gotowej płytce (HMI-UI-015) | 768 KB (75 %, decyzja Pawła) | ✅ |
+| **HMI** — lista wyświetlania EVE4 (2048 poleceń) | **600–1000** przy ekranie wzorcowym — szacunek, dowód na gotowej płytce | 1536 (75 %) | ✅ |
 
-**Zmiany wymuszone budżetem (decyzje Pawła 26.11.2026):** HMI na **STM32G474RE** — ten sam procesor co ECU (najpierw STM32G0B1xE z budżetu pamięci, potem zmiana ze względu na wymaganie wyglądu HMI-UI-015); osobna pamięć W25Q na płytce HMI usunięta — zasoby w 32 MB modułu wyświetlacza; jeden slot aplikacji ECU i obrazy w pamięci zewnętrznej zamiast dwóch slotów (`firmware.md` H.1); W25Q128 zamiast W25Q64; CAN do 80 % tylko w trybie aktualizacji. Przy dwóch slotach aplikacja (112 KB granicy) i bootloader (16 KB) przekraczały granice.
+**Zmiany wymuszone budżetem (decyzje Pawła 26.11.2026):** HMI na **STM32G474RE** — ten sam procesor co ECU (najpierw STM32G0B1xE z budżetu pamięci, potem zmiana ze względu na wymaganie wyglądu HMI-UI-015); osobna pamięć W25Q na płytce HMI usunięta — zasoby w 32 MB modułu wyświetlacza (31.12.2026: moduł zastąpiony własną płytką, pamięć 32 MB wraca na płytkę HMI); jeden slot aplikacji ECU i obrazy w pamięci zewnętrznej zamiast dwóch slotów (`firmware.md` H.1); W25Q128 zamiast W25Q64; CAN do 80 % tylko w trybie aktualizacji. Przy dwóch slotach aplikacja (112 KB granicy) i bootloader (16 KB) przekraczały granice.
 
 ⚠️ **Ograniczenia:** logika aplikacji i czasy obsługi to szacunki inżynierskie — dlatego granica 50/60 %; dowód w G3 z raportu kompilacji i pomiaru obciążenia (T-RES-001).
 
@@ -1123,12 +1120,12 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Parametr | Wymaganie |
 |---|---|
 | Szczelność | **IP6K7 + IP6K9K** (ISO 20653) — zanurzenie i myjka ciśnieniowa (woda 80 °C, 8–10 MPa). Dotyczy też panelu przycisków i złączy — **DTM04: IP6K9K potwierdzić w karcie** (Deutsch deklaruje IP6K9K tylko dla wybranych serii). SYS-ENV-005, decyzja Pawła 26.11.2026 |
-| Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +65 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
-| Widoczność | Osobna szybka poliwęglanowa lub szklana nad panelem — wyświetlacz nie ma własnej |
-| Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — szyba z powłoką antyrefleksyjną obustronnie, szkło klejone optycznie albo klejone z powłoką; szyba bez powłok ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzja Pawła 11.11.2026) |
+| Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
+| Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
+| Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
 | Przepusty | DTM04-4P (główne) + DTM04-3P (przyciski) |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
-| Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 65 °C** (SYS-ENV-003a, decyzja Pawła 11.11.2026). Warunki: **jasny kolor, kontakt cieplny moduł → obudowa, filtr podczerwieni albo daszek**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
+| Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
 | Widoczność nocna | Regulowana jasność podświetlenia |
 
 ---

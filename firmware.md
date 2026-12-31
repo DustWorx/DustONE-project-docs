@@ -2031,17 +2031,17 @@ Silnik pracuje przez cały czas odzyskiwania.
 
 ### J.1 Wygląd, pamięć zasobów i profile (O-067, decyzje Pawła 26.11.2026)
 
-**Wymaganie jakości (HMI-UI-015):** wygląd na wysokim poziomie — przezroczystości, gradienty, cienie i poświaty, obracane wskazówki, animowane symbole i przejścia, wygładzane czcionki. Realizacja: sterownik graficzny BT817Q (EVE4) rysuje i miesza warstwy sam; **cienie i poświaty jako gotowe obrazy z kanałem przezroczystości** (EVE nie liczy rozmycia na żywo); animowane symbole jako sekwencje klatek z pamięci modułu, odtwarzane przez koprocesor; procesor HMI (STM32G474RE, FPU) liczy co klatkę pozycje, krzywe animacji i formatowanie, buduje listę poleceń i wysyła ją przez Quad-SPI z DMA. **Ekran wzorcowy** sprawdzany na makiecie przed projektem płytki HMI (T-UI-015).
+**Wymaganie jakości (HMI-UI-015):** wygląd na wysokim poziomie — przezroczystości, gradienty, cienie i poświaty, obracane wskazówki, animowane symbole i przejścia, wygładzane czcionki. Realizacja: układ graficzny BT818Q (EVE4, na płytce HMI) rysuje i miesza warstwy sam; **cienie i poświaty jako gotowe obrazy z kanałem przezroczystości** (EVE nie liczy rozmycia na żywo); animowane symbole jako sekwencje klatek z pamięci zasobów, odtwarzane przez koprocesor; procesor HMI (STM32G474RE, FPU) liczy co klatkę pozycje, krzywe animacji i formatowanie, buduje listę poleceń i wysyła ją przez Quad-SPI z DMA. **Ekran wzorcowy** przed projektem płytki HMI obliczony i odtworzony w emulatorze, sprawdzany na gotowej płytce (T-UI-015, decyzja Pawła 31.12.2026). **Panel RVT35HITNWC00-B:** przy starcie HMI ustawia jego sterownik ILI9488 przez SPI, dopiero potem włącza sygnały RGB z BT818Q; obraz obrócony o 90°, bo panel ma fizycznie 320×480.
 
-**Animacja startowa:** pełnoekranowe logo odtwarzane przy włączeniu jako wideo MJPEG z pamięci modułu (BT817Q odtwarza je samodzielnie); w zestawie wyglądu użytkownika, z domyślną w zasobach systemowych.
+**Animacja startowa:** pełnoekranowe logo odtwarzane przy włączeniu jako wideo MJPEG z pamięci zasobów (BT818Q odtwarza je samodzielnie); w zestawie wyglądu użytkownika, z domyślną w zasobach systemowych.
 
 **Wygląd na profil (HMI-UI-016):** każdy z 3 profili map (ECU-IGN-039) ma **własny układ ekranu i własny dobór danych**. Układy korzystają ze **wspólnej biblioteki obrazów użytkownika** — ten sam obraz użyty w kilku profilach zajmuje miejsce raz. Zmiana profilu przełącza układ w ≤ 0,5 s z animowanym przejściem (razem z przejściem map). Elementy stałe HMI-UI-012 (pas usterek, numer profilu) — w każdym układzie.
 
-**Podział pamięci modułu (32 MB, granica 50 % — SYS-RES-002):**
+**Podział pamięci zasobów na płytce HMI (32 MB, granica 50 % — SYS-RES-002):**
 
 | Obszar | Rozmiar |
 |---|---|
-| Sterownik pamięci flash koprocesora (wymagany przez BT817Q) | 4 KB |
+| Sterownik pamięci flash koprocesora (wymagany przez BT818Q) | 4 KB |
 | Zasoby systemowe: czcionki, ikony, animacje, przejścia, układy domyślne — **2 kopie × 4 MB** (para z wersją firmware HMI) | 8 MB |
 | Zestaw wyglądu użytkownika: 3 układy + biblioteka obrazów — **2 kopie × 3 MB** | 6 MB |
 | Ustawienia HMI (krzywa jasności itp.) — rekordy H.3 | 64 KB |
@@ -2049,7 +2049,7 @@ Silnik pracuje przez cały czas odzyskiwania.
 
 **Przebieg zmiany wyglądu:** aplikacja (edytor) zamienia obrazy na format EVE (ASTC z przezroczystością) i sprawdza limity HMI-UI-013 → pakiet USB → ECU → CAN do HMI (~20 kB/s, 3 MB ≈ 2,5 min) → zapis do nieaktywnej kopii przez koprocesor, sprawdzenie CRC → przełączenie rekordu. Przerwane wgrywanie zostawia poprzedni zestaw. Zmiana samych układów bez obrazów — HMI przepisuje bibliotekę z aktywnej kopii lokalnie, bez przesyłania po CAN. Zasoby systemowe zmieniają się tylko z firmware HMI (transakcja H.2) — powrót do starszego firmware wraca do pary zasobów.
 
-**W pracy:** przy starcie i zmianie profilu HMI czyta do RAM tylko opis układu (kilka KB); duże obrazy rysowane bezpośrednio z pamięci modułu (ASTC), czcionki i obrazy częste — w pamięci graficznej 1 MB (granica 75 %, decyzja Pawła).
+**W pracy:** przy starcie i zmianie profilu HMI czyta do RAM tylko opis układu (kilka KB); duże obrazy rysowane bezpośrednio z pamięci zasobów (ASTC), czcionki i obrazy częste — w pamięci graficznej 1 MB (granica 75 %, decyzja Pawła).
 
 
 *Do opracowania*
