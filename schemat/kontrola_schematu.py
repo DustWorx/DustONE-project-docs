@@ -62,7 +62,7 @@ def kontrola_mcu(arkusze, mcu, bledy):
     przydzielone = {nr for (_, nr) in mcu}
     for a in arkusze:
         for ref, nazwy in a.ic_nazwy.items():
-            if not a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G474'):
+            if not a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G4'):
                 continue
             for nr, nazwa in nazwy.items():
                 if nr not in io:
@@ -84,7 +84,7 @@ def kontrola_mcu(arkusze, mcu, bledy):
     siec_pinu = {}
     for a in arkusze:
         for ref in a.ic_nazwy:
-            if a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G474'):
+            if a.elementy.get(ref, {}).get('wartosc', '').startswith('STM32G4'):
                 for nr in a.ic_nazwy[ref]:
                     if (ref, nr) in a.piny:
                         siec_pinu[nr] = (a.nr, a.piny[(ref, nr)])

@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Przydzial pinow procesora HMI STM32G474RET3 (LQFP64) - O-082, produkt.md H.2.
+"""Przydzial pinow procesora HMI STM32G483VET6 (LQFP100) - O-082, produkt.md H.2 (decyzja Pawla 31.12.2026).
 
-Sprawdza: kazda funkcja istnieje na tym pinie w karcie (schemat/dane/stm32g474ret_io.csv, ST DS12288 Rev 6 tab. 12),
+Numery pinow: schemat/dane/stm32g474vet_io.csv (te same w G483VET6 - baza ST STM32_open_pin_data). Funkcje: schemat/dane/stm32g474ret_io.csv
+(ST DS12288 Rev 6 tab. 12) - funkcja nalezy do portu i nie zalezy od obudowy; uzyte sa tylko porty z tej tabeli, bez HRTIM.
+Sprawdza: kazda funkcja istnieje na tym porcie w karcie,
 zaden pin nie jest uzyty dwa razy, piny z ograniczeniami sa wolne albo uzyte zgodnie z ograniczeniem, rezerwa >= 20 %.
 Kod wyjscia 1 przy bledzie.
 """
 import os, sys
 
-PLIK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'schemat', 'dane', 'stm32g474ret_io.csv')
-KARTA = {}
-for w in open(PLIK, encoding='utf-8'):
+DANE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'schemat', 'dane')
+FUNKCJE, numer = {}, {}
+for w in open(os.path.join(DANE, 'stm32g474ret_io.csv'), encoding='utf-8'):
     if not w.startswith('#'):
-        nr, nazwa, f = w.rstrip('\n').split(';')
-        KARTA[int(nr)] = (nazwa, set(f.split()))
+        _, nazwa, f = w.rstrip('\n').split(';')
+        FUNKCJE[nazwa.split('-')[0]] = set(f.split())
+for w in open(os.path.join(DANE, 'stm32g474vet_io.csv'), encoding='utf-8'):
+    if w[0] == 'P':
+        nazwa, nr = w.split(';')[:2]
+        numer[nazwa.split('-')[0]] = int(nr)
 
 # (siec, pin, funkcja z karty albo GPIO, opis)
 PRZYDZIAL = [
@@ -63,18 +69,17 @@ OGRANICZENIA = {
     'PC13': 'wyjscie najwyzej 3 mA', 'PC14': 'wyjscie najwyzej 3 mA', 'PC15': 'wyjscie najwyzej 3 mA',
 }
 bledy, zajete = [], {}
-numer = {n.split('-')[0]: k for k, (n, _) in KARTA.items() if n[0] == 'P'}
-if sorted(KARTA) != list(range(1, 65)):
-    bledy.append('tabela karty nie ma 64 pinow')
-print('Procesor HMI STM32G474RET3, LQFP64')
+if len(numer) != 86 or len(set(numer.values())) != 86:
+    bledy.append(f'tabela pinow LQFP100 ma {len(numer)} pinow I/O zamiast 86')
+print('Procesor HMI STM32G483VET6, LQFP100')
 for siec, pin, fun, opis in PRZYDZIAL:
     nr = numer.get(pin)
     if nr is None:
-        bledy.append(f'{siec}: {pin} nie ma w LQFP64'); continue
+        bledy.append(f'{siec}: {pin} nie ma w LQFP100'); continue
     if pin in zajete:
         bledy.append(f'{siec}: {pin} zajety przez {zajete[pin]}')
     zajete[pin] = siec
-    if fun != 'GPIO' and fun not in KARTA[nr][1]:
+    if fun.startswith('HRTIM') or fun != 'GPIO' and fun not in FUNKCJE.get(pin, ()):
         bledy.append(f'{siec}: {pin} nie ma funkcji {fun}')
     if pin in OGRANICZENIA:
         bledy.append(f'{siec}: {pin} - {OGRANICZENIA[pin]}')

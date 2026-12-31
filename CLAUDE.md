@@ -96,8 +96,9 @@ Ogólne:
 | `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
 | `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu dla panelu RVT35HITNWC00-B; błąd = kod 1 (panel > 70 °C albo kontrast < 3:1) |
+| `temperatura_procesora.py` | Temperatura krzemu STM32G483VET6 w ECU A i w HMI wobec 105 °C z karty; podstawa odstępstwa (`otwarte.md` rozdz. 9); błąd = kod 1 |
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora ECU |
-| `piny_hmi.py` | Przydział pinów procesora HMI (LQFP64) wobec tabeli z karty `schemat/dane/stm32g474ret_io.csv`: funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
+| `piny_hmi.py` | Przydział pinów procesora HMI (STM32G483VET6, LQFP100) wobec tabel `schemat/dane/stm32g474vet_io.csv` (numery) i `stm32g474ret_io.csv` (funkcje portów z karty): funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
 | `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
 | `hmi_szyny.py` | HMI: szyna logiki 3,15 V wobec granic BT818Q i panelu, porównanie układów zasilania, pobór z ECU wobec bezpiecznika F5401; po doborze przetwornic wpisać sprawności z kart; błąd = kod 1 |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |
@@ -132,7 +133,7 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 
 ## Sprzęt i firmware
 
-- ECU: STM32G474VET3 (LQFP100). HMI: STM32G474RET3 (LQFP64) + układ graficzny BT818Q-R (EVE4) i pamięć 32 MB na własnej płytce + goły panel Riverdi RVT35HITNWC00-B (3,5", szkło klejone, podświetlenie do 80 mA) — decyzje Pawła 31.12.2026 (O-082); bez gotowego modułu, bez makiety, bez daszka. Kształt płytki HMI wynika z ekranu, obudowę projektuje Paweł. Płytka deweloperska dla obu: Nucleo z STM32G474RE.
+- ECU wariant A i HMI: **STM32G483VET6** (LQFP100); ECU B/C: STM32G474VET3 (LQFP100, HRTIM) — te same piny, jedna płytka (decyzje Pawła 31.12.2026; G474 niedostępny). HMI: do tego układ graficzny BT818Q-R (EVE4) i pamięć 32 MB na własnej płytce + goły panel Riverdi RVT35HITNWC00-B (3,5", szkło klejone, podświetlenie do 80 mA) — decyzje Pawła 31.12.2026 (O-082); bez gotowego modułu, bez makiety, bez daszka. Kształt płytki HMI wynika z ekranu, obudowę projektuje Paweł. Płytka deweloperska dla obu: Nucleo z STM32G474RE.
 - **Piny procesora wyjść PROFET (decyzja Pawła 26.12.2026; arkusze 5.1 rew. G i 2.2 rew. L):** PF9 = światła postojowe (OUT1), PD12 = wentylator (OUT2), PB9 = światła mijania (OUT7), PA1 = światła drogowe (OUT8). Zapisy sprzed 26.12.2026 (PD12 postojowe, PF9 wentylator, PA1 mijania, PB9 drogowe) są nieaktualne — nie wracać do nich. W BTS7008-2EPA piny 12–14 to OUT0 (wejście IN0), a 8–10 to OUT1 (IN1). DSEL (PB0) niski = pomiar OUT2, 4, 6, 8, wysoki = OUT1, 3, 5, 7. Pełna tabela 8 kanałów: `firmware.md` C.3.
 - Firmware jeszcze nie istnieje; specyfikacja w `firmware.md` — otwarte punkty C.2 dla B/C, G, część J.
 - Pomiary na motocyklu i makiety wykonuje Paweł wg `measurements/`.

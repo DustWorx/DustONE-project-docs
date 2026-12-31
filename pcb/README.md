@@ -164,7 +164,7 @@ Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy 
 | Plik | Do czego |
 |---|---|
 | `DustONE-ECU-gerber.zip` | **ten plik wgrać do JLCPCB** — Gerber 13 warstw i dwa pliki wierceń |
-| `montaz-A.csv`, `-B.csv`, `-C.csv` | elementy obsadzone w wariancie: położenie, strona, kąt, wartość, numer producenta (A 456, B i C po 457 szt.; ogniwo CR2032 osobno) |
+| `montaz-A.csv`, `-B.csv`, `-C.csv` | elementy obsadzone w wariancie: położenie, strona, kąt, wartość, numer producenta (A 456, B i C po 457 szt.; ogniwo CR2032 osobno). **31.12.2026: U2101 w A to STM32G483VET6**, w B i C STM32G474VET3 — zmieniony tylko ten wiersz; w plikach KiCad ukryty opis U2101 zostaje „STM32G474VET3” do następnej zmiany płytki, bo piny i pola są te same, a płytka jest zamknięta |
 | `montaz-A-gora.pdf`, `-spod.pdf`, `montaz-BC-…` | rysunki montażowe 2:1 na A4; przekreślone = nieobsadzone; spód widziany od spodu |
 | `DustONE-ECU.step` | model 3D płytki z elementami, do obudowy (kondensatory A i części B/C pod nimi są w nim naraz) |
 

@@ -195,6 +195,8 @@ def main():
             for w, numer in D.WARTOSC_WARIANTU[ref].items():
                 if w in war:
                     dodaj(numer, ref, e['ark'], w, e['wartosc'])
+                if w == 'A' and not OGOLNE.search(e['numer']) and numer not in e['numer']:
+                    bledy.append(f'{ref}: arkusz „{e["numer"][:60]}” nie zawiera numeru wariantu {w}: {numer}')
             continue
         if ref in D.WG_OZNACZENIA:
             numer = D.WG_OZNACZENIA[ref]

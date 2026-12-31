@@ -27,6 +27,7 @@ OGOLNE = re.compile(r'do doboru|^jw\.|^jak |cienkowarstwowy|nie obsadzać|^—$|
 CZESCI = {
     # półprzewodniki i układy scalone
     'TPS65381AQDAPRQ1': ('Texas Instruments', 'PMIC, watchdog, nadzór szyn', 'AEC-Q100 G1'),
+    'STM32G483VET6': ('STMicroelectronics', 'MCU Cortex-M4 170 MHz, LQFP-100, −40…+85 °C (złącze do +105 °C), bez HRTIM', 'bez AEC-Q'),
     'STM32G474VET3': ('STMicroelectronics', 'MCU Cortex-M4 170 MHz, LQFP-100, −40…+125 °C', 'bez AEC-Q'),
     'TLV1822QDRQ1': ('Texas Instruments', 'komparator ×2, push-pull, SOIC-8', 'AEC-Q100 G1'),
     'LM2903BQDRQ1': ('Texas Instruments', 'komparator ×2, otwarty kolektor, SOIC-8', 'AEC-Q100 G1'),
@@ -267,7 +268,6 @@ WG_WARTOSCI = {
 # None — arkusz odsyła do innego elementu („jak …”, „jw.”) albo podaje tylko rodzinę.
 _G = [
     (['U1201'], 'TPS65381AQDAPRQ1', 'TPS65381AQDAPRQ1'),
-    (['U2101'], 'STM32G474VET3', 'STM32G474VET3'),
     (['U3201', 'U3406'], 'TLV1822QDRQ1', 'TLV1822'),
     (['U3202'], 'LM2903BQDRQ1', 'LM2903B-Q1'),
     (['U3241', 'U3242', 'U3401', 'U3402', 'U3403', 'U3404', 'U3405'], 'CAHCT1G08QDBVRQ1', 'CAHCT1G08QDBVRQ1'),
@@ -395,6 +395,8 @@ ELEMENT_WARIANTY = _E
 
 # Wartość zależna od wariantu: oznaczenie → {wariant: numer}
 WARTOSC_WARIANTU = {
+    # procesor: te same 100 pinów i ta sama struktura krzemu; HRTIM (zapłon TCI, wtrysk) ma tylko G474 — decyzja Pawła 31.12.2026
+    'U2101': {'A': 'STM32G483VET6', 'B': 'STM32G474VET3', 'C': 'STM32G474VET3'},
     'R4413': {'A': _yageo('0603', '3K32'), 'B': _yageo('0603', '10K'), 'C': _yageo('0603', '30K1')},
     'R3316': {'A': 'ERA-3AEB203V', 'B': 'ERA-3AEB154V', 'C': 'ERA-3AEB154V'},
     'R3317': {'A': 'ERA-3AEB203V', 'B': 'ERA-3AEB154V', 'C': 'ERA-3AEB154V'},
@@ -407,9 +409,12 @@ WARTOSC_WARIANTU = {
 # Dostępność: eksport BOM Mouser (Paweł) 22.12.2026, tme.eu i lcsc.com 23.12.2026; DigiKey i Farnell z wyników wyszukiwania
 # (data odczytu dystrybutora nieznana). Przeliczenia: scripts/blok_cdi.py, pomiary_wn.py, kill_progi.py z podstawioną wartością.
 ZAMIENNIKI = {
-    'STM32G474VET3': ('Mouser i TME: 0 szt. (Mouser 52 tyg.); LCSC 1993 szt., DigiKey kilkaset szt.', [
+    'STM32G483VET6': ('Farnell 1546 szt. (nr 3246928), Mouser 0 (1050 zamówionych), TME brak w ofercie (31.12.2026)', [
+        ('STM32G474VET3', 'STMicroelectronics', '1:1', 'układ wariantów B i C, do +125 °C; LCSC 1898 szt., TME, Mouser i Farnell 0 (31.12.2026)'),
+        ('STM32G474VET6', 'STMicroelectronics', '1:1', 'ta sama klasa temperatury; TME, Mouser, Farnell i RS 0 szt. (31.12.2026)')]),
+    'STM32G474VET3': ('TME, Mouser i Farnell: 0 szt. (Mouser 52 tyg., Farnell 54 tyg.); LCSC 1898 szt. (31.12.2026)', [
         ('STM32G474VET3TR', 'STMicroelectronics', '1:1', 'ten sam układ na taśmie'),
-        ('STM32G474VET6', 'STMicroelectronics', 'z warunkiem', 'ten sam układ w klasie −40…+85 °C zamiast +125 °C — tylko na prototyp; RS 107 szt.')]),
+        ('STM32G474VET6', 'STMicroelectronics', 'z warunkiem', 'ten sam układ w klasie −40…+85 °C zamiast +125 °C; TME, Mouser, Farnell i RS 0 szt. (31.12.2026)')]),
     'TPS65381AQDAPRQ1': ('Mouser: 0 szt. (26 tyg.), TME: szpula 2000; DigiKey ok. 2,8 tys. szt.', [
         ('TPS65381AQDAPTQ1', 'Texas Instruments', '1:1', 'ten sam układ, mniejsza szpula (T zamiast R); LCSC 46 szt.')]),
     'MAX9926UAEE/V+': ('Mouser i TME nie prowadzą; DigiKey 364 szt. (tuba)', [
@@ -538,6 +543,7 @@ STATUS = {
     'ESD2CAN24DBZRQ1': ('Active', 'karta TI SLVSFW5C, tabela zamówieniowa (ESD2CAN24DBZRQ1, SOT-23 DBZ); Mouser na stanie; numer ESD2CAN24DBZRQ1 nie istnieje — poprawiony 22.12.2026', '2026-12-22'),
     'CRCW201047R0FKEFHP': ('Active', 'DigiKey (AEC-Q200, 3991 szt.)', '2026-12-21'),
     'CR2032A': ('do potwierdzenia', 'energy.panasonic.com: −40…+125 °C; Mouser 316 szt. (22.12.2026)', '2026-12-21'),
+    'STM32G483VET6': ('Active', 'st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0', '2026-12-31'),
     'BAS16-QR': ('Active', 'Arrow / Nexperia', '2026-12-21'),
     'BC847B-QR': ('Active', 'nexperia.com', '2026-12-21'),
     'SML-D15DWT86C': ('fabryka nie przyjmuje zamówień', 'Mouser 20.12.2026 (7820 szt.)', '2026-12-20'),

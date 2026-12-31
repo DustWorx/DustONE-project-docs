@@ -5,7 +5,7 @@ Granice: SYS-RES-001..003 (decyzje Pawla 26.11.2026) - stale od G0.
 Warstwa sterownikow (HAL + USB) ZMIERZONA kompilacja szkieletu: scripts/szkielet/build.sh.
 Logika aplikacji, czasy obslugi i ramki CAN - SZACUNEK (min, max); po zmianie tabel
 skrypt przelicza wszystko. Kod wyjscia 1, gdy gorny szacunek przekracza granice.
-HMI: STM32G474RE (512 KB, dwa banki) - bootloader 32 KB, sloty po 224 KB (firmware.md H.1);
+HMI: STM32G483VE (512 KB, dwa banki) - bootloader 32 KB, sloty po 224 KB (firmware.md H.1);
 pamiec zasobow 32 MB na plytce HMI i pamiec graficzna EVE4 1 MB (firmware.md J.1).
 """
 import sys
@@ -25,7 +25,7 @@ SZK_APP_FLASH, SZK_APP_RAM = 37.7, 9.5   # KB; RAM z 4 KB stosu
 SZK_BOOT_FLASH = 15.9
 SZK_HMI_FLASH, SZK_HMI_RAM, SZK_HMI_BOOT = 14.8, 5.2, 6.2
 
-# --- HMI STM32G474RE: 80 MHz Cortex-M4F (do 170; mniejszy pobor z ECU, hmi_szyny.py), 128 KB RAM; ekran wzorcowy HMI-UI-015 przy 60 Hz
+# --- HMI STM32G483VE: 80 MHz Cortex-M4F (do 170; mniejszy pobor z ECU, hmi_szyny.py), 128 KB RAM; ekran wzorcowy HMI-UI-015 przy 60 Hz
 HMI_SLOT_KB, HMI_BOOT_KB, HMI_RAM_KB, HMI_MHZ = 224, 32, 128, 80
 HMI_LOGIKA = [
     ('sterownik EVE4 BT818Q: koprocesor, Quad-SPI z DMA, flash zasobow, start panelu ILI9488', 6, 12),

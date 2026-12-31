@@ -14,7 +14,7 @@ F_CPU = 80        # MHz; ekran wzorcowy zajmuje <= 4 % procesora przy 170 MHz (b
 
 # (nazwa, szyna, mA typowo, mA ciagle najwyzej, zrodlo)
 ODBIORY = [
-    (f'STM32G474RET3, {F_CPU} MHz', 'LOG', 21, 45, 'ST DS12288 Rev 6 tab. 22, 80 MHz: 14 mA typ., <= 25 mA (85 st.C), <= 30 mA (105 st.C); peryferia 7 / 15 mA - PRZYDZIAL (tab. 35: wszystkie 30 mA)'),
+    (f'STM32G483VET6, {F_CPU} MHz', 'LOG', 21, 45, 'ST DS12288 Rev 6 tab. 22, 80 MHz: 14 mA typ., <= 25 mA (85 st.C), <= 30 mA (105 st.C); peryferia 7 / 15 mA - PRZYDZIAL (tab. 35: wszystkie 30 mA)'),
     ('BT818Q-R rdzen (VCC)', 'LOG', 30, 45, 'BRT_000302 tab. 6-3: 30 mA typ.; najwiekszej karta nie podaje - PRZYDZIAL x 1,5'),
     ('BT818Q-R wyjscia do panelu', 'LOG', 5, 10, '24 linie po 3 / 6 MHz i zegar 12 MHz, 20 pF, 3,15 V: C*U*f'),
     ('pamiec flash 32 MB', 'LOG', 5, 25, 'odczyt poczwornym laczem <= 25 mA - PRZYDZIAL do doboru numeru'),
