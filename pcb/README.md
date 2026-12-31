@@ -180,8 +180,8 @@ Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy 
 | Materiał | **FR4 TG155** (decyzja Pawła 31.12.2026); na stronie domyślny jest TG135 — zmienić | pod D3107 laminat ma w najgorszym policzonym przypadku 115–120 °C (`scripts/blok_cdi.py` p. 7, RθJL 13 K/W); TG155 wystarcza do ok. 130 °C, TG135 tylko do ok. 110–115 °C |
 | Surface finish | ENIG | równe pola pod LQFP100 i USB |
 | Via covering | wypełnione żywicą i zamknięte miedzią (epoxy filled & capped) | 266 przelotek leży w polach lutowniczych — cyna by w nie wpłynęła |
-| Min via hole size | 0,2 mm (u nas otwór 0,2 mm, pole 0,5 mm); domyślne jest 0,3 mm | strona liczy za to dopłatę (odczyt 31.12.2026) |
-| **Board outline tolerance** | **±0,1 mm (precision)** | gniazdo USB ma 0,15 mm luzu z tyłu |
+| Min via hole size | 0,2 mm (u nas otwór 0,2 mm, pole 0,5 mm); domyślne jest 0,3 mm | **zostaje 0,2 mm (decyzja Pawła 31.12.2026)** mimo dopłaty 34,78 USD za 5 płytek (z testem Kelvina, który strona dolicza); otwór 0,3 mm w tym samym polu dawałby pierścień 0,10 mm zamiast 0,15 mm, mniej niż nasza reguła z IPC-2221 |
+| **Board outline tolerance** | **±0,1 mm (precision)** | gniazdo USB ma 0,15 mm luzu z tyłu; zostaje mimo dopłaty 8,64 USD (decyzja Pawła 31.12.2026) |
 | Solder mask / silkscreen | zielona / biały, **sitodruk dokładny (high-precision)** | linie 0,10–0,12 mm, opisy 0,7–0,8 mm |
 | Electrical test | wszystkie płytki | — |
 | Confirm production file | tak | obejrzeć wycięcie USB i kolejność warstw przed produkcją |
