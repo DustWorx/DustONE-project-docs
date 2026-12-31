@@ -164,7 +164,7 @@ Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy 
 | Plik | Do czego |
 |---|---|
 | `DustONE-ECU-gerber.zip` | **ten plik wgrać do JLCPCB** — Gerber 13 warstw i dwa pliki wierceń |
-| `montaz-A.csv`, `-B.csv`, `-C.csv` | elementy obsadzone w wariancie: położenie, strona, kąt, wartość, numer producenta (A 456, B i C po 457 szt.; ogniwo CR2032 osobno). **31.12.2026: U2101 w A to STM32G483VET6**, w B i C STM32G474VET3 — zmieniony tylko ten wiersz; w plikach KiCad ukryty opis U2101 zostaje „STM32G474VET3” do następnej zmiany płytki, bo piny i pola są te same, a płytka jest zamknięta |
+| `montaz-A.csv`, `-B.csv`, `-C.csv` | elementy obsadzone w wariancie: położenie, strona, kąt, wartość, numer producenta (A 456, B i C po 457 szt.; ogniwo CR2032 osobno). **31.12.2026: U2101 w A to STM32G483VET6**, w B i C STM32G474VET3 — zmieniony tylko ten wiersz; w plikach KiCad ukryty opis U2101 zostaje „STM32G474VET3” do następnej zmiany płytki, bo piny i pola są te same, a płytka jest zamknięta. **Tak samo (31.12.2026) Q5401 SQS415ENW-T1_GE3, F5401 MF-SM075-2 i R5401 470 kΩ:** zmienione wiersze list montażowych, w plikach KiCad zostają dawne opisy BUK6M61-60P, PTC 0,5 A i 2,2 MΩ |
 | `montaz-A-gora.pdf`, `-spod.pdf`, `montaz-BC-…` | rysunki montażowe 2:1 na A4; przekreślone = nieobsadzone; spód widziany od spodu |
 | `DustONE-ECU.step` | model 3D płytki z elementami, do obudowy (kondensatory A i części B/C pod nimi są w nim naraz) |
 
@@ -239,6 +239,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | QSOP-16 | U4101 MAX9926UAEE/V+ | karta 19-4283 Rev 5: obudowa 21-0055 rev. J (E16-1) str. 22, piny str. 7 i 20 | zgodne (27.12.2026, karta od Pawła): raster 0,635 mm; przy skrajnych wymiarach nóżka cała na polu, zapas na lut 0,35–0,53 mm z przodu, ≥ 0,18 mm z tyłu, ≥ 0,05 mm z boków; 16 pinów zgodnych. Zalecanych pól 90-0167 karta nie zawiera; pola TI DBQ0016A różnią się o ≤ 0,05 mm, KiCad 10 o ≤ 0,025 mm |
 | TI_DP0028A_HV | U6202 ISOUSB211 | TI SLLSFW6B, wersja HV | zgodne |
 | TO-263-2, LFPAK33, LFPAK56, SOT-23, SOT-363, SOD-128, SMA, SMB, SMC, LED 0603 | tranzystory, tyrystory, diody | ST, Nexperia, onsemi, Vishay, Diodes, Littelfuse, ROHM | zgodne |
+| LFPAK33 | Q5401 SQS415ENW (od 31.12.2026) | Vishay 64614 Rev. B (PowerPAK 1212-8W) | zgodne: te same numery i raster 0,65 mm; przy największych wymiarach i przesunięciu 0,1 mm żadna metalowa część nad miedzią innej sieci |
 | D_SMC | D3102 HS3MH (od 31.12.2026) | Taiwan Semiconductor HS3AH–HS3MH, wersja A2102, str. 5 | zgodne: pola 3,3 × 2,5 mm jak w karcie, rozstaw środków 6,8 mm wobec 6,9; wyprowadzenie do 8,13 mm, z przodu ≥ 0,58 mm na lut; pin 1 = katoda (pasek) |
 | BT1301, L1201, Y2101, Y2102, F1101 i F5401, R3103, R3501, C3101 i C3102, J2101 | gniazdo ogniwa, dławik, kwarce, bezpieczniki, opornik 2010, bocznik, kondensatory 400 V, SWD | Renata 10.0833.4-1; TDK; Abracon; Micro Crystal; Bourns; Vishay; KEMET; Samtec | zgodne |
 | R, C, L 0603–1210 | 414 elementów (9 doszło 31.12.2026, te same typy pól) | rozmiar z numeru producenta = rozmiar pola | zgodne; pola 0603, 0805, 1206 i zwykłe 1210 identyczne z biblioteką KiCad 10 (27.12.2026); osobnych rysunków każdej serii nie otwierano — wymiary znormalizowane |

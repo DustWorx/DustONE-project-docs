@@ -126,7 +126,7 @@ Obliczenia arkuszy schematu (numer arkusza w nawiasie):
 | `profet.py` | (5.1) Wyjścia PROFET: IS, termika, dioda gasząca |
 | `rozrusznik.py` | (5.2) Blokady rozrusznika i pompy |
 | `lampa_pwm.py` | (5.3) Wyjście PWM lampy LED i odczyt linii |
-| `hmi_zasilanie.py` | (5.4) Przełącznik zasilania HMI |
+| `hmi_zasilanie.py` | (5.4) Przełącznik zasilania HMI: uśpienie, łagodny start, zwarcie kabla i włączenie na zwarty kabel (temperatura kryształu Q5401 wobec 175 °C), prąd trzymania F5401; błąd = kod 1 |
 | `wtrysk.py` | (5.5) [B/C] Driver wtryskiwaczy TLE9104SH |
 | `usb.py` | (6.2) USB z izolacją ISOUSB211-Q1 |
 | `pamiec_czujniki.py` | (7.1) Pamięć S25FL128L, AIS2IH, KP464 |

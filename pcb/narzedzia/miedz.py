@@ -134,7 +134,7 @@ pr('VBAT_IN',(26.6,81.5),(27.3,81.5),(28,81.5),(28.7,81.5),(45.3,78.6),(46,78.6)
 st('GND_D1101','GND',F,30,[(24.05,87.85),(27.35,87.85),(27.35,91.65),(24.05,91.65)]); pr('GND',(24.5,88.3),(24.5,88.9),*siatka([26.45],rz(88.2,.7,5)))
 pole('VBAT_D_F','VBAT_D',F,39.55,75.95,41.85,83.25); pole('VBAT_F_F1','VBAT_F',F,46.95,78.2,49.25,83.25); pole('VBAT_F_F2','VBAT_F',F,36.42,72,39.1,73.7); pr('VBAT_F',(38.75,72.3),(38.75,73),(48,78.5),(48,79.25)); od('VBAT_F',I3,1.2,(38.75,72.65),(42.15,72.65),(48,78.5),(48,79.25))
 st('HMI_SW_F','HMI_SW',F,30,[(61.55,86.7),(63.95,86.7),(63.95,87),(67.67,87),(67.67,89.45),(63.95,89.45),(63.95,89.9),(61.55,89.9)]); od('HMI_PWR',F,1.0,'F5401.2',(55.4,90.4),(54,91.8),'J8101.10')
-# zasilanie HMI (1 A ciągle, zwarcie do 30 A): osobny pas 1,2 mm na In2 od pola VBAT_IN pod złączem, przy dolnej krawędzi, i między kołkiem J8101 a otworem H3 do źródła Q5401
+# zasilanie HMI (1 A ciągle, zwarcie do 49 A przez kilka ms): osobny pas 1,2 mm na In2 od pola VBAT_IN pod złączem, przy dolnej krawędzi, i między kołkiem J8101 a otworem H3 do źródła Q5401
 kor('VBAT_IN_HMI','VBAT_IN',I2,1.2,(15,103.2),(15,108.4),(16.2,109.6),(70.1,109.6),(71.3,108.4),(71.3,96.5),(70.75,95.95),(70.75,85.9),pio=20); pr('VBAT_IN',(70.75,86.2),(70.75,86.9),(70.75,87.6))
 st('VBAT_IN_Q5401','VBAT_IN',F,30,[(65.975,85.2),(71.15,85.2),(71.15,88),(70.35,88),(70.35,86.45),(65.975,86.45)])
 # powrót cewki przekaźnika rozrusznika (do 6 A przez 5 s): 0,8 mm, na każdej zmianie warstwy dwie przelotki

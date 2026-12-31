@@ -75,7 +75,7 @@ def temp(moc):
     A=coo_matrix((np.concatenate([-g,-g]),(np.concatenate([I,J]),np.concatenate([J,I]))),shape=(N,N))+diags(d); return spsolve(A.tocsc(),q.ravel()).reshape(ny,nx)
 t=temp(suma); r,c=np.unravel_index(t.argmax(),t.shape); print(f'przy 30 A łącznie (3,75 A na kanał): straty w miedzi {suma.sum():.2f} W, przyrost średniej temperatury płytki najwyżej {t.max():.1f} K @ x {c}, y {r} (bez płyty Al)')
 # pozostałe obwody z prądem: sieć, od, do, prąd [A], granica oporu [mΩ], opis
-OB=[('VBAT_IN','Q5401','J8101',1,60,'HMI: akumulator - Q5401 (zwarcie do 30 A)'),('HMI_SW','Q5401','F5401',1,20,'HMI: Q5401 - F5401'),('HMI_PWR','F5401','J8101',1,20,'HMI: F5401 - złącze'),
+OB=[('VBAT_IN','Q5401','J8101',1,60,'HMI: akumulator - Q5401 (zwarcie do 49 A przez kilka ms)'),('HMI_SW','Q5401','F5401',1,20,'HMI: Q5401 - F5401'),('HMI_PWR','F5401','J8101',1,20,'HMI: F5401 - złącze'),
 ('RLY_N','J8101','Q5202',6,40,'cewka przekaźnika rozrusznika, do 5 s'),('RLY_N','D5203','J8101',6,80,'gaszenie cewki rozrusznika, ok. 30 ms'),('CLAMP_K','D5203','D5204',6,80,'gaszenie cewki rozrusznika'),('OUT3','D5204','J8101',6,80,'gaszenie cewki rozrusznika'),
 ('INJ1_OUT','U5501','J8101',2,80,'wtryskiwacz 1 (B/C)'),('INJ2_OUT','U5501','J8101',2,80,'wtryskiwacz 2 (B/C)'),
 ('VBAT_IN','D1102','J8101',1,40,'zasilanie ECU: złącze - D1102'),('VBAT_D','D1102','F1101',1,20,'zasilanie ECU: D1102 - F1101'),('VBAT_F','F1101','R1101',1,30,'zasilanie ECU: F1101 - R1101'),('VBAT_PROT','R1101','U1201.1/29',1,40,'zasilanie ECU: R1101 - PMIC'),

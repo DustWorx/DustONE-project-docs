@@ -94,7 +94,7 @@ for u, opis in UKLADY.items():
 
 
 def trzyma(t):
-    pkt = ((23, 0.50), (70, 0.29), (82, 0.24), (85, 0.2275))      # Bourns MF-SM050-2; 85 st.C - przedluzenie prostej
+    pkt = ((23, 0.75), (40, 0.63), (50, 0.57), (60, 0.49), (70, 0.45), (85, 0.36))      # Bourns MF-SM075-2, "Thermal Derating Chart" (decyzja 31.12.2026)
     for (t0, i0), (t1, i1) in zip(pkt, pkt[1:]):
         if t <= t1:
             return i0 + (i1 - i0) * (t - t0) / (t1 - t0)

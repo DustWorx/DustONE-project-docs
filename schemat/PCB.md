@@ -178,7 +178,7 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 
 ### Arkusz 5.4 — Przełącznik zasilania HMI
 
-- PCB: Q5401 na polu miedzi (zwarcie ~2,5 J), F5401 przy złączu; ścieżka VBAT_IN → HMI_PWR szerokości na 1 A ciągle i impuls 30 A.
+- PCB: Q5401 na polu miedzi, F5401 przy złączu; ścieżka VBAT_IN → HMI_PWR szerokości na 1 A ciągle i impuls 50 A przez kilka ms (nagrzanie ≤ 84 K).
 
 ### Arkusz 5.5 — [B/C] Wtryskiwacze — TLE9104SH
 

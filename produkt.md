@@ -103,7 +103,7 @@ Kolumna **Kwalifikacja** jest polem arkusza kwalifikacji komponentu. Pozycje bez
 | ~~Stały stabilizator domeny podtrzymywanej~~ — **odrzucony 29.11.2026** (domena z ogniwa, wiersz wyżej) | TI TPS7B81-Q1, 3,3 V | **TPS7B8133QDRVRQ1** (WSON-6 2×2) | AEC-Q100 Grade 1; TJ −40…150 °C | **Decyzja Pawła 4.11.2026.** PMIC w uśpieniu wyłącza 3,3 V, a stanu „3,3 V przy małym poborze” nie ma (STANDBY: wszystko wyłączone; ACTIVE: przetwornica, monitory i watchdog pracują). Stabilizator zasila z akumulatora wyłącznie pin VBAT procesora: RTC ciągły, póki akumulator jest podłączony. Pobór ≤ 4,5 µA. Arkusz: rozdz. 4.6 |
 | Złącze główne | **J8101: TE AMPSEAL 35, piny złocone** — gniazdo kątowe 1-776163-1 (klucz 1, z uszczelką), wtyk 776164-1, styki 770854-3 / 770520-3 (**decyzja Pawła 20.12.2026**; arkusz 8.1) | TE: IP67 / IP6K9K po złożeniu, PS 108-1329 | −40…+125 °C (złoto), 17 A na styk, 250 VAC | **Bilans z etykiet arkuszy (`scripts/zlacze_bilans.py`): 38 obwodów, bez zapłonu 34** — B+ × 2, masa mocy × 2 (17 A na styk), **1 gniazdo zapasu**. Zmieszczenie w jednym złączu (decyzje Pawła 20.12.2026): Hall [opcja] na pinie VR+ (arkusz 4.1) i wspólny pin powrotu przycisków i masy HMI (arkusz 4.3); styki cynowane (8 A, B+ i masa po 3) nie mieszczą się. Wariant A z 19.12.2026 (Molex MX150 2 × 10 ×2) unieważniony — gniazda 34830-2002/-2003 wycofywane (Mouser: End of Life, PDN 12.03.2026). Odrzucone: Deutsch DRC i Amphenol ARC (za duże: 95 × 50 mm), AMPSEAL 35 + 8 (trzy złącza — za duże ECU), Superseal 1.0 / Amphenol ATS (7,5 A, przewód do 0,5 mm², wtyk TE 4-1437290-0 EOL), Molex CMC (za mało grubych styków), Deutsch Autosport (cena), Molex MX150 (wycofywane). Kwalifikacja — rozdz. 5 |
 | **Złącze zapłonu** | **J3101: Molex MX150L 19427-0032** (2 × 2, cyna), wtyk 19418-0005 z CPA i styki 19420-0010 na przewód 18–22 AWG (**decyzje Pawła 19.12 i 20.12.2026**; arkusz 3.1) | UL 1977; bez prób USCAR-2 (Molex) — próba wibracyjna na prototypie | IP67, −40…+125 °C, **600 V**, próba izolacji 2200 V AC | **Decyzja Pawła 3.11.2026:** wysokie napięcie i impulsy prądu zapłonu fizycznie oddzielone od sygnałów. Wyjście na cewkę (CDI w A, TCI w B/C), uzwojenie wzbudzające, 2 × masa zapłonu. **ECU-IGN-027 (od 19.12.2026): napięcie znamionowe ≥ 500 V, probiercze ≥ 1 kV AC, na PCB ≥ 3,0 mm od pól spoza strefy WN (od 21.12.2026, napięcie projektowe 600 V)** — spełnione bez odstępstwa. Na innej krawędzi płytki niż J8101, przy strefie WN |
-| **Przełącznik zasilania HMI** | P-MOSFET **Nexperia BUK6M61-60P** (Q5401) + para NPN/PNP **PUMD3** (U5401) + PTC MF-SM050-2 (F5401; od 23.12.2026, wcześniej MF-SM050/60-2), arkusz 5.4 — ✅ Q5401 i U5401 zatwierdzone przez Pawła 8.12.2026 | BUK6M61-60PX (LFPAK33); PUMD3,115 (SOT363) | AEC-Q101 (oba), produkcja | **Domyślnie załączony** (decyzja Pawła 3.11.2026, ECU-PWR-011): HMI zasilane także w uśpieniu, więc jego przyciski budzą system; pracujące ECU może odłączyć HMI (restart, zwarcie w kablu). **Od 8.12.2026:** gałąź mocy VBAT_IN (zwarcie kabla HMI poza zasilaniem logiki — SYS-COM-008); bramka do masy przez 2,2 MΩ, Zener 15 V bramka–źródło; PB1 wysoki → PUMD3 zwiera bramkę do źródła. Ochrona zwarciowa: PTC (zwarcie ~25–29 A przez 30–40 ms, Z56). Pobór w uśpieniu ≤ 0,3 µA wobec przydziału 5 µA (`scripts/hmi_zasilanie.py`). Inteligentny klucz odpada — pobiera mA w stanie załączenia |
+| **Przełącznik zasilania HMI** | P-MOSFET **Vishay SQS415ENW** (Q5401) + para NPN/PNP **PUMD3** (U5401) + PTC **MF-SM075-2** 0,75 A (F5401), arkusz 5.4 — ✅ decyzje Pawła 8.12.2026 (U5401) i 31.12.2026 (Q5401, F5401; do tego dnia BUK6M61-60P i MF-SM050-2; arkusz kwalifikacji: 3.2b) | SQS415ENW-T1_GE3 (PowerPAK 1212-8W); PUMD3,115 (SOT363) | AEC-Q101 (oba), produkcja | **Domyślnie załączony** (decyzja Pawła 3.11.2026, ECU-PWR-011): HMI zasilane także w uśpieniu, więc jego przyciski budzą system; pracujące ECU może odłączyć HMI (restart, zwarcie w kablu). **Od 8.12.2026:** gałąź mocy VBAT_IN (zwarcie kabla HMI poza zasilaniem logiki — SYS-COM-008); bramka do masy przez 470 kΩ (do 31.12.2026 2,2 MΩ), Zener 15 V bramka–źródło; PB1 wysoki → PUMD3 zwiera bramkę do źródła. Ochrona zwarciowa: PTC (zwarcie ≤ 49 A przez kilka ms, kryształ Q5401 ≤ 157 °C, Z56). Pobór w uśpieniu ≤ 0,3 µA przy 12,6 V i ≤ 1,6 µA przy 14,4 V wobec przydziału 5 µA (`scripts/hmi_zasilanie.py`). Inteligentny klucz odpada — pobiera mA w stanie załączenia |
 | Złącze USB | USB-C 2.0, 16 styków | **GCT USB4720-03-A** (decyzja Pawła 21.12.2026), mid-mount SMT, uszczelka fabryczna | IP67 także bez wtyku; −30…+85 °C — **odstępstwo od SYS-ENV-004 (−40 °C) przyjęte przez Pawła 21.12.2026**; MSL 6 (wygrzewanie przed lutowaniem) | Bez zaślepki. Zamiennik −40…+85 °C: Same Sky UJ20-C-G-MSMT-TR-68 (IP68). Rezystory 5,1 kΩ na CC1 i CC2 (tryb urządzenia) — arkusz 6.2 |
 | **Izolator USB** | **TI ISOUSB211-Q1** (U6202, arkusz 6.2) — ✅ zatwierdzony przez Pawła 12.12.2026 | ISOUSB211DPRQ1 (SSOP-28) | ✅ Active, motoryzacyjny, TA −40…+125 °C (SLLSFW6B 07.2026); dostępność -Q1 u 2 dystrybutorów — krok BOM (wersja przemysłowa ISOUSB211DPR: DigiKey, Mouser na stanie) | Izolacja galwaniczna USB (decyzja Pawła 12.12.2026, SYS-COM-016); V1OK → PC13 = obecność kabla. Arkusz kwalifikacji: rozdz. 6.5 |
 | **Ochrona ESD USB** | **ST USBLC6-2SC6Y** (U6201, arkusz 6.2) — ✅ zatwierdzony przez Pawła 12.12.2026 | USBLC6-2SC6Y (SOT23-6L) | ✅ Active, AEC-Q101, Tj −40…+150 °C; TME na stanie | D+, D−, VBUS po stronie laptopa; 2,5 pF; ISO 10605 15 kV kontakt. Arkusz kwalifikacji: rozdz. 6.5 |
@@ -258,6 +258,40 @@ Pola arkusza kwalifikacji (zasada #18) dla elementów istotnych dla bezpieczeńs
 | **D3106 — ograniczenie VGS** | onsemi **SZBZX84C15LT1G** (AEC-Q101; od 22.12.2026 zamiast Nexperia BZX84-C15-Q) | 13,8–15,6 V przy 5 mA; ≤ 2 mA przy VBAT 35 V | bierna | — |
 
 **Okna i stany:** RUN — Q3103 wyłączony (KILL_EN1 wysoki i EXC_CHG_EN wysoki), uzwojenie ładuje kondensator przez D3102 i D3101, Q3102 zwiera nadwyżkę ponad próg. **W pracy procesor przełącza Q3103 w każdym obrocie:** krótkie zwarcie na początku impulsu, puszczenie — ładowanie do 250 V, potem znów zwarcie (`firmware.md` C.1.5). Kierunek obrotu widać z napięcia na przewodzie, przed D3102, bez zwierania. STOP albo zdjęte zezwolenie — Q3103 zwiera uzwojenie w ≤ 0,1 ms. **Bez dławika** — decyzja Pawła 3.12.2026; indukcyjność cewki mierzona oscyloskopem na prototypie (Z22).
+
+### 3.2b Przełącznik zasilania HMI — Q5401, F5401 i R5401 (31.12.2026, decyzje Pawła)
+
+Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Gerber i połączenia bez zmian. Obliczenia: `scripts/hmi_zasilanie.py` p. 5.
+
+**Powód.** Bezpiecznik 0,5 A trzymał na gorąco 236 mA, a HMI bierze do 235 mA. Większy bezpiecznik przepuszcza przy zwarciu większy prąd, a dawny tranzystor nie wytrzymywał nawet obecnego: przy najgorszych egzemplarzach kryształ przekraczał 175 °C. Stąd tranzystor o prawie czterokrotnie mniejszym oporze i mniejszy rezystor bramki.
+
+| Zwarcie kabla HMI przy 14,4 V, najgorszy egzemplarz i temperatura | Zwarcie w czasie pracy | Włączenie na zwarty kabel |
+|---|---|---|
+| **SQS415ENW, 0,75 A, 470 kΩ (obecnie)** | **138 °C** | **157 °C** |
+| SQS415ENW, 0,75 A, 2,2 MΩ | 138 °C | 231 °C ❌ |
+| BUK6M61-60P, 0,5 A, 2,2 MΩ (do 31.12.2026) | 465 °C ❌ | 489 °C ❌ |
+
+**Dlaczego 470 kΩ:** rezystor i pojemność bramki wyznaczają czas włączania. Nowy tranzystor ma bramkę 4,5 raza większą, więc przy 470 kΩ czas zostaje ten sam co dotąd (2,3 ms) — łagodny start HMI bez zmian. Dolną granicę wyznacza uśpienie: przy 100 kΩ pobór wynosiłby 6,2 µA wobec przydziału 5 µA.
+
+| Pole | Q5401 — tranzystor | F5401 — bezpiecznik samoczynny (PTC) |
+|---|---|---|
+| 1. Numer | Vishay **SQS415ENW-T1_GE3** (PowerPAK 1212-8W) | Bourns **MF-SM075-2** |
+| 2. Status 31.12.2026 | „Active” (DigiKey); strona Vishay statusu nie podaje ⚠️ | „Active” (DigiKey) |
+| 3. Kwalifikacja | „AEC-Q101 qualified” z przypisem „Parametric verification ongoing” (karta 77427 Rev. C, s. 1) ⚠️ | „Compliant with AEC-Q200 Rev-D” (REV. AA, s. 1) |
+| 4. Temperatura | złącze −55…+175 °C (s. 1) | −40…+85 °C (s. 1) |
+| 5. Prąd i opór | ≤ 16,1 mΩ przy −10 V, ≤ 23 mΩ przy −4,5 V, ≤ 27 mΩ przy 175 °C (s. 1, 2); upływ ≤ 1 µA, ≤ 50 µA przy 125 °C | trzyma 0,75 A, działa przy 1,5 A (23 °C); 0,23–1,0 Ω (s. 1) |
+| 6. Stan bez sterowania | bramka przez R5401 do masy: **załączony** | nie dotyczy |
+| 7. Zanik zasilania | wyłączony, gdy napięcie akumulatora spadnie poniżej progu bramki (1,5–2,5 V) | wraca sam po ostygnięciu |
+| 8. Granice | −40 V, bramka ±20 V, 64 A przez ≤ 300 µs, 2,4 K/W do pola (s. 1); wykres Zth (s. 6) | 30 V, 80 A (s. 1); prąd trzymania w temperaturze (s. 4) |
+| 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 235 mA HMI |
+| 10. Czego nie robi | nie ogranicza prądu zwarcia; nie zgłasza zwarcia; **nie nadaje się do lutowania grotem** (s. 1, przypis f) — gorące powietrze albo płyta grzejna | nie działa natychmiast; nie odcina całkiem (zostaje mały prąd, aż zwarcie zniknie); po zadziałaniu nie wytrzyma trwale ponad 30 V |
+| 11. Dostępność 31.12.2026 | DigiKey 14 854; TME 0; Mouser do sprawdzenia ⚠️ | TME 4335, DigiKey 21 635 |
+
+**R5401:** Panasonic ERJ-3EKF4703V (470 kΩ 1 %, 0603, AEC-Q200) — TME 2957; odpowiednik Yageo ma w TME stan 0.
+
+**Pasowanie obudowy (Vishay 64614 Rev. B wobec pól LFPAK33 na płytce):** te same numery wyprowadzeń i raster 0,65 mm. Przy największych wymiarach i przesunięciu 0,1 mm żadna metalowa część nie leży nad miedzią innej sieci.
+
+**Do potwierdzenia na stole:** zwarcie kabla HMI (T-PWR-011, Z56). Wykres bezpiecznej pracy na s. 5 karty Vishay jest ostrożniejszy niż wykres cieplny na s. 6, z którego liczone są temperatury.
 
 ### 3.3 Obsadzenie wariantowe wspólnej PCB (11.11.2026, odtworzone 25.11.2026, O-064)
 
@@ -695,7 +729,7 @@ Z bilansu obwodów (`scripts/zlacze_bilans.py`) i kart złączy (rozdz. 5, kwali
 | B+ (VBAT_IN, 2 styki J8101) | ≤ 17,2 A szczyt łącznie | 2 × 1,0 mm² FLRY-B od bezpiecznika do 2 styków | **bezpiecznik 20 A przy akumulatorze** (ISO 8820-3 mini) — jedyny bezpiecznik ECU; dalej PTC na płytce (F1101 logika, F5401 HMI) i ograniczenia PROFET |
 | Masa mocy (2 styki) | ≤ 17,2 A | 2 × 1,0 mm² do głównego punktu masy (minus akumulatora) | — |
 | OUT1–OUT8 (PROFET), RLY_N | ≤ 6 A / 5,4 A | 0,75 mm² FLRY-B | ograniczenie prądu i wyłączenie cieplne PROFET (BTS7008-2EPA); RLY_N (klucz masy Q5202) — w szereg z PROFET OUT3 (ECU-SAF-022), prąd ogranicza PROFET |
-| HMI_PWR, GND_PRZYC (masa HMI i powrót przycisków) | ≤ 1 A | 0,75 mm² | F5401 PTC 0,5 A na płytce |
+| HMI_PWR, GND_PRZYC (masa HMI i powrót przycisków) | ≤ 1 A | 0,75 mm² | F5401 PTC 0,75 A na płytce |
 | CANH, CANL | 60 mA | 0,75 mm², **para skręcona** (~30 skrętów/m), do HMI razem z HMI_PWR i masą | TVS D6101 przy złączu |
 | VR_A, VR_B | mA | 0,75 mm², **para skręcona**, ≥ 10 cm od przewodu WN | MAX9926 z filtrem (arkusz 4.1) |
 | Czujniki (CLT_IN, IAT_IN, GEAR_IN, TPS_W, PRESS_W, IBAT_W), VSOUT1, masa czujników, wejścia cyfrowe (WHEEL_SW, CAM_IN, KILL_SW, START_SW), LAMP_OUT, INJ1/2_OUT | ≤ 1 A | 0,75 mm² | dzielniki samoograniczające i TVS przy złączu (rozdz. 5.1, O-073); VSOUT1 — ograniczenie PMIC 120–500 mA |
@@ -739,7 +773,7 @@ Punkt odniesienia: **zaciski akumulatora, 12,0 V, +25 °C** (ECU-PWR-001). Dla e
 | Przesuwnik przycisku START Q5201 BVSS138L (arkusz 5.2), zatkany — upływ (od 8.12.2026) | ≤ 1 | karta onsemi BSS138LT1/D: IDSS ≤ 0,1 µA przy 25 V, ≤ 0,5 µA przy 50 V (jak Q4301) |
 | Klucz powrotu diod gaszących Q5101 (arkusz 5.1): upływ Zenera D5101 przez R5101 1 MΩ (od 7.12.2026) | ≤ 1 | przydział — karta Nexperia: IR ≤ 50 nA przy 10,5 V; przy 12,6–13 V (blisko VZ min 13,8 V) karta nie podaje |
 | Klucz pomiaru akumulatora BSS84AK (arkusz 4.4), zatkany — upływ | ≤ 1 | karta Nexperia: IDSS ≤ 1 µA przy −50 V, 25 °C (≤ 2 µA przy 150 °C) — od 6.12.2026 |
-| Przełącznik zasilania HMI, domyślnie załączony (od 3.11.2026) | ≤ 5 | przydział; obliczone ≤ 0,3 µA (arkusz 5.4, 8.12.2026) |
+| Przełącznik zasilania HMI, domyślnie załączony (od 3.11.2026) | ≤ 5 | przydział; obliczone ≤ 0,3 µA przy 12,6 V, ≤ 1,6 µA przy 14,4 V (arkusz 5.4, `scripts/hmi_zasilanie.py`, 31.12.2026) |
 | Domena podtrzymywana procesora (RTC, LSE, rejestry) | 0 | **od 29.11.2026 zasilana z ogniwa CR2032, nie z akumulatora** (rozdz. 4.7); w ogniwie przydział 3 µA (typ. 0,525 µA — ST DS12712 tab. 37). Wcześniej: stabilizator 4,5 + domena 3 + superkondensator 5 µA |
 | Kondensatory ceramiczne na VBAT_PROT (4 × 10 µF od 22.12.2026; wcześniej 6) | ≤ 2 | karta Murata (GCJ32EC71H106KA01L, od 23.12.2026): IR ≥ 500 Ω·F = 50 MΩ → ≤ 0,26 µA na sztukę przy 13 V |
 | **Razem** | **≤ 134,0** | wobec limitu 150 µA, zapas 16,0 µA (8.12.2026: +1 µA dioda wykrycia START; 7.12.2026: +1 µA klucz powrotu diod gaszących; 6.12.2026: +1 µA klucz pomiaru akumulatora; 29.11.2026: −12,5 µA, domena z ogniwa; 28.11.2026: +2 µA kondensatory wejściowe; 16.11.2026: +1 µA czwarty PROFET). *Poprawka 4.11.2026: poprzednia suma 133 była zawyżona o 5 µA przez błąd dodawania (rzeczywiście 128); suma sprawdzana skryptem* |
@@ -1033,7 +1067,7 @@ Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magaz
 | 8. Wymiary | 7,6 × 7,6 mm, wysokość 3,4 ± 0,2 mm (s. 2) — mieści się w 5 mm od strony tylnej ściany |
 | 9. Tolerancja | ±20 % (s. 1), uwzględniona w symulacji |
 | 10. Czego nie robi | nie ogranicza prądu sam — robi to TLD5097EP; po nasyceniu przestaje hamować wzrost prądu; nie jest izolacją bezpieczeństwa (500 V AC między uzwojeniami tylko w próbie 1 s) |
-| 11. Dostępność 31.12.2026 | DigiKey 1336; TME brak; Mouser do sprawdzenia ⚠️. **Zapas:** Eaton **DRQ73-100-R** — TME 1593, te same wymiary i prądy, ale −40…+125 °C i bez AEC-Q200 (wymaga odstępstwa); układ wyprowadzeń do porównania z kartą przed użyciem ⚠️ |
+| 11. Dostępność 31.12.2026 | Mouser 1200 (sprawdził Paweł), DigiKey 1336; TME brak. **Zapas:** Eaton **DRQ73-100-R** — TME 1593, te same wymiary i prądy, ale −40…+125 °C i bez AEC-Q200 (wymaga odstępstwa); układ wyprowadzeń do porównania z kartą przed użyciem ⚠️ |
 
 **Dlaczego 10 µH, a nie 22 µH z przykładu w karcie:** przy 22 µH i 7 V prąd nie zdąży opaść do zera przed końcem taktu i w 4 z 16 przypadków zaczyna skakać co drugi takt. Przy 10 µH zajmuje najwyżej 91 % taktu, więc każdy takt zaczyna się od zera i skakanie nie ma skąd się wziąć. Ceną jest większy szczyt prądu (0,91 A typowo) i o 5 mA większy pobór z 12 V.
 
@@ -1060,7 +1094,7 @@ Prąd diod w symulacji: włączenie i skok jasności ≤ 82 mA, rozruch 12 → 7
 | 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, zatrzask klapkowy, wysokość 2,55 mm, złocone | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
 | 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
 | 8. Trwałość | 20 połączeń; drgania 10–55 Hz (s. 2) | karta nie podaje | karta nie podaje |
-| 9. U nas | taśma 0,30 mm, karta złącza 0,3 ± 0,05 mm | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,0 A) | jw. |
+| 9. U nas | taśma 0,30 mm, karta złącza 0,3 ± 0,05 mm | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
 | 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — TVS na płytce | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
 | 11. Dostępność 31.12.2026 | TME 1989 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
 
@@ -1100,7 +1134,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~173 mA, ciągle ≤ 244 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 w ECU: przy 83 °C w ECU trzyma 236 mA, HMI bierze wtedy ≤ 235 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz, zapas 1 mA); na postoju (63 °C) 321 mA |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~173 mA, ciągle ≤ 244 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 235 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 261 mA |
 | **System sterujący razem** | **~280 mA** | **~3,2 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
@@ -1150,7 +1184,7 @@ Dawna pozycja 4,8 W (driver cewki indukcyjnej VBG08H-E) wypadła razem z zapłon
 
 | Element | Granica pracy | Skutek w ECU |
 |---|---|---|
-| Bezpieczniki PTC F1101, F5401 (Bourns MF-SM) | **+85 °C** | F1101 niesie zasilanie ECU: 0,23 A przy 85 °C |
+| Bezpieczniki PTC F1101, F5401 (Bourns MF-SM) | **+85 °C** | F1101 (MF-SM050-2) niesie zasilanie ECU: 0,23 A przy 85 °C; F5401 (MF-SM075-2) zasila HMI: 0,36 A przy 85 °C |
 | Gniazdo USB J6201 (GCT USB4720) | **+85 °C** | używane tylko na postoju |
 | Diody LED (ROHM SML-D15, SMLD12), gniazdo CR2032 (Renata SMTU2032) | +100 °C | — |
 | Kondensatory zapłonowe F862 (KEMET), 630 V DC | +110 °C (kategoria 40/110/56) | napięcie w pracy ≤ 261 V, próg ogranicznika ≤ 355 V |
