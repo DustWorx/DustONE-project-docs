@@ -348,7 +348,7 @@ def generowane():
     if _git('rev-parse', '--is-inside-work-tree') is None:
         return
     zmienione = set((_git('status', '--porcelain') or '').replace('\r', '').split('\n'))
-    zmienione = {l[3:].strip() for l in zmienione if len(l) > 3}
+    zmienione = {os.path.normpath(l[3:].strip()) for l in zmienione if len(l) > 3}   # git podaje „/”, Windows „\\”
 
     def czas(p):
         t = _git('log', '-1', '--format=%ct', '--', p)
@@ -361,7 +361,9 @@ def generowane():
     # uruchomieniu, ale jest deterministyczna — przy zmianie samych opisów nie zmienia treści i git nie widzi jej jako zmienionej.
     wynik = [os.path.join('schemat', 'wynik', 'ECU-schemat.pdf')]
     for w in wynik:
-        if any(z in zmienione for z in zrodla) and w not in zmienione:
+        if w in zmienione:
+            continue   # wygenerowany ponownie, jeszcze nie zapisany w repozytorium
+        if any(z in zmienione for z in zrodla):
             bledy.append('%s: arkusze zmienione, plik nie wygenerowany ponownie (python3 schemat/generuj.py)' % w)
         elif max(czas(z) for z in zrodla) > czas(w):
             bledy.append('%s: w repozytorium starszy niż ostatnia zmiana arkuszy' % w)
