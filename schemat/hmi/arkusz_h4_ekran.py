@@ -1,6 +1,6 @@
 """Arkusz H4 (HMI) — Ekran: gniazdo taśmy panelu RVT35HITNWC00-B, rezystory linii obrazu, łącze ustawień sterownika ILI9488.
 
-Decyzje Pawła 31.12.2026: panel (produkt.md H.3), gniazdo FH28K-50S-0.5SH (8.5). Wartości: scripts/hmi_linie.py.
+Decyzje Pawła 31.12.2026: panel (produkt.md H.3), gniazdo FH28K-50S-0.5SH (8.5); 1.01.2027: drabinki EXB38V470JV, zamiana grup R i B. Wartości: scripts/hmi_linie.py.
 Źródła: Riverdi RVT35HITNWC00-B V1.0A (rysunek s. 6, rozdz. 5, 6, 9, 10); ILI9488 V090 (rozdz. 3.3, 4.8.3, 13.4, 17.4.3, 17.4.4);
 Bridgetek BRT_000302 v1.2 (rozdz. 4.5, tab. 4-13, 6-4, 6-11) i BRT_000325 v1.0 (płytka producenta ME817EV); Hirose FH28 (s. 2, 3, 6); Panasonic EXB (AOC0000C14).
 """
@@ -35,7 +35,7 @@ def rysuj():
     E('J401', 'gniazdo taśmy 50 × 0,5 mm', 'FH28K-50S-0.5SH — decyzja Pawła 31.12.2026', 'SMD, styki od spodu',
       'produkt.md 8.5. Karta FH28: 0,5 A na styk, −40…+105 °C, taśma 0,30 ± 0,05 mm; taśma panelu ma 0,30 mm. U nas najwyżej 80 mA')
     for i in range(1, 8):
-        E(f'RN40{i}', '4 × 47 Ω 5 %', 'EXB38V470JV — do zatwierdzenia', '1206, 8 pól',
+        E(f'RN40{i}', '4 × 47 Ω 5 %', 'EXB38V470JV — decyzja Pawła 1.01.2027', '1206, 8 pól',
           'jw.' if i > 1 else 'Bez nich zegar obrazu cofa się o 0,31 V, z nimi o najwyżej 0,11 V; ustawienie danych 16,9 ns wobec 15 ns (hmi_linie.py p. 2 i 3). Producent daje w tym miejscu 33 Ω (ME817EV). AEC-Q200, −55…+125 °C')
     E('C401', '1 µF 16 V X7R', 'do doboru', '0603', 'Zapas prądu przy panelu; zostaje ≥ 0,63 µF, zapad 32 mV przy 40 mA (hmi_linie.py p. 5)')
     E('C402', '100 nF 16 V X7R', 'do doboru', '0603', 'Szybkie impulsy prądu panelu; tuż przy pinie 2')
@@ -105,7 +105,7 @@ def uzasadnienia(a):
         'Numer pinu gniazda = numer żyły taśmy panelu. PCB: gniazdo stoi po stronie ekranu, stykami od spodu; patrząc na nie z góry, z taśmą od dołu, pin 1 jest po PRAWEJ, a znak △ na gnieździe wypada przy pinie 50. '
         'Zgodność sprawdzić na wydruku 1:1 z panelem w ręku, przed zamówieniem płytki.',
         'Grupy czerwona i niebieska są zamienione między układem graficznym a panelem (BT818Q po drugiej stronie płytki niż gniazdo): ścieżki idą równolegle, bez krzyżowania 16 linii. '
-        f'Układ ma do tego gotowe ustawienie REG_SWIZZLE = 2 ({BT} tab. 4-13). Kolejność bitów jest zwykła.',
+        f'Układ ma do tego gotowe ustawienie REG_SWIZZLE = 2 ({BT} tab. 4-13). Kolejność bitów jest zwykła. Decyzja Pawła 1.01.2027.',
         'PCB: drabinki RN401–RN407 przy U301, linie do gniazda nad jednolitą masą, C402 i C401 przy pinie 2.',
         'Program: REG_PCLK_POL = 0 (dane zmieniają się na opadającym zboczu zegara, panel czyta na narastającym), REG_CSPREAD = 1 (kolory przełączają się po kolei, nie wszystkie naraz), wyjścia obrazu 2,5 mA (ustawienie fabryczne). SPI panelu 5 MHz.',
         'Na gotowej płytce zmierzyć zegar obrazu na pinie 9 gniazda (Z73). Gdy cofa się o więcej niż 0,2 V, zmienić wartość drabinek — pola zostają te same.',

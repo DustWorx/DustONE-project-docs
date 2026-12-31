@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H3', 'Układ graficzny BT818Q, pamięć obrazów, kwarc 12 MHz'
-REW, DATA = 'A', '2026-12-31'
-STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
+REW, DATA = 'B', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. B, tylko opisy kolorów'
 BT, EV, FL = 'BRT_000302', 'ME817EV', '002-00124'
 # wyjścia obrazu: numer pinu -> sieć (karta rozdz. 3.3)
 OBRAZ = [('1', 'R0')] + [(str(65 - i), f'R{i}') for i in range(1, 8)] + [(str(56 - i), f'G{i}') for i in range(8)] + \
@@ -151,7 +151,7 @@ def uzasadnienia(a):
         'PCB: pamięć U302 do 15 mm od U301 (72 MHz; dane ma do 6 ns przy obciążeniu ≤ 15 pF), linie bez odgałęzień nad jednolitą masą. Kwarc z C311, C312 i R304 przy pinach 21 i 22.',
         'Program: obie linie niskie ≥ 5 ms, najpierw zwolnić pamięć, potem układ graficzny, potem ACTIVE; uruchomienie do 300 ms. Zegar pamięci na 10 mA (PINDRIVE 14h) — przy domyślnych 5 mA zbocze 0,95 V/ns jest za wolne (p. 5). '
         'Na liniach EVE_IO0…3 podciąganie w procesorze: przy zmianie kierunku nikt nimi nie steruje (karta rozdz. 4.1.1). GPIO2 i GPIO3 jako wyjścia, dotyk wyłączony.',
-        'Rezystory szeregowe linii obrazu są na arkuszu H4, ale na płytce leżą przy U301.',
+        'Rezystory szeregowe linii obrazu są na arkuszu H4, ale na płytce leżą przy U301. Program ustawia REG_SWIZZLE = 2: piny R0–R7 niosą wtedy kolor niebieski, a B0–B7 czerwony (H4, uwaga 2).',
     ]
     U = a.uzasadnij
     V = f'Zasilanie 3,15 V (karta: 3,0–3,6 V, {BT} tab. 6-3)'
@@ -172,7 +172,7 @@ def uzasadnienia(a):
         U('U301', p, t)
     ROLA = {'PCLK': 'Zegar obrazu, 12 MHz.', 'DE': 'Znacznik ważnych punktów obrazu.', 'HSYNC': 'Początek linii obrazu.', 'VSYNC': 'Początek obrazu.'}
     for n, t in OBRAZ:
-        U('U301', n, ROLA.get(t) or f'Kolor {dict(R="czerwony", G="zielony", B="niebieski")[t[0]]}, bit {t[1]}' + (' (najmłodszy).' if t[1] == '0' else ' (najstarszy).' if t[1] == '7' else '.'))
+        U('U301', n, ROLA.get(t) or f'Kolor {dict(R="niebieski", G="zielony", B="czerwony")[t[0]]}, bit {t[1]}' + (' (najmłodszy)' if t[1] == '0' else ' (najstarszy)' if t[1] == '7' else '') + ('.' if t[0] == 'G' else ' — po zamianie grup R i B (REG_SWIZZLE = 2, arkusz H4).'))
     for p, t in [
         ('2', 'Zasilanie 3,15 V (karta: 2,7–3,6 V); C310.'), ('10', 'Masa.'), ('7', 'Wybór pamięci z U301; R303.'), ('16', 'Zegar z U301.'), ('15', 'Dane 0.'), ('8', 'Dane 1.'),
         ('9', 'Dane 2; do włączenia czterech linii działa jako WP# z podciąganiem w pamięci.'), ('1', 'Dane 3; funkcja RESET# na tym pinie jest fabrycznie wyłączona (CR2NV[7] = 0).'),
