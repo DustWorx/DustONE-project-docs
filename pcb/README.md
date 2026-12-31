@@ -17,7 +17,7 @@
 | Pole styku Q3501 (tylko B/C) | 9,8 × 10,4 mm na środku spodu, osobno; opis na płytce „HEATSINK CONTACT Q3501 (B/C) KEEP FREE”. Odprowadza ciepło tranzystora TCI przez płytkę do żebra obudowy; w ECU A Q3501 nie jest obsadzony i żebro nie jest potrzebne. Miedź COIL_OUT na spodzie przykrywa całe pole styku; do tranzystora prowadzą 42 przelotki |
 | Lutowanie złączy | na spodzie 3 mm bez elementów wokół pinów J8101 i J3101 (reguła w płytce) |
 | Zabezpieczenia linii | TVS i kondensatory ESD w pierwszym rzędzie za J8101, na górze, każdy przy swoim pinie; za nimi diody gaszące wyjść |
-| Strefa WN | lewa i górna część (pas mocy i kondensatory); odstęp ≥ 3,0 mm w regułach DRC; warstwy wewnętrzne puste, z jednym wyjątkiem od 31.12.2026: pole EXC_IN na In2 i In3 (**dodatek Claude, do akceptacji**) |
+| Strefa WN | lewa i górna część (pas mocy i kondensatory); odstęp ≥ 3,0 mm w regułach DRC; warstwy wewnętrzne puste, z jednym wyjątkiem od 31.12.2026: pole EXC_IN na In2 i In3 (dodatek Claude, przyjęty przez Pawła 31.12.2026) |
 | Bariera USB | pod U6202 8 mm bez miedzi na wszystkich warstwach (pola HV, 8,1 mm); strona laptopa do reszty ≥ 4 mm — reguła DRC |
 | Części B/C pod kondensatorami wersji A | pod C3101: Q3501, Q3505; pod C3102: R3501, R3502, R3505, R3510, C3501, D3503 — nigdy nie są obsadzone razem; osiem zamierzonych nakładek obrysów w DRC (dwóch dawnych, D3103–D3104 i C3103–R3103, od 31.12.2026 już nie ma); oszczędza ok. 290 mm² (ok. 4 mm długości płytki) |
 
@@ -41,7 +41,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Szerokość ścieżki | jedna na całym odcinku między polami, od środka pola do środka pola | uwaga Pawła |
 | Ścieżki tej samej sieci | jedna, nie dwie obok siebie (odstęp < 0,15 mm) ani jedna na drugiej; DRC tego nie zgłasza | uwaga Pawła 25.12.2026 |
 | Wejście w pole i przelotkę | po prostej przez ich środek (najwyżej 0,10 mm obok środka pola, 0,08 mm obok środka przelotki); ścieżka nie przechodzi po brzegu własnego pola | uwaga Pawła 26.12.2026; wartości zaakceptowane 26.12.2026 |
-| Koniec ścieżki | w środku pola lutowniczego albo przelotki; w polu miedzi bez pola lutowniczego i przelotki po drodze — cały koniec ≥ 0,40 mm od brzegu pola; ścieżka wchodzi w pole miedzi przez bok, nie przez naroże | uwaga Pawła 26.12.2026; wartość 0,40 mm — dodatek Claude, do akceptacji |
+| Koniec ścieżki | w środku pola lutowniczego albo przelotki; w polu miedzi bez pola lutowniczego i przelotki po drodze — cały koniec ≥ 0,40 mm od brzegu pola; ścieżka wchodzi w pole miedzi przez bok, nie przez naroże | uwaga Pawła 26.12.2026; wartość 0,40 mm — dodatek Claude, podany Pawłowi 26.12.2026, bez uwag przy zamknięciu projektu 27.12.2026 |
 | Rozgałęzienie | w środku pola albo przelotki, a w wolnym miejscu ≥ 0,20 mm od ich brzegu; ścieżki jednej sieci się nie krzyżują; sąsiednie piny łączy prosta | uwaga Pawła 26.12.2026; wartość zaakceptowana 26.12.2026 |
 | Masa na F i B | łączy ją wylewka; ścieżka GND tylko do pola poza wylewką albo między dwiema jej częściami | uwaga Pawła 26.12.2026 |
 | Kierunki | tylko 0, 45 i 90°, bez kątów ostrych | dobra praktyka |
@@ -59,7 +59,7 @@ Pierwsze prowadzenie (rano 24.12.2026) Paweł odrzucił: przewężenia, ścieżk
 | Pola miedzi | prostokąt albo korytarz stałej szerokości, załamania 45° | uwaga Pawła |
 | Pole lutownicze na polu miedzi | w całości (≥ 97,5 % powierzchni) albo wcale — wtedy łączy je ścieżka; także piny przewlekane (J8101, J3101); wyjątek U7102 | uwagi Pawła 25 i 26.12.2026 |
 | Miedź na spodzie pod tranzystorami 400 V (Q3101, Q3102, Q3103, Q3501) | pod całym polem cieplnym i na całym polu styku Q3501 | uwaga Pawła 25.12.2026; pod nimi nie ma płaszczyzn masy, które rozprowadziłyby ciepło |
-| Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, C3111, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm; **tak samo ≥ 1,8 mm między sąsiednimi węzłami ogranicznika (CAP_HV–LIM_T1–LIM_T2–LIM_G) i tłumika (EXC_IN–DAMP_1–DAMP_2)**, między którymi stoi jedna dioda TVS albo jeden rezystor (31.12.2026, dodatek Claude, do akceptacji) | ECU-IGN-027, osobna reguła DRC na każdy element; zaakceptowane przez Pawła 25.12.2026 |
+| Odstęp 400 V | ≥ 3,0 mm od wszystkiego; **między dwoma polami tego samego elementu tyle, ile daje obudowa: 1,8–2,4 mm** (D3101, D3103, D3104, C3103, C3111, Q3101, Q3102, Q3501) — pole miedzi sięga tam do krawędzi pola lutowniczego i nie zmniejsza tego odstępu; w łańcuchach rezystorów ≥ 1,8 mm; **tak samo ≥ 1,8 mm między sąsiednimi węzłami ogranicznika (CAP_HV–LIM_T1–LIM_T2–LIM_G) i tłumika (EXC_IN–DAMP_1–DAMP_2)**, między którymi stoi jedna dioda TVS albo jeden rezystor (31.12.2026, dodatek Claude, przyjęty przez Pawła tego samego dnia) | ECU-IGN-027, osobna reguła DRC na każdy element; zaakceptowane przez Pawła 25.12.2026 |
 
 Źródła: [pole przelotki](https://resources.pcb.cadence.com/blog/2023-pcb-minimum-annular-ring-formula-and-guidelines), [pola i ścieżki](https://resources.altium.com/p/pcb-size-and-pad-size-guidelines), [odstępy](https://www.ema-eda.com/ema-resources/blog/pcb-clearance-and-creepage-distance-table/), [mostek maski](https://www.eurocircuits.com/pcb-assembly-guidelines-solder-escape-wick/), [ścieżka przy polu](https://resources.altium.com/p/dfm-your-pcb-layout).
 
@@ -97,7 +97,7 @@ Przy 30 A łącznie (3,75 A na kanał) miedź wydziela 1,4 W i grzeje płytkę n
 
 ## Zmiana zapłonu na płytce (O-081, 31.12.2026)
 
-Arkusze 3.1 rew. T, 3.3 rew. F i 4.1 rew. F. Doszło 10 elementów, przestawionych jest 15, wartość albo typ zmieniło 6 (C3101, C3102, D3102, R3104–R3106); reszta elementów stoi tam, gdzie stała.
+Arkusze 3.1 rew. T, 3.3 rew. F i 4.1 rew. F. Doszło 10 elementów, przestawionych jest 15, wartość albo typ zmieniło 6 (C3101, C3102, D3102, R3104–R3106); reszta elementów stoi tam, gdzie stała. **Dodatki Claude przyjęte przez Pawła 31.12.2026** („dodatki są ok”): przewód uzwojenia na In2 i In3, języczek pola styku pod D3107, 1,8 mm między sąsiednimi węzłami ogranicznika i tłumika, przestawione elementy z tabeli niżej.
 
 | Miejsce | Co się zmieniło |
 |---|---|
@@ -194,7 +194,7 @@ Gdyby montaż maszynowy zlecać w JLCPCB, kąty elementów trzeba obejrzeć w ic
 ## Otwarte przy płytce
 
 - **O-057:** przegląd przed zamówieniem wykonany 27.12.2026, na razie bez uwag (Paweł i kolega po fachu).
-- **O-081:** schemat sprawdzony przez Pawła 31.12.2026, płytka zmieniona i sprawdzona programami — **zostaje przegląd płytki przez Pawła i akceptacja dodatków Claude** (niżej w „Zmiana zapłonu na płytce”). Do tego czasu nie zamawiać.
+- **O-081:** schemat sprawdzony przez Pawła 31.12.2026, płytka zmieniona i sprawdzona programami ; dodatki Claude przyjęte przez Pawła 31.12.2026 (wyżej w „Zmiana zapłonu na płytce”). **Zostaje przegląd płytki przez Pawła** — do tego czasu nie zamawiać.
 - **U4101 (MAX9926) sprawdzamy dopiero w ECU** (decyzja Pawła 27.12.2026, bez płytki testowej). Piny 15 i 16 potwierdzone kartą Rev 5 (Z41): 16 = IN1+ = VR_A, 15 = IN1− = VR_B, a kanał 2 odwrotnie. Zostaje próba zakłóceń od iskry na prototypie (Z48) — jej wynik nie zmienia płytki.
 - **O-078:** gniazdo USB4720 na płytce 1,6 mm zostaje (GCT nie odpowiedziało, temat na razie zamknięty 27.12.2026); próba wyrwania wtyku na prototypie.
 - J8101: siatka otworów **zgodna z rysunkiem TE 776163 rev. K1, arkusz 2** (sprawdzone 23.12.2026): styki 35 × Ø 1,75 ± 0,1 co 4 mm, rzędy co 4 mm, środkowy przesunięty o 2 mm, kołki Ø 2,85 ± 0,08 co 57 mm i 0,5 mm od rzędu środkowego, krawędź płytki 9,5 mm od rzędu środkowego.
