@@ -68,7 +68,7 @@ def rysuj():
       f'gm_crit 0,51 mA/V ≤ 1,5 mA/V (tab. 41). Pady 2 i 4 = pokrywa → GND')
     for r in ('C212', 'C213'):
         E(r, '10 pF 50 V C0G', 'do doboru', '0603', 'jw.' if r == 'C213' else f'CL = C/2 + C_płytki: 2 · (8 − 3) = 10 pF ({AN} tab. 4: 2–7 pF; {DS}: 5–20 pF)')
-    E('J201', 'złącze Cortex Debug 10-pin 1,27 mm', 'FTSH-105-01-L-DV-007-K — jak J2101 w ECU, do zatwierdzenia', '2×5, raster 1,27 mm',
+    E('J201', 'złącze Cortex Debug 10-pin 1,27 mm', 'FTSH-105-01-L-DV-007-K — jak J2101 w ECU, decyzja Pawła 31.12.2026', '2×5, raster 1,27 mm',
       f'Ten sam kabel programatora co do ECU. Samtec FTSH-1XX-DV rev. FZ: korpus 2,51 mm + styki 3,05 mm = ok. 5,6 mm ponad płytkę — więcej niż 5 mm do tylnej ściany (uwaga 5). {AN} 6.4.2: bez zewnętrznych rezystorów')
 
     # ---------------- część systemowa ----------------
@@ -178,7 +178,7 @@ def uzasadnienia(a, vdd):
         'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 47 z 86 pinów (55 %, wymagane ≥ 20 %).',
         'Bez kwarcu zegarkowego i baterii: godzinę podaje ECU po CAN. Nadzór: watchdog w procesorze i odcięcie zasilania przez ECU (produkt.md H.14).',
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
-        'J201 — PROPOZYCJA, decyduje Paweł. Wystaje ok. 5,6 mm, a do tylnej ściany jest 5 mm: w ścianie potrzebne wgłębienie co najmniej 1,5 mm nad złączem '
+        'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026). Wystaje ok. 5,6 mm, a do tylnej ściany jest 5 mm: w ścianie wgłębienie co najmniej 1,5 mm nad złączem '
         '(ok. 14 × 8 mm). Dostępne po zdjęciu ściany; aktualizacje w eksploatacji idą po CAN.',
     ]
     U = a.uzasadnij

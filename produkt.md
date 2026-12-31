@@ -1113,7 +1113,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 
 **Położenie gniazda taśmy:** styki taśmy są po stronie szkła, a po zagięciu taśmy za panel patrzą na płytkę. Gniazdo ma styki od spodu, więc stoi **na stronie płytki zwróconej do ekranu**.
 
-**Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
+**Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Wyjątek: złącze programowania J201 (Samtec FTSH-105-01-L-DV-007-K, jak w ECU, ok. 5,6 mm) — nad nim wgłębienie w ścianie co najmniej 1,5 mm, ok. 14 × 8 mm (decyzja Pawła 31.12.2026, arkusz H2). Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
 
 **Przydział styków — decyzja Pawła 31.12.2026.** Kolory żył z karty wtyku (s. 3). Styki 1–7 leżą na okręgu, 8 w środku.
 
@@ -1266,7 +1266,7 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
 | Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
 | Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
-| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda |
+| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda. Nad złączem programowania J201 wgłębienie w ścianie ≥ 1,5 mm, ok. 14 × 8 mm |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
 | Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
 | Widoczność nocna | Regulowana jasność podświetlenia |
