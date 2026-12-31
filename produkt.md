@@ -902,7 +902,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | **Amphenol LTW M12A-08PMMP-SF8002** (M12, kod A, 8 styków, lutowane w płytkę, proste przez tylną ścianę obudowy); wtyk w wiązce **M12A-08BFFM-SL8D01** (**decyzje Pawła 31.12.2026**, rozdz. 8.5; dawniej Deutsch DTM04-4P). Jedno złącze na 7 obwodów: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) i 3 przewody przycisków | Jeden otwór w obudowie zamiast dwóch; IP69K z wtykiem; najmniejsze ze sprawdzonych; oba numery w TME |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P — **w odgałęzieniu wiązki, nie w obudowie HMI** (od 31.12.2026 przewody przycisków idą przez złącze główne) | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); przy wszystkich odchyłkach naraz 3,024–3,280 V, zapas 24 i 20 mV; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 168 mA, ciągle najwyżej 238 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
+| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); przy wszystkich odchyłkach naraz 3,024–3,280 V, zapas 24 i 20 mV; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 173 mA, ciągle najwyżej 244 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; **Infineon S25FL256LAGMFM000**, SO-16 (decyzja Pawła 31.12.2026, rozdz. 8.4; dawniej w module wyświetlacza) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | **Termistor NTC TDK NTCGS163JF103FT8, ten sam co w ECU**, na PCB blisko wyświetlacza, czytany przez ADC procesora (decyzja Pawła 31.12.2026; dawniej cyfrowy) | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
@@ -993,13 +993,13 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 
 **Kryterium projektowe: suma odbić ≤ 5 %, kontrast w modelu ≥ 3:1**; potwierdzenie testem HMI-UI-005. Kontrast 3:1 wymaga ≥ 810 cd/m² przy 80 mA; karta podaje tylko jasność typową, bez najmniejszej (O-082).
 
-**Przy najwyższym ciągłym poborze HMI** (2,87 W zamiast 2,4 W w modelu) panel ma 67,6 °C.
+**Przy najwyższym ciągłym poborze HMI** (2,93 W zamiast 2,4 W w modelu) panel ma 67,7 °C.
 
 **Ograniczenia modelu:** pochłanianie słońca w panelu (wrażliwość ±2,5 K), postój bez wiatru jako najgorszy przypadek (pominięte chłodzenie przez zimne niebo), kontakt cieplny jako jedna liczba, odbicia z typowych współczynników — do zweryfikowania na gotowym HMI (Z30).
 
 ### 8.4 Wybrane układy HMI — arkusze kwalifikacji (31.12.2026, decyzje Pawła)
 
-Obliczenia: `scripts/hmi_szyny.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 4,7 kΩ 0,1 %; przy 70 °C błąd łączny ok. ±1,1 K.
+Obliczenia: `scripts/hmi_szyny.py`, podświetlenie: `scripts/podswietlenie.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 4,7 kΩ 0,1 %; przy 70 °C błąd łączny ok. ±1,1 K.
 
 | Pole | Podświetlenie | Szyna 3,15 V | 5 V dla CAN | Pamięć 32 MB | Czujnik światła |
 |---|---|---|---|---|---|
@@ -1011,11 +1011,42 @@ Obliczenia: `scripts/hmi_szyny.py`. Czujnik temperatury to termistor z ECU (TDK 
 | 6. Piny sterujące | EN: ≥ 3,0 V włącza, ≤ 0,8 V wyłącza, wewnętrznie do masy; SET ≤ 50 mV gasi diody, **nie może wisieć** | EN: ≥ 1,9 V włącza, ≤ 0,4 V wyłącza, **wewnętrznie podciągnięte — wymaga rezystora do masy** | EN: ≥ 2 V włącza, ≤ 0,8 V wyłącza, wewnętrznie do masy 1,25–3,5 MΩ (s. 18) | RESET# i IO3 podciągnięte wewnętrznie (s. 7); CS# — rezystor do 3,15 V | po włączeniu zasilania czuwa, włącza go zapis rejestru (s. 7) |
 | 7. Zanik zasilania | klucz zamknięty, diody gasną | poniżej 3,0–3,6 V stop, start przy ≤ 4,4 V (s. 3) | wyjście opada za wejściem | przerwany zapis psuje kasowany blok — układ ekranu ma kopię i sumę kontrolną (HMI-UI-013) | wymaga ponownego ustawienia |
 | 8. Ochrony | prąd klucza 130–170 mV na rezystorze (P_5.2.6), przepięcie wyjścia 1,25 V na OVFB, przerwa diod, przegrzanie | prąd klucza 1,3 A typ. (s. 3), przegrzanie 160 °C typ. (s. 4) | prąd 110–260 mA (P_5.1.3), przegrzanie ≥ 151 °C (P_5.1.8) | blokada zapisu bloków; 100 tys. kasowań, 20 lat (s. 1) | brak |
-| 9. Zakresy | 100–500 kHz; wypełnienie ≤ 91 %, u nas ≤ 72 % | 500 kHz; wyjście 2–24 V | do 100 mA, u nas ≤ 65 mA | 133 MHz; rodzina wymieniona w karcie BT818Q (s. 24) | 0–172 klx, krok od 0,0026 lx; I²C 0x29 (s. 1) |
+| 9. Zakresy | 100–500 kHz; wypełnienie ≤ 91 %, u nas ≤ 66 % | 500 kHz; wyjście 2–24 V | do 100 mA, u nas ≤ 65 mA | 133 MHz; rodzina wymieniona w karcie BT818Q (s. 24) | 0–172 klx, krok od 0,0026 lx; I²C 0x29 (s. 1) |
 | 10. Czego nie robi | nie wytrzyma odwrotnego akumulatora na IN (≥ −0,3 V); nie zgłasza zwarcia pojedynczej diody (ST pokazuje przepięcie, przerwę i przegrzanie układu); nie gasi diod przy przegrzaniu panelu — robi to procesor | jw. odwrotna polaryzacja; nie ściąga wyjścia przy przepięciu; nie daje sygnału „napięcie dobre” | jw. odwrotna polaryzacja (s. 27); nie daje sygnału „napięcie dobre”; nie chłodzi się bez miedzi pod polem (karta: ≥ 600 mm², s. 27) | nie chroni danych przy zaniku w trakcie zapisu; nie liczy sumy kontrolnej obrazów; nie działa z BT818Q bez pliku startowego 4 KB w pierwszym bloku | nie widzi światła przez czarny brzeg szkła (stąd okienko); ±10 % — to nie luksomierz; nie zgłosi zabrudzonego okienka |
 | 11. Dostępność 31.12.2026 | Mouser 2700 (sprawdził Paweł), Farnell 2852, TME 0. Klucz: TME 5894 | TME 608, Farnell 104 997, RS | 7000 szt. (sprawdził Paweł), Farnell 1539, RS; TME 0 | Mouser 931, Farnell 263 (na szpuli …003: Mouser 2576) | 6000 szt. (sprawdził Paweł), RS; TME brak |
 
 **Dlaczego tak:** podświetlenie w układzie SEPIC, bo napięcie diod (13,5–17 V) leży w środku zakresu akumulatora (7–18 V) — przetwornica musi umieć podnieść i obniżyć napięcie. Odrzucone: TPS61193 (w SEPIC 53 V na kluczu wobec granicy 50 V, bez AEC-Q100), BD9P105EFV (większy zapas napięcia, 66 mV zamiast 20 mV, ale tylko Farnell), TMP112-Q1 (brak w TME), stabilizatory TPS7B82-Q1 (TME 0).
+
+#### Dławik podświetlenia i elementy regulacji (31.12.2026)
+
+Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magazynuje energię: przez część każdego taktu (2,5 µs) prąd w nim rośnie, potem oddaje ją diodom.
+
+| Pole | Dławik |
+|---|---|
+| 1. Numer | Bourns **SRF0703HA-100M** — dwa uzwojenia po 10 µH na jednym rdzeniu |
+| 2. Status | „Active” (DigiKey, 31.12.2026); seria wprowadzona 9.01.2024 (Bourns IC24154) |
+| 3. Kwalifikacja | „AEC-Q200 compliant” (karta REV. 10/26, s. 1) |
+| 4. Temperatura | −55…+150 °C razem z własnym nagrzewaniem (s. 1) |
+| 5. Prąd i opór | suma prądów uzwojeń: 2,08 A na nagrzewanie o 40 °C, u nas 0,52 A; opór uzwojenia ≤ 0,171 Ω (s. 1), straty w miedzi 22 mW |
+| 6. Nasycenie | 2,47 A przy 25 °C (s. 1), ok. 2,1 A przy 125 °C (wykres, s. 3); u nas w pracy ≤ 1,13 A, przy usterce ≤ 2,07 A |
+| 7. Wyprowadzenia | uzwojenia **po przekątnej: 1–3 i 2–4**, początki 1 i 2 (s. 1); pola 1,40 × 3,00 mm (s. 2) |
+| 8. Wymiary | 7,6 × 7,6 mm, wysokość 3,4 ± 0,2 mm (s. 2) — mieści się w 5 mm od strony tylnej ściany |
+| 9. Tolerancja | ±20 % (s. 1), uwzględniona w symulacji |
+| 10. Czego nie robi | nie ogranicza prądu sam — robi to TLD5097EP; po nasyceniu przestaje hamować wzrost prądu; nie jest izolacją bezpieczeństwa (500 V AC między uzwojeniami tylko w próbie 1 s) |
+| 11. Dostępność 31.12.2026 | DigiKey 1336; TME brak; Mouser do sprawdzenia ⚠️. **Zapas:** Eaton **DRQ73-100-R** — TME 1593, te same wymiary i prądy, ale −40…+125 °C i bez AEC-Q200 (wymaga odstępstwa); układ wyprowadzeń do porównania z kartą przed użyciem ⚠️ |
+
+**Dlaczego 10 µH, a nie 22 µH z przykładu w karcie:** przy 22 µH i 7 V prąd nie zdąży opaść do zera przed końcem taktu i w 4 z 16 przypadków zaczyna skakać co drugi takt. Przy 10 µH zajmuje najwyżej 91 % taktu, więc każdy takt zaczyna się od zera i skakanie nie ma skąd się wziąć. Ceną jest większy szczyt prądu (0,91 A typowo) i o 5 mA większy pobór z 12 V.
+
+| Element | Wartość | Skąd |
+|---|---|---|
+| R prądu klucza | 82 mΩ 1 % | próg 130–170 mV (P_5.2.6) → 1,31–2,07 A: powyżej szczytu w pracy, poniżej nasycenia na gorąco |
+| R prądu diod | 3,74 Ω | 300 mV → 80 mA |
+| R częstotliwości | 14,3 kΩ | 400 kHz (karta, wzór 6.1) |
+| R i C na COMP | 4,7 kΩ + 220 nF | zapas fazy ≥ 78°, wzmocnienia ≥ 14 dB w 384 przypadkach (Infineon zaleca > 60°) |
+| C między uzwojeniami | ≥ 1,5 µF pod napięciem pracy | wartość przyjęta w symulacji |
+| C na wyjściu | 4–8 µF pod napięciem pracy | jw. |
+
+Prąd diod w symulacji: włączenie i skok jasności ≤ 82 mA, rozruch 12 → 7 → 12 V 69–88 mA, zrzut obciążenia 35 V ≤ 91 mA — poniżej 100 mA z karty panelu.
 
 ### 8.5 Złącza HMI (31.12.2026, decyzje Pawła)
 
@@ -1037,7 +1068,7 @@ Obliczenia: `scripts/hmi_szyny.py`. Czujnik temperatury to termistor z ECU (TDK 
 
 **Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
 
-**Przydział styków — propozycja Claude, do akceptacji Pawła.** Kolory żył z karty wtyku (s. 3). Styki 1–7 leżą na okręgu, 8 w środku.
+**Przydział styków — decyzja Pawła 31.12.2026.** Kolory żył z karty wtyku (s. 3). Styki 1–7 leżą na okręgu, 8 w środku.
 
 | Styk | Kolor | Obwód | Dokąd |
 |---|---|---|---|
@@ -1052,7 +1083,7 @@ Obliczenia: `scripts/hmi_szyny.py`. Czujnik temperatury to termistor z ECU (TDK 
 
 Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F5401) i z podświetleniem, a nie z CAN ani z drabinką; wolny styk w środku oddala od siebie pozostałe.
 
-**Wiązka:** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,24 A = 12 mV.
+**Wiązka (decyzja Pawła 31.12.2026):** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,24 A = 12 mV.
 
 **Do sprawdzenia na prototypie:** drgania (luzowanie nakrętki, luty styków) i szczelność z połączonym wtykiem (T-ENV-005).
 
@@ -1069,7 +1100,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~168 mA, ciągle ≤ 238 mA | ~2,0 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 w ECU: przy 83 °C w ECU trzyma 236 mA, HMI bierze wtedy ≤ 229 mA (akumulator ≥ 12,6 V); na postoju (63 °C) 321 mA |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~173 mA, ciągle ≤ 244 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 w ECU: przy 83 °C w ECU trzyma 236 mA, HMI bierze wtedy ≤ 235 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz, zapas 1 mA); na postoju (63 °C) 321 mA |
 | **System sterujący razem** | **~280 mA** | **~3,2 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |

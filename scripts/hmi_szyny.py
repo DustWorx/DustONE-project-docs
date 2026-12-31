@@ -9,6 +9,8 @@ Kod wyjscia 1, gdy wybrany uklad przekracza granice.
 """
 import sys
 
+from podswietlenie import L_LED, R_FB, VD, sepic
+
 bledy = []
 VLOG = 3.15
 F_CPU = 80        # MHz; ekran wzorcowy zajmuje <= 4 % procesora przy 170 MHz (budzet_wykonalnosci.py), czyli <= 9 % przy 80 MHz
@@ -66,28 +68,6 @@ def buck(vb, i):
     return i * i * 0.6 * d + 0.5 * vb * i * 40e-9 * 500e3 + 0.45 * i * (1 - d) + i * i * 0.16 + 0.0017 * vb
 
 
-F_LED, L_LED, R_CS, R_FB, VD = 400e3, 22e-6, 0.15, 3.74, 0.5
-C_OSS, R_DS, R_L = 22e-12, 0.25 * 1.7, 0.22     # DMN10H220LQ przy 4,5 V i 125 st.C; uzwojenie dlawika
-
-
-def sepic(vin, vf, i=0.080):
-    """SEPIC z TLD5097EP: wypelnienie, szczyt pradu klucza [A], napiecie klucza [V], pobor z wejscia [W]."""
-    vo = vf + 0.3                              # diody + rezystor pomiarowy
-    d = (vo + VD) / (vo + VD + vin)
-    p = vo * i / 0.85
-    for _ in range(20):
-        iin = p / vin
-        dil = vin * d / F_LED / (2 * L_LED)    # dlawik sprzezony: polowa tetnien w kazdym uzwojeniu
-        isw = iin + i
-        szczyt = isw + dil
-        irms = (d * (isw ** 2 + (2 * dil) ** 2 / 12)) ** 0.5
-        str_ = (irms ** 2 * (R_DS + R_CS) + VD * i + (iin ** 2 + i ** 2 + dil ** 2 / 6) * R_L
-                + 0.5 * (vin + vo + VD) * isw * 24e-9 * F_LED + 0.5 * C_OSS * (vin + vo + VD) ** 2 * F_LED
-                + vin * (0.007 + 4.1e-9 * F_LED))      # pobor wlasny <= 7 mA i ladunek bramki
-        p = vo * i + str_
-    return d, szczyt, vin + vo + VD, p
-
-
 def pobor(uklad, vb, k):
     """Moc pobierana z 12 V [W]; k = 0 typowo, 1 najwyzej."""
     plog, i5, pled = szyna('LOG', k) / 1e3 * VLOG, szyna('V5', k) / 1e3, P_LED[k]
@@ -139,18 +119,15 @@ for opis, t, vb in PUNKTY:
         bledy.append(f'{opis}: {i*1e3:.0f} mA > {tr*1e3:.0f} mA')
 print(f'  stabilizator 5 V: ciagle {0.023*(14.4-5):.2f} W przy 14,4 V, w szczycie nadawania {0.065*(16-5):.2f} W przy 16 V')
 
-print('\n5. Podswietlenie: TLD5097EP w ukladzie SEPIC, 400 kHz, dlawik sprzezony 2 x 22 uH, klucz DMN10H220LQ (100 V)')
+print(f'\n5. Podswietlenie: TLD5097EP w ukladzie SEPIC, dlawik sprzezony 2 x {L_LED*1e6:.0f} uH, klucz DMN10H220LQ (100 V) - prady, stabilnosc i start: podswietlenie.py')
 for vin in (7, 9, 12, 14.4, 18, 35.5):
     d, sz, vds, p = sepic(vin, 17.0)
-    d2, _, _, p2 = sepic(vin, 14.0)
-    ok = d < 0.91 and sz < 0.130 / R_CS and vds < 80
-    print(f'  wejscie {vin:4.1f} V: wypelnienie {d*100:3.0f} %, szczyt pradu {sz:4.2f} A wobec {0.130/R_CS:4.2f} A, na kluczu {vds:4.1f} V, '
-          f'sprawnosc {14*0.08/p2*100:3.0f} % (diody 14 V) / {17*0.08/p*100:3.0f} % (17 V)  {"OK" if ok else "BLAD"}')
-    if not ok:
+    p2 = sepic(vin, 14.0)[3]
+    print(f'  wejscie {vin:4.1f} V: wypelnienie {d*100:3.0f} %, szczyt pradu {sz:4.2f} A, na kluczu {vds:4.1f} V, '
+          f'sprawnosc {14*0.08/p2*100:3.0f} % (diody 14 V) / {17*0.08/p*100:3.0f} % (17 V)  {"OK" if vds < 80 else "BLAD"}')
+    if vds >= 80:
         bledy.append(f'SEPIC przy {vin} V')
-imax = 0.170 / R_CS
-print(f'  zwarcie klucza pradowo ograniczone do {imax:.2f} A (dlawik musi wytrzymac wiecej); prad diod {300/R_FB:.0f} mA +-5 %')
-print(f'  gdyby uzyc TPS61193 w ukladzie SEPIC: przy impulsie 35,5 V na jego kluczu {35.5+17.3+VD:.0f} V wobec 50 V z karty - odpada')
+print(f'  prad diod {300/R_FB:.0f} mA +-5 %; gdyby uzyc TPS61193: przy impulsie 35,5 V na jego kluczu {35.5+17.3+VD:.0f} V wobec 50 V z karty - odpada')
 
 print('\n6. Uspienie (najwyzsze wartosci z kart, <= 105 st.C)')
 SPANIE = [('MCP16331 wylaczony', 10), ('TLS810D1 wylaczony', 1), ('TLD5097EP wylaczony', 10),

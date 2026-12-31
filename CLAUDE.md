@@ -100,7 +100,8 @@ Ogólne:
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora ECU |
 | `piny_hmi.py` | Przydział pinów procesora HMI (STM32G483VET6, LQFP100) wobec tabel `schemat/dane/stm32g474vet_io.csv` (numery) i `stm32g474ret_io.csv` (funkcje portów z karty): funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
 | `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
-| `hmi_szyny.py` | HMI: szyna logiki 3,15 V (MCP16331) wobec granic BT818Q i panelu, pobór z ECU wobec bezpiecznika F5401, podświetlenie SEPIC (TLD5097EP: wypełnienie, prąd i napięcie klucza, sprawność), uśpienie wobec przydziału 100 µA; błąd = kod 1 |
+| `hmi_szyny.py` | HMI: szyna logiki 3,15 V (MCP16331) wobec granic BT818Q i panelu, pobór z ECU wobec bezpiecznika F5401, pobór podświetlenia (wzór z `podswietlenie.py`), uśpienie wobec przydziału 100 µA; błąd = kod 1 |
+| `podswietlenie.py` | HMI: dobór dławika podświetlenia (SEPIC, TLD5097EP) — symulacja takt po takcie: skakanie prądu przy 10/15/22 µH, prądy wobec nasycenia i progu, stabilność pętli, prąd diod przy włączeniu, rozruchu i zrzucie 35 V, sprawność; funkcji `sepic()` używa `hmi_szyny.py`; błąd = kod 1 (ok. 20 s) |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |
 | `wejscia_adc.py` | Napięcia na pinach ADC przy zwarciu wiązki do akumulatora i bez zasilania procesora (O-073) |
 
