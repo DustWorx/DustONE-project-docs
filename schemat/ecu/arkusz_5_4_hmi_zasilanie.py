@@ -14,7 +14,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '5.4', 'Przełącznik zasilania HMI'
 REW, DATA = 'F', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — Q5401, F5401, R5401'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 SH = 'scripts/hmi_zasilanie.py'
 PUMD = ('Nexperia PUMD3 (NXP Rev. 11, AEC-Q101): SOT363, NPN (TR1) + PNP (TR2) z rezystorami R1 = 10 kΩ (7–13 kΩ) i R2/R1 0,8–1,2, '
         'VCEO 50 V, IO 100 mA, Ptot 300 mW, Tj ≤ 150 °C')
