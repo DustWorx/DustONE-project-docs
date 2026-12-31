@@ -176,18 +176,20 @@ Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy 
 | **Inner copper weight** | **1 oz** — domyślne jest 0,5 oz | przy 0,5 oz ścieżki prądowe za cienkie (wyżej) |
 | Outer copper weight | 1 oz | — |
 | Kolejność warstw | F.Cu (`gtl`), In1 GND (`g1`), In2 (`g2`), In3 (`g3`), In4 GND (`g4`), B.Cu (`gbl`) | — |
-| Stackup | domyślny (JLC06161H-3313), bez kontroli impedancji | izolacja 0,1 mm między warstwą zewnętrzną a masą; USB pracuje z 12 Mb/s |
-| Materiał | FR-4 TG155 | zapas temperatury przy stopniach mocy |
+| **Specify Stackup → Layer Stackup** | **Yes → JLC061611-7628** (decyzja Pawła 31.12.2026), bez kontroli impedancji | standardowy układ JLCPCB dla miedzi wewnętrznej 1 oz; F – masa In1 0,203 mm, In1 – In2 0,25 mm, In2 – In3 0,51 mm, tak samo od spodu. Do 31.12.2026 błędnie wpisany JLC06161H-3313 — jest tylko z miedzią wewnętrzną 0,5 oz |
+| Materiał | **FR4 TG155** (decyzja Pawła 31.12.2026); na stronie domyślny jest TG135 — zmienić | pod D3107 laminat ma w najgorszym policzonym przypadku 115–120 °C (`scripts/blok_cdi.py` p. 7, RθJL 13 K/W); TG155 wystarcza do ok. 130 °C, TG135 tylko do ok. 110–115 °C |
 | Surface finish | ENIG | równe pola pod LQFP100 i USB |
 | Via covering | wypełnione żywicą i zamknięte miedzią (epoxy filled & capped) | 266 przelotek leży w polach lutowniczych — cyna by w nie wpłynęła |
-| Min. przelotka | 0,2 mm otwór, 0,5 mm pole | bez dopłaty |
+| Min via hole size | 0,2 mm (u nas otwór 0,2 mm, pole 0,5 mm); domyślne jest 0,3 mm | strona liczy za to dopłatę (odczyt 31.12.2026) |
 | **Board outline tolerance** | **±0,1 mm (precision)** | gniazdo USB ma 0,15 mm luzu z tyłu |
 | Solder mask / silkscreen | zielona / biały, **sitodruk dokładny (high-precision)** | linie 0,10–0,12 mm, opisy 0,7–0,8 mm |
 | Electrical test | wszystkie płytki | — |
 | Confirm production file | tak | obejrzeć wycięcie USB i kolejność warstw przed produkcją |
-| Uwaga do zamówienia | `USB cutout on top edge: inner corner radius max 0.5 mm, please use 1.0 mm or smaller router bit. Inner copper must be 1 oz.` | większy frez zostawia w narożach materiał, w który wejdzie gniazdo |
+| Uwaga do zamówienia | `USB cutout on top edge: inner corner radius max 0.5 mm, please use 1.0 mm or smaller router bit. Inner copper must be 1 oz, stackup JLC061611-7628, FR4 TG155.` | większy frez zostawia w narożach materiał, w który wejdzie gniazdo |
 
-**Sprawdzenie z możliwościami JLCPCB** (jlcpcb.com, odczyt 27.12.2026; `jlcpcb.py`, DRC): ścieżka i odstęp 0,15 mm (granica 0,09), przelotka 0,5/0,2 mm, otwór przelotki – miedź 0,30 mm (0,20), otwór pola – miedź 0,65 mm (0,28), otwór – otwór 0,275 mm (0,20), pierścień otworów pól ≥ 0,15 mm (0,15), miedź – krawędź ≥ 0,20 mm (0,20), mostek maski ≥ 0,10 mm (0,10) — 0 wad. Miedź 400 V nie leży nad obcą miedzią przez cienką izolację 0,1 mm: najbliżej 1,7 mm w bok; EXC_IN na In2 i In3 ma do miedzi zewnętrznej ok. 0,65 mm laminatu. **Poniżej zalecenia JLCPCB:** 21 opisów ma wysokość 0,7 mm (D5151–D5158, U3242, U3403, U3405 i opisy diod serwisowych), zalecane jest 0,8 mm — mogą wyjść mniej ostre, płytce to nie szkodzi.
+**Sprawdzenie z możliwościami JLCPCB** (jlcpcb.com, odczyt 27.12.2026; `jlcpcb.py`, DRC): ścieżka i odstęp 0,15 mm (granica 0,09), przelotka 0,5/0,2 mm, otwór przelotki – miedź 0,30 mm (0,20), otwór pola – miedź 0,65 mm (0,28), otwór – otwór 0,275 mm (0,20), pierścień otworów pól ≥ 0,15 mm (0,15), miedź – krawędź ≥ 0,20 mm (0,20), mostek maski ≥ 0,10 mm (0,10) — 0 wad. Miedź 400 V nie leży nad obcą miedzią przez cienką izolację 0,1 mm: najbliżej 1,7 mm w bok; EXC_IN na In2 i In3 ma do miedzi zewnętrznej ok. 0,45 mm laminatu (1,3 kV/mm przy 600 V). **Poniżej zalecenia JLCPCB:** 21 opisów ma wysokość 0,7 mm (D5151–D5158, U3242, U3403, U3405 i opisy diod serwisowych), zalecane jest 0,8 mm — mogą wyjść mniej ostre, płytce to nie szkodzi.
+
+**Układ warstw 7628 zamiast 3313 (31.12.2026):** masa jest 0,2 mm od warstw zewnętrznych, nie 0,1 mm. Szacunek (wzór na linię nad masą): najdłuższa droga do kondensatora, U7101 14,7 mm, ma 5,2 nH zamiast 3,4 nH — przy czterech wyjściach pamięci przełączanych w 2 ns to spadek ok. 0,26 V, zostaje ok. 3,0 V wobec wymaganych 2,7 V. Sygnały na In2 i In3 mają lepiej: 0,25 mm do masy zamiast 0,55 mm i 0,51 mm między sobą zamiast 0,11 mm.
 
 **Sprawdzenie plików bez KiCad** (`gerber_spr.py` czyta zip od nowa i odtwarza miedź): 1538 pól w 321 sieciach — 0 przerw, 0 zwarć (GND i GND_IGN łączy tylko NT3101); 1453 otwory zgodne co do miejsca i średnicy; maska odsłania każde pole lutownicze; obrys zamknięty. Program sprawdzony na trzech celowo zepsutych paczkach (brak otworu, zwarcie, brak ścieżki) — wykrył każdą.
 
