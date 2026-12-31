@@ -3,7 +3,8 @@
 porownanie ukladow przetwornic i pobor z ECU wobec bezpiecznika F5401 (arkusz 5.4).
 
 Pobor "ciagly" = najwieksza srednia z wielu sekund (bezpiecznik PTC reaguje na nagrzanie, nie na szczyt).
-Sprawnosci przetwornic sa zalozeniem do czasu doboru ukladow; wtedy wpisac wartosci z kart.
+Uklad B (wybrany przez Pawla 31.12.2026) liczony z danych kart: MCP16331T-E/CH (szyna logiki), TLS810D1EJV50 (5 V), TLD5097EP z DMN10H220LQ
+w ukladzie SEPIC (podswietlenie); sprawnosci ukladow A i C to zalozenia do porownania.
 Kod wyjscia 1, gdy wybrany uklad przekracza granice.
 """
 import sys
@@ -17,7 +18,7 @@ ODBIORY = [
     (f'STM32G483VET6, {F_CPU} MHz', 'LOG', 21, 45, 'ST DS12288 Rev 6 tab. 22, 80 MHz: 14 mA typ., <= 25 mA (85 st.C), <= 30 mA (105 st.C); peryferia 7 / 15 mA - PRZYDZIAL (tab. 35: wszystkie 30 mA)'),
     ('BT818Q-R rdzen (VCC)', 'LOG', 30, 45, 'BRT_000302 tab. 6-3: 30 mA typ.; najwiekszej karta nie podaje - PRZYDZIAL x 1,5'),
     ('BT818Q-R wyjscia do panelu', 'LOG', 5, 10, '24 linie po 3 / 6 MHz i zegar 12 MHz, 20 pF, 3,15 V: C*U*f'),
-    ('pamiec flash 32 MB', 'LOG', 5, 25, 'odczyt poczwornym laczem <= 25 mA - PRZYDZIAL do doboru numeru'),
+    ('pamiec flash S25FL256L', 'LOG', 5, 25, 'Infineon 002-00124 tab. 60: odczyt poczworny 108 MHz 25 mA typ., 35 mA najwyzej, tylko w czasie ladowania obrazow; srednia - PRZYDZIAL'),
     ('panel: logika i sterownik ILI9488', 'LOG', 20, 40, 'karta Riverdi Rev 1.2 nie podaje pradu VCI - PRZYDZIAL, zmierzyc'),
     ('czujniki temperatury i swiatla', 'LOG', 0.5, 1, 'PRZYDZIAL'),
     ('TJA1043 VIO, dzielniki, dioda serwisowa', 'LOG', 2, 4, 'NXP TJA1043 IIO <= 0,5 mA + PRZYDZIAL'),
@@ -32,9 +33,15 @@ def szyna(s, k):
 
 
 print('1. Napiecie wspolnej szyny logiki (procesor, BT818Q, flash, panel, czujniki)')
-D_REF, D_REZ, V_ZAK = 0.015, 0.0015, 0.050
-dol, gora = VLOG * (1 - D_REF - D_REZ) - V_ZAK, VLOG * (1 + D_REF + D_REZ) + V_ZAK
-print(f'  {VLOG} V, napiecie odniesienia +-1,5 %, dzielnik 0,1 %, skoki i tetnienia +-50 mV: {dol:.3f}...{gora:.3f} V')
+# MCP16331 (Microchip DS20005308C, tabela DC, -40...+125 st.C): VFB 0,784...0,816 V; wejscie <= 0,1 %/V (pomiar przy 12 V);
+# obciazenie <= 0,35 %. Dzielnik 29,4 k / 10 k, 0,1 %.
+D_REF, D_REZ, D_OBC, D_WE = 0.02, 0.0015, 0.0035, 0.001
+V_NOM = 0.8 * (1 + 29.4 / 10)
+V_ZAK = 0.030                      # tetnienia i skok pradu 0,1 A: 0,1 / (2 pi * 20 kHz * 35 uF) = 23 mV, tetnienia < 5 mV
+stat = D_REF + D_REZ + D_OBC + D_WE * 6          # 12 V -> 18 V
+dol, gora = V_NOM * (1 - stat) - V_ZAK, V_NOM * (1 + stat) + V_ZAK
+print(f'  {V_NOM:.3f} V, wszystkie odchylki MCP16331 naraz +-{stat*100:.1f} %, skoki i tetnienia +-{V_ZAK*1e3:.0f} mV: {dol:.3f}...{gora:.3f} V')
+print(f'  dla porownania BD9P105EFV-C (VFB +-1,5 %): {V_NOM*(1-0.0165)-V_ZAK:.3f}...{V_NOM*(1+0.0165)+V_ZAK:.3f} V')
 for opis, ok, zapas in (
         ('BT818Q VCC/VCCIO >= 3,0 V', dol >= 3.0, dol - 3.0),
         ('panel VCI <= 3,3 V (powyzej uszkodzenie)', gora <= 3.3, 3.3 - gora)):
@@ -53,6 +60,34 @@ print(f'  szyna {VLOG} V: {szyna("LOG",0):.0f} mA typowo, {szyna("LOG",1):.0f} m
       f'5 V: {szyna("V5",0):.0f} / {szyna("V5",1):.0f} mA (szczyt 65 mA)')
 
 
+def buck(vb, i):
+    """Straty MCP16331 [W]: klucz 0,6 om, przelaczanie 500 kHz, dioda Schottky, dlawik 15 uH 0,16 om, wlasny pobor."""
+    d = (V_NOM + 0.45) / (vb - 0.6 * i + 0.45)
+    return i * i * 0.6 * d + 0.5 * vb * i * 40e-9 * 500e3 + 0.45 * i * (1 - d) + i * i * 0.16 + 0.0017 * vb
+
+
+F_LED, L_LED, R_CS, R_FB, VD = 400e3, 22e-6, 0.15, 3.74, 0.5
+C_OSS, R_DS, R_L = 22e-12, 0.25 * 1.7, 0.22     # DMN10H220LQ przy 4,5 V i 125 st.C; uzwojenie dlawika
+
+
+def sepic(vin, vf, i=0.080):
+    """SEPIC z TLD5097EP: wypelnienie, szczyt pradu klucza [A], napiecie klucza [V], pobor z wejscia [W]."""
+    vo = vf + 0.3                              # diody + rezystor pomiarowy
+    d = (vo + VD) / (vo + VD + vin)
+    p = vo * i / 0.85
+    for _ in range(20):
+        iin = p / vin
+        dil = vin * d / F_LED / (2 * L_LED)    # dlawik sprzezony: polowa tetnien w kazdym uzwojeniu
+        isw = iin + i
+        szczyt = isw + dil
+        irms = (d * (isw ** 2 + (2 * dil) ** 2 / 12)) ** 0.5
+        str_ = (irms ** 2 * (R_DS + R_CS) + VD * i + (iin ** 2 + i ** 2 + dil ** 2 / 6) * R_L
+                + 0.5 * (vin + vo + VD) * isw * 24e-9 * F_LED + 0.5 * C_OSS * (vin + vo + VD) ** 2 * F_LED
+                + vin * (0.007 + 4.1e-9 * F_LED))      # pobor wlasny <= 7 mA i ladunek bramki
+        p = vo * i + str_
+    return d, szczyt, vin + vo + VD, p
+
+
 def pobor(uklad, vb, k):
     """Moc pobierana z 12 V [W]; k = 0 typowo, 1 najwyzej."""
     plog, i5, pled = szyna('LOG', k) / 1e3 * VLOG, szyna('V5', k) / 1e3, P_LED[k]
@@ -60,7 +95,8 @@ def pobor(uklad, vb, k):
     if uklad == 'A':      # 12 -> 5 V, z 5 V: 3,15 V i podwyzszajaca dla podswietlenia
         p = (plog / b5 + i5 * 5 + pled / led) / b12
     elif uklad == 'B':    # 12 -> 3,15 V; 5 V liniowo; podswietlenie wprost z 12 V
-        p = plog / (b12 - 0.02) + i5 * vb + pled / led
+        vin = vb - 0.4                                           # dioda PMEG100T20ELP-QX na wejsciu
+        p = (plog + buck(vin, szyna('LOG', k) / 1e3)) * vb / vin + i5 * vb + sepic(vin, (14.0, 17.0)[k])[3] * vb / vin
     else:                 # C: 12 -> 5 V -> 3,15 V; podswietlenie wprost z 12 V
         p = (plog / b5 + i5 * 5) / b12 + pled / led
     return p + szyna('VBAT', k) / 1e3 * vb + 0.02 * vb / 12     # ochrona wejscia
@@ -102,5 +138,29 @@ for opis, t, vb in PUNKTY:
     if i > tr:
         bledy.append(f'{opis}: {i*1e3:.0f} mA > {tr*1e3:.0f} mA')
 print(f'  stabilizator 5 V: ciagle {0.023*(14.4-5):.2f} W przy 14,4 V, w szczycie nadawania {0.065*(16-5):.2f} W przy 16 V')
+
+print('\n5. Podswietlenie: TLD5097EP w ukladzie SEPIC, 400 kHz, dlawik sprzezony 2 x 22 uH, klucz DMN10H220LQ (100 V)')
+for vin in (7, 9, 12, 14.4, 18, 35.5):
+    d, sz, vds, p = sepic(vin, 17.0)
+    d2, _, _, p2 = sepic(vin, 14.0)
+    ok = d < 0.91 and sz < 0.130 / R_CS and vds < 80
+    print(f'  wejscie {vin:4.1f} V: wypelnienie {d*100:3.0f} %, szczyt pradu {sz:4.2f} A wobec {0.130/R_CS:4.2f} A, na kluczu {vds:4.1f} V, '
+          f'sprawnosc {14*0.08/p2*100:3.0f} % (diody 14 V) / {17*0.08/p*100:3.0f} % (17 V)  {"OK" if ok else "BLAD"}')
+    if not ok:
+        bledy.append(f'SEPIC przy {vin} V')
+imax = 0.170 / R_CS
+print(f'  zwarcie klucza pradowo ograniczone do {imax:.2f} A (dlawik musi wytrzymac wiecej); prad diod {300/R_FB:.0f} mA +-5 %')
+print(f'  gdyby uzyc TPS61193 w ukladzie SEPIC: przy impulsie 35,5 V na jego kluczu {35.5+17.3+VD:.0f} V wobec 50 V z karty - odpada')
+
+print('\n6. Uspienie (najwyzsze wartosci z kart, <= 105 st.C)')
+SPANIE = [('MCP16331 wylaczony', 10), ('TLS810D1 wylaczony', 1), ('TLD5097EP wylaczony', 10),
+          ('TJA1043 w uspieniu', 30), ('przyciski (WAKE)', 10), ('TVS', 5)]
+hmi = sum(v for _, v in SPANIE)
+print('  ' + ', '.join(f'{n} {v}' for n, v in SPANIE) + f' uA: razem HMI {hmi} uA')
+HMI_MAX = 100              # przydzial HMI; z granica ECU 150 uA daje dokladnie 250 uA zestawu
+print(f'  HMI {hmi} uA wobec przydzialu {HMI_MAX} uA; ECU 131 uA + HMI {hmi} uA = {131+hmi} uA wobec 250 uA (SYS-PWR-002)  {"OK" if hmi <= HMI_MAX and 131+hmi <= 250 else "BLAD"}')
+if hmi > HMI_MAX or 131 + hmi > 250:
+    bledy.append('uspienie')
+
 print('\nBLAD: ' + '; '.join(bledy) if bledy else f'\nOK - uklad {WYBRANY} miesci sie w granicach')
 sys.exit(1 if bledy else 0)

@@ -31,7 +31,7 @@ Katalogi: `measurements/` (procedury pomiarowe), `diagrams/`, `audit/`, `scripts
 - **Język polski.** Raportuj wynik inżynierski albo decyzję do podjęcia — nie opis operacji na plikach.
 - **Claude pilnuje procesu i kolejności** (`proces.md` rozdz. 5, `otwarte.md`) i prowadzi przez nie Pawła.
 - **Decyzje podejmuje Paweł** — **wszystkie pytania** w oknie wyboru z opcjami (nie w tekście odpowiedzi), opcja zalecana oznaczona; każde pytanie zrozumiałe samo w sobie, prostymi słowami, każda sprawa jako osobne pytanie. Własne dodatki Claude wypisuje osobno do akceptacji („Moje dodatki — sprzeciw?”).
-- **Tłumaczenie:** Paweł jest elektronikiem — sprzętu nie objaśniać. Firmware, pojęcia ECU i specyfikę motorsportu objaśniać prosto, z przykładem, zwłaszcza gdy prosi „wytłumacz”.
+- **Tłumaczenie i nauka (prośba Pawła 31.12.2026, zastępuje „sprzętu nie objaśniać”):** Paweł chce się przy projekcie uczyć elektroniki. Przy każdej decyzji i doborze części krótko: czym jest element, co robi w układzie i co decyduje o jego wartości (napięcie, prąd, ciepło, częstotliwość, tolerancja), z liczbą z naszego projektu — kilka zdań, nie strony. Firmware, pojęcia ECU i specyfikę motorsportu objaśniać prosto, z przykładem.
 - **Niepewność zaznaczać wprost**, twierdzenia sprawdzać w kartach katalogowych i normach, podawać źródło. Paweł weryfikuje.
 - **Zadania w tle:** gdy polecenie zostaje uruchomione w tle, od razu napisać Pawłowi, co to jest, po co i ile mniej więcej potrwa; po zakończeniu podać wynik (uwaga Pawła 23.12.2026).
 - **Progi automatycznych działań ECU** (progi, czasy, kryteria): przed zapisaniem przejść przez realne sytuacje jazdy; to propozycja do akceptacji Pawła, nigdy samodzielna decyzja; każde takie wymaganie ma test negatywny. **Próg musi wynikać z pomiaru, symulacji albo karty, z liczbami pokazanymi w pytaniu — bez „mniej więcej” (uwaga Pawła 27.12.2026).** Zwykłe zgaśnięcie silnika nigdy nie zatrzaskuje błędu — tylko usterka ECU albo sygnał, że zawiódł czujnik.
@@ -100,7 +100,7 @@ Ogólne:
 | `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora ECU |
 | `piny_hmi.py` | Przydział pinów procesora HMI (STM32G483VET6, LQFP100) wobec tabel `schemat/dane/stm32g474vet_io.csv` (numery) i `stm32g474ret_io.csv` (funkcje portów z karty): funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
 | `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
-| `hmi_szyny.py` | HMI: szyna logiki 3,15 V wobec granic BT818Q i panelu, porównanie układów zasilania, pobór z ECU wobec bezpiecznika F5401; po doborze przetwornic wpisać sprawności z kart; błąd = kod 1 |
+| `hmi_szyny.py` | HMI: szyna logiki 3,15 V (MCP16331) wobec granic BT818Q i panelu, pobór z ECU wobec bezpiecznika F5401, podświetlenie SEPIC (TLD5097EP: wypełnienie, prąd i napięcie klucza, sprawność), uśpienie wobec przydziału 100 µA; błąd = kod 1 |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |
 | `wejscia_adc.py` | Napięcia na pinach ADC przy zwarciu wiązki do akumulatora i bez zasilania procesora (O-073) |
 
