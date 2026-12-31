@@ -87,7 +87,8 @@ PUNKTY = [
     ('dlugi postoj, 23 st.C, akumulator prawie pusty', 23, 9.0),
 ]
 SPANIE = [('MCP16331 wylaczony', 10), ('TLS810D1 wylaczony', 1), ('TLD5097EP wylaczony', 10),
-          ('TJA1043 w uspieniu', 30), ('przyciski (WAKE)', 10), ('TVS', 5)]
+          ('TJA1043 w uspieniu', 30), ('przyciski (WAKE)', 10), ('kondensatory wejsciowe 3 x 10 uF', 1)]      # bez TVS w HMI (decyzja Pawla 31.12.2026); GCJ32EC71H106KA01L: IR >= 50 Mom
+ECU_SPI = 134              # produkt.md 6.1, suma od 8.12.2026
 HMI_MAX = 100              # przydzial HMI; z granica ECU 150 uA daje dokladnie 250 uA zestawu
 
 
@@ -140,8 +141,8 @@ def main():
     print('\n6. Uspienie (najwyzsze wartosci z kart, <= 105 st.C)')
     hmi = sum(v for _, v in SPANIE)
     print('  ' + ', '.join(f'{n} {v}' for n, v in SPANIE) + f' uA: razem HMI {hmi} uA')
-    print(f'  HMI {hmi} uA wobec przydzialu {HMI_MAX} uA; ECU 131 uA + HMI {hmi} uA = {131+hmi} uA wobec 250 uA (SYS-PWR-002)  {"OK" if hmi <= HMI_MAX and 131+hmi <= 250 else "BLAD"}')
-    if hmi > HMI_MAX or 131 + hmi > 250:
+    print(f'  HMI {hmi} uA wobec przydzialu {HMI_MAX} uA; ECU {ECU_SPI} uA + HMI {hmi} uA = {ECU_SPI+hmi} uA wobec 250 uA (SYS-PWR-002)  {"OK" if hmi <= HMI_MAX and ECU_SPI+hmi <= 250 else "BLAD"}')
+    if hmi > HMI_MAX or ECU_SPI + hmi > 250:
         bledy.append('uspienie')
 
     print('\nBLAD: ' + '; '.join(bledy) if bledy else f'\nOK - uklad {WYBRANY} miesci sie w granicach')

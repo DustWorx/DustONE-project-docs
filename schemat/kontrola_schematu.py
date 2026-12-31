@@ -33,7 +33,7 @@ PODSIECI_ECU = {'VDDA': 'VDD3_3',
 # (≥ 20 µF pod napięciem, scripts/hmi_wejscie.py p. 2); wyjście TLS810D1 ≥ 1 µF (karta P_5.1, u nas 2,2 µF)
 SZYNY_HMI = {'GND', 'VBAT_HMI', 'VDD3_15', 'VDD5_CAN', 'NC'}
 POJEMNOSC_HMI = {'VBAT_HMI': (10e-6, 47e-6), 'VDD3_15': (40e-6, 200e-6), 'VDD5_CAN': (2e-6, 20e-6)}
-PODSIECI_HMI = {'HMI_PWR': 'VBAT_HMI'}
+PODSIECI_HMI = {'HMI_PWR': 'VBAT_HMI', 'VDDA': 'VDD3_15'}
 
 
 def wartosc_c(s):
@@ -86,6 +86,9 @@ def kontrola_mcu(arkusze, mcu, bledy, tabela='produkt.md 3.1'):
                 if port != io[nr]:
                     bledy.append(f'arkusz {a.nr}: {ref}.{nr} opisany „{nazwa}”, a wg danych ST to {io[nr]}')
                 pokrycie[nr].append(a.nr)
+                siec = mcu.get((port, nr)) if isinstance(mcu, dict) and tabela.endswith('piny_hmi.py') else None
+                if siec and a.piny.get((ref, nr)) != siec:
+                    bledy.append(f'arkusz {a.nr}: {ref}.{nr} ({port}) ma sieć {a.piny.get((ref, nr))}, a w {tabela} jest {siec}')
                 if a.piny.get((ref, nr)) == 'NC' and nr in przydzielone:
                     bledy.append(f'arkusz {a.nr}: {ref}.{nr} ({io[nr]}) NC, a ma przydział w {tabela}')
     if pokrycie:

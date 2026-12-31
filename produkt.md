@@ -948,7 +948,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 **Zabezpieczenie przed utratą polecenia:** gdyby ramka zaginęła, HMI zostałoby wybudzone na stałe i rozładowało akumulator. Dlatego **HMI ma własny timeout awaryjny** — brak jakiejkolwiek ramki z ECU przez **30 s** skutkuje samodzielnym zaśnięciem.
 
-W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy zasilania z kart 21 (MCP16331 10, TLD5097EP 10, TLS810D1 1), TVS ≤ 5, dioda polaryzacji 0 — **razem ≤ 66 µA wobec przydziału HMI 100 µA** (podniesiony z 60 µA decyzją Pawła 31.12.2026; ECU ≤ 150 + HMI ≤ 100 = 250 µA). System ECU + HMI **≤ 197,0 µA** (ECU ≤ 131,0 — rozdz. 6.1, 29.11.2026) wobec SYS-PWR-002 (250 µA). Bez dodatkowego wyłącznika zasilania: transceiver i przyciski muszą zostać pod napięciem, bo budzą HMI i ECU. *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
+W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy zasilania z kart 21 (MCP16331 10, TLD5097EP 10, TLS810D1 1), kondensatory wejściowe ≤ 1, dioda polaryzacji 0 (bez TVS w HMI — decyzja Pawła 31.12.2026) — **razem ≤ 62 µA wobec przydziału HMI 100 µA** (podniesiony z 60 µA decyzją Pawła 31.12.2026; ECU ≤ 150 + HMI ≤ 100 = 250 µA). System ECU + HMI **≤ 196,0 µA** (ECU ≤ 134,0 — rozdz. 6.1) wobec SYS-PWR-002 (250 µA). Bez dodatkowego wyłącznika zasilania: transceiver i przyciski muszą zostać pod napięciem, bo budzą HMI i ECU. *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
 
 **Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 150 kΩ i drabinką ≤ 2,3 kΩ spełniony z dużym zapasem. Nacisk budzący tylko budzi.
 
@@ -1082,7 +1082,7 @@ Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magaz
 
 Prąd diod w symulacji: włączenie i skok jasności ≤ 82 mA, rozruch 12 → 7 → 12 V 69–88 mA, zrzut obciążenia 35 V ≤ 91 mA — poniżej 100 mA z karty panelu.
 
-**Wejście i zasilanie HMI (arkusz H1 rew. A, 31.12.2026; propozycje Claude, do zatwierdzenia przez Pawła):**
+**Wejście i zasilanie HMI (arkusz H1; decyzje Pawła 31.12.2026):**
 
 | Element | Wybór | Co decyduje | Dostępność 31.12.2026 |
 |---|---|---|---|
@@ -1108,7 +1108,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 | 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
 | 8. Trwałość | 20 połączeń; drgania 10–55 Hz (s. 2) | karta nie podaje | karta nie podaje |
 | 9. U nas | taśma 0,30 mm, karta złącza 0,3 ± 0,05 mm | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
-| 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — TVS na płytce | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
+| 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — na płytce HMI: +12 V kondensator C101 (arkusz H1), CAN i przyciski na swoich arkuszach | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
 | 11. Dostępność 31.12.2026 | TME 1989 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
 
 **Położenie gniazda taśmy:** styki taśmy są po stronie szkła, a po zagięciu taśmy za panel patrzą na płytkę. Gniazdo ma styki od spodu, więc stoi **na stronie płytki zwróconej do ekranu**.

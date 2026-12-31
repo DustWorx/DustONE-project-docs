@@ -493,18 +493,58 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **10** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **50** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2 |
+| `BL_FAULT_N` | BackLight FAULT, Negated | Sterownik podświetlenia zgłasza przerwę albo przepięcie. | H2 |
+| `BL_PWM` | BackLight Pulse Width Modulation | Jasność ekranu. | H2 |
+| `BOOT0` | BOOT mode 0 | Wybór startu; w masie przez R201 = start z pamięci programu. | H2 |
 | `BUCK_BOOST` | BUCK converter BOOST capacitor | Podwyższone zasilanie klucza przetwornicy (C104). | H1 |
 | `BUCK_FB` | BUCK converter FeedBack | Dzielnik napięcia 3,15 V do pinu VFB (0,8 V). | H1 |
 | `BUCK_SW` | BUCK converter SWitch node | Węzeł przełączany przetwornicy 3,15 V. | H1 |
+| `CAN_EN` | CAN ENable | Tryb pracy transceivera. | H2 |
+| `CAN_ERR_N` | CAN ERRor, Negated | Transceiver zgłasza błąd i źródło wybudzenia. | H2 |
+| `CAN_RXD` | CAN Receive Data | Odbiór z transceivera TJA1043. | H2 |
+| `CAN_STB_N` | CAN STandBy, Negated | Tryb pracy transceivera. | H2 |
+| `CAN_TXD` | CAN Transmit Data | Nadawanie do transceivera TJA1043. | H2 |
+| `DBG_RX` | DeBuG Receive | Pole testowe — polecenia do programu. | H2 |
+| `DBG_TX` | DeBuG Transmit | Pole testowe — komunikaty z programu. | H2 |
+| `EVE_CS_N` | EVE Chip Select, Negated | Wybór układu graficznego BT818Q (EVE = Embedded Video Engine). | H2 |
+| `EVE_INT_N` | EVE INTerrupt, Negated | BT818Q zgłasza zdarzenie. | H2 |
+| `EVE_IO0` | EVE Input/Output 0 | Dane łącza Quad-SPI. | H2 |
+| `EVE_IO1` | EVE Input/Output 1 | Dane łącza Quad-SPI. | H2 |
+| `EVE_IO2` | EVE Input/Output 2 | Dane łącza Quad-SPI. | H2 |
+| `EVE_IO3` | EVE Input/Output 3 | Dane łącza Quad-SPI. | H2 |
+| `EVE_PD_N` | EVE Power Down, Negated | Reset i uśpienie BT818Q. | H2 |
+| `EVE_SCK` | EVE Serial ClocK | Zegar łącza Quad-SPI do BT818Q, 20 MHz. | H2 |
 | `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1 |
-| `NC` | Not Connected | Pin celowo niepodłączony. | H1 |
+| `HSE_IN` | High Speed External oscillator INput | Kwarc 8 MHz. | H2 |
+| `HSE_OUT` | High Speed External oscillator OUTput | Kwarc 8 MHz. | H2 |
+| `I2C_SCL` | Inter-Integrated Circuit, Serial CLock | Czujnik światła — zegar. | H2 |
+| `I2C_SDA` | Inter-Integrated Circuit, Serial DAta | Czujnik światła — dane. | H2 |
+| `KEY_LED_PWM` | KEY LED Pulse Width Modulation | Jasność podświetlenia przycisków. | H2 |
+| `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków. | H2 |
+| `KEY_SUPPLY` | KEY ladder SUPPLY | Pomiar zasilania drabinki przycisków. | H2 |
+| `LCD_CS_N` | LCD Chip Select, Negated | Wybór sterownika panelu ILI9488. | H2 |
+| `LCD_DCX` | LCD Data / Command select | Rozróżnia polecenie i dane dla sterownika panelu. | H2 |
+| `LCD_RESET_N` | LCD RESET, Negated | Reset panelu. | H2 |
+| `LCD_SCK` | LCD Serial ClocK | Zegar SPI do sterownika panelu. | H2 |
+| `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2 |
+| `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2 |
+| `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2 |
+| `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
 | `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1 |
+| `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
+| `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
+| `SWO` | Serial Wire Output | Podgląd pracy programu. | H2 |
+| `TEMP_PANEL` | TEMPerature of PANEL | Termistor NTC przy ekranie. | H2 |
+| `V5_SENSE` | Voltage 5 V SENSE | Pomiar napięcia 5 V transceivera. | H2 |
 | `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1 |
+| `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU. | H2 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2 |
 | `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1 |
+| `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2 |
 <!-- SIECI-HMI-KONIEC -->

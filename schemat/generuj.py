@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generuje PDF arkuszy, netlistę CSV i uruchamia kontrolę — osobno dla ECU i HMI.
 Uruchomienie: python3 schemat/generuj.py [ecu|hmi]; bez argumentu oba zestawy."""
-import os, sys
+import os, sys, importlib
 from matplotlib.backends.backend_pdf import PdfPages
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU); sys.path.insert(0, os.path.join(TU, 'ecu')); sys.path.insert(0, os.path.join(TU, 'hmi')); sys.path.insert(0, os.path.join(TU, 'lib'))
@@ -9,9 +9,8 @@ import arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_
 
 ARKUSZE = [arkusz_1_1_wejscie, arkusz_1_2_pmic, arkusz_1_3_podtrzymanie, arkusz_2_1_mcu_zasilanie, arkusz_2_2_mcu_piny, arkusz_3_1_cdi, arkusz_3_2_bramka, arkusz_3_3_pomiary_wn, arkusz_3_4_tci, arkusz_3_5_tci_moc, arkusz_4_1_vr, arkusz_4_2_analogowe, arkusz_4_3_cyfrowe, arkusz_4_4_pomiary, arkusz_5_1_profet, arkusz_5_2_rozrusznik, arkusz_5_3_lampa, arkusz_5_4_hmi_zasilanie, arkusz_5_5_wtrysk, arkusz_6_1_can, arkusz_6_2_usb, arkusz_7_1_pamiec_czujniki, arkusz_8_1_zlacze, arkusz_9_1_diody]
 
-import arkusz_h1_zasilanie
-
-ARKUSZE_HMI = [arkusz_h1_zasilanie]
+# Arkusze HMI: każdy plik schemat/hmi/arkusz_hN_….py, w kolejności numerów
+ARKUSZE_HMI = [importlib.import_module(p[:-3]) for p in sorted(os.listdir(os.path.join(TU, 'hmi'))) if p.startswith('arkusz_h') and p.endswith('.py')]
 
 
 def zestaw(nazwa, moduly):

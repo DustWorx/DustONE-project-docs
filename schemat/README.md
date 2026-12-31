@@ -81,7 +81,7 @@ Osobny zestaw: numery H1–H8, oznaczenia elementów z trzema cyframi (arkusz H1
 | Arkusz | Zawartość | Stan |
 |---|---|---|
 | H1 | Zasilanie: wejście 12 V z diodą, przetwornica 3,15 V (MCP16331), stabilizator 5 V dla CAN (TLS810D1EJV50), włączanie z INH (`scripts/hmi_wejscie.py`, `scripts/hmi_szyny.py`) | **rew. A 31.12.2026 — do przeglądu** |
-| H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | — |
+| H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | **rew. A 31.12.2026 — do przeglądu** |
 | H3 | Układ graficzny BT818Q-R, pamięć S25FL256L, kwarc 12 MHz | — |
 | H4 | Ekran: gniazdo taśmy FH28K-50S-0.5SH, linie obrazu i start panelu | — |
 | H5 | Podświetlenie ekranu: TLD5097EP, SEPIC (`scripts/podswietlenie.py`) | — |

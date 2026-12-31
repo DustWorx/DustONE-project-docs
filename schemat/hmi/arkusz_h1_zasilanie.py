@@ -1,7 +1,7 @@
 """Arkusz H1 (HMI) — Zasilanie: wejście 12 V, szyna logiki 3,15 V (MCP16331), 5 V dla transceivera CAN (TLS810D1EJV50).
 
 Decyzje Pawła 31.12.2026 (O-082, produkt.md H.11 i 8.4): jedna szyna logiki 3,15 V dla procesora, BT818Q, pamięci i panelu; stabilizator 5 V
-tylko dla TJA1043; trzy układy zasilania włączane wyjściem INH transceivera. Podświetlenie jest na arkuszu H5.
+tylko dla TJA1043; trzy układy zasilania włączane wyjściem INH transceivera; bez diody TVS w HMI, diody i dławik na tym arkuszu. Podświetlenie jest na arkuszu H5.
 Obliczenia: scripts/hmi_wejscie.py (elementy tego arkusza), scripts/hmi_szyny.py (pobór i okno napięcia).
 """
 import sys, os
@@ -33,12 +33,12 @@ def rysuj():
           'Trzeci taki sam przy podświetleniu (H5): razem z C101 31 µF ≤ 47 µF, na które policzony jest łagodny start w ECU (5.4)')
     E('U101', 'MCP16331', 'MCP16331T-E/CH — decyzja Pawła 31.12.2026', 'SOT-23-6',
       f'{MCP} (AEC-Q100 G1): wejście 4,4–50 V, 0,5 A, 500 kHz, VFB 0,784–0,816 V, wyłączony ≤ 10 µA. U nas ≤ 0,17 A, krzem 80 °C przy 70 °C za panelem ({SW} p. 5)')
-    E('L101', '15 µH 1,5 A', 'SRP4020TA-150M — do zatwierdzenia', '4,5×4,1 mm',
+    E('L101', '15 µH 1,5 A', 'SRP4020TA-150M — decyzja Pawła 31.12.2026', '4,5×4,1 mm',
       f'{MCP} tab. 5-1: 15 µH dla 3,3 V. Bourns SRP4020TA (AEC-Q200, wysokość 2,0 mm): ±20 %, ≤ 374 mΩ, nasycenie 1,9 A, nagrzewanie 1,5 A, −55…+150 °C; '
       f'szczyt w pracy ≤ 0,49 A, ograniczenie w U101 1,3 A typ. ({SW} p. 2)')
     E('D102', 'Schottky 100 V 2 A', 'PMEG100T20ELP-QX — ten sam co D101', 'CFP5',
       f'{MCP} rozdz. 5.7: szybka dioda Schottky\'ego o napięciu wyższym niż wejście; przewodzi prąd dławika, gdy klucz w U101 jest zamknięty (ok. 0,13 A średnio)')
-    E('D103', 'Schottky 100 V 0,15 A', 'BAT46WQ-7-F — do zatwierdzenia', 'SOD-123',
+    E('D103', 'Schottky 100 V 0,15 A', 'BAT46WQ-7-F — decyzja Pawła 31.12.2026', 'SOD-123',
       f'Diodes BAT46WQ DS38295 Rev. 3-2 (AEC-Q101): 100 V, ≤ 0,45 V przy 10 mA. {MCP} rozdz. 5.8: dioda ładująca C104, wstecznie widzi całe wejście (35 V, '
       f'więc BAT54 30 V odpada); mały spadek, bo szyna ma tylko 3,15 V ({SW} p. 3)')
     E('C104', '100 nF 50 V X7R', 'do doboru', '0603', f'{MCP} rozdz. 5.9: 100 nF między BOOST i SW — zasila klucz w U101')
@@ -152,7 +152,7 @@ def rysuj():
 
 def opis(a):
     a.uwagi += [
-        'Bez diody TVS na wejściu HMI — PROPOZYCJA, decyduje Paweł. TVS w ECU trzyma ten sam przewód na ≤ 33,8 V, a układy HMI pracują do 42 V: zapas 8,9 V. '
+        'Bez diody TVS na wejściu HMI (decyzja Pawła 31.12.2026): TVS w ECU trzyma ten sam przewód na ≤ 33,8 V, a układy HMI pracują do 42 V: zapas 8,9 V. '
         f'Druga dioda o niższym progu przejęłaby część udaru z ECU: do 13 A przez styk złącza 2 A ({SW} p. 6–7).',
         'Trzy układy zasilania (U101, U102 i sterownik podświetlenia na H5) włącza jeden sygnał PWR_EN — wyjście INH transceivera TJA1043. W uśpieniu INH jest '
         'odłączone, R101 ściąga PWR_EN do masy i zostaje zasilony tylko TJA1043 (H6).',
