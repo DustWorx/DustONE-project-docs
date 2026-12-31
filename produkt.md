@@ -899,10 +899,10 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.5 | Lokalizacja | **Na kierownicy**, nie w obudowie | Ergonomia obsługi w jeździe |
 | H.6 | Okablowanie przycisków | Drabinka rezystorowa — 4 przyciski na jednym wejściu analogowym, **masa drabinki wraca kablem przycisków do masy HMI** | Ogranicza liczbę żył. **Analiza najgorszego przypadku: rozdz. 8.3 (O-035, 9.11.2026)** |
 | H.7 | Podświetlenie przycisków | ECU wysyła stan świateł po CAN, HMI włącza podświetlenie | Bez dodatkowego okablowania |
-| H.8 | Złącze główne | Deutsch DTM04-4P: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) | DTM to miniaturowa wersja DT: styki rozmiaru 20, 7,5 A/pin przy 125 °C (13 A ma DT z rozmiarem 16 — poprawione 18.12.2026); te same styki co Deutsch DRC |
-| H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
+| H.8 | Złącze główne | **Amphenol LTW M12A-08PMMP-SF8002** (M12, kod A, 8 styków, lutowane w płytkę, proste przez tylną ścianę obudowy); wtyk w wiązce **M12A-08BFFM-SL8D01** (**decyzje Pawła 31.12.2026**, rozdz. 8.5; dawniej Deutsch DTM04-4P). Jedno złącze na 7 obwodów: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) i 3 przewody przycisków | Jeden otwór w obudowie zamiast dwóch; IP69K z wtykiem; najmniejsze ze sprawdzonych; oba numery w TME |
+| H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P — **w odgałęzieniu wiązki, nie w obudowie HMI** (od 31.12.2026 przewody przycisków idą przez złącze główne) | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); przy wszystkich odchyłkach naraz 3,024–3,280 V, zapas 24 i 20 mV; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 168 mA, ciągle najwyżej 238 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza DTM04 |
+| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); przy wszystkich odchyłkach naraz 3,024–3,280 V, zapas 24 i 20 mV; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 168 mA, ciągle najwyżej 238 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; **Infineon S25FL256LAGMFM000**, SO-16 (decyzja Pawła 31.12.2026, rozdz. 8.4; dawniej w module wyświetlacza) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | **Termistor NTC TDK NTCGS163JF103FT8, ten sam co w ECU**, na PCB blisko wyświetlacza, czytany przez ADC procesora (decyzja Pawła 31.12.2026; dawniej cyfrowy) | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
@@ -931,7 +931,7 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 - **Rb 2,2 kΩ** dołączany tranzystorem P-MOS, gdy HMI jest obudzone (tranzystor N-MOS sterowany szyną 3,3 V HMI — w uśpieniu wyłączony bez udziału firmware). Prąd styku 3–6 mA. Moc Rb przy zwarciu kabla i 16 V: 0,12 W — obudowa ≥ 0,25 W.
 - **Przyciski P1–P4 zwierają do masy równolegle 2,26 kΩ / 1,50 kΩ / 499 Ω / 118 Ω** (1 %, E96).
 - **Pomiar stosunkowy:** r = U węzła / U zasilania drabinki za tranzystorem, przez **dwa dzielniki odcinane w uśpieniu** (jak dzielnik akumulatora w ECU). Napięcie akumulatora, spadek na diodzie i rezystancja tranzystora się znoszą; w uśpieniu bez poboru i bez prądu do pinu ADC.
-- **Masa drabinki wraca kablem przycisków** (złącze DTM04-3P) do masy HMI, nie przez ramę.
+- **Masa drabinki wraca kablem przycisków** (złącze DTM04-3P w wiązce, potem styk 5 złącza głównego) do masy HMI, nie przez ramę.
 
 **Najgorszy przypadek** (program `scripts/drabinka_hmi.py`, kod wyjścia 1 przy nakładaniu): rezystory 1 % + dryf 100 ppm/K, dzielniki 0,5 %, ADC 0,1 % zakresu, styk 0–10 Ω, upływ do masy ≥ 50 kΩ albo do B+ ≥ 100 kΩ. **Minimalny odstęp okien 5,8 % zakresu (238 LSB).** Kryterium: **żadna kombinacja nie może wyglądać jak przycisk nienaciśnięty.**
 
@@ -1013,9 +1013,50 @@ Obliczenia: `scripts/hmi_szyny.py`. Czujnik temperatury to termistor z ECU (TDK 
 | 8. Ochrony | prąd klucza 130–170 mV na rezystorze (P_5.2.6), przepięcie wyjścia 1,25 V na OVFB, przerwa diod, przegrzanie | prąd klucza 1,3 A typ. (s. 3), przegrzanie 160 °C typ. (s. 4) | prąd 110–260 mA (P_5.1.3), przegrzanie ≥ 151 °C (P_5.1.8) | blokada zapisu bloków; 100 tys. kasowań, 20 lat (s. 1) | brak |
 | 9. Zakresy | 100–500 kHz; wypełnienie ≤ 91 %, u nas ≤ 72 % | 500 kHz; wyjście 2–24 V | do 100 mA, u nas ≤ 65 mA | 133 MHz; rodzina wymieniona w karcie BT818Q (s. 24) | 0–172 klx, krok od 0,0026 lx; I²C 0x29 (s. 1) |
 | 10. Czego nie robi | nie wytrzyma odwrotnego akumulatora na IN (≥ −0,3 V); nie zgłasza zwarcia pojedynczej diody (ST pokazuje przepięcie, przerwę i przegrzanie układu); nie gasi diod przy przegrzaniu panelu — robi to procesor | jw. odwrotna polaryzacja; nie ściąga wyjścia przy przepięciu; nie daje sygnału „napięcie dobre” | jw. odwrotna polaryzacja (s. 27); nie daje sygnału „napięcie dobre”; nie chłodzi się bez miedzi pod polem (karta: ≥ 600 mm², s. 27) | nie chroni danych przy zaniku w trakcie zapisu; nie liczy sumy kontrolnej obrazów; nie działa z BT818Q bez pliku startowego 4 KB w pierwszym bloku | nie widzi światła przez czarny brzeg szkła (stąd okienko); ±10 % — to nie luksomierz; nie zgłosi zabrudzonego okienka |
-| 11. Dostępność 31.12.2026 | Farnell 2852, TME 0; Mouser, DigiKey ⚠️ niesprawdzone. Klucz: TME 5894 | TME 608, Farnell 104 997, RS | 7000 szt. (sprawdził Paweł), Farnell 1539, RS; TME 0 | Mouser 931, Farnell 263 (na szpuli …003: Mouser 2576) | 6000 szt. (sprawdził Paweł), RS; TME brak |
+| 11. Dostępność 31.12.2026 | Mouser 2700 (sprawdził Paweł), Farnell 2852, TME 0. Klucz: TME 5894 | TME 608, Farnell 104 997, RS | 7000 szt. (sprawdził Paweł), Farnell 1539, RS; TME 0 | Mouser 931, Farnell 263 (na szpuli …003: Mouser 2576) | 6000 szt. (sprawdził Paweł), RS; TME brak |
 
 **Dlaczego tak:** podświetlenie w układzie SEPIC, bo napięcie diod (13,5–17 V) leży w środku zakresu akumulatora (7–18 V) — przetwornica musi umieć podnieść i obniżyć napięcie. Odrzucone: TPS61193 (w SEPIC 53 V na kluczu wobec granicy 50 V, bez AEC-Q100), BD9P105EFV (większy zapas napięcia, 66 mV zamiast 20 mV, ale tylko Farnell), TMP112-Q1 (brak w TME), stabilizatory TPS7B82-Q1 (TME 0).
+
+### 8.5 Złącza HMI (31.12.2026, decyzje Pawła)
+
+| Pole | Gniazdo taśmy ekranu | Złącze główne w HMI | Wtyk z przewodem w wiązce |
+|---|---|---|---|
+| 1. Numer | Hirose **FH28K-50S-0.5SH** | Amphenol LTW **M12A-08PMMP-SF8002** | Amphenol LTW **M12A-08BFFM-SL8D01** (przewód 1 m, PVC czarny) |
+| 2. Status | w sprzedaży 31.12.2026; na stronie producenta nie sprawdzono ⚠️ | „Active” (DigiKey) | w sprzedaży 31.12.2026; na stronie producenta nie sprawdzono ⚠️ |
+| 3. Kwalifikacja | przemysłowa, bez AEC-Q200 | przemysłowa, wymiary M12 kod A; karta nie podaje wibracji | jw.; karta nie podaje wibracji |
+| 4. Temperatura | −40…+105 °C (katalog FH28, s. 2) | −40…+105 °C (DigiKey) | **−25…+85 °C** (rysunek rev. C, s. 1) — odstępstwo od SYS-ENV-004, decyzja Pawła 31.12.2026 |
+| 5. Prąd i napięcie | 0,5 A na styk, 50 V (s. 2) | 2 A, 30 V | 2 A, 30 V (s. 1) |
+| 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, zatrzask klapkowy, wysokość 2,55 mm, złocone | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
+| 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
+| 8. Trwałość | 20 połączeń; drgania 10–55 Hz (s. 2) | karta nie podaje | karta nie podaje |
+| 9. U nas | taśma 0,30 mm, karta złącza 0,3 ± 0,05 mm | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,0 A) | jw. |
+| 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — TVS na płytce | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
+| 11. Dostępność 31.12.2026 | TME 1989 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
+
+**Położenie gniazda taśmy:** styki taśmy są po stronie szkła, a po zagięciu taśmy za panel patrzą na płytkę. Gniazdo ma styki od spodu, więc stoi **na stronie płytki zwróconej do ekranu**.
+
+**Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
+
+**Przydział styków — propozycja Claude, do akceptacji Pawła.** Kolory żył z karty wtyku (s. 3). Styki 1–7 leżą na okręgu, 8 w środku.
+
+| Styk | Kolor | Obwód | Dokąd |
+|---|---|---|---|
+| 1 | biały | +12 V HMI | J8101 pin 10 |
+| 2 | brązowy | masa HMI | J8101 pin 21 |
+| 3 | zielony | CAN H | J8101 pin 9 |
+| 4 | żółty | CAN L | J8101 pin 20, para z CAN H |
+| 5 | szary | masa przycisków | złącze przycisków |
+| 6 | różowy | drabinka przycisków | złącze przycisków |
+| 7 | niebieski | podświetlenie przycisków | złącze przycisków |
+| 8 | czerwony | wolny, zaizolowany | — |
+
+Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F5401) i z podświetleniem, a nie z CAN ani z drabinką; wolny styk w środku oddala od siebie pozostałe.
+
+**Wiązka:** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,24 A = 12 mV.
+
+**Do sprawdzenia na prototypie:** drgania (luzowanie nakrętki, luty styków) i szczelność z połączonym wtykiem (T-ENV-005).
+
+**Odrzucone 31.12.2026:** Deutsch DTM04-4P (cztery obwody, osobny przepust na przyciski), Molex Mini50 34792-8080 (nieszczelny, wtyk 34791-0080 NRND), Binder 99 0486 12 08 (−40 °C, ale tylko IP67 i zaciski śrubowe).
 
 ---
 
@@ -1143,11 +1184,11 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 
 | Parametr | Wymaganie |
 |---|---|
-| Szczelność | **IP6K7 + IP6K9K** (ISO 20653) — zanurzenie i myjka ciśnieniowa (woda 80 °C, 8–10 MPa). Dotyczy też panelu przycisków i złączy — **DTM04: IP6K9K potwierdzić w karcie** (Deutsch deklaruje IP6K9K tylko dla wybranych serii). SYS-ENV-005, decyzja Pawła 26.11.2026 |
+| Szczelność | **IP6K7 + IP6K9K** (ISO 20653) — zanurzenie i myjka ciśnieniowa (woda 80 °C, 8–10 MPa). Dotyczy też panelu przycisków i złączy — **złącze główne M12 z wtykiem: IP68 i IP69K w kartach** (rozdz. 8.5); DTM04-3P przycisków: potwierdzić w karcie. SYS-ENV-005, decyzja Pawła 26.11.2026 |
 | Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
 | Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
 | Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
-| Przepusty | DTM04-4P (główne) + DTM04-3P (przyciski) |
+| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
 | Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
 | Widoczność nocna | Regulowana jasność podświetlenia |
