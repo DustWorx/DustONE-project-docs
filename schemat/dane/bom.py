@@ -519,7 +519,7 @@ for _n in NA_STANIE:
 
 # --- status: numer → (status, źródło, data); brak wpisu tu i w STATUS_ODCZYT = niesprawdzony ---
 STATUS = {
-    'SQS415ENW-T1_GE3': ('Active', 'DigiKey 14 854 szt.; TME 0 (od 3000 szt.); Mouser do sprawdzenia; karta Vishay 77427 Rev. C', '2026-12-31'),
+    'SQS415ENW-T1_GE3': ('Active', 'Mouser 3300 (sprawdził Paweł), DigiKey 14 854 szt.; TME 0 (od 3000 szt.); karta Vishay 77427 Rev. C', '2026-12-31'),
     'MF-SM075-2': ('Active', 'TME 4335, DigiKey 21 635 szt.; karta Bourns MF-SM (AEC-Q200)', '2026-12-31'),
     'ERJ-3EKF4703V': ('na stanie, cykl życia niesprawdzony', 'TME 2957 szt.', '2026-12-31'),
     'GCM21BR71A106KE22L': ('bez oznaczenia wycofania', 'Mouser 1 108 085, TME 33 032, Farnell 246 035 szt.', '2026-12-31'),

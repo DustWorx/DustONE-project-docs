@@ -66,7 +66,7 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 65;Infineon;IAUC120N06S5L015ATMA1;MOSFET 60 V 1,5 mΩ, TDSON-8;1;1;1;Q5101;5.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;"IAUC120N06S5N017ATMA1 (Infineon; z warunkiem)"
 66;Infineon;IPBE65R145CFD7AATMA1;MOSFET 650 V CoolMOS CFD7A, D²PAK-7;1;0;0;Q3103;3.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;"wariantowe: B: —; C: —";"IPBE65R115CFD7AATMA1 (Infineon; 1:1)"
 67;Diodes Inc.;MMBTA92Q-7-F;PNP 300 V, SOT23;0;1;1;Q3506;3.5;AEC-Q101;niesprawdzony;;wariantowe: A: —;
-68;Vishay;SQS415ENW-T1_GE3;MOSFET P 40 V 16 mΩ, PowerPAK 1212-8W;1;1;1;Q5401;5.4;AEC-Q101;Active;"DigiKey 14 854 szt.; TME 0 (od 3000 szt.); Mouser do sprawdzenia; karta Vishay 77427 Rev. C";;
+68;Vishay;SQS415ENW-T1_GE3;MOSFET P 40 V 16 mΩ, PowerPAK 1212-8W;1;1;1;Q5401;5.4;AEC-Q101;Active;"Mouser 3300 (sprawdził Paweł), DigiKey 14 854 szt.; TME 0 (od 3000 szt.); karta Vishay 77427 Rev. C";;
 69;STMicroelectronics;STGB25N40LZAG;IGBT zapłonowy 400 V, D²PAK;0;1;1;Q3501;3.5;AEC-Q101;niesprawdzony;;wariantowe: A: —;
 70;STMicroelectronics;TN3050H-12GY-TR;tyrystor 1200 V 30 A, D²PAK;2;0;0;Q3101 Q3102;3.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;"wariantowe: B: —; C: —";
 71;Yageo;AC0603FR-07100KL;R 100 kΩ 1 % 0,1 W 75 V 0603;15;11;11;R3111 R3116 R3118 R3120 R3211 R3231 R3241 R3242 R3243 R4401 R4402 R5207 R5212 R5301 R9116;3.1, 3.2, 4.4, 5.2, 5.3, 9.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;"wariantowe: B: R3211,R3231,R3241,R3242,R3243,R4401,R4402,R5207,R5212,R5301,R9116; C: R3211,R3231,R3241,R3242,R3243,R4401,R4402,R5207,R5212,R5301,R9116";

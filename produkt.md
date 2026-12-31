@@ -285,7 +285,7 @@ Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Ger
 | 8. Granice | −40 V, bramka ±20 V, 64 A przez ≤ 300 µs, 2,4 K/W do pola (s. 1); wykres Zth (s. 6) | 30 V, 80 A (s. 1); prąd trzymania w temperaturze (s. 4) |
 | 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 235 mA HMI |
 | 10. Czego nie robi | nie ogranicza prądu zwarcia; nie zgłasza zwarcia; **nie nadaje się do lutowania grotem** (s. 1, przypis f) — gorące powietrze albo płyta grzejna | nie działa natychmiast; nie odcina całkiem (zostaje mały prąd, aż zwarcie zniknie); po zadziałaniu nie wytrzyma trwale ponad 30 V |
-| 11. Dostępność 31.12.2026 | DigiKey 14 854; TME 0; Mouser do sprawdzenia ⚠️ | TME 4335, DigiKey 21 635 |
+| 11. Dostępność 31.12.2026 | Mouser 3300 (sprawdził Paweł), DigiKey 14 854; TME 0 | TME 4335, DigiKey 21 635 |
 
 **R5401:** Panasonic ERJ-3EKF4703V (470 kΩ 1 %, 0603, AEC-Q200) — TME 2957; odpowiednik Yageo ma w TME stan 0.
 
