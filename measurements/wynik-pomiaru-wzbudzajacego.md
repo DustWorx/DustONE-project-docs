@@ -172,7 +172,7 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 - **Napięcie bez obciążenia: ok. 0,046 V na obr/min w szczycie** — przeliczone na 9500 obr/min ok. 440 V, nie 3,5 kV (**Z37 obalone**). Przy kopnięciu uzwojenie samo nie naładuje kondensatora do 250 V; fabryczne CDI podbija napięcie, zwierając i puszczając uzwojenie. Nasze ECU robi to samo (`firmware.md` C.1.5).
 - **Uzwojenie jako źródło:** 13,9 Ω i ok. 0,09 H (z pary zapisów bez rezystora i z rezystorem 16,3 Ω; razem z uzwojeniem multimetr pokazał 7,5 Ω).
 - **Kierunek:** w przód napięcie w wypuście jest ujemne, przy cofaniu dodatnie. Kolejność impulsów czujnika jest w obu kierunkach ta sama — jak 2.12.2026.
-- **Rozrusznik zakłóca czujnik wału:** drgania dają fałszywe końce wypustu; stąd filtr 88 % i 0,5 ms działający tylko przy wciśniętym START.
+- **Rozrusznik zakłóca czujnik wału:** drgania dają fałszywe końce wypustu; rozwiązane 31.12.2026 w sprzęcie — stały próg ok. 4 V dla końca wypustu (arkusz 4.1 rew. F).
 - **Geometria z sygnału, dla MAX9926 z R4109 1 kΩ:** początek wypustu 32,3° przed GMP, koniec 0,4° po GMP — do potwierdzenia tarczą (krok 7).
 
 ## Pojemność kondensatora fabrycznego CDI (30.12.2026, O-081)
@@ -181,7 +181,7 @@ Fabryczne CDI przy rozruchu odpala dopiero od impulsu dodatniego o amplitudzie o
 
 **Obliczenie z zapisów z 2.12.2026: ok. 2,5 µF, granice 2,1–2,8 µF.** Prąd uzwojenia policzony ze zmierzonego napięcia i napięcia bez obciążenia (pomiar z 30.12.2026; 13,9 Ω, 0,08–0,11 H), pojemność = ładunek / przyrost napięcia w pierwszym impulsie po iskrze. Zapisy przy stałych obrotach: 3000 obr/min 2,3–2,8 µF, 7000 obr/min 2,1–2,7 µF. Rozruch i kopnięcie dają mediany 2,3–3,1 µF, ale z dużym rozrzutem (nierówny ruch wału) — tylko potwierdzenie rzędu wielkości. Wcześniejszy szacunek 1,0–2,4 µF był błędny: zakładał stałe napięcie uzwojenia podczas ładowania.
 
-**Wniosek:** przy 250 V fabryczne CDI ma ok. 78 mJ (66–88 mJ), a nasze 0,94 µF — 29 mJ.
+**Wniosek:** przy 250 V fabryczne CDI ma ok. 78 mJ (66–88 mJ), a dotychczasowe 0,94 µF ECU — 29 mJ. Od 31.12.2026 ECU ma 2,4 µF, czyli 75 mJ (decyzja Pawła 30.12.2026).
 
 **Cewka zapłonowa (poprawka 30.12.2026):** z kształtu impulsu na cewce (7000 obr/min, dopasowanie z błędem 0,3 V) iloczyn L·C = 1,52·10⁻¹⁰ s². Przy 2,5 µF daje to **ok. 61 µH i 1,3 Ω** (54–72 µH dla 2,8–2,1 µF), a nie 170 µH — tamta wartość zakładała 0,94 µF w fabrycznym CDI. Stan z palącym się łukiem na świecy.
 

@@ -11,7 +11,11 @@ Rew. K 21.12.2026 (decyzja Pawła, krok BOM): kondensator 2 × 0,47 µF R76 rast
 (bez AEC-Q200) — C3101 + C3102 = 0,94 µF; opcja 1,88 µF usunięta (rew. R, decyzja Pawła 23.12.2026: mniejsza płytka).
 Ładowanie półokresem jak fabrycznie: czarno-czerwony do masy zapłonu, jedna dioda WN (decyzja 2.12.2026).
 Rew. S 30.12.2026 (zgoda Pawła): tylko opisy po pomiarze uzwojenia i decyzji o ładowaniu przez ECU — połączenia i wartości bez zmian.
-Obliczenia: scripts/blok_cdi.py. Źródła w tabeli elementów.
+Rew. T 31.12.2026 (decyzje Pawła 30.12.2026, O-081): D3102 w szereg z uzwojeniem (szybka HS3MH) — prąd uzwojenia płynie tylko w jedną stronę,
+więc 250 V jest w całym zakresie obrotów, nie tylko do ok. 4500; tłumik R3122 + R3123 + C3111 na przewodzie uzwojenia (nowa sieć EXC_IN);
+D3107 przy wyjściu cewki — prąd powrotny cewki omija D3101; kondensator 2 × 1,2 µF (energia jak w fabrycznym CDI); R3104–R3106 330 kΩ;
+granica prądu uzwojenia 2,2 A i płyta ≤ 6 K/W zamiast 3,5 A i 7 K/W.
+Obliczenia: scripts/blok_cdi.py, scripts/zaplon.py, scripts/drgania_uzwojenia.py. Źródła w tabeli elementów.
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
@@ -19,9 +23,10 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
-REW, DATA = 'S', '2026-12-30'
-STATUS = 'SPRAWDZONY przez Pawła 30.12.2026'
+REW, DATA = 'T', '2026-12-31'
+STATUS = 'DO PRZEGLĄDU — dioda w szeregu, tłumik, 2 × 1,2 µF'
 BC = 'scripts/blok_cdi.py'
+DU = 'scripts/drgania_uzwojenia.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'
 NX = 'Nexperia BC847B-Q / Diodes BC807-40Q-7-F (AEC-Q101)'
 
@@ -78,23 +83,31 @@ def rysuj():
       '1 — uzwojenie wzbudzające, czerwono-biały; 2 — czarno-czerwony, do masy zapłonu (decyzja 2.12.2026); 3 — cewka; '
       '4 — masa zapłonu przy punkcie mocowania cewki, para skręcona z 3 (produkt.md 4.4.1)')
     E('D3101', 'BYG23MHM3_A/H', 'Vishay BYG23M (AEC-Q101) — dostępność O-063', 'SMA',
-      'Dioda ładująca: 1000 V ≥ napięcie projektowe 600 V (ECU-IGN-027); 1,5 A, IFSM 30 A wobec ≤ 3,5 A szczytu ładowania (ECU-IGN-042); trr 75 ns — '
-      'przy zwarciu uzwojenia kluczem blokuje szybko, bez rozładowania kondensatora; lawinowa (ER 20 mJ); strata ≤ 0,18 W. Po iskrze niesie prąd powrotny cewki: Beta 10–18 A, przy cewce 90 µH 24 A wobec 30 A (Z55) (' + BC + ')')
-    E('D3102', 'S3MHE3_A/I', 'Vishay S3M (AEC-Q101) — dostępność O-063', 'SMC',
-      'Półokres ujemny uzwojenia (dodatek przyjęty 3.12.2026): bez niej napięcie rozwartego uzwojenia (ok. 440 V przy 9500 obr/min, pomiar 30.12.2026) dodaje się na D3101 do napięcia kondensatora. Po iskrze prowadzi prąd powrotny cewki razem z D3101. '
-      '1000 V, 3 A, VF ≤ 1,15 V przy 3 A; dzieli prąd z diodą ciała Q3103 — zachowawczo ≤ 1,24 W przy 3,5 A, ≤ 0,72 W przy 2,3 A (Beta); '
-      'pad na płytę Al (Z54) (' + BC + ')')
-    R76 = 'KEMET R76PN34705050J (R76, AEC-Q200, raster 22,5 mm) — decyzja Pawła 21.12.2026'
-    E('C3101', '0,47 µF 630 V PP', R76, 'THT',
-      'Kondensator zapłonowy = C3101 ‖ C3102, 0,94 µF ±5 % (decyzja Pawła 21.12.2026: dwa w rastrze 22,5 mm zamiast jednego 1 µF 27,5 mm — '
-      'KEMET kwalifikuje R76 do AEC-Q200 tylko do rastra 22,5 mm). Energia iskry 27–32 mJ przy 239–261 V (ECU-IGN-025). '
-      'Karta (Yageo/KEMET R76PN34705050J): 630 V DC, −55…+110 °C, znamionowo 85 °C (powyżej obniżenie napięcia), dU/dt ≤ 1500 V/µs, szczyt 705 A, '
-      '26,5 × 13 × 22 mm. 630 V > 380 V (zapas firmware) i ≥ szczyt pojedynczej usterki (blok_cdi.py p. 6); narastanie przy rozładowaniu: nawet z cewką 3 µH '
-      '357 V/µs przy 600 V ≤ połowa dopuszczalnego; stojąco, klejony (drgania); polipropylen impulsowy, podwójnie metalizowany')
-    E('C3102', '0,47 µF 630 V PP', R76, 'THT', 'Druga połowa kondensatora zapłonowego (C3101 ‖ C3102 = 0,94 µF) — jak C3101')
+      'Dioda ładująca: 1000 V ≥ napięcie projektowe 600 V (ECU-IGN-027); 1,5 A średnio, IFSM 30 A wobec ≤ 2,2 A szczytu i ≤ 0,12 A średnio (ECU-IGN-042); trr 75 ns — '
+      'przy zwarciu uzwojenia kluczem blokuje szybko, bez rozładowania kondensatora; strata ≤ 0,18 W. Prądu powrotnego cewki już nie niesie — od rew. T robi to D3107 (' + BC + ')')
+    E('D3102', 'HS3MH', 'Taiwan Semiconductor HS3MH (karta A2102, AEC-Q101) — decyzja Pawła 30.12.2026', 'SMC',
+      'Dioda w szeregu z uzwojeniem (od rew. T; dotąd S3M równolegle do niego): ujemny półokres nie zostawia w uzwojeniu prądu, który trzeba najpierw wygasić — bez niej 250 V było tylko do ok. 4500 obr/min. '
+      '1000 V, 3 A, IFSM 150 A, trr ≤ 75 ns (karta s. 1–2): zwykła S3M (2,5 µs) dawałaby przy zaniku prądu większy skok napięcia. VF ≤ 1,7 V przy 3 A; strata 1,22 W (Beta, 1,7 A szczytu), '
+      '1,64 W przy granicy 2,2 A → złącze ≤ 137 °C (granica 140 °C, karta 150 °C); pad na płytę Al (Z54) (' + BC + ', ' + DU + ')')
+    for r in ('R3122', 'R3123'):
+        E(r, '7,5 kΩ 1 % 0,66 W', 'Panasonic ERJ-P08F7501V (przeciwudarowy, AEC-Q200)', '1206',
+          'Tłumik drgań uzwojenia: 2 × 7,5 kΩ w szeregu z C3111. Gdy prąd w D3102 zanika, przewód uzwojenia skacze do ujemnego napięcia uzwojenia z przerzutem: '
+          'z tłumikiem do −517 V, bez niego −593 V przy granicy 600 V (10 000 obr/min, najgorszy przypadek). Dwa w szeregu — ≤ 300 V na rezystor; razem ok. 0,13 W (' + DU + ')')
+    E('C3111', '1 nF 1 kV C0G', 'KEMET C1206X102JDGACAUTO (AEC-Q200, miękkie wyprowadzenia)', '1206',
+      'Tłumik drgań uzwojenia — z R3122 i R3123; 1 kV ≥ napięcie projektowe 600 V; C0G — bez spadku pojemności z napięciem')
+    E('D3107', 'S3MHE3_A/I', 'Vishay S3M (AEC-Q101) — dostępność O-063', 'SMC',
+      'Prąd powrotny cewki (decyzja Pawła 30.12.2026): gdy kondensator się rozładuje, prąd cewki krąży przez nią, a nie przez Q3101 i D3101 — dłuższa iskra, kondensator nie ładuje się na minus. '
+      '1000 V, 3 A, IFSM 100 A wobec 44–51 A (Beta, cewka 61 µH) i 96 A (najmniejsza dopuszczalna cewka 30 µH przy progu ogranicznika 355 V); prąd narasta wolno, więc nie musi być szybka. '
+      'Strata 0,47 W, najgorzej 1,69 W; pad na płytę Al (Z54) (' + BC + ')')
+    F862 = 'KEMET F862DU125K310ZLH0J (F862, AEC-Q200, raster 22,5 mm) — decyzja Pawła 30.12.2026'
+    E('C3101', '1,2 µF 630 V PP', F862, 'THT',
+      'Kondensator zapłonowy = C3101 ‖ C3102, 2,4 µF ±10 % (decyzja Pawła 30.12.2026: energia jak w fabrycznym CDI, ok. 2,5 µF). Energia iskry 75 mJ przy 250 V, 62–90 mJ w skrajnościach (ECU-IGN-025); fabryczne ok. 78 mJ. '
+      'Karta KEMET F3092 (F862 X2, 310 V AC / 630 V DC): polipropylen, −40…+110 °C, dU/dt ≤ 200 V/µs, tan δ ≤ 0,2 % przy 1 kHz, 26 × 13 × 22 mm — te same otwory co dotychczasowy R76. '
+      '630 V > 442 V (szczyt przy zapasie firmware); narastanie przy rozładowaniu ≤ 44 V/µs nawet z cewką 30 µH przy 355 V; prąd 1,0 A skutecznie i 19 mW na sztukę przy 10 000 obr/min; stojąco, klejony (drgania) (' + BC + ')')
+    E('C3102', '1,2 µF 630 V PP', F862, 'THT', 'Druga połowa kondensatora zapłonowego (C3101 ‖ C3102 = 2,4 µF) — jak C3101')
     for r in ('R3104', 'R3105', 'R3106'):
-        E(r, '390 kΩ 1 % 0,33 W, 800 V', 'KOA HV73V2BTTD3903F (HV73V2B, AEC-Q200, 800 V) — dostępność O-063', '1206',
-          'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w ≤ 2,1 s przy 0,94 µF + 5 %; 118 V i 36 mW na rezystor; '
+        E(r, '330 kΩ 1 % 0,33 W, 800 V', 'KOA HV73V2BTTD3303F (HV73V2B, AEC-Q200, 800 V) — dostępność O-063', '1206',
+          'Łańcuch rozładowujący równolegle do kondensatora (ECU-IGN-026): 355 V → 60 V w ≤ 4,7 s przy 2,4 µF + 10 % (wymagane ≤ 5 s; z 390 kΩ byłoby za długo); 118 V i 42 mW na rezystor; '
           'rozładowuje kondensator także przy rozpiętym złączu cewki (' + BC + ')')
     E('Q3101', 'TN3050H-12GY-TR', TN, 'D²PAK',
       'Tyrystor zapłonowy: VDRM 1200 V, odporność 1000 V/µs, 200 A/µs; impuls bramki z arkusza 3.2 (IGN_GATE)')
@@ -109,7 +122,7 @@ def rysuj():
     E('Q3102', 'TN3050H-12GY-TR', TN, 'D²PAK',
       'Klucz ogranicznika ładowania (decyzja Pawła 3.12.2026 — osobny od kill, O-072): zwiera uzwojenie do końca półokresu, gdy kondensator '
       'przekroczy próg; zasilanie bramki z kondensatora — bez firmware i bez zasilania ECU (ECU-IGN-034). 1000 V/µs ≥ 2 × 230 V/µs zmierzonych '
-      'na uzwojeniu; strata 0,66 W przy 2,3 A, 1,02 W przy 3,5 A (gdy działa w każdym obrocie — tylko przy usterce); pad na płytę Al (Z54); ta sama część co Q3101')
+      'na uzwojeniu; strata ≤ 0,60 W przy 2,2 A (gdy działa w każdym obrocie — tylko przy usterce); pad na płytę Al (Z54); ta sama część co Q3101')
     for r in ('D3103', 'D3104'):
         E(r, 'SMBJ130A-Q', 'Bourns SMBJ130A-Q (AEC-Q101) — zamiast Littelfuse TPSMB130A-VR (tylko szpule), decyzja Pawła 22.12.2026', 'SMB',
           'Próg ogranicznika (ECU-IGN-034): 2 × VBR 144–159 V przy 1 mA, VC 209 V przy 2,9 A (Bourns SMBJ-Q, jak TPSMB130A-VR); αT przyjęte 0,108 %/K (Bourns podaje typowo 0,1 %/K — Z63) → próg 289–323 V w 25 °C, '
@@ -121,9 +134,9 @@ def rysuj():
     E('D3105', 'BAS16-Q', 'Nexperia BAS16-Q (AEC-Q101)', 'SOT23',
       'Ogranicza ujemne napięcie bramki Q3102 (VRGM 5 V) przy szybkim spadku napięcia kondensatora (iskra) przez pojemność TVS')
     E('Q3103', 'IPBE65R145CFD7A', 'Infineon CoolMOS CFD7A Rev 2.1 (AEC-Q101) — dostępność O-063', 'D²PAK-7',
-      'Klucz ścieżki 1 kill (decyzja Pawła 3.12.2026, O-072), a w pracy ładowanie kondensatora do 250 V i próba kierunku (decyzja Pawła 30.12.2026): 650 V > 380 V (zapas firmware) i > 355 V (ogranicznik); RDS(on) ≤ 145 mΩ przy VGS 10 V; '
-      'VGS(th) 3,5–4,5 V; dv/dt 120 V/ns; IDSS ≤ 30 µA przy 650 V. Dioda ciała przewodzi półokres ujemny razem z D3102. Strata w STOP (oba półokresy) 0,86 W przy 2,3 A, 1,70 W przy 3,5 A; pad na płytę Al (Z54). '
-      'VGS przy VBAT 7 V = 6,9 V — przewodzenie 3,5 A do potwierdzenia z wykresów 7 i 9 karty (O-063)')
+      'Klucz ścieżki 1 kill (decyzja Pawła 3.12.2026, O-072), a w pracy ładowanie kondensatora do 250 V (decyzja Pawła 30.12.2026): 650 V > 380 V (zapas firmware) i > 355 V (ogranicznik); RDS(on) ≤ 145 mΩ przy VGS 10 V; '
+      'VGS(th) 3,5–4,5 V; dv/dt 120 V/ns; IDSS ≤ 30 µA przy 650 V. Od rew. T prąd płynie przez niego tylko od drenu do źródła (D3102 w szeregu). Strata w STOP 0,62 W przy 2,2 A, w pracy ≤ 0,99 W razem z przełączaniem; pad na płytę Al (Z54). '
+      'VGS przy VBAT 7 V = 6,9 V — przewodzenie 2,2 A do potwierdzenia z wykresów 7 i 9 karty (O-063)')
     E('R3111', '100 kΩ 1 %', 'do doboru (O-063)', '0603', 'Bramka–źródło: MOSFET wyłączony bez sterowania (uśpienie, brak VDD5)')
     E('C3110', '4,7 nF 25 V X7R', 'do doboru (O-063)', '0603',
       'Bramka–źródło: ładunek Millera ~12 nC przy zboczu uzwojenia (230 V/µs) podnosi bramkę o ≤ 1,9 V < VGS(th) min. 3,5 V niezależnie od tranzystora; '
@@ -131,7 +144,7 @@ def rysuj():
     E('D3106', 'SZBZX84C15L', 'onsemi SZBZX84C15LT1G (AEC-Q101) — zamiennik Nexperii 22.12.2026', 'SOT23',
       'Ograniczenie VGS do 15,6 V (VZ 13,8–15,6 V przy 5 mA; VGS maks. 20 V) przy VBAT do 35 V; ≤ 5,8 mA i ≤ 91 mW przez R3112')
     E('R3112', '3,3 kΩ 1 % 0,25 W', 'do doboru (O-063)', '0603',
-      'Podciągnięcie bramki do VG_KILL (rew. C: 3,3 kΩ zamiast 10 kΩ): VGS 5 V po 15 µs przy VBAT 12 V — szczyt napięcia kondensatora w trybie zapasu firmware ≤ 456 V '
+      'Podciągnięcie bramki do VG_KILL (rew. C: 3,3 kΩ zamiast 10 kΩ): VGS 5 V po 15 µs przy VBAT 12 V — szczyt napięcia kondensatora w trybie zapasu firmware ≤ 422 V (442 V przy VBAT 7 V) '
       '(ECU-IGN-041); w RUN 2,0–10,5 mA przez tranzystory ściągające, 43 mW przy 12 V (' + BC + ')')
     E('Q3104', 'BC807-40Q', NX, 'SOT23',
       'Zasilanie bramki z VBAT_PROT tylko przy obecnym VDD5 (PMIC włączony): w uśpieniu zero poboru, MOSFET wyłączony — ogranicznik pracuje sam. VCEO 45 V')
@@ -157,11 +170,23 @@ def rysuj():
     # ---------------- tor mocy ----------------
     J = a.ic('J3101', 'Ignition\nconnector', (73.5, 18.0), (4, 20), [
         ('1', 'EXC', 'L'), ('3', 'COIL', 'L'), ('4', 'COIL GND', 'L'), ('2', 'EXC−', 'L')], odstep={'L': 5, 'R': 2, 'T': 2, 'B': 2})
-    a.pin('J3101', '1', 'EXC_HOT', J['1']); a.pin('J3101', '3', 'COIL_OUT', J['3'])
+    a.pin('J3101', '1', 'EXC_IN', J['1']); a.pin('J3101', '3', 'COIL_OUT', J['3'])
     a.pin('J3101', '4', 'GND_IGN', J['4']); a.pin('J3101', '2', 'GND_IGN', J['2'])
     YH, YC, Y4, YG = J['1'][1], J['3'][1], J['4'][1], J['2'][1]
-    a.kreska([(14.0, YH), J['1']], 'EXC_HOT')
-    a.zewnetrzna((14.0, YH), 'EXC_HOT', '3.3', 'left')
+    # dioda w szeregu z uzwojeniem, tłumik drgań na przewodzie uzwojenia, pomiar przed diodą
+    xk, xa, xt1, yt = 48.5, 52.5, 71.0, YH + 1.9
+    a.kreska([(16.0, YH), (xk, YH)], 'EXC_HOT')
+    a.dwojnik('Dsi', 'D3102', (xa, YH), (xk, YH), 'EXC_IN', 'EXC_HOT', 'HS3MH 1000 V 3 A', piny=('A', 'K'))
+    a.kreska([(xa, YH), J['1']], 'EXC_IN')
+    a.kropka((55.5, YH), 'EXC_IN')
+    a.kreska([(55.5, YH), (55.5, yt)], 'EXC_IN')
+    a.zewnetrzna((55.5, yt), 'EXC_IN', '3.3', 'left')
+    a.kropka((xt1, YH), 'EXC_IN')
+    a.kreska([(xt1, YH), (xt1, yt)], 'EXC_IN')
+    a.dwojnik('R', 'R3122', (xt1, yt), (xt1 - 3.6, yt), 'EXC_IN', 'DAMP_1', '7,5 kΩ')
+    a.dwojnik('R', 'R3123', (xt1 - 3.6, yt), (xt1 - 7.2, yt), 'DAMP_1', 'DAMP_2', '7,5 kΩ')
+    a.dwojnik('C', 'C3111', (xt1 - 7.2, yt), (xt1 - 10.6, yt), 'DAMP_2', 'GND_IGN', '1 nF 1 kV'); a.kreska([(xt1 - 10.6, yt), (xt1 - 12.2, yt)], 'GND_IGN')
+    masa_zap(a, (xt1 - 12.2, yt))
     a.kreska([(16.0, YG), J['2']], 'GND_IGN')
     a.kreska([J['4'], (70.5, Y4), (70.5, YG)], 'GND_IGN'); a.kropka((70.5, YG), 'GND_IGN')
     # klucz kill — MOSFET
@@ -169,10 +194,6 @@ def rysuj():
     a.kropka((xm, YH), 'EXC_HOT')
     d, s_, g = mosfet(a, 'Q3103', (xm, YH - 4.5), 'EXC_HOT', 'GND_IGN', 'KILL_G', 'IPBE65R145CFD7A\n650 V, kill ścieżki 1')
     a.kreska([(xm, YH), d], 'EXC_HOT'); a.kreska([s_, (xm, YG)], 'GND_IGN')
-    # dioda półokresu ujemnego
-    xd = 24.0
-    a.kropka((xd, YH), 'EXC_HOT'); a.kropka((xd, YG), 'GND_IGN')
-    a.dwojnik('Dsi', 'D3102', (xd, YG), (xd, YH), 'GND_IGN', 'EXC_HOT', 'S3M\n1000 V 3 A', piny=('A', 'K'))
     # tyrystor ogranicznika
     xl = 28.5
     a.kropka((xl, YH), 'EXC_HOT'); a.kropka((xl, YG), 'GND_IGN')
@@ -216,7 +237,7 @@ def rysuj():
     a.zewnetrzna((xgk + 2.8, YG + 1.8), 'IGN_GATE', '3.2', 'right')
     # kondensator, łańcuch rozładowujący
     x1, x2 = 60.0, 64.0
-    a.dwojnik('C', 'C3101', (x1, YC), (x2, YC), 'CAP_HV', 'COIL_OUT', '0,47 µF 630 V')
+    a.dwojnik('C', 'C3101', (x1, YC), (x2, YC), 'CAP_HV', 'COIL_OUT', '1,2 µF 630 V')
     a.kreska([(x2, YC), J['3']], 'COIL_OUT')
     a.kropka((58.0, YC), 'CAP_HV'); a.kropka((59.0, YC), 'CAP_HV')
     # C3102 równolegle do C3101
@@ -225,12 +246,15 @@ def rysuj():
     a.kreska([(60.0, yco), (xr, yco), (xr, YC)], 'COIL_OUT'); a.kropka((xr, YC), 'COIL_OUT')
     a.kreska([(xr, yco), (xr, yco - 2.0)], 'COIL_OUT'); a.kropka((xr, yco), 'COIL_OUT')
     a.zewnetrzna((xr, yco - 2.0), 'COIL_OUT', '3.5 [B/C]', 'left')
-    a.dwojnik('C', 'C3102', (60.0, yhv), (60.0, yco), 'CAP_HV', 'COIL_OUT', '0,47 µF', strona='right')
+    # prąd powrotny cewki
+    a.dwojnik('Dsi', 'D3107', (xr, yco - 2.0), (xr, YG), 'COIL_OUT', 'GND_IGN', 'S3M', piny=('A', 'K'))
+    a.kropka((xr, yco - 2.0), 'COIL_OUT'); a.kropka((xr, YG), 'GND_IGN')
+    a.dwojnik('C', 'C3102', (60.0, yhv), (60.0, yco), 'CAP_HV', 'COIL_OUT', '1,2 µF', strona='right')
     yr = YC + 2.5
     a.kreska([(58.0, YC), (58.0, yr)], 'CAP_HV')
-    a.dwojnik('R', 'R3104', (58.0, yr), (61.3, yr), 'CAP_HV', 'RDIS_1', '390 kΩ')
-    a.dwojnik('R', 'R3105', (61.3, yr), (64.6, yr), 'RDIS_1', 'RDIS_2', '390 kΩ')
-    a.dwojnik('R', 'R3106', (64.6, yr), (68.0, yr), 'RDIS_2', 'COIL_OUT', '390 kΩ')
+    a.dwojnik('R', 'R3104', (58.0, yr), (61.3, yr), 'CAP_HV', 'RDIS_1', '330 kΩ')
+    a.dwojnik('R', 'R3105', (61.3, yr), (64.6, yr), 'RDIS_1', 'RDIS_2', '330 kΩ')
+    a.dwojnik('R', 'R3106', (64.6, yr), (68.0, yr), 'RDIS_2', 'COIL_OUT', '330 kΩ')
     a.kreska([(68.0, yr), (68.0, YC)], 'COIL_OUT'); a.kropka((68.0, YC), 'COIL_OUT')
     a.kreska([(58.0, yr), (55.5, yr)], 'CAP_HV'); a.kropka((58.0, yr), 'CAP_HV')
     a.zewnetrzna((55.5, yr), 'CAP_HV', '3.3 · 9.1', 'left')
@@ -319,24 +343,27 @@ def rysuj():
     a.tekst((xe - 13.0, 2.35), 'KILL_G — do bramki Q3103 (omija szynę GND_IGN)', fontsize=6.5, color='#1d4ed8')
 
     a.uwagi += [
-        'B/C (od 6.12.2026): blok AC-CDI nieobsadzony; COIL_OUT (J3101.3) = kolektor IGBT Q3501 (arkusz 3.5); EXC_CHG_EN (PB4) = zezwolenie silnego '
+        'B/C (od 6.12.2026): blok AC-CDI nieobsadzony, także D3102, D3107 i tłumik; EXC_IN (J3101.1) = faza alternatora, tylko pomiar (arkusz 3.3); COIL_OUT (J3101.3) = kolektor IGBT Q3501 (arkusz 3.5); EXC_CHG_EN (PB4) = zezwolenie silnego '
         'wyłączenia TCI (arkusz 3.4, przez R3415) — R3121 w B/C nieobsadzony.',
         'Dwa klucze na uzwojeniu wzbudzającym (decyzja Pawła 3.12.2026, O-072): Q3102 — ogranicznik ładowania, zasilany z kondensatora przez D3103/D3104 '
         '(działa bez firmware i bez zasilania ECU, ECU-IGN-034); Q3103 — ścieżka 1 kill i ładowanie kondensatora przez procesor. Usterka jednego klucza zostawia kill (ścieżka 2 + drugi klucz) i ograniczenie napięcia.',
         'Q3103 zwiera uzwojenie, gdy KILL_EN1 = STOP albo procesor zdejmie EXC_CHG_EN (szeregowe Q3106 i Q3107 — każdy z osobna wyłącza ściąganie bramki). '
         'Procesor nie może znieść zwarcia od kill. Bramka zasilana z VBAT_PROT tylko przy VDD5 (PMIC włączony): uśpienie i brak VDD5 → klucz rozwarty, kondensator chroni ogranicznik.',
-        'Ciepło (8.12.2026): przy granicy 3,5 A blok traci 2,65 W w pracy, Q3103 1,70 W w STOP (scripts/blok_cdi.py p. 3). Q3102, Q3103, D3102 oddają je przez przelotki i izolacyjną '
-        'podkładkę do płyty Al pod ECU (obudowa z tworzywa — decyzja Pawła 8.12.2026, Z54); bez płyty granica 1,4 A — za mało nawet dla Bety. Płyta → otoczenie ≤ 7 K/W (straty całego ECU 4,5 W, 23.12.2026).',
+        'Ciepło (31.12.2026): przy granicy 2,2 A blok traci 3,59 W w pracy, D3102 1,64 W (Beta 1,7 A: 2,84 W i 1,22 W; scripts/blok_cdi.py p. 3 i 7). D3102, Q3102, Q3103 i D3107 oddają ciepło przez przelotki i izolacyjną '
+        'podkładkę do płyty Al pod ECU (obudowa z tworzywa — decyzja Pawła 8.12.2026, Z54). Płyta → otoczenie ≤ 6 K/W (decyzja Pawła 30.12.2026; straty całego ECU 5,5 W).',
         'Strefa WN (produkt.md 4.4.1): wszystko na GND_IGN, odstępy ≥ 3,0 mm (ECU-IGN-027, napięcie projektowe 600 V), pod strefą brak ścieżek logiki; sygnały KILL_EN1, EXC_CHG_EN, IGN_GATE '
         'przekraczają granicę przy NT3101. J3101.3 i J3101.4 — para skręcona do punktu mocowania cewki.',
         'C3103 (1210) stoi między SNUB a GND_IGN: odstęp między polami 2,4 mm — górna granica z karty TDK; pod elementem żadnych ścieżek ani przelotek (IPC-2221B A6 dla 600 V: ≥ 1,8 mm).',
         'Bez dławika i bez miejsca na niego (decyzja Pawła 3.12.2026): narastanie prądu tyrystora ogranicza uzwojenie pierwotne cewki, jak w fabrycznym CDI — '
-        'dla dowolnej cewki wymagane ≥ 90 µH (prąd powrotny D3101, Z55; Beta ~170 µH, Z22). Procesor przełącza Q3103 (EXC_CHG_EN) w każdym obrocie: zwarcie uzwojenia, puszczenie — ładowanie do 250 V (ECU-IGN-025, decyzja Pawła 30.12.2026); zwiera też przy napięciu kondensatora > 380 V (ECU-IGN-041). C3101 ‖ C3102 = 0,94 µF (2 × R76 0,47 µF, raster 22,5 mm, AEC-Q200 — decyzja Pawła 21.12.2026).',
+        'dla dowolnej cewki wymagane ≥ 30 µH (prąd D3107, Z55; Beta 61 µH z pomiaru 30.12.2026). Procesor przełącza Q3103 (EXC_CHG_EN) w każdym obrocie: zwarcie uzwojenia, puszczenie — ładowanie do 250 V (ECU-IGN-025); zwiera też przy napięciu kondensatora > 380 V (ECU-IGN-041).',
+        'Uzwojenie odłączone od bloku diodą D3102 ma w ujemnym półokresie pełne napięcie ujemne (do −517 V z przerzutem) — widzi je J3101.1, tłumik i łańcuch pomiarowy R3311–R3315 (arkusz 3.3). Z niego ECU poznaje kierunek obrotu (ECU-IGN-019).',
     ]
-    for siec, t in [('EXC_HOT', 'Uzwojenie wzbudzające, czerwono-biały — ładowanie dodatnim półokresem, jak fabrycznie.'),
-                    ('GND_IGN', 'Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów, źródło Q3103; z GND tylko przez NT3101.'),
+    for siec, t in [('EXC_IN', 'Przewód uzwojenia wzbudzającego, czerwono-biały: przed diodą D3102 — tłumik i pomiar napięcia (arkusz 3.3).'),
+                    ('EXC_HOT', 'Uzwojenie za diodą D3102 — ładowanie dodatnim półokresem; klucze Q3102 i Q3103, dioda ładująca D3101.'),
+                    ('DAMP_1', 'Tłumik: między rezystorami.'), ('DAMP_2', 'Tłumik: rezystor → C3111.'),
+                    ('GND_IGN', 'Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów i D3107, źródło Q3103; z GND tylko przez NT3101.'),
                     ('CAP_HV', 'Kondensator zapłonowy — wprost anoda tyrystora (bez dławika, 3.12.2026); pomiar (3.3) i dioda serwisowa HV (9.1).'),
-                    ('COIL_OUT', 'Druga okładka kondensatora → uzwojenie pierwotne cewki; przy iskrze −U kondensatora.'),
+                    ('COIL_OUT', 'Druga okładka kondensatora → uzwojenie pierwotne cewki; przy iskrze −U kondensatora, potem prąd cewki przez D3107.'),
                     ('SNUB', 'Środek obwodu RC.'),
                     ('LIM_T1', 'Między TVS.'), ('LIM_T2', 'TVS → R3107.'), ('LIM_G', 'Bramka tyrystora ogranicznika.'),
                     ('IGN_GATE', 'Impuls bramki z arkusza 3.2 (sprzężenie pojemnościowe, ECU-IGN-005).'),
@@ -344,7 +371,7 @@ def rysuj():
                     ('VG_KILL', 'VBAT_PROT za Q3104 — tylko przy VDD5.'), ('VG_B', 'Baza Q3104.'), ('VG_N', 'Kolektor Q3105.'),
                     ('VG_EN', 'Baza Q3105 z VDD5.'), ('KILL_B', 'Baza Q3106.'), ('KILL_MID', 'Między Q3106 a Q3107.'), ('CHG_B', 'Baza Q3107.'),
                     ('KILL_EN1', 'Wyjście ścieżki 1 kill (arkusz 3.2): wysoki = RUN.'),
-                    ('EXC_CHG_EN', 'PB4: wysoki = uzwojenie puszczone, niski = procesor zwiera uzwojenie (ładowanie do 250 V, próba kierunku, zapas ogranicznika).'),
+                    ('EXC_CHG_EN', 'PB4: wysoki = uzwojenie puszczone, niski = procesor zwiera uzwojenie (ładowanie do 250 V, zapas ogranicznika).'),
                     ('RDIS_1', 'Łańcuch rozładowujący.'), ('RDIS_2', 'Łańcuch rozładowujący.'),
                     ('VBAT_PROT', 'Akumulator za ochroną wejścia (arkusz 1.1).'), ('VDD5', 'Szyna 5 V PMIC.'), ('VDD3_3', 'Szyna 3,3 V PMIC.'),
                     ('GND', 'Masa płytki.')]:

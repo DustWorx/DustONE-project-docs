@@ -3,7 +3,7 @@
 
 Zasada zapłonu i próby na pomiarach: scripts/zaplon.py. Tutaj to, czego w pomiarach nie ma — wał liczony ze sprężania, tarcia i spalania.
 A. Losowe słabe kopnięcia i puszczony rozrusznik: pełny program na modelu płytki; iskry do przodu, iskry przy cofaniu.
-B. Za wczesna iskra przy rozruchu: ile razy cofa wał, który bez niej przeszedłby GMP (skąd filtr rozrusznika).
+B. Za wczesna iskra przy rozruchu: ile razy cofa wał, który bez niej przeszedłby GMP (dlatego koniec wypustu ma stały próg 4 V, arkusz 4.1).
 C. Jazda, przegazówki, zablokowane koło: błąd kąta i liczba iskier > 2° za wcześnie na 100 obrotów (DTC-IGN-07), z granicą 1,15 i bez.
 D. Wał zatrzymywany z zewnątrz: ile razy iskra cofa wał — zasada, bez granicy 1,15, zwłoka z poprzedniego wypustu jak w fabrycznym CDI.
 E. Najmniejsza prędkość, przy której wał z iskrą z mapy przechodzi GMP (skąd próg 1200 obr/min). F. Co daje iskra 1–5° za wcześnie.
@@ -25,7 +25,8 @@ import zaplon as Z
 R, LK, ZAM, P0, G = 0.036, 0.130, math.radians(95.), 1e5, 1.33
 AT = math.pi * 0.072 ** 2 / 4
 RPM = math.pi / 30
-TA, TB, TK = Z.KAT_F1, Z.KAT_F2, 13.9     # st. przed GMP: początek, koniec wypustu, koło 90° uzwojenia
+TA, TB, TK = Z.KAT_F1, -.4, 13.9          # st. przed GMP: początek, koniec wypustu, koło 90° uzwojenia
+IMP = int(Z.KAT_IMP)                      # st. przed GMP: ostatni początek impulsu uzwojenia (75–79° od 1300 obr/min, 77–87° przy 400–800); poprzednie co 90°
 poz = lambda x: R * (1 - np.cos(x)) + LK - np.sqrt(LK ** 2 - (R * np.sin(x)) ** 2)
 dpoz = lambda x: R * np.sin(x) + R * R * np.sin(x) * np.cos(x) / np.sqrt(LK ** 2 - (R * np.sin(x)) ** 2)
 
@@ -59,7 +60,7 @@ def paczka(a):
         f = X[:, k] + TK
         e = W[:, k] * np.interp(f % 90, np.arange(360) / 4 + .125, d['sem'], period=90)
         v = W[:, k] * np.interp((f + 180) % 360 - 180, np.arange(720) / 8 - 45 + 1 / 16, d['vr'], left=0, right=0)
-        E = Z.zdarzenia(v, None, 4e-5, r.choice([.33, .62, 1.24]))
+        E = Z.zdarzenia(v, None, 4e-5, r.choice([.33, .62, 1.24]), r.choice([3.4, 3.9, 4.6]))
         e = np.interp(np.arange(len(e) * 4) * 1e-5, np.arange(len(e)) * 4e-5, e)
         z, isk = Z.jedz(e.tolist(), E, Z.Plytka(**Z.TORY[r.integers(3)]), 1e-5, not noga, None if noga else tk[k])
         kody += z.kody
@@ -69,7 +70,8 @@ def paczka(a):
             t2 = next((t for t, c in E[i:] if c == 'F2' and t < nx), None)
             if t2 is None or W[int(t1 / 4e-5), k] <= 0:
                 continue
-            o.append((W[int(t2 / 4e-5), k] < 0, any(t1 < t < min(nx, t2 + .02) for t, _ in isk), max([V for t, V in isk if t1 < t < nx] or [0.])))
+            tyl = any(q[1] == 'tył' and abs(q[2] - t1) < 5e-4 for q in z.wynik)
+            o.append((W[int(t2 / 4e-5), k] < 0, any(t1 < t < min(nx, t2 + .02) for t, _ in isk), max([V for t, V in isk if t1 < t < nx] or [0.]), tyl))
     return noga, o, kody
 
 
@@ -127,15 +129,15 @@ def jazda(J, n0, sterow, obr, p_pal=1., rozrzut=0., obc=None, k_mom=1., k_spr=1.
         spal = (moment(n) * k_mom * otw + opor) * sila * 360 / 110
         c, luk, przed = (s0 + (s1 - s0) * otw) / kr, [0.], list(imp)
         for i in range(int(360 / KR)):
-            x = (i * KR - POC) % 360                                  # 0 = GMP; impulsy 309, 219, 129 i 39° przed GMP
-            if x in (51, 141, 231, 321):
+            x = (i * KR - POC) % 360                                  # 0 = GMP
+            if (x + IMP) % 90 == 0:
                 imp = imp[-3:] + [t]
             M = -opor + (spal if x < 110 else 0) - (c if x >= 270 else 0) + (c if x < 90 else 0) + (obc(t) if obc else 0.)
             w = max(w + M * k / (J * w), 250 * RPM)
             t += k / w
             if i * KR < 60:
                 luk.append(t - t0)
-        wyn.append((przed, luk))
+        wyn.append(([q - t0 for q in przed], luk))
     return wyn
 
 
@@ -189,10 +191,10 @@ def bledy(a):
             for nr, (imp, luk) in enumerate(w[1:]):
                 if len(imp) < 4:
                     continue
-                X = imp[3] - imp[2] + los.uniform(-5e-6, 5e-6)
                 f1, D = czas(luk, TA), czas(luk, TB) - czas(luk, TA)
-                if X <= Z.X_WOLNO and wyp and Xq and X <= ham * Xq:
-                    m = Z.mapa(15 / X)
+                X = (f1 - imp[3] + los.uniform(-5e-6, 5e-6)) * 90 / (IMP - TA)        # od początku impulsu do początku wypustu, przeliczone na 90°
+                if X <= Z.X_WOLNO and len(wyp) > 1 and Xq and X <= ham * Xq:
+                    m = Z.mapa(15 / (imp[3] - imp[2]))
                     k = kat(luk, f1 + sorted(wyp)[len(wyp) // 2] * X * (TA - m) / (TA - TB))
                     B.append((k - m, k))
                     zle += [nr] * (k - m > 2)
@@ -213,7 +215,7 @@ def symul(n0, M, poc, nap, faza, J, zasada, al=None, sp=50., rc=6.5, tar=2.3):
     n = len(n0)
     V0 = AT * poz(ZAM) / (rc - 1)
     V = lambda x: V0 + AT * poz(x)
-    x, w, t = np.full(n, -math.radians(510.)), n0 * RPM, np.zeros(n)
+    x, w, t = np.full(n, -math.radians(550.)), n0 * RPM, np.zeros(n)
     prz = {'3p': -(faza + 450), '4p': -(faza + 360), 'Fp': np.full(n, -TA - 360), 'Kp': np.full(n, -TB - 360),
            '3': -(faza + 90), '4': -faza, 'F': np.full(n, -TA), 'K': np.full(n, -TB)}
     tz = {k: np.full(n, np.nan) for k in prz}
@@ -247,13 +249,13 @@ def symul(n0, M, poc, nap, faza, J, zasada, al=None, sp=50., rc=6.5, tar=2.3):
         elif zasada != 'brak':
             now = act & np.isfinite(tz['F']) & ~zrob
             if now.any():
-                X, Xp, Dp = tz['4'] - tz['3'], tz['4p'] - tz['3p'], tz['Kp'] - tz['Fp']
+                X, Xp, Dp = (tz['F'] - tz['4']) * 90 / (IMP - TA), (tz['Fp'] - tz['4p']) * 90 / (IMP - TA), tz['Kp'] - tz['Fp']
                 if zasada == 'fabryka':
                     z = (TA - al) / (TA - TB) * Dp
                 else:
                     z = np.where((X > Z.X_WOLNO) | (zasada == 'ecu') & (X > Z.X_HAM * Xp), np.inf, Dp / Xp * X * (TA - al) / (TA - TB))
                 ti, zrob = np.where(now, tz['F'] + z, ti), zrob | now
-            ti = np.where(act & zrob & np.isfinite(tz['K']) & np.isinf(ti), tz['K'] + Z.T_TEST, ti)       # koniec wypustu do przodu
+            ti = np.where(act & zrob & np.isfinite(tz['K']) & np.isinf(ti), tz['K'], ti)       # koniec wypustu do przodu
         pg = act & gaz
         p = np.where(pg, p * (V(x) / V(x1)) ** G + (G - 1) * Q * (xb - xb0) / V(x1), p)
         xb0 = np.maximum(xb0, xb)
@@ -265,8 +267,8 @@ def symul(n0, M, poc, nap, faza, J, zasada, al=None, sp=50., rc=6.5, tar=2.3):
 
 def stop(a):
     J, M = a
-    q = np.array(list(itertools.product(range(1000, 5001, 200), range(0, 400, 16), (.5, 1.), (3, 9, 15))), float)
-    d = q[:, 0], np.full(len(q), -M), q[:, 1], q[:, 2], 38.2 + q[:, 3], J
+    q = np.array(list(itertools.product(range(1000, 5001, 200), range(0, 400, 16), (.5, 1.), (0, 3, 9))), float)
+    d = q[:, 0], np.full(len(q), -M), q[:, 1], q[:, 2], IMP + q[:, 3], J
     bez = symul(*d, 'brak')[0]
     return len(q), {z: int((bez & ~symul(*d, z)[0]).sum()) for z in ('ecu', 'bez 1,15', 'fabryka')}
 
@@ -276,22 +278,22 @@ PE = [('typowo, pełny gaz', dict(J=.0095, sp=55.), 0., 17.), ('najgorzej: lekki
 
 
 def najmniej(a):
-    """Najmniejsza średnia prędkość 130–40° przed GMP, przy której wał przechodzi GMP."""
+    """Najmniejsza prędkość, jaką mierzy ECU (średnia 76–32° przed GMP), przy której wał przechodzi GMP."""
     nz, kw, M, iskra = a
     kw = dict(kw)
     N, J = np.arange(300., 1600., 10.), kw.pop('J')
     e = np.ones(len(N))
-    k = symul(N, e * M, e * 130, e, e * 41., J, 'zawsze' if iskra else 'brak', al=e * iskra, **kw)[0]
+    k = symul(N, e * M, e * IMP, e, e * IMP, J, 'zawsze' if iskra else 'brak', al=e * iskra, **kw)[0]
     V0 = AT * float(poz(ZAM)) / (kw['rc'] - 1 if 'rc' in kw else 5.5)
 
     def sr(n0):
-        x, w, t, dt = -math.radians(130.), n0 * RPM, 0., 5e-5
-        while x < -math.radians(40.):
+        x, w, t, dt = -math.radians(IMP), n0 * RPM, 0., 5e-5
+        while x < -math.radians(TA):
             F = 0. if x < -ZAM else (P0 * ((V0 + AT * float(poz(ZAM))) / (V0 + AT * float(poz(x)))) ** G - P0) * AT * float(dpoz(x))
             x, w, t = x + w * dt, w + (F - kw.get('tar', 2.3) + M) / J * dt, t + dt
             if w <= 0:
                 return 0.
-        return 15 / t
+        return (IMP - TA) / 6 / t
     return nz, max([sr(v) for v, q in zip(N, k) if not q] or [0.])
 
 
@@ -322,14 +324,14 @@ def main():
         fd = [pp.submit(stop, a) for a in itertools.product((.008, .0107), (10., 40., 80.))]
         fe = [pp.submit(najmniej, a) for a in PE]
 
-        print('A. Losowe słabe kopnięcia (12–60 Nm) i rozrusznik (25–45 Nm, puszczany w losowej chwili), tor płytki i 3 progi czujnika')
+        print('A. Losowe słabe kopnięcia (12–60 Nm) i rozrusznik (25–45 Nm, puszczany w losowej chwili), tor płytki i skrajne progi czujnika')
         R_ = [f.result() for f in fa]
         for noga, nz in ((True, 'kopnięcia'), (False, 'rozrusznik')):
             o, kody = [q for a, b, _ in R_ if a == noga for q in b], [q for a, _, c in R_ if a == noga for q in c]
             p, c = [q for q in o if not q[0]], [q for q in o if q[0]]
-            print(f'   {nz:11} wypust do przodu {len(p)}, iskra {sum(q[1] for q in p)} ({100 * sum(q[1] for q in p) / len(p):.0f} %) | wał zawrócił w wypuście {len(c)}, iskra {sum(q[1] for q in c)}'
+            print(f'   {nz:11} wypust do przodu {len(p)}, iskra {sum(q[1] for q in p)} ({100 * sum(q[1] for q in p) / len(p):.0f} %), błędnie uznane za cofanie {sum(q[3] for q in p)} | wał zawrócił w wypuście {len(c)}, iskra {sum(q[1] for q in c)}'
                   f' | kondensator do {max(q[2] for q in o):.0f} V | kody {len(kody) or "brak"}')
-            ok &= not kody and not any(q[1] for q in c) and sum(q[1] for q in p) > .8 * len(p)
+            ok &= not kody and not any(q[1] for q in c) and sum(q[1] for q in p) > .8 * len(p) and sum(q[3] for q in p) <= .002 * len(p)
 
         print('\nB. Iskra za wcześnie przy rozruchu: cofa wał, który bez niej przeszedłby GMP [% przypadków]; prędkość 130–40° przed GMP')
         O = {al: (k, X, M) for al, k, X, M in (f.result() for f in fb)}
@@ -367,7 +369,7 @@ def main():
         print(f'   z {ile}: ' + ', '.join(f'{k} {v}' for k, v in T.items()))
         ok &= T['ecu'] <= ile / 1000
 
-        print('\nE. Wał przechodzi GMP z iskrą 17° przed nim, gdy tuż przed wypustem kręci się co najmniej [obr/min]:')
+        print('\nE. Wał przechodzi GMP z iskrą 17° przed nim, gdy ECU zmierzy przed wypustem co najmniej [obr/min]:')
         e = [f.result() for f in fe]
         for nz, v in e:
             print(f'   {nz:72} {v:5.0f}')

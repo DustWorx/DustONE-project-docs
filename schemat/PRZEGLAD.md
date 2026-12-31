@@ -23,7 +23,7 @@ Co wykazał przegląd 24 arkuszy jako jednej całości (reguły międzyarkuszowe
 
 **3. Odsprzęganie.** Każdy pin zasilania układu scalonego ma kondensator. Dwa przypadki świadome: VBAT procesora (U2101.6) — kondensatory C1302, C1303 na arkuszu 1.3, C1303 tuż przy pinie 6 (wytyczne PCB); VIO TJA1043 — C6103 do VCC, nie do masy (NXP AH1014 rozdz. 8.9).
 
-**4. Napięcia znamionowe.** Kondensatory i rezystory na sieciach o znanym napięciu — bez przekroczeń. Uwagi: C3101/C3102 630 V przy napięciu projektowym 600 V (zapas 5 %; praca ≤ 380 V, pojedyncza usterka ≤ 579 V; powyżej 85 °C obniżenie napięcia — wytyczne PCB p. 3); R3103 (CRCW2010-HP, 400 V ciągłe) widzi do 600 V tylko w impulsie 0,22 µs przy załączeniu tyrystora — karta podaje napięcie impulsu rzędu kV, do sprawdzenia na krzywej „Maximum pulse voltage”.
+**4. Napięcia znamionowe.** Kondensatory i rezystory na sieciach o znanym napięciu — bez przekroczeń. Uwagi: C3101/C3102 630 V przy napięciu projektowym 600 V (zapas 5 %; praca ≤ 261 V, pojedyncza usterka ≤ 442 V — 31.12.2026, KEMET F862 2 × 1,2 µF do +110 °C); R3103 (CRCW2010-HP, 400 V ciągłe) widzi do 600 V tylko w impulsie 0,22 µs przy załączeniu tyrystora — karta podaje napięcie impulsu rzędu kV, do sprawdzenia na krzywej „Maximum pulse voltage”.
 
 **5. Piny procesora z dzielnikami do szyn powyżej 3,6 V** (PA3, PC2, PD14, PE15) — napięcia w normalnej pracy i przy zwarciu wiązki do 18 V policzone w `wejscia_adc.py` i `pomiary_wewn.py` (typy FT/TT z DS12288) — OK.
 
@@ -56,7 +56,7 @@ Pomiary kondensatora i uzwojenia WN (PC0, PC4) mają dwa dolne rezystory równol
 | VDD6 (bezpośrednio) | 0 | ≤ 21 mA | 1,3 A |
 | **Straty PMIC + przetwornicy** | **≤ 1,5 W** | **≤ 1,8 W** | złącze ≤ 121 °C z płytą Al (`scripts/blok_cdi.py` p. 7) |
 
-Limity szyn mają zapas. **23.12.2026 — maksima z kart zamiast przydziałów (Z62):** procesor 119 mA, pamięć 50 mA. Straty PMIC są 3× wyższe niż dawny szacunek, więc bilans cieplny obudowy przeliczony (`produkt.md` 9.2): ECU 4,5 W, płyta Al ≤ 7 K/W zamiast 8 K/W, F1101 z dala od źródeł ciepła.
+Limity szyn mają zapas. **23.12.2026 — maksima z kart zamiast przydziałów (Z62):** procesor 119 mA, pamięć 50 mA. Straty PMIC są 3× wyższe niż dawny szacunek, więc bilans cieplny obudowy przeliczony (`produkt.md` 9.2): ECU 4,5 W, płyta Al ≤ 7 K/W (od 31.12.2026 po zmianie bloku CDI: 5,5 W i ≤ 6 K/W), F1101 z dala od źródeł ciepła.
 
 **9. Lista materiałowa.** Każdy element ma numer producenta (`wynik/ECU-BOM.csv`); numer na arkuszu zgodny z BOM, oznaczenia zgodne z netlistą (23.12.2026). Etap BOM zamknięty 23.12.2026 (O-063).
 

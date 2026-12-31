@@ -162,7 +162,7 @@ Najważniejsze skróty funkcji:
 ## 6. Sieci
 
 <!-- SIECI-START -->
-Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
@@ -207,14 +207,17 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `COUT1` | Comparator OUTput 1 | Wyjście kanału 1 MAX9926 przed zworką R4106. | 4.1 |
 | `CRANK_SIG` | CRANKshaft SIGnal | Sygnał wału do PC6: kanał 1 VR albo Hall [opcja]. | 2.2, 4.1 |
 | `CRANK_SIG2` | CRANKshaft SIGnal, channel 2 | Sygnał wału do PB5: kanał 2 VR. | 2.2, 4.1 |
+| `DAMP_1` | DAMPer, middle of resistor pair | Tłumik: między rezystorami. | 3.1 |
+| `DAMP_2` | DAMPer, resistor to capacitor | Tłumik: rezystor → C3111. | 3.1 |
 | `ENDRV` | ENable DRiVe | Sprzętowe zezwolenie z PMIC (watchdog, nadzór szyn) — bramka AND zapłonu, PROFET rozrusznika, odczyt PE5, dioda ENDRV. | 1.2, 2.2, 3.2, 5.2, 9.1 |
 | `ENDRV_G` | ENDRV LED buffer Gate | Bramka Q9103. | 9.1 |
 | `ENDRV_LA` | ENDRV LED Anode | Anoda D9106. | 9.1 |
 | `ENDRV_LD` | ENDRV LED Drain | Dren Q9103. | 9.1 |
 | `EN_IGN` | ENable IGNition | Zezwolenie zapłonu = KILL_OK2 × ENDRV. | 3.2, 3.4 |
-| `EXC_CHG_EN` | EXCiter CHarGe ENable | PB4: wysoki = uzwojenie puszczone, niski = procesor zwiera uzwojenie (ładowanie do 250 V, próba kierunku, zapas ogranicznika). | 2.2, 3.1, 3.4 |
-| `EXC_HOT` | EXCiter, HOT end | Uzwojenie wzbudzające, czerwono-biały — ładowanie dodatnim półokresem, jak fabrycznie. | 3.1, 3.3 |
-| `EXC_V_SENSE` | EXCiter Voltage SENSE | Napięcie uzwojenia / 501 → PC4 (ADC2_IN5). | 2.2, 3.3 |
+| `EXC_CHG_EN` | EXCiter CHarGe ENable | PB4: wysoki = uzwojenie puszczone, niski = procesor zwiera uzwojenie (ładowanie do 250 V, zapas ogranicznika). | 2.2, 3.1, 3.4 |
+| `EXC_HOT` | EXCiter, HOT end, after series diode | Uzwojenie za diodą D3102 — ładowanie dodatnim półokresem; | 3.1 |
+| `EXC_IN` | EXCiter winding INput, before series diode | Przewód uzwojenia wzbudzającego, czerwono-biały: przed diodą D3102 — tłumik i pomiar napięcia (arkusz 3.3). | 3.1, 3.3 |
+| `EXC_V_SENSE` | EXCiter Voltage SENSE | VDDA/3 + napięcie uzwojenia / 751 → PC4 (ADC2_IN5). | 2.2, 3.3 |
 | `EXC_V_SENSE_D1` | EXC Voltage SENSE, Divider node 1 | Węzeł łańcucha rezystorów WN dzielnika pomiarowego. | 3.3 |
 | `EXC_V_SENSE_D2` | EXC Voltage SENSE, Divider node 2 | Węzeł łańcucha rezystorów WN dzielnika pomiarowego. | 3.3 |
 | `EXC_V_SENSE_D3` | EXC Voltage SENSE, Divider node 3 | Węzeł łańcucha rezystorów WN dzielnika pomiarowego. | 3.3 |
@@ -229,7 +232,7 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `GEAR_IN` | GEAR position INput | Wyjście czujnika biegu MLX90316 (0,5–4,5 V stosunkowo do VSOUT1). | 4.2, 8.1 |
 | `GEAR_POS` | GEAR POSition | Napięcie czujnika biegu do ADC PD8. | 2.2, 4.2 |
 | `GND_FW` | GrouND, FreeWheel | Wspólny powrót diod gaszących — do masy przez Q5101. | 5.1 |
-| `GND_IGN` | GrouND, IGNition | Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów, źródło Q3103; | 3.1, 3.5, 9.1 |
+| `GND_IGN` | GrouND, IGNition | Masa zapłonu: czarno-czerwony, masa cewki (J3101.4), katody tyrystorów i D3107, źródło Q3103; | 3.1, 3.5, 9.1 |
 | `GND_USB` | GrouND, USB (laptop side) | Masa strony laptopa — odizolowana od GND (bariera U6202). | 6.2, 9.1 |
 | `HALL_B` | HALL buffer transistor Base | Baza Q4110. | 4.1 |
 | `HALL_OC` | HALL Open Collector | Kolektor Q4110 przed zworką R4113. | 4.1 |
@@ -243,9 +246,9 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `IAT_NTC` | Intake Air Temperature NTC | Napięcie NTC powietrza do ADC PE12 [B/C]. | 2.2, 4.2 |
 | `IBAT_SENSE` | I (current) BATtery SENSE | Napięcie czujnika prądu akumulatora do ADC PB13 [opcja]. | 2.2, 4.2 |
 | `IBAT_W` | I (current) BATtery, Wire | Wyjście czujnika prądu akumulatora [opcja, ECU-AUX-003]. | 4.2, 8.1 |
-| `IGN_FIRE_CAP` | IGNition FIRE CAPture | Odczyt rzeczywistego impulsu (PB7, HRTIM EEV3). | 2.2, 3.2, 3.4 |
+| `IGN_FIRE_CAP` | IGNition FIRE CAPture | Odczyt rzeczywistego impulsu (PB7, TIM3). | 2.2, 3.2, 3.4 |
 | `IGN_GATE` | IGNition thyristor GATE | Impuls bramki z arkusza 3.2 (sprzężenie pojemnościowe, ECU-IGN-005). | 3.1, 3.2 |
-| `IGN_GATE_CMD` | IGNition GATE CoMmanD | Impuls z HRTIM (PC8). | 2.2, 3.2, 3.4 |
+| `IGN_GATE_CMD` | IGNition GATE CoMmanD | Impuls z TIM3 (PC8). | 2.2, 3.2, 3.4 |
 | `INH_IGN` | INHibit → IGN input | Wejście IGN PMIC za rezystorem R6102 — produkt.md 6.2. | 1.2, 6.1 |
 | `INJ1_IN` | INJector 1 INput | Impuls wtrysku 1 z HRTIM (PC7). | 2.2, 5.5 |
 | `INJ1_OUT` | INJector 1 OUTput | Minus wtryskiwacza 1 (złącze 8.1); | 5.5, 8.1 |
@@ -464,7 +467,7 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `VDD5_IGN` | VDD5, IGNition gate pulse reservoir | Zbiornik impulsu bramki za R3250. | 3.2 |
 | `VDD5_SENSE` | VDD5 SENSE | VDD5 / 2 do ADC PD14. | 2.2, 4.4 |
 | `VDD6` | VDD 6 V | Szyna 6 V przetwornicy wstępnej (5,4–6,6 V) — tylko wewnątrz arkusza: VDD5, VDD3/5, VSIN. | 1.2, 3.5 |
-| `VDDA` | VDD Analog | Zasilanie analogowe i VREF+ za koralikiem; | 2.1, 4.4 |
+| `VDDA` | VDD Analog | Zasilanie analogowe i VREF+ za koralikiem; | 2.1, 3.3, 4.4 |
 | `VG_B` | Gate Voltage switch Base | Baza Q3104. | 3.1 |
 | `VG_EN` | Gate Voltage ENable | Baza Q3105 z VDD5. | 3.1 |
 | `VG_KILL` | Gate Voltage for KILL switch | VBAT_PROT za Q3104 — tylko przy VDD5. | 3.1 |
@@ -473,8 +476,10 @@ Sieci w schemacie: **317** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `VR_A_M` | VR A, Middle of resistor pair | Środek pary rezystorów. | 4.1 |
 | `VR_A_N` | VR A, Node at IC | Węzeł przy układzie: IN1+ i IN2−. | 4.1 |
 | `VR_B` | Variable Reluctance sensor, wire B | Przewód pick-upu do złącza; | 4.1, 8.1 |
+| `VR_BIAS` | Variable Reluctance interface, BIAS reference | Odniesienie obu kanałów 2,45 V (dzielnik R4114–R4116). | 4.1 |
 | `VR_B_M` | VR B, Middle of resistor pair | Środek pary rezystorów. | 4.1 |
 | `VR_B_N` | VR B, Node at IC | Węzeł przy układzie: IN1− i IN2+. | 4.1 |
+| `VR_THR` | Variable Reluctance interface, THReshold (end of tab) | Próg końca wypustu: 94 mV nad VR_BIAS. | 4.1 |
 | `VSOUT1` | Voltage Sensor OUTput 1 | Zasilanie czujników w wiązce z PMIC (5 V, ochrona zwarć). | 1.2, 4.1, 4.2, 4.3, 4.4, 8.1, 9.1 |
 | `VSOUT1_SENSE` | VSOUT1 SENSE | Napięcie VSOUT1 przez dzielnik do ADC PC2. | 2.2, 4.4 |
 | `WAKE_SW` | WAKE SWitch | Wybudzanie TJA1043 (6.1). | 5.2, 6.1 |

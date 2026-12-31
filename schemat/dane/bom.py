@@ -74,6 +74,7 @@ CZESCI = {
     'ESD2CAN24DBZRQ1': ('Texas Instruments', 'ESD CAN 2-kan. ±24 V 3 pF, SOT-23', 'AEC-Q101'),
     'BYG23MHM3_A/H': ('Vishay', 'dioda 1000 V 1,5 A, SMA', 'AEC-Q101'),
     'S3MHE3_A/I': ('Vishay', 'dioda 1000 V 3 A, SMC', 'AEC-Q101'),
+    'HS3MH': ('Taiwan Semiconductor', 'dioda szybka 1000 V 3 A, trr 75 ns, SMC', 'AEC-Q101'),
     'SMBJ130A-Q': ('Bourns', 'TVS VRWM 130 V (VBR 144–159 V) 600 W, SMB', 'AEC-Q101'),
     'SML-D15MWT86C': ('ROHM', 'LED żółtozielona 571 nm, 0603', 'AEC-Q102'),
     'SML-D15YWT86C': ('ROHM', 'LED żółta 590 nm, 0603', 'AEC-Q102'),
@@ -93,7 +94,8 @@ CZESCI = {
     'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA': ('Micro Crystal', 'kwarc 32,768 kHz CL 7 pF', 'AEC-Q200'),
     'NTCGS163JF103FT8': ('TDK', 'NTC 10 kΩ ±1 %, 0603', 'AEC-Q200'),
     # kondensatory
-    'R76PN34705050J': ('KEMET', 'PP 0,47 µF 630 V impulsowy, raster 22,5 mm, 26,5×13×22 mm', 'AEC-Q200 (Automotive Grade)'),
+    'F862DU125K310ZLH0J': ('KEMET', 'PP 1,2 µF ±10 % 630 V DC (X2 310 V AC), raster 22,5 mm, 26×13×22 mm', 'AEC-Q200'),
+    'C1206X102JDGACAUTO': ('KEMET', 'MLCC 1 nF 1 kV C0G 1206, miękkie wyprowadzenia', 'AEC-Q200'),
     'GCM21BR71C155KA37L': ('Murata', 'MLCC 1,5 µF 16 V X7R 0805', 'AEC-Q200'),
     # MLCC tańsze (22.12.2026, Paweł: koszt MLCC za duży) — Yageo AC / Samsung …VPJ / KEMET …AUTO, wszystkie AEC-Q200
     'GCJ32EC71H106KA01L': ('Murata', 'MLCC 10 µF 50 V X7S 1210, miękkie wyprowadzenia', 'AEC-Q200'),
@@ -121,8 +123,9 @@ CZESCI = {
     'GCM188R71H102KA37D': ('Murata', 'MLCC 1 nF 50 V X7R 0603', 'AEC-Q200'),
     'GCM31C5C1H104JA16L': ('Murata', 'MLCC 100 nF 50 V C0G 1206', 'AEC-Q200'),
     'GCM1885C1H102JA16D': ('Murata', 'MLCC 1 nF 50 V C0G 0603', 'AEC-Q200'),
-    'GCM21BR71A106KE22L': ('Murata', 'MLCC 10 µF 10 V X7R 0805 (opcja Z59)', 'AEC-Q200'),
+    'GCM21BR71A106KE22L': ('Murata', 'MLCC 10 µF 10 V X7R 0805 (BIAS MAX9926; opcja Z59)', 'AEC-Q200'),
     # rezystory specjalne
+    'HV73V2BTTD3303F': ('KOA Speer', 'R 330 kΩ 1 % 0,33 W 800 V 1206', 'AEC-Q200'),
     'HV73V2BTTD3903F': ('KOA Speer', 'R 390 kΩ 1 % 0,33 W 800 V 1206', 'AEC-Q200'),
     'HV73V2BTTD1004D': ('KOA Speer', 'R 1,00 MΩ 0,5 % 0,33 W 800 V 1206', 'AEC-Q200'),
     'WSR3R0680FEA': ('Vishay', 'bocznik 68 mΩ 1 % 3 W 4527', 'AEC-Q200'),
@@ -161,7 +164,7 @@ for rozmiar, kod, opis in [
 CZESCI['ERJ-3GEY0R00V'] = ('Panasonic', 'R 0 Ω 0603 (zworka 1 A)', 'AEC-Q200')   # Yageo AC0603JR-070RL: Mouser brak, 16 tyg. (22.12.2026)
 CZESCI['ERJ-3EKF2202V'] = ('Panasonic', 'R 22 kΩ 1 % 0,1 W 0603', 'AEC-Q200')   # Yageo AC0603FR-0722KL: Mouser brak, 16 tyg.
 CZESCI['ERJ-6ENF2201V'] = ('Panasonic', 'R 2,2 kΩ 1 % 0,125 W 0805', 'AEC-Q200')   # Yageo AC0805FR-072K2L: Mouser brak, 16 tyg.
-for kod, opis in [('1001', '1,00 kΩ'), ('2201', '2,2 kΩ'), ('2202', '22 kΩ'), ('22R0', '22 Ω')]:
+for kod, opis in [('1001', '1,00 kΩ'), ('2201', '2,2 kΩ'), ('2202', '22 kΩ'), ('22R0', '22 Ω'), ('7501', '7,5 kΩ')]:
     CZESCI[_p08(kod)] = ('Panasonic', f'R {opis} 1 % 0,66 W 1206 (przeciwudarowy)', 'AEC-Q200')
 CZESCI['ERJ-P08J1R0V'] = ('Panasonic', 'R 1,0 Ω 5 % 0,66 W 1206 (przeciwudarowy)', 'AEC-Q200')
 CZESCI['ERJ-P08J8R2V'] = ('Panasonic', 'R 8,2 Ω 5 % 0,66 W 1206 (przeciwudarowy)', 'AEC-Q200')
@@ -254,6 +257,7 @@ WG_WARTOSCI = {
     ('68 pF 50 V C0G', '0603'): 'GCM1885C1H680JA16D',   # TDK: Mouser brak
     ('5,1 kΩ 1 %', '0603'): _yageo('0603', '5K1'),
     ('10 µF 10 V X7R — nieobsadzony', '0805'): 'GCM21BR71A106KE22L',
+    ('10 µF 10 V X7R', '0805'): 'GCM21BR71A106KE22L',                 # BIAS MAX9926 (4.1 rew. F)
     ('330 Ω 1 %', '0603'): 'ERJ-3EKF3300V',   # Yageo AC0603FR-07330RL: Mouser 16 tyg., TME brak (22.12.2026)
     ('220 kΩ 1 %', '0603'): _yageo('0603', '220K'),
 }
@@ -304,7 +308,10 @@ _G = [
     (['D5301', 'D4201', 'D4202', 'D4203', 'D4204', 'D4205', 'D4206', 'D4311', 'D4321'], 'PESD1IVN24-AX', 'PESD1IVN24-AX'),
     (['D6101'], 'ESD2CAN24DBZRQ1', 'ESD2CAN24-Q1'),
     (['D3101'], 'BYG23MHM3_A/H', 'BYG23MHM3_A/H'),
-    (['D3102'], 'S3MHE3_A/I', 'S3MHE3_A/I'),
+    (['D3102'], 'HS3MH', 'HS3MH'),
+    (['D3107'], 'S3MHE3_A/I', 'S3MHE3_A/I'),
+    (['R3122', 'R3123'], 'ERJ-P08F7501V', 'ERJ-P08F7501V'),
+    (['C3111'], 'C1206X102JDGACAUTO', 'C1206X102JDGACAUTO'),
     (['D3103', 'D3104'], 'SMBJ130A-Q', 'SMBJ130A-Q'),
     (['D9101', 'D9102', 'D9103', 'D9109'], 'SML-D15MWT86C', 'SML-D15MWT86C'),
     (['D9106', 'D9107', 'D9108'], 'SML-D15YWT86C', 'SML-D15YWT86C'),
@@ -320,16 +327,17 @@ _G = [
     (['F1101', 'F5401'], 'MF-SM050-2', 'MF-SM050-2'),
     (['Y2101'], 'ABM8AIG-8.000MHZ-8-V1R-T', 'ABM8AIG-8.000MHZ-8-V1R-T'),
     (['Y2102'], 'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA', 'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA'),
-    (['C3101', 'C3102'], 'R76PN34705050J', 'R76PN34705050J'),
+    (['C3101', 'C3102'], 'F862DU125K310ZLH0J', 'F862DU125K310ZLH0J'),
     (['RT4401', 'RT4402'], 'NTCGS163JF103FT8', 'NTCGS163JF103FT8'),
     (['C1102', 'C1209', 'C1302'], 'GCJ32EC71H106KA01L', 'GCJ32EC71H106KA01L'),
     (['C3103'], 'CGA6M1C0G3A472J200AE', 'CGA6M1C0G3A472J200AE'),
     (['C3407', 'C3408'], 'GCM31C5C1H104JA16L', 'GCM31C5C1H104JA16'),
     (['C6202'], 'GCM32ER71H475KA55K', 'GCM32ER71H475KA55K'),
     (['C6203'], 'GCM31CR71H225KA55K', 'GCM31CR71H225KA55K'),
-    (['R3104', 'R3105', 'R3106', 'R9119', 'R9120', 'R9121', 'R9122'], 'HV73V2BTTD3903F', 'HV73V2BTTD3903F'),
+    (['R3104', 'R3105', 'R3106'], 'HV73V2BTTD3303F', 'HV73V2BTTD3303F'),
+    (['R9119', 'R9120', 'R9121', 'R9122'], 'HV73V2BTTD3903F', 'HV73V2BTTD3903F'),
     (['R3301', 'R3302', 'R3303', 'R3304', 'R3305', 'R3311', 'R3312', 'R3313', 'R3314', 'R3315'], 'HV73V2BTTD1004D', 'HV73V2BTTD1004D'),
-    (['R3306', 'R3307', 'R3316', 'R3317'], 'ERA-3AEB203V', 'ERA-3AEB203V'),
+    (['R3306', 'R3307', 'R3316', 'R3317', 'R3318'], 'ERA-3AEB203V', 'ERA-3AEB203V'),
     (['R3403', 'R3409'], 'ERA-3AEB1053V', 'ERA-3AEB1053V'),
     (['R3405', 'R3412', 'R4406'], 'ERA-3AEB103V', 'ERA-3AEB103V'),
     (['R4405', 'R4407', 'R4414', 'R4415'], 'ERA-3AEB203V', 'ERA-3AEB203V'),
@@ -373,8 +381,8 @@ for r in ['J3101']:
 for r in ['U3242', 'C3242', 'C3243', 'C3244', 'C3245', 'Q3241', 'Q3242', 'D3241',
           'R3244', 'R3245', 'R3246', 'R3247', 'R3248', 'R3249', 'R3250', 'R3251']:
     _E[r] = 'A'                                                         # impuls bramki tyrystora (3.2)
-for r in ['R3301', 'R3302', 'R3303', 'R3304', 'R3305']:
-    _E[r] = 'A'                                                         # łańcuch WN PC0 (3.3)
+for r in ['R3301', 'R3302', 'R3303', 'R3304', 'R3305', 'R3318']:
+    _E[r] = 'A'                                                         # łańcuch WN PC0 i przesunięcie zera PC4 (3.3)
 for r in ['D9112', 'D9113', 'R9119', 'R9120', 'R9121', 'R9122']:
     _E[r] = 'A'                                                         # dioda HV — węzeł CAP_HV istnieje tylko w A
 for r in ['R3415', 'R3417']:
@@ -421,9 +429,8 @@ ZAMIENNIKI = {
         ('BC847BQ-7-F', 'Diodes Inc.', '1:1', 'AEC-Q101; Mouser 21 tys. szt.')]),
     'ESD2CAN24DBZRQ1': ('Mouser: 0 szt. (26 tyg.), TME nie prowadzi; LCSC 1231 szt.', [
         ('ESD2CANFD24DBZRQ1', 'Texas Instruments', '1:1', 'ta sama karta i wyprowadzenia, 2,5 pF zamiast 3 pF, ±25 kV zamiast ±30 kV, AEC-Q101; LCSC 4990 szt.')]),
-    'R76PN34705050J': ('Mouser: 0 szt. (47 tyg.), TME od 100 szt. bez stanu', [
-        ('R75PN34704030J', 'KEMET', 'z warunkiem', 'ten sam raster 22,5 mm, 630 V, ±5 %, AEC-Q200; 400 V/µs zamiast 1500 V/µs — zapas 3,4× przy progu ogranicznika 355 V, 1,2× przy podwójnej usterce i cewce 3 µH; Mouser 55 szt.'),
-        ('R75PN347050H3J', 'KEMET', 'z warunkiem', 'jak wyżej, inna wersja wyprowadzeń; Newark 50 szt., LCSC 10 szt.')]),
+    'F862DU125K310ZLH0J': ('TME 352 szt., Mouser 753 szt., Farnell 833 szt. (30.12.2026)', [
+        ('B32653A4105J', 'TDK', 'z warunkiem', '1,0 µF ±5 % 400 V, ten sam raster 22,5 mm; energia iskry 62 mJ zamiast 75 mJ przy 250 V; oba naraz; Mouser 2599 szt., Farnell 1558 szt.')]),
     'CGA5F4C0G2J472J085AA': ('Mouser 30 szt. (potrzeba 2), TME szpula 4000', [
         ('C1206C472JBGACAUTO', 'KEMET', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; Mouser 318 szt.'),
         ('GCM31C5C2J472JX03L', 'Murata', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; TME od 2000 szt.')]),
@@ -504,6 +511,12 @@ for _n in NA_STANIE:
 
 # --- status: numer → (status, źródło, data); brak wpisu tu i w STATUS_ODCZYT = niesprawdzony ---
 STATUS = {
+    'GCM21BR71A106KE22L': ('bez oznaczenia wycofania', 'Mouser 1 108 085, TME 33 032, Farnell 246 035 szt.', '2026-12-31'),
+    'F862DU125K310ZLH0J': ('Active', 'TME 352, Mouser 753, Farnell 833 szt.; karta KEMET F3092 (AEC-Q200)', '2026-12-30'),
+    'HS3MH': ('Active', 'Mouser 878 szt.; TME na zamówienie 18 tyg.; karta Taiwan Semiconductor A2102 (AEC-Q101)', '2026-12-30'),
+    'C1206X102JDGACAUTO': ('Active', 'Mouser 2427 szt.', '2026-12-30'),
+    'ERJ-P08F7501V': ('Active', 'Mouser 5025 szt.; TME od 5000 szt.', '2026-12-30'),
+    'HV73V2BTTD3303F': ('Active', 'Mouser 4980 szt.; TME od 5000 szt.', '2026-12-30'),
     'SPM7054VC-330M-D': ('Active', 'product.tdk.com: w produkcji; Mouser ok. 1 tys. szt., Farnell ok. 1 tys. szt.', '2026-12-23'),
     'CGA6M1C0G3A472J200AE': ('Active', 'product.tdk.com: w produkcji; stany z 21.12.2026: Mouser 1801, DigiKey 2452, Farnell 400', '2026-12-23'),
     'KP464XTMA2': ('Active', 'infineon.com: aktywny, planowany do 2039; zamiennik wskazany w PD_033_25 Infineon', '2026-12-23'),
@@ -530,7 +543,6 @@ STATUS = {
     'SML-D15DWT86C': ('fabryka nie przyjmuje zamówień', 'Mouser 20.12.2026 (7820 szt.)', '2026-12-20'),
     'SML-D15VWT86C': ('fabryka nie przyjmuje zamówień', 'Mouser 20.12.2026 (753 szt.)', '2026-12-20'),
     'SMTU2032-C': ('Active', 'Mouser 4809, TME 264 szt.', '2026-11-29'),
-    'R76PN34705050J': ('Active (karta producenta)', 'yageogroup.com specsheet: Automotive Grade, 1500 V/µs', '2026-12-21'),
     'TJA1043T/1J': ('Active', 'DigiKey: AEC-Q100; „temporary constrained supply”', '2026-12-21'),
     'ERA-3VEB1002V': ('Active', 'Mouser / RS 241-xxxx (ERA-xV)', '2026-12-21'),
     'ERA-3VEB4702V': ('Active', 'RS 241-3323', '2026-12-21'),

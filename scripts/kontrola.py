@@ -238,7 +238,7 @@ def osierocone():
 
 
 # ---- Wycofane części i sieci (20.12.2026) — poza zapisem o zmianie nie mogą występować w dokumentach, diagramach i arkuszach ----
-WYCOFANE_CZESCI = ['W25Q64', 'W25Q128', 'STM32G0B1', 'TPS3430', 'TPS7B8133', 'BMI088', 'BMI090', 'BMP390', 'L9960', 'TLE8104',
+WYCOFANE_CZESCI = ['R76PN34705050J', 'W25Q64', 'W25Q128', 'STM32G0B1', 'TPS3430', 'TPS7B8133', 'BMI088', 'BMI090', 'BMP390', 'L9960', 'TLE8104',
                    'TLE4276', 'VBG08H', '34830-', 'J8102', 'HALL_IN', 'GND_HMI', 'C4110', 'superkondensator',
                    'Molex CMC', 'GND_ZAP', 'EXC_LAD_EN', 'BKP_OGN', 'LED_STAN', 'LED_BLAD', 'LED_ZAP', 'LED_WN', 'ZGASZONA ≠',
                    '1,5 kV AC',   # wymóg złącza WN z 18.12.2026, zastąpiony 19.12.2026

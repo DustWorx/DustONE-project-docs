@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'L', '2026-12-26'
-STATUS = 'SPRAWDZONY przez Pawła 26.12.2026'
+REW, DATA = 'M', '2026-12-31'
+STATUS = 'DO PRZEGLĄDU — tylko opisy (TIM3)'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -35,9 +35,9 @@ PINY = {
     '33': ('PB1', 'HMI_PWR_OFF', '5.4', 'odłączenie zasilania HMI (ECU-PWR-011)'),
     '34': ('PB2', 'VARIANT_CODE', '4.4', 'kod wariantu A/B/C (ADC2_IN12)'),
     '91': ('PB4', 'EXC_CHG_EN', '3.1 · 3.4', 'A: zezwolenie ładowania kondensatora CDI, niski = zwarcie uzwojenia; B/C: zezwolenie silnego wyłączenia (iskry) TCI'),
-    '92': ('PB5', 'CRANK_SIG2', '4.1', 'sygnał wału — kanał 2 MAX9926, płat krawędzi spływu (HRTIM1_EEV6, rew. B)'),
+    '92': ('PB5', 'CRANK_SIG2', '4.1', 'sygnał wału — kanał 2 MAX9926, płat krawędzi spływu (A: TIM3_CH2, B/C: HRTIM1_EEV6)'),
     '93': ('PB6', 'PROFET2_DEN', '5.1', 'PROFET 2 — DEN'),
-    '94': ('PB7', 'IGN_FIRE_CAP', '3.2 · 3.4', 'przechwycenie rzeczywistego wyzwolenia (HRTIM1_EEV3); B/C: rzeczywiste sterowanie bramki TCI'),
+    '94': ('PB7', 'IGN_FIRE_CAP', '3.2 · 3.4', 'przechwycenie rzeczywistego wyzwolenia (A: TIM3_CH4, B/C: HRTIM1_EEV3); B/C: rzeczywiste sterowanie bramki TCI'),
     '96': ('PB9', 'PROFET_LOWBEAM', '5.1', 'PROFET — światła mijania (rew. L)'),
     '47': ('PB10', 'LED_IGN', '9.1', 'dioda serwisowa ZAPŁON, aktywna stanem wysokim (rew. B)'),
     '50': ('PB11', 'PROFET1_DEN', '5.1', 'PROFET 1 — DEN'),
@@ -52,9 +52,9 @@ PINY = {
     '18': ('PC3', 'PROFET_AUX1', '5.1', 'PROFET — aux 1'),
     '30': ('PC4', 'EXC_V_SENSE', '3.3', 'napięcie uzwojenia wzbudzającego (ADC2_IN5)'),
     '31': ('PC5', 'PROFET_AUX2', '5.1', 'PROFET — aux 2'),
-    '65': ('PC6', 'CRANK_SIG', '4.1', 'sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall (HRTIM1_EEV10)'),
+    '65': ('PC6', 'CRANK_SIG', '4.1', 'sygnał wału — kanał 1 MAX9926 (płat krawędzi natarcia) albo Hall (A: TIM3_CH1, B/C: HRTIM1_EEV10)'),
     '66': ('PC7', 'INJ1_IN', '5.5 [B/C]', 'TLE9104 IN1 — wtryskiwacz 1 (HRTIM1_CHF2)'),
-    '67': ('PC8', 'IGN_GATE_CMD', '3.2 · 3.4', 'A: impuls bramki przez bramkę AND; B/C: ładowanie cewki TCI (HRTIM1_CHE1)'),
+    '67': ('PC8', 'IGN_GATE_CMD', '3.2 · 3.4', 'A: impuls bramki przez bramkę AND; B/C: ładowanie cewki TCI (A: TIM3_CH3, B/C: HRTIM1_CHE1)'),
     '68': ('PC9', 'CAN_ERR_N', '6.1', 'TJA1043 ERR_N (podciąganie wewn.)'),
     '79': ('PC10', 'PMIC_SCLK', '1.2', 'SPI3_SCK'),
     '80': ('PC11', 'PMIC_SDO', '1.2', 'SPI3_MISO'),

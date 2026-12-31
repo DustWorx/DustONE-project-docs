@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '3.2', 'Okna kill, bramka AND, impuls bramki tyrystora'
-REW, DATA = 'G', '2026-12-22'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'H', '2026-12-31'
+STATUS = 'DO PRZEGLĄDU — tylko opisy (TIM3)'
 KP = 'scripts/kill_progi.py'
 BT = 'scripts/bramka_tyrystora.py'
 LM = 'TI SLCS141M (LM2903B-Q1)'
@@ -323,7 +323,7 @@ def rysuj():
     U('U3241', '2', 'ENDRV z PMIC — zezwolenie niezależne od procesora, z rezystorem ściągającym.')
     U('U3241', '4', 'EN_IGN = KILL_OK2 × ENDRV.')
     U('U3242', '1', 'EN_IGN.')
-    U('U3242', '2', 'IGN_GATE_CMD z HRTIM (PC8), z rezystorem ściągającym.')
+    U('U3242', '2', 'IGN_GATE_CMD z TIM3 (PC8), z rezystorem ściągającym.')
     U('U3242', '4', 'Impuls do klucza bramki.')
     for q, t in (('Q3201', 'ścieżki 1'), ('Q3221', 'ścieżki 2')):
         U(q, 'B', f'Z wyjścia komparatora dolnego {t} przez 47 kΩ.'); U(q, 'C', 'Węzeł wyjścia ścieżki.'); U(q, 'E', 'Masa.')
@@ -333,10 +333,10 @@ def rysuj():
                  ('KILL_EN1', 'Wyjście ścieżki 1: wysoki = RUN (klucz uzwojenia wzbudzającego 3.1, klucz masy rozrusznika 5.2, dioda 9.1).'),
                  ('KILL_OK2', 'Wyjście ścieżki 2: wysoki = RUN (bramka AND, PROFET rozrusznika 5.2, EN TLE9104 5.5, dioda 9.1).'),
                  ('THRESH_FB', 'Odczyt zwrotny ścieżki 1 (PE6).'), ('KILL_CMP_FB', 'Odczyt zwrotny ścieżki 2 (PD15).'),
-                 ('EN_IGN', 'Zezwolenie zapłonu = KILL_OK2 × ENDRV.'), ('IGN_GATE_CMD', 'Impuls z HRTIM (PC8).'),
+                 ('EN_IGN', 'Zezwolenie zapłonu = KILL_OK2 × ENDRV.'), ('IGN_GATE_CMD', 'Impuls z TIM3 (PC8).'),
                  ('GATE_LOGIC', 'Wyjście U3242.'), ('GATE_QB', 'Baza Q3242.'), ('GATE_PB', 'Kolektor Q3242.'), ('GATE_PBB', 'Baza Q3241.'),
                  ('GATE_P', 'Kolektor Q3241 — impuls przed sprzężeniem.'), ('GATE_C', 'Po kondensatorze sprzęgającym.'),
-                 ('IGN_GATE', 'Bramka tyrystora (arkusz 3.1).'), ('IGN_FIRE_CAP', 'Odczyt rzeczywistego impulsu (PB7, HRTIM EEV3).'),
+                 ('IGN_GATE', 'Bramka tyrystora (arkusz 3.1).'), ('IGN_FIRE_CAP', 'Odczyt rzeczywistego impulsu (PB7, TIM3).'),
                  ('VDD5_IGN', 'Zbiornik impulsu bramki za R3250.'), ('VDD5', 'Szyna 5 V PMIC.'), ('VDD3_3', 'Szyna 3,3 V PMIC.'), ('GND', 'Masa.')]:
         a.uzasadnij_siec(s, t)
     for p in (1, 2):

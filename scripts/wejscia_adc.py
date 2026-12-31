@@ -67,11 +67,11 @@ print(f'   Granica dla TT: k_maks ≤ {(VDD_MIN+0.3)/U_ZWARCIE:.4f}; dla FT: ≤
 print('\n3. Szyny i pomiary już zaprojektowane:')
 sprawdz('VSOUT1 (dzielnik ≤ 0,18)', 'PC2', 0.18 * 1.02)
 sprawdz('Akumulator (≤ 0,08, przełączany)', 'PE15', 0.08 * 1.002, u=40.0)
-# WN: dzielnik 1 : 501, procesor bez zasilania przy kopnięciu — kondensator i uzwojenie do 355 V (ogranicznik)
-for nazwa, pin in (('Kondensator WN (1 : 501)', 'PC0'), ('Uzwojenie WN (1 : 501)', 'PC4')):
+# WN: dzielnik 1 : 501 (uzwojenie bez zasilania VDDA też 1 : 751), procesor bez zasilania przy kopnięciu — kondensator i uzwojenie do 355 V (ogranicznik)
+for nazwa, pin in (('Kondensator WN (1 : 501)', 'PC0'), ('Uzwojenie WN (liczone jak 1 : 501)', 'PC4')):
     sprawdz(nazwa + ', kopnięcie przy uśpieniu', pin, 1 / 501 * 1.02, u=355.0)
 sprawdz('Faza alternatora B/C (1 : 67,7)', 'PC4', 1 / 67.7 * 1.02, u=200.0)
-print('   PC0/PC4 przy 1500 V: 3,05 V — FT, granica pracy 5,5 V, bez zasilania 4,0 V: OK (pomiary_wn.py)')
+print('   PC0/PC4 przy 1500 V: 3,05 V i 3,11 V — FT, granica pracy 5,5 V, bez zasilania 4,0 V: OK (pomiary_wn.py)')
 
 print('\n4. Do sprawdzenia przy arkuszu 5.1: wyjście IS PROFET-u 4 na PB12 (TT_a) — napięcie przy prądzie usterki '
       f'≤ VDD_min + 0,3 = {VDD_MIN+0.3:.2f} V (warunki pracy TT przy VDD na progu UV PMIC)')

@@ -166,7 +166,7 @@ Gdyby montaż maszynowy zlecać w JLCPCB, kąty elementów trzeba obejrzeć w ic
 ## Otwarte przy płytce
 
 - **O-057:** przegląd przed zamówieniem wykonany 27.12.2026, na razie bez uwag (Paweł i kolega po fachu).
-- **O-081 (30.12.2026): zamówienie wstrzymane** — płytka zmieni się przy D3102 i R3317; pliki w `pcb/produkcja/` powstaną od nowa.
+- **O-081 (30–31.12.2026): zamówienie wstrzymane.** Decyzje zapadły, schemat zmieniony (3.1 rew. T, 3.3 rew. F, 4.1 rew. F). Po przeglądzie schematu przez Pawła zmiany na płytce: D3102 w szereg z uzwojeniem, D3107, tłumik (R3122, R3123, C3111), R3318, kondensatory F862 (te same otwory), dzielnik progu przy U4101; pliki w `pcb/produkcja/` powstaną od nowa.
 - **U4101 (MAX9926) sprawdzamy dopiero w ECU** (decyzja Pawła 27.12.2026, bez płytki testowej). Piny 15 i 16 potwierdzone kartą Rev 5 (Z41): 16 = IN1+ = VR_A, 15 = IN1− = VR_B, a kanał 2 odwrotnie. Zostaje próba zakłóceń od iskry na prototypie (Z48) — jej wynik nie zmienia płytki.
 - **O-078:** gniazdo USB4720 na płytce 1,6 mm zostaje (GCT nie odpowiedziało, temat na razie zamknięty 27.12.2026); próba wyrwania wtyku na prototypie.
 - J8101: siatka otworów **zgodna z rysunkiem TE 776163 rev. K1, arkusz 2** (sprawdzone 23.12.2026): styki 35 × Ø 1,75 ± 0,1 co 4 mm, rzędy co 4 mm, środkowy przesunięty o 2 mm, kołki Ø 2,85 ± 0,08 co 57 mm i 0,5 mm od rzędu środkowego, krawędź płytki 9,5 mm od rzędu środkowego.

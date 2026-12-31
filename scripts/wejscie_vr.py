@@ -13,6 +13,9 @@ Topologia: przewód VR_A i VR_B → 2 × 10 kΩ szeregowo → węzeł wspólny d
 Od rew. E (decyzja Pawła 29.12.2026): między węzłami przy układzie rezystor R4109 1 kΩ zamiast kondensatora 100 pF — dzielnik ok. 1:41.
 Powód: przy 100 pF układ nasycał się już przy ok. 3–6 V z czujnika (Beta daje do 39 V), próg 1/3 szczytu malał względem sygnału,
 a kondensator przesuwał zbocza zależnie od amplitudy.
+Od rew. F (decyzja Pawła 31.12.2026): oba kanały z odniesieniem z zewnątrz (dzielnik R4114 4,7 kΩ / R4115 180 Ω / R4116 4,7 kΩ z VDD5, C4107 + C4108);
+kanał 1 (początek wypustu) — tryb A1, próg dopasowujący się; kanał 2 (koniec wypustu) — tryb B, stały próg z EXT2, ok. 3,9 V na przewodzie.
+Powód: przy rozruszniku koło drga i czujnik daje do 2,2 V; próg dopasowujący się wraca do minimum po 45–140 ms, a obrót trwa ok. 110 ms.
 """
 import numpy as np
 
@@ -62,11 +65,11 @@ print(f'Najmniejsze wzmocnienie {gmin:.4f} -> próg minimalny na przewodzie czuj
 SEN001, PIN_MIN = 1.3, 1.57        # ECU-SEN-001: amplituda, od której wejście musi działać; najmniejszy płat dodatni ze wszystkich nagrań Bety (6a, najwolniejsze przejście) [V]
 print(f'ECU-SEN-001: dolna granica {SEN001} V; najsłabszy zmierzony płat Bety {PIN_MIN} V (najwolniejsze przejście wału; pierwsze przejście przy kopnięciu 1,9 V) -> zapas {PIN_MIN/progi[2]:.2f}x')
 if progi[2] > SEN001: raise SystemExit('BŁĄD: próg minimalny powyżej granicy ECU-SEN-001')
-ZAKRES = 2.5                       # zakres liniowy wzmacniacza różnicowego wokół odniesienia 2,46 V (do szyn 0–5 V)
+ZAKRES = 2.5                       # zakres liniowy wzmacniacza różnicowego wokół odniesienia 2,45 V (do szyn 0–5 V)
 print(f'Nasycenie wzmacniacza: ok. {ZAKRES/gmax:.0f} V z czujnika (Beta: 39 V przy 9470 obr/min); przy 100 pF było ok. 3–6 V')
 
-# Napięcie na pinach przy dużym sygnale: czujnik pływa, środek trzyma wewnętrzne odniesienie 2,46 V (tryb A2)
-VBIAS = 2.46
+# Napięcie na pinach przy dużym sygnale: czujnik pływa, środek trzyma odniesienie VR_BIAS z dzielnika (rew. F; do rew. E wewnętrzne 2,46 V)
+VBIAS = VCC * 4.7 / 9.58
 for vd in (15, 39, 100, 200):
     i = vd / (2 * R_EXT + R_DM + R_SENS); d = vabmax * vd / 2
     wstrzyk = max(0.0, VBIAS + d - (VCC + VD_CLAMP), d - VBIAS - VD_CLAMP)
@@ -107,11 +110,33 @@ for v in (35, -35):
 # Gdy przez T_WD nic nie przekroczy progu, próg wraca do minimum 4/15/30 mV. Przy N płatach dodatnich na obrót
 # na kanał okres między płatami = 60 / (N × obr/min).
 T_WD = (0.045, 0.085, 0.140)   # min., typ., maks. [s]
-print('\nPowrót progu do minimum (watchdog 45/85/140 ms):')
+print('\nPowrót progu do minimum, kanał 1 (watchdog 45/85/140 ms):')
 for n, opis in ((1, 'Beta — jeden płat na obrót na kanał'),):
     rpm_zawsze = 60 / (n * T_WD[0])   # powyżej: okres < 45 ms, próg zawsze adaptacyjny
     rpm_nigdy = 60 / (n * T_WD[2])    # poniżej: okres > 140 ms, próg zawsze wraca do minimum
     print(f'  {opis}: próg adaptacyjny pewny powyżej {rpm_zawsze:.0f} obr/min, '
           f'zawsze minimalny poniżej {rpm_nigdy:.0f} obr/min (pomiędzy — zależnie od egzemplarza)')
 print(f'  Przy progu minimalnym zakłócenie różnicowe na przewodzie ≥ {progi[0]:.2f}–{progi[2]:.2f} V '
-      f'(egzemplarz, interpretacja RIN) przełącza komparator — kopnięcie z iskrą do sprawdzenia na prototypie ECU (Z48)')
+      f'(egzemplarz, interpretacja RIN) przełącza komparator kanału 1 — fałszywy początek wypustu odrzuca synchronizacja z uzwojeniem (zaplon.py E)')
+
+# ---- Kanał 2: stały próg końca wypustu (rew. F, tryb B: ZERO_EN = VCC, INT_THRS2 = GND, próg = EXT2 − BIAS2)
+# Karta s. 3: EXT 1,5 V…VCC − 1,1 V, prąd EXT ≤ 10 µA, BIAS ≤ 1 µA; przejście przez zero −6,5…+10 mV (przyjęte jako przesunięcie progu).
+R_G, R_S, R_D, TOL, DVDD = 4.7e3, 180., 4.7e3, .01, .02
+print('\nKanał 2 — stały próg końca wypustu (R4114 4,7 kΩ / R4115 180 Ω / R4116 4,7 kΩ z VDD5):')
+nom = VCC * R_S / (R_G + R_S + R_D)
+skr = []
+for v5 in (VCC * (1 - DVDD), VCC * (1 + DVDD)):
+    for a in (-TOL, TOL):
+        for b in (-TOL, TOL):
+            i = v5 / ((R_G + R_D) * (1 - a) + R_S * (1 + b))
+            for ie in (-10e-6, 10e-6):
+                skr += [i * R_S * (1 + b) + ie * R_S + off for off in (-6.5e-3, 10e-3)]
+ext = VBIAS + nom
+d_nom, d_min, d_max = nom / ((gmin + gmax) / 2), min(skr) / gmax, max(skr) / gmin
+U_DRG, U_100 = 2.2, 1.8          # V: najwyższe drgania przy rozruszniku; szczyt końca wypustu na każde 100 obr/min (pomiary 30.12.2026)
+print(f'  VR_BIAS {VBIAS:.2f} V, VR_THR {ext:.2f} V (dozwolone 1,5…{VCC*(1-DVDD)-1.1:.1f} V), różnica {nom*1e3:.0f} mV ({min(skr)*1e3:.0f}…{max(skr)*1e3:.0f} mV)')
+print(f'  Próg na przewodzie {d_nom:.1f} V, skrajnie {d_min:.1f}…{d_max:.1f} V; drgania ≤ {U_DRG} V → zapas ≥ {d_min/U_DRG:.2f}×')
+print(f'  Najwolniejszy obrót z iskrą: {100*d_nom/U_100:.0f} obr/min, skrajnie {100*d_min/U_100:.0f}…{100*d_max/U_100:.0f} obr/min (rozrusznik kręci ok. 540, kopnięcie szybciej)')
+print(f'  Pobór z VDD5 {VCC/(R_G+R_S+R_D)*1e3:.2f} mA; filtr VR_BIAS: 10,1 µF × {R_G*R_D/(R_G+R_D)/1e3:.2f} kΩ → {10.1e-6*R_G*R_D/(R_G+R_D)*1e3:.0f} ms')
+if not (d_min >= 1.5 * U_DRG and d_max <= 4.7 and 1.5 < ext < VCC * (1 - DVDD) - 1.1):
+    raise SystemExit('BŁĄD: stały próg końca wypustu poza granicami')

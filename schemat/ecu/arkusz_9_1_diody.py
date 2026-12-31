@@ -13,8 +13,8 @@ import schemdraw.elements as elm
 from arkusz import Arkusz
 
 NR, TYTUL = '9.1', 'Diody serwisowe'
-REW, DATA = 'D', '2026-12-22'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'E', '2026-12-31'
+STATUS = 'DO PRZEGLĄDU — zmienione tylko opisy'
 SD = 'scripts/diody_serwisowe.py'
 R06 = 'do doboru (O-063)'
 DIODA_DO_ZATW = 'zatwierdzona przez Pawła 21.12.2026'
@@ -114,7 +114,7 @@ def elementy(E):
     for ref in ('R9119', 'R9120', 'R9121', 'R9122'):
         E(ref, '390 kΩ 1 % 0,33 W, 800 V', KOA, '1206',
           f'Łańcuch diody HV 4 × 390 kΩ: przy napięciu projektowym 600 V (ECU-IGN-027) 150 V i 58 mW na rezystor (≤ 50 % z 330 mW, ≤ 800 V); '
-          f'0,19 mA przy 300 V, 0,38 mA przy 600 V. Ta sama część co łańcuch rozładowujący (BOM) ({SD} p. 5)')
+          f'0,19 mA przy 300 V, 0,38 mA przy 600 V. ({SD} p. 5)')
     E('D9113', 'BAS16-Q', 'Nexperia BAS16-Q — jak arkusz 3.2', 'SOT23',
       f'Antyrównolegle na D9112: ujemny przerzut kondensatora po iskrze ≤ 0,32 mA omija diodę LED (VR 5 V) ({SD} p. 5)')
 
@@ -248,7 +248,7 @@ def rysuj():
         'Zwarcie D–S: dioda świeci stale — fałszywe wskazanie, sygnał bez zmian.',
         'CAN: stan dominujący RXD (niski) otwiera Q9101 i ładuje C9101 z VDD3_3 przez 330 Ω; C9101 rozładowuje 220 kΩ (τ 22 ms). Najkrótsza ramka przy 500 kbit/s '
         'daje błysk 9–22 ms, ramka 8 B 16–30 ms. Magistrala zablokowana w stanie dominującym = dioda świeci ciągle. RXD do procesora bez zmian (bramka przez 10 kΩ).',
-        'Dioda HV: 4 × 390 kΩ (KOA HV73V2B, jak łańcuch rozładowujący) do GND_IGN, BAS16-Q antyrównolegle. Przy 300 V 0,19 mA; przy napięciu projektowym 600 V 150 V i 58 mW na rezystor. '
+        'Dioda HV: 4 × 390 kΩ (KOA HV73V2B) do GND_IGN, BAS16-Q antyrównolegle. Przy 300 V 0,19 mA; przy napięciu projektowym 600 V 150 V i 58 mW na rezystor. '
         'Nie jest dowodem rozładowania (ECU-IGN-026, -029); świeci > 5 s po zatrzymaniu wału = nie działa łańcuch rozładowujący. Test negatywny T-DIA-006: czas rozładowania '
         'bez łańcucha diody nadal ≤ 5 s do 60 V.',
         'Diody: ROHM SML-D15xWT86C i SMLD12BN1WT86C (AEC-Q102, −40…+100 °C) — zatwierdzone przez Pawła 21.12.2026. Ryzyko zakupu (O-063) — Mouser 20.12.2026: SML-D15DWT86C i SML-D15VWT86C '

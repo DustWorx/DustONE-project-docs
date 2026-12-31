@@ -46,13 +46,15 @@ NAPIECIA = {
     'CANH': 36, 'CANL': 36, 'VR_A': 200, 'VR_B': 200,
     'OUT1': 36, 'OUT2': 36, 'OUT3': 36, 'OUT4': 36, 'OUT5': 36, 'OUT6': 36, 'OUT7': 36, 'OUT8': 36,
     'INJ1_OUT': 60, 'INJ2_OUT': 60, 'LAMP_OUT': 36,
-    'CAP_HV': 600, 'EXC_HOT': 600, 'COIL_OUT': 600, 'SNUB': 600,
+    'CAP_HV': 600, 'EXC_IN': 600, 'EXC_HOT': 600, 'DAMP_1': 600, 'DAMP_2': 600, 'COIL_OUT': 600, 'SNUB': 600,
 }
 for m in MASY:
     NAPIECIA[m] = 0
 
 # Pary sieci o znanej największej różnicy napięć (zamiast sumy wartości bezwzględnych).
-PARY = {frozenset(('CAP_HV', 'COIL_OUT')): 600, frozenset(('CAP_HV', 'SNUB')): 600}
+PARY = {frozenset(('CAP_HV', 'COIL_OUT')): 600, frozenset(('CAP_HV', 'SNUB')): 600,
+        # tłumik uzwojenia: przewód skacze najdalej z +442 V (zapas firmware, blok_cdi.py p. 6) na −517 V (drgania_uzwojenia.py), C3111 trzyma napięcie — połowa skoku na rezystor
+        frozenset(('EXC_IN', 'DAMP_1')): 480, frozenset(('DAMP_1', 'DAMP_2')): 480}
 # Pary, na których napięcie występuje tylko w krótkim impulsie — porównanie z krzywą napięcia impulsu w karcie.
 IMPULS = {frozenset(('CAP_HV', 'SNUB')): 'rozładowanie C3103 przy załączeniu tyrystora, τ = 47 Ω × 4,7 nF = 0,22 µs; '
           'Vishay CRCW-HP: napięcie impulsu do kilku kV (1,2/50 µs) — w normie, sprawdzić krzywą „Maximum pulse voltage” dla 2010'}

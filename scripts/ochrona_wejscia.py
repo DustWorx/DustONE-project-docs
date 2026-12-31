@@ -231,9 +231,12 @@ def main():
             return max(t / 10 for t in range(230, 851) if ihold(t / 10) >= i)
         for w, (i14, i12, _) in I_MAKS.items():
             print(f'  {w}: najgorszy pobór {i14*1e3:.0f} mA przy 14 V, {i12*1e3:.0f} mA przy 12 V → wnętrze ≤ {t_maks(i14):.0f} °C / ≤ {t_maks(i12):.0f} °C')
-        # wnętrze z blok_cdi.py p. 7: 50 °C + 7 K/W × straty (4,5 W przy 3,5 A, 3,7 W w Becie)
-        for opis, t in (('Beta 2,3 A', 50 + 7 * 3.7), ('granica 3,5 A', 50 + 7 * 4.51)):
-            ocen(f'MVP-A, {opis}', ihold(t) >= I_MAKS['A'][1], f'wnętrze {t:.0f} °C → trzyma {ihold(t)*1e3:.0f} mA ≥ {I_MAKS["A"][1]*1e3:.0f} mA (12 V, wszystkie maksima naraz)')
+        # wnętrze z blok_cdi.py p. 7: 50 °C + 6 K/W × straty (5,5 W przy 2,2 A, 4,7 W w Becie)
+        # straty przy 2,2 A powstają tylko przy 10 000 obr/min, gdy regulator ładuje akumulator (≥ 13,5 V): tam pobór jak przy 14 V
+        for opis, t, k in (('Beta 1,7 A, akumulator 12 V', 50 + 6 * 4.70, 1), ('granica 2,2 A, regulator ładuje (14 V)', 50 + 6 * 5.45, 0)):
+            ocen(f'MVP-A, {opis}', ihold(t) >= I_MAKS['A'][k], f'wnętrze {t:.0f} °C → trzyma {ihold(t)*1e3:.0f} mA ≥ {I_MAKS["A"][k]*1e3:.0f} mA (wszystkie maksima naraz)')
+        t = 50 + 6 * 5.45
+        print(f'  Podwójny przypadek — granica 2,2 A i regulator nie ładuje (12 V): trzyma {ihold(t)*1e3:.0f} mA wobec {I_MAKS["A"][1]*1e3:.0f} mA — bez zapasu')
 
     print('\nWynik:', 'OK — wszystkie kryteria spełnione' if ok else 'NIESPEŁNIONE kryteria')
     return 0 if ok else 1

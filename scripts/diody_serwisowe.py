@@ -94,17 +94,16 @@ print(f'   Obciążenie RXD: bramka przez {R_GA/1e3:.0f} kΩ (pojemność odizol
       f'≤ {i_rxd*1e3:.2f} mA — TJA1043 RXD w granicach wydajności wyjścia; RXD do procesora bez zmian poziomu')
 assert v_upl < 0.8
 
-print('\n5. Dioda HV — łańcuch 4 × 390 kΩ (KOA HV73V2B, jak R3104–R3106) z CAP_HV do GND_IGN, BAS16-Q antyrównolegle')
+print('\n5. Dioda HV — łańcuch 4 × 390 kΩ (KOA HV73V2B) z CAP_HV do GND_IGN, BAS16-Q antyrównolegle')
 R_WN = 4 * 390e3
 for u, opis in [(50, 'widoczność dolna'), (100, ''), (300, 'praca typowa'), (355, 'ogranicznik — górny próg'),
-                (380, 'zwarcie uzwojenia przez firmware (ECU-IGN-041)'), (488, 'szczyt przy rozwartym ograniczniku'),
-                (579, 'pojedyncza usterka: ogranicznik rozwarty, VBAT 7 V, 0,94 µF − 5 %'), (600, 'napięcie projektowe ECU-IGN-027')]:
+                (380, 'zwarcie uzwojenia przez firmware (ECU-IGN-041)'), (442, 'pojedyncza usterka: ogranicznik rozwarty, VBAT 7 V, 2,4 µF − 10 %'), (600, 'napięcie projektowe ECU-IGN-027')]:
     i = (u - 1.85) / R_WN
     p1 = (u / 4) ** 2 / 390e3
     print(f'   {u:4d} V: {i*1e6:5.0f} µA, na rezystor {u/4:5.1f} V i {p1*1e3:4.1f} mW (≤ 50 % z 330 mW = 165 mW; ≤ 800 V)  {opis}')
     assert p1 <= 0.165 and u / 4 <= 800
 print(f'   Ujemny przerzut po iskrze: prąd ≤ {600/R_WN*1e6:.0f} µA przez BAS16-Q (dioda LED: VR 5 V — bez przebicia)')
-tau_wn = R_WN * 2.2e-6
-print(f'   Dodatkowe rozładowanie kondensatora: τ = {tau_wn:.1f} s przy 2,2 µF — ECU-IGN-026 spełnia sam łańcuch R3104–R3106; '
+tau_wn = R_WN * 2.64e-6
+print(f'   Dodatkowe rozładowanie kondensatora: τ = {tau_wn:.1f} s przy 2,64 µF — ECU-IGN-026 spełnia sam łańcuch R3104–R3106; '
       'test negatywny T-DIA-006: czas rozładowania bez łańcucha diody nadal ≤ 5 s do 60 V')
 print('\nStrefy (ECU-IGN-027): łańcuch, dioda i BAS16-Q w strefie WN, powrót do GND_IGN — bez przejścia przez granicę stref.')
