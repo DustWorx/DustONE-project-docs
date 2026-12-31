@@ -17,7 +17,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '3.2', 'Okna kill, bramka AND, impuls bramki tyrystora'
 REW, DATA = 'H', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — tylko opisy (TIM3)'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 KP = 'scripts/kill_progi.py'
 BT = 'scripts/bramka_tyrystora.py'
 LM = 'TI SLCS141M (LM2903B-Q1)'

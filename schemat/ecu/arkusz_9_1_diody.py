@@ -14,7 +14,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '9.1', 'Diody serwisowe'
 REW, DATA = 'E', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — zmienione tylko opisy'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 SD = 'scripts/diody_serwisowe.py'
 R06 = 'do doboru (O-063)'
 DIODA_DO_ZATW = 'zatwierdzona przez Pawła 21.12.2026'
