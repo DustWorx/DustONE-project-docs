@@ -13,20 +13,27 @@
    Część układu na drugim arkuszu (kontynuacja) zwolniona z numeracji i jednoznaczności oznaczeń.
 9. Etykieta „sieć → PX (n)” zgodna z siecią pinu n na arkuszu procesora.
 10. Nazwy pinów układów i złączy po angielsku — bez polskich znaków i polskich słów (decyzja Pawła 21.12.2026).
+Zestaw HMI (arkusze H1…): te same reguły z własnymi szynami i przydziałem pinów z scripts/piny_hmi.py.
 Kod wyjścia 1 przy błędach 1–4.
 """
 import os, re
 from collections import defaultdict
 
 TU = os.path.dirname(os.path.abspath(__file__))
-SZYNY = {'GND', 'VDD3_3', 'VDDA', 'VDD5', 'VSOUT1', 'VBAT_PROT', 'NC'}
+SZYNY_ECU = {'GND', 'VDD3_3', 'VDDA', 'VDD5', 'VSOUT1', 'VBAT_PROT', 'NC'}
 # Łączna pojemność nominalna na szynie (wszystkie arkusze) — karta TPS65381A-Q1 SLVSDJ1A rozdz. 4.5
-POJEMNOSC = {'VDD5': (1e-6, 5e-6), 'VDD3_3': (1e-6, 5e-6), 'VSOUT1': (0.5e-6, 10e-6),
-             'VBAT_PROT': (10e-6, 100e-6)}   # VBATP: zasobnik 10–100 µF — TI SLVA611A tab. 1 pin 29
+POJEMNOSC_ECU = {'VDD5': (1e-6, 5e-6), 'VDD3_3': (1e-6, 5e-6), 'VSOUT1': (0.5e-6, 10e-6),
+                 'VBAT_PROT': (10e-6, 100e-6)}   # VBATP: zasobnik 10–100 µF — TI SLVA611A tab. 1 pin 29
 # Sieci połączone z szyną stałoprądowo (koralik, filtr) — ich pojemność obciąża stabilizator szyny (decyzja Pawła 29.11.2026)
-PODSIECI = {'VDDA': 'VDD3_3',
-            'ACC_VDD': 'VDD3_3'}   # AIS2IH za R7102 — domyślnie 0 Ω (arkusz 7.1, Z59)
+PODSIECI_ECU = {'VDDA': 'VDD3_3',
+                'ACC_VDD': 'VDD3_3'}   # AIS2IH za R7102 — domyślnie 0 Ω (arkusz 7.1, Z59)
 # Elementy nieobsadzone (opcja montażu) nie wliczają się do pojemności szyny — wartość z obsadzeniem drukowana osobno
+
+# HMI: wejście razem z kondensatorem przy złączu ≤ 47 µF (łagodny start, scripts/hmi_zasilanie.py p. 3); wyjście MCP16331 ≥ 40 µF nominalnie
+# (≥ 20 µF pod napięciem, scripts/hmi_wejscie.py p. 2); wyjście TLS810D1 ≥ 1 µF (karta P_5.1, u nas 2,2 µF)
+SZYNY_HMI = {'GND', 'VBAT_HMI', 'VDD3_15', 'VDD5_CAN', 'NC'}
+POJEMNOSC_HMI = {'VBAT_HMI': (10e-6, 47e-6), 'VDD3_15': (40e-6, 200e-6), 'VDD5_CAN': (2e-6, 20e-6)}
+PODSIECI_HMI = {'HMI_PWR': 'VBAT_HMI'}
 
 
 def wartosc_c(s):
@@ -43,6 +50,14 @@ def piny_mcu():
             re.finditer(r'^\| (P[A-G]\d+) \| (\d+) \| ([^|]+)\|', s[a:b], re.M)}
 
 
+def piny_mcu_hmi():
+    """Przydział pinów procesora HMI: (port, numer) -> sieć — z listy PRZYDZIAL w scripts/piny_hmi.py i numerów LQFP100."""
+    numer = {port: nr for nr, port in piny_io().items()}
+    s = open(os.path.join(TU, '..', 'scripts', 'piny_hmi.py'), encoding='utf-8').read()
+    s = s[s.index('PRZYDZIAL = ['):s.index('OGRANICZENIA = {')]
+    return {(port, numer[port]): siec for siec, port in re.findall(r"^    \('(\w+)', '(P[A-G]\d+)'", s, re.M)}
+
+
 def piny_io():
     """Wszystkie wyprowadzenia I/O procesora z danych ST (schemat/dane/stm32g474vet_io.csv): numer -> port."""
     wynik = {}
@@ -54,7 +69,7 @@ def piny_io():
     return wynik
 
 
-def kontrola_mcu(arkusze, mcu, bledy):
+def kontrola_mcu(arkusze, mcu, bledy, tabela='produkt.md 3.1'):
     """8. Piny procesora: nazwa portu zgodna z danymi ST, każdy pin I/O na dokładnie jednym arkuszu,
     pin z przydziałem w produkt.md 3.1 nie może być NC."""
     io = piny_io()
@@ -72,14 +87,14 @@ def kontrola_mcu(arkusze, mcu, bledy):
                     bledy.append(f'arkusz {a.nr}: {ref}.{nr} opisany „{nazwa}”, a wg danych ST to {io[nr]}')
                 pokrycie[nr].append(a.nr)
                 if a.piny.get((ref, nr)) == 'NC' and nr in przydzielone:
-                    bledy.append(f'arkusz {a.nr}: {ref}.{nr} ({io[nr]}) NC, a ma przydział w produkt.md 3.1')
+                    bledy.append(f'arkusz {a.nr}: {ref}.{nr} ({io[nr]}) NC, a ma przydział w {tabela}')
     if pokrycie:
         for nr, port in sorted(io.items(), key=lambda t: int(t[0])):
             if len(pokrycie[nr]) != 1:
                 bledy.append(f'procesor: pin {nr} ({port}) na arkuszach {pokrycie[nr] or "żadnym"} — wymagany dokładnie jeden')
     for (port, nr) in mcu:
         if io.get(nr) != port:
-            bledy.append(f'produkt.md 3.1: {port} ({nr}) niezgodne z danymi ST ({io.get(nr)})')
+            bledy.append(f'{tabela}: {port} ({nr}) niezgodne z danymi ST ({io.get(nr)})')
     # 9. etykieta „sieć → arkusz PX (n)” na innym arkuszu: na arkuszu procesora pin n musi mieć tę samą sieć
     siec_pinu = {}
     for a in arkusze:
@@ -108,13 +123,16 @@ def kontrola_nazw_pinow(arkusze, bledy):
                     bledy.append(f'arkusz {a.nr}: {ref}.{p} „{n}” — nazwa pinu po polsku; piny po angielsku')
 
 
-def kontroluj(arkusze):
+def kontroluj(arkusze, zestaw='ECU'):
     bledy, otwarte = [], []
-    mcu = piny_mcu()
+    if zestaw == 'HMI':
+        mcu, tabela, SZYNY, POJEMNOSC, PODSIECI = piny_mcu_hmi(), 'scripts/piny_hmi.py', SZYNY_HMI, POJEMNOSC_HMI, PODSIECI_HMI
+    else:
+        mcu, tabela, SZYNY, POJEMNOSC, PODSIECI = piny_mcu(), 'produkt.md 3.1', SZYNY_ECU, POJEMNOSC_ECU, PODSIECI_ECU
     widziane = {}
     numery = {a.nr for a in arkusze}
     for a in arkusze:
-        pref = a.nr.replace('.', '')
+        pref = a.nr.replace('.', '').lstrip('H')
         for r in a.elementy:
             kont = getattr(a, 'kontynuacje', {})
             if r in kont:                       # część układu z innego arkusza (np. U2101 na 2.1 i 2.2)
@@ -150,7 +168,7 @@ def kontroluj(arkusze):
         for s, cel in getattr(a, 'etykiety', []):
             for port, nr in re.findall(r'(P[A-G]\d+) \((\d+)\)', cel):
                 if (port, nr) not in mcu:
-                    bledy.append(f'{tag}: {s} → {port} ({nr}) — brak takiej pary w produkt.md 3.1')
+                    bledy.append(f'{tag}: {s} → {port} ({nr}) — brak takiej pary w {tabela}')
         for r, e in sorted(a.elementy.items()):
             if e['status'] == '⚠':
                 otwarte.append(f'{tag}: {r} {e["wartosc"]} — {e["zrodlo"]}')
@@ -170,9 +188,9 @@ def kontroluj(arkusze):
                     suma[s] += c
     for s, (lo, hi) in POJEMNOSC.items():
         if s in suma and not (lo <= suma[s] <= hi):
-            bledy.append(f'szyna {s}: łączna pojemność {suma[s]*1e6:.2f} µF poza {lo*1e6:g}–{hi*1e6:g} µF (karta PMIC 4.5 / SLVA611A)')
+            bledy.append(f'szyna {s}: łączna pojemność {suma[s]*1e6:.2f} µF poza {lo*1e6:g}–{hi*1e6:g} µF ({"scripts/hmi_wejscie.py" if zestaw == "HMI" else "karta PMIC 4.5 / SLVA611A"})')
     kontroluj.pojemnosci = dict(suma)
     kontroluj.opcje = dict(opcje)
-    kontrola_mcu(arkusze, mcu, bledy)
+    kontrola_mcu(arkusze, mcu, bledy, tabela)
     kontrola_nazw_pinow(arkusze, bledy)
     return bledy, otwarte

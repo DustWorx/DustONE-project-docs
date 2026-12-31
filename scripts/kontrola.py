@@ -254,7 +254,7 @@ KONTEKST_ZMIANY = re.compile(r'zamiast|odrzuc|Odrzuc|zastąp|zastap|wcześniej|w
 NAGLOWEK_ZAPISU = re.compile(r'odrzuc|zastąpion|histori|kandydat|wycofan', re.IGNORECASE)
 # Zapisy wykonanych kroków pomiarowych — dokumenty zamknięte, nie aktualizowane.
 ARCHIWALNE = (os.path.join('measurements', 'triaz-zaplonu.md'), os.path.join('measurements', 'wynik-triazu-zaplonu.md'))
-PLIKI_CZESCI = ('.', 'diagrams', 'measurements', 'schemat', os.path.join('schemat', 'ecu'))
+PLIKI_CZESCI = ('.', 'diagrams', 'measurements', 'schemat', os.path.join('schemat', 'ecu'), os.path.join('schemat', 'hmi'))
 
 
 def wycofane_czesci():
@@ -280,10 +280,11 @@ def wycofane_czesci():
 
 # ---- Arkusze schematu: rewizja i status w schemat/README.md, licznik postępu w proces.md i README.md (20.12.2026) ----
 RE_POSTEP = re.compile(r'arkusze narysowane: (\d+) \(sprawdzone przez Pawła: (\d+), do przeglądu: (\d+)\); do narysowania: ([0-9., ]+|brak)')
+RE_POSTEP_HMI = re.compile(r'arkusze HMI narysowane: (\d+) \(sprawdzone przez Pawła: (\d+), do przeglądu: (\d+)\); do narysowania: ([H0-9, ]+|brak)')
 
 
-def arkusze_schematu():
-    katalog = os.path.join('schemat', 'ecu')
+def arkusze_schematu(zestaw='ecu', wzor_wiersza=r'^\|[^|]*\|\s*(\d\.\d)\s*\|', wzor_postepu=RE_POSTEP):
+    katalog = os.path.join('schemat', zestaw)
     if not os.path.isdir(katalog):
         return
     ark, t_ark = {}, {}
@@ -291,7 +292,7 @@ def arkusze_schematu():
         if not (nazwa.startswith('arkusz_') and nazwa.endswith('.py')):
             continue
         t = czytaj(os.path.join(katalog, nazwa))
-        nr = re.search(r"^NR, TYTUL = '([\d.]+)'", t, re.M)
+        nr = re.search(r"^NR, TYTUL = '(H?[\d.]+)'", t, re.M)
         rew = re.search(r"^REW, DATA = '([A-Z]+)'", t, re.M)
         st = re.search(r"^STATUS = '(.*)'$", t, re.M)
         if not (nr and rew and st):
@@ -302,7 +303,7 @@ def arkusze_schematu():
     readme_s = czytaj(os.path.join('schemat', 'README.md'))
     wiersze = {}
     for linia in readme_s.splitlines():
-        m = re.match(r'^\|[^|]*\|\s*(\d\.\d)\s*\|', linia)
+        m = re.match(wzor_wiersza, linia)
         if m:
             wiersze[m.group(1)] = linia
     for nr, (rew, st) in sorted(ark.items()):
@@ -326,13 +327,13 @@ def arkusze_schematu():
     spr = sum(1 for _, st in ark.values() if st.startswith('SPRAWDZONY'))
     oczek = (narys, spr, narys - spr, ', '.join(planowane) if planowane else 'brak')
     for plik in (PROCES, 'README.md'):
-        m = RE_POSTEP.search(czytaj(plik))
+        m = wzor_postepu.search(czytaj(plik))
         if not m:
-            bledy.append('%s: brak licznika „arkusze narysowane: … do narysowania: …”' % plik)
+            bledy.append('%s: brak licznika „arkusze%s narysowane: … do narysowania: …”' % (plik, ' HMI' if zestaw == 'hmi' else ''))
             continue
         jest = (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4).strip())
         if jest != oczek:
-            bledy.append('%s: postęp schematu %s, wyliczone %s' % (plik, jest, oczek))
+            bledy.append('%s: postęp schematu %s %s, wyliczone %s' % (plik, zestaw.upper(), jest, oczek))
     arkusze_schematu.wynik = oczek
 
 
@@ -356,13 +357,14 @@ def generowane():
         t = _git('log', '-1', '--format=%ct', '--', p)
         return int(t) if t and t.strip() else 0
 
-    zrodla = [os.path.join('schemat', 'ecu', n) for n in os.listdir(os.path.join('schemat', 'ecu')) if n.endswith('.py')]
-    zrodla += [os.path.join('schemat', 'lib', 'arkusz.py'), os.path.join('schemat', 'generuj.py'), os.path.join('schemat', 'kontrola_schematu.py'),
+    wspolne = [os.path.join('schemat', 'lib', 'arkusz.py'), os.path.join('schemat', 'generuj.py'), os.path.join('schemat', 'kontrola_schematu.py'),
                os.path.join('schemat', 'dane', 'bom.py')]   # numery „(BOM)” w tabelach elementów
     # Tylko PDF: zawiera datę utworzenia, więc zmienia się przy każdym uruchomieniu generuj.py. Netlista powstaje w tym samym
     # uruchomieniu, ale jest deterministyczna — przy zmianie samych opisów nie zmienia treści i git nie widzi jej jako zmienionej.
-    wynik = [os.path.join('schemat', 'wynik', 'ECU-schemat.pdf')]
-    for w in wynik:
+    for zestaw, dodatkowe in (('ecu', []), ('hmi', [os.path.join('schemat', 'dane', 'bom_hmi.py')])):
+        w = os.path.join('schemat', 'wynik', zestaw.upper() + '-schemat.pdf')
+        kat = os.path.join('schemat', zestaw)
+        zrodla = [os.path.join(kat, n) for n in os.listdir(kat) if n.endswith('.py')] + wspolne + dodatkowe
         if w in zmienione:
             continue   # wygenerowany ponownie, jeszcze nie zapisany w repozytorium
         if any(z in zmienione for z in zrodla):
@@ -392,11 +394,15 @@ POLSKIE_CZLONY = {'ZAP', 'ZAPLON', 'LAD', 'LADOW', 'OGN', 'OGNIWO', 'BLAD', 'STA
                   'PRZYC', 'NAP', 'NAPIECIE', 'POMPA', 'WENT', 'SWIATLA', 'BIEG', 'KOLO', 'WALEK', 'WAL', 'CZUJ', 'WYJ', 'WEJ', 'DIODA'}
 
 
-def nazwy_sieci():
-    sciezka = os.path.join('schemat', 'wynik', 'ECU-netlista.csv')
+def sieci_netlisty(zestaw):
+    sciezka = os.path.join('schemat', 'wynik', zestaw + '-netlista.csv')
     if not os.path.exists(sciezka):
-        return
-    sieci = {l.split(';')[1] for l in io.open(sciezka, encoding='utf-8').read().splitlines()[1:] if l.count(';') >= 3}
+        return set()
+    return {l.split(';')[1] for l in io.open(sciezka, encoding='utf-8').read().splitlines()[1:] if l.count(';') >= 3}
+
+
+def nazwy_sieci():
+    sieci = sieci_netlisty('ECU') | sieci_netlisty('HMI')
     for s in sorted(sieci):
         if not re.fullmatch(r'[A-Z0-9_]+', s):
             bledy.append('netlista: sieć %s — dozwolone tylko A–Z, 0–9, _' % s)
@@ -406,20 +412,18 @@ def nazwy_sieci():
 
 # ---- Słownik sieci schemat/SKROTY.md (21.12.2026) — każda sieć z netlisty ma wiersz, bez wierszy nieistniejących sieci ----
 def skroty():
-    netl = os.path.join('schemat', 'wynik', 'ECU-netlista.csv')
     sl = czytaj(os.path.join('schemat', 'SKROTY.md'))
-    if not os.path.exists(netl):
-        return
     if not sl:
         bledy.append('schemat/SKROTY.md: brak pliku — python3 scripts/skroty.py')
         return
-    sieci = {l.split(';')[1] for l in io.open(netl, encoding='utf-8').read().splitlines()[1:] if l.count(';') >= 3}
-    i = sl.find('<!-- SIECI-START -->')
-    wpisy = set(re.findall(r'^\| `([A-Z0-9_]+)` \|', sl[i:], re.M)) if i >= 0 else set()
-    for s in sorted(sieci - wpisy):
-        bledy.append('schemat/SKROTY.md: brak sieci %s — python3 scripts/skroty.py' % s)
-    for s in sorted(wpisy - sieci):
-        bledy.append('schemat/SKROTY.md: sieć %s nie istnieje w netliście — python3 scripts/skroty.py' % s)
+    for zestaw, znacznik in (('ECU', 'SIECI'), ('HMI', 'SIECI-HMI')):
+        sieci = sieci_netlisty(zestaw)
+        i, j = sl.find('<!-- %s-START -->' % znacznik), sl.find('<!-- %s-KONIEC -->' % znacznik)
+        wpisy = set(re.findall(r'^\| `([A-Z0-9_]+)` \|', sl[i:j], re.M)) if 0 <= i < j else set()
+        for s in sorted(sieci - wpisy):
+            bledy.append('schemat/SKROTY.md: brak sieci %s (%s) — python3 scripts/skroty.py' % (s, zestaw))
+        for s in sorted(wpisy - sieci):
+            bledy.append('schemat/SKROTY.md: sieć %s nie istnieje w netliście %s — python3 scripts/skroty.py' % (s, zestaw))
 
 
 def claude_md():
@@ -477,6 +481,7 @@ def main():
     nazwy_sieci()
     wycofane_czesci()
     arkusze_schematu()
+    arkusze_schematu('hmi', r'^\|\s*(H\d)\s*\|', RE_POSTEP_HMI)
     generowane()
     lista_materialowa()
     wytyczne_pcb()

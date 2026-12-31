@@ -16,6 +16,11 @@ MM = 1 / 25.4
 A3 = (420 * MM, 297 * MM)
 U = 5.0          # mm na jednostkę rysunku
 PROJEKT = 'ECU „Dust ONE”'
+# Dwa zestawy arkuszy: ECU (numery 1.1…9.1) i HMI (numery H1…H8, od 31.12.2026) — różnią się tylko napisami i plikami wyników.
+ZESTAWY = {
+    'ECU': dict(tytul=PROJEKT + ' — schemat ECU', kat='schemat/ecu', bom='schemat/dane/bom.py, ECU-BOM.csv', netlista='schemat/wynik/ECU-netlista.csv'),
+    'HMI': dict(tytul='HMI „Dust ONE” — schemat HMI', kat='schemat/hmi', bom='schemat/dane/bom_hmi.py', netlista='schemat/wynik/HMI-netlista.csv'),
+}
 
 
 
@@ -29,6 +34,7 @@ class BladSieci(Exception):
 class Arkusz:
     def __init__(self, nr, tytul, rewizja, data, status='PROJEKT — do przeglądu'):
         self.nr, self.tytul, self.rewizja, self.data, self.status = nr, tytul, rewizja, data, status
+        self.zestaw = ZESTAWY['HMI' if nr.startswith('H') else 'ECU']
         self.elementy = {}       # ref -> dict
         self.ic_piny = {}        # ref -> zbiór numerów pinów układu
         self.ic_nazwy = {}       # ref -> {pin: nazwa}
@@ -198,13 +204,13 @@ class Arkusz:
         for y in (10, 20, 30):
             ax.plot([0, w], [y, y], 'k', lw=0.6)
         ax.plot([120, 120], [0, 30], 'k', lw=0.6)
-        ax.text(3, 35, PROJEKT + ' — schemat ECU', fontsize=11, va='center', weight='bold')
+        ax.text(3, 35, self.zestaw['tytul'], fontsize=11, va='center', weight='bold')
         t_tytul, t_status = f'Arkusz {self.nr}: {self.tytul}', f'Status: {self.status}'
         # pole ma 117 mm — przy długim tekście mniejsza czcionka, żeby nie wchodził na rewizję i datę
         ax.text(3, 25, t_tytul, fontsize=min(10, 10 * 58 / len(t_tytul)), va='center')
         ax.text(3, 15, t_status, fontsize=min(8, 8 * 66 / len(t_status)), va='center',
                 color='#15803d' if self.status.startswith('SPRAWDZONY') else '#b45309')
-        ax.text(3, 5, 'Źródło: schemat/ecu (rysunek = netlista), kontrola: schemat/kontrola_schematu.py', fontsize=6.5, va='center')
+        ax.text(3, 5, f'Źródło: {self.zestaw["kat"]} (rysunek = netlista), kontrola: schemat/kontrola_schematu.py', fontsize=6.5, va='center')
         ax.text(123, 25, f'Rewizja: {self.rewizja}', fontsize=8, va='center')
         ax.text(123, 15, f'Data: {self.data}', fontsize=8, va='center')
         ax.text(123, 5, 'DustWorx', fontsize=8, va='center')
@@ -258,7 +264,7 @@ class Arkusz:
 
     def _strona_elementow(self, pdf):
         return self._strony_tabeli(pdf, 'elementy i źródła wartości',
-                                   'Wartości potwierdzone z kartami producentów (Claude); „(BOM)” = numer z listy materiałowej (schemat/dane/bom.py, ECU-BOM.csv). ⚠ = niepotwierdzone, arkusz nie idzie do przeglądu.',
+                                   f'Wartości potwierdzone z kartami producentów (Claude); „(BOM)” = numer z listy materiałowej ({self.zestaw["bom"]}). ⚠ = niepotwierdzone, arkusz nie idzie do przeglądu.',
                                    ['Ozn.', 'Wartość', 'Numer katalogowy', 'Obud.', 'Źródło wartości', 'St.'],
                                    self._komorki_elementow(), [0.05, 0.12, 0.17, 0.06, 0.57, 0.03],
                                    kolor=lambda w, c: c == 5 and w[5] == '⚠')
@@ -358,7 +364,7 @@ def strona_spisu(pdf, arkusze, data):
     """Pierwsza strona: spis arkuszy z rewizją, statusem i numerami stron."""
     fig = plt.figure(figsize=A3)
     fig.add_artist(plt.Rectangle((5 / 420, 5 / 297), 410 / 420, 287 / 297, fill=False, lw=1.2, transform=fig.transFigure))
-    fig.text(12 / 420, 280 / 297, PROJEKT + ' — schemat ECU', fontsize=18, weight='bold', va='top')
+    fig.text(12 / 420, 280 / 297, arkusze[0].zestaw['tytul'], fontsize=18, weight='bold', va='top')
     fig.text(12 / 420, 268 / 297, f'Spis arkuszy · wydanie {data} · arkusz = strona schematu + elementy i źródła wartości + lista połączeń pin po pinie', fontsize=10, va='top')
     wiersze, strona = [], 2
     for a in arkusze:
@@ -378,5 +384,5 @@ def strona_spisu(pdf, arkusze, data):
     fig.text(12 / 420, 30 / 297, 'Status „do przeglądu” — arkusz nowy albo zmieniony od ostatniego sprawdzenia. '
              'Obowiązuje tylko najnowszy plik; poprzednie wydania są nieaktualne.', fontsize=9)
     fig.text(12 / 420, 22 / 297, 'Źródło: repozytorium DustONE-project-docs, schemat/ (rysunek = netlista), '
-             'kontrola: schemat/kontrola_schematu.py, netlista: schemat/wynik/ECU-netlista.csv', fontsize=8)
+             f'kontrola: schemat/kontrola_schematu.py, netlista: {arkusze[0].zestaw["netlista"]}', fontsize=8)
     pdf.savefig(fig); plt.close(fig)

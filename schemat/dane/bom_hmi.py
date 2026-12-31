@@ -1,0 +1,61 @@
+"""Numery katalogowe HMI (od 31.12.2026) — uzupełnienie bom.py; wartości wspólne z ECU biorą numer z bom.WG_WARTOSCI.
+
+CZESCI: numer → (producent, opis, kwalifikacja). WG_OZNACZENIA: oznaczenie na arkuszach H1…H8 → numer.
+STATUS: numer → (status, źródło, data) — tak jak w bom.py. Lista do zakupu HMI powstanie po narysowaniu wszystkich arkuszy.
+"""
+import bom
+
+OGOLNE = bom.OGOLNE
+
+CZESCI = {
+    'MCP16331T-E/CH': ('Microchip', 'przetwornica 50 V 0,5 A, SOT-23-6', 'AEC-Q100 G1'),
+    'TLS810D1EJV50XUMA1': ('Infineon', 'stabilizator liniowy 5 V 100 mA, SO-8 z polem', 'AEC-Q100'),
+    'BAT46WQ-7-F': ('Diodes Inc.', 'Schottky 100 V 150 mA, SOD-123', 'AEC-Q101'),
+    'SRP4020TA-150M': ('Bourns', 'dławik 15 µH 1,5 A (nasycenie 1,9 A), 4,45 × 4,06 × 2,0 mm', 'AEC-Q200'),
+    'ERA-3AEB163V': ('Panasonic', 'R 16 kΩ 0,1 % 0603 cienkowarstwowy', 'AEC-Q200'),
+}
+
+WG_OZNACZENIA = {
+    # H1 zasilanie
+    'D101': 'PMEG100T20ELP-QX', 'D102': 'PMEG100T20ELP-QX', 'D103': 'BAT46WQ-7-F',
+    'U101': 'MCP16331T-E/CH', 'U102': 'TLS810D1EJV50XUMA1', 'L101': 'SRP4020TA-150M',
+    'R102': 'ERA-3VEB4702V', 'R103': 'ERA-3AEB163V',
+}
+
+STATUS = {
+    'MCP16331T-E/CH': ('niesprawdzony u producenta', 'TME 608, Farnell 104 997, RS', '2026-12-31'),
+    'TLS810D1EJV50XUMA1': ('niesprawdzony u producenta', '7000 szt. (sprawdził Paweł), Farnell 1539, RS', '2026-12-31'),
+    'BAT46WQ-7-F': ('na stanie, cykl życia niesprawdzony', 'TME 2921 szt.', '2026-12-31'),
+    'SRP4020TA-150M': ('Active', 'DigiKey ok. 2000 szt., Farnell ok. 2700 szt., RS; TME tylko w paczce 841 szt.', '2026-12-31'),
+    'ERA-3AEB163V': ('na stanie, cykl życia niesprawdzony', 'RS; TME 7 szt., 5000 szt. 26.02.2027', '2026-12-31'),
+}
+
+
+def numer(ref, e):
+    return WG_OZNACZENIA.get(ref) or bom.WG_WARTOSCI.get((e['wartosc'], e['obudowa']))
+
+
+def numer_na_arkusz(ref, e):
+    """Tekst kolumny „Numer katalogowy”, gdy arkusz podaje tylko wartość; None — zostaje tekst z arkusza."""
+    if not OGOLNE.search(e['numer']):
+        return None
+    n = numer(ref, e)
+    return f'{n} (BOM)' if n else None
+
+
+def braki(arkusze):
+    """Każdy element ma numer, numer ma opis, arkusz nie podaje innego numeru niż ten plik, żaden wpis nie jest zbędny."""
+    bledy, refy = [], {}
+    for a in arkusze:
+        refy.update(a.elementy)
+    for ref, e in sorted(refy.items()):
+        n = numer(ref, e)
+        if n is None:
+            bledy.append(f'bom_hmi: {ref} — brak numeru dla „{e["wartosc"]}”, {e["obudowa"]}')
+        elif n not in CZESCI and n not in bom.CZESCI:
+            bledy.append(f'bom_hmi: {ref} — numer {n} bez opisu w CZESCI')
+        elif not OGOLNE.search(e['numer']) and n not in e['numer']:
+            bledy.append(f'bom_hmi: {ref} — na arkuszu „{e["numer"][:50]}”, w bom_hmi {n}')
+    bledy += [f'bom_hmi: WG_OZNACZENIA {r} — nie ma na arkuszach' for r in WG_OZNACZENIA if r not in refy]
+    uzyte = {numer(r, e) for r, e in refy.items()}
+    return bledy + [f'bom_hmi: CZESCI {n} — nieużywany' for n in CZESCI if n not in uzyte]

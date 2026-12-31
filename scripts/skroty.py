@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generuje schemat/SKROTY.md — słownik nazw sieci, pinów złączy, oznaczeń diod i skrótów ze schematu ECU (prośba Pawła 21.12.2026).
+"""Generuje schemat/SKROTY.md — słownik nazw sieci, pinów złączy, oznaczeń diod i skrótów ze schematów ECU i HMI (prośba Pawła 21.12.2026).
 
-Źródła: arkusze schemat/ecu (sieci, arkusze, opisy sieci z list połączeń) + rozwinięcia skrótów niżej (ROZW).
+Źródła: arkusze schemat/ecu i schemat/hmi (sieci, arkusze, opisy sieci z list połączeń) + rozwinięcia skrótów niżej (ROZW, ROZW_HMI).
 Każda sieć z netlisty musi mieć rozwinięcie — brak = błąd skryptu; kontrola.py sprawdza, że plik obejmuje wszystkie sieci.
 Uruchomienie po każdej zmianie nazw sieci: python3 scripts/skroty.py
 """
@@ -173,6 +173,19 @@ ROZW = {
     'WAKE_SW': ('WAKE SWitch', ''), 'WHEEL_PU': ('WHEEL Pull-Up', ''), 'WHEEL_SPD': ('WHEEL SPeeD', ''),
     'WHEEL_SPD_G': ('WHEEL SPeeD level shifter Gate', ''), 'WHEEL_SW': ('WHEEL (reed) SWitch wire', ''),
 }
+# Sieci HMI (arkusze H1…H8, od 31.12.2026)
+ROZW_HMI = {
+    'GND': ('GrouND', 'Masa płytki HMI.'),
+    'NC': ('Not Connected', 'Pin celowo niepodłączony.'),
+    'HMI_PWR': ('HMI PoWeR', 'Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101.'),
+    'VBAT_HMI': ('Voltage BATtery, HMI', '12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN.'),
+    'VDD3_15': ('Voltage Drain Drain 3.15 V', 'Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki.'),
+    'VDD5_CAN': ('Voltage Drain Drain 5 V, CAN', 'Zasilanie 5 V transceivera TJA1043.'),
+    'PWR_EN': ('PoWeR ENable', 'Włączanie trzech układów zasilania — wyjście INH transceivera.'),
+    'BUCK_SW': ('BUCK converter SWitch node', 'Węzeł przełączany przetwornicy 3,15 V.'),
+    'BUCK_BOOST': ('BUCK converter BOOST capacitor', 'Podwyższone zasilanie klucza przetwornicy (C104).'),
+    'BUCK_FB': ('BUCK converter FeedBack', 'Dzielnik napięcia 3,15 V do pinu VFB (0,8 V).'),
+}
 # Nazwy budowane wzorem
 WZORY = [
     (r'^(CAP|EXC)_V_SENSE_D(\d)$', lambda m: (f'{m.group(1)} Voltage SENSE, Divider node {m.group(2)}', 'Węzeł łańcucha rezystorów WN dzielnika pomiarowego.')),
@@ -204,13 +217,13 @@ def pierwsze_zdanie(t):
     return t if len(t) <= 220 else t[:217].rstrip() + '…'
 
 
-def zbierz():
+def zbierz(zestaw='ARKUSZE'):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     import generuj
     d = {}
-    for mod in generuj.ARKUSZE:
+    for mod in getattr(generuj, zestaw):
         a = mod.rysuj()
         for (r, p), s in a.piny.items():
             d.setdefault(s, {'ark': set(), 'opis': []})['ark'].add(a.nr)
@@ -221,33 +234,38 @@ def zbierz():
     return d
 
 
-def main():
-    d = zbierz()
+def tabela_sieci(zestaw, slownik, rozwin, znacznik):
+    """Tabela sieci jednego zestawu arkuszy między znacznikami w SKROTY.md; 1 = brak albo nadmiar rozwinięć."""
+    d = zbierz(zestaw)
     brak = [s for s in sorted(d) if rozwin(s) is None]
     if brak:
         print('Brak rozwinięcia dla sieci: ' + ', '.join(brak))
         return 1
-    zbedne = sorted(set(ROZW) - set(d))
+    zbedne = sorted(set(slownik) - set(d))
     if zbedne:
-        print('Rozwinięcia sieci, których nie ma w schemacie (usuń z ROZW): ' + ', '.join(zbedne))
+        print('Rozwinięcia sieci, których nie ma w schemacie (usuń ze słownika): ' + ', '.join(zbedne))
         return 1
     w = []
     for s in sorted(d, key=lambda x: (x != 'GND', x)):
         r, z = rozwin(s)
         if not z:
             z = pierwsze_zdanie(d[s]['opis'][0]) if d[s]['opis'] else '—'
-        w.append(f'| `{s}` | {r} | {z.replace("|", "/")} | {", ".join(sorted(d[s]["ark"], key=lambda n: [int(x) for x in n.split(".")]))} |')
+        w.append(f'| `{s}` | {r} | {z.replace("|", "/")} | {", ".join(sorted(d[s]["ark"], key=lambda n: [int(x) for x in n.lstrip("H").split(".")]))} |')
     sciezka = os.path.join(REPO, 'schemat', 'SKROTY.md')
     tekst = io.open(sciezka, encoding='utf-8').read()
-    a = tekst.index('<!-- SIECI-START -->'); b = tekst.index('<!-- SIECI-KONIEC -->')
-    tabela = ('<!-- SIECI-START -->\n'
+    a = tekst.index(f'<!-- {znacznik}-START -->'); b = tekst.index(f'<!-- {znacznik}-KONIEC -->')
+    tabela = (f'<!-- {znacznik}-START -->\n'
               f'Sieci w schemacie: **{len(d)}** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — '
               'opis z listy połączeń arkusza albo z rozwinięć w skrypcie).\n\n'
               '| Sieć | Rozwinięcie | Znaczenie | Arkusze |\n|---|---|---|---|\n' + '\n'.join(w) + '\n')
     tekst = tekst[:a] + tabela + tekst[b:]
     io.open(sciezka, 'w', encoding='utf-8').write(tekst)
-    print(f'schemat/SKROTY.md: {len(d)} sieci')
+    print(f'schemat/SKROTY.md, {znacznik}: {len(d)} sieci')
     return 0
+
+
+def main():
+    return max(tabela_sieci('ARKUSZE', ROZW, rozwin, 'SIECI'), tabela_sieci('ARKUSZE_HMI', ROZW_HMI, ROZW_HMI.get, 'SIECI-HMI'))
 
 
 if __name__ == '__main__':

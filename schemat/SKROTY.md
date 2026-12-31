@@ -1,12 +1,12 @@
-# Skróty i nazwy na schemacie ECU „Dust ONE”
+# Skróty i nazwy na schematach ECU i HMI „Dust ONE”
 
-Słownik do czytania arkuszy (`schemat/wynik/ECU-schemat.pdf`) i netlisty (`schemat/wynik/ECU-netlista.csv`).
+Słownik do czytania arkuszy (`schemat/wynik/ECU-schemat.pdf`, `HMI-schemat.pdf`) i netlist (`ECU-netlista.csv`, `HMI-netlista.csv`).
 **Zasada języka (decyzja Pawła 21.12.2026):** nazwy sieci, nazwy pinów układów i złączy oraz oznaczenia na sitodruku są po angielsku; opisy, uwagi i tabele — po polsku.
-Tabelę sieci (rozdz. 6) generuje `scripts/skroty.py`; `scripts/kontrola.py` sprawdza, że obejmuje każdą sieć z netlisty.
+Tabele sieci (rozdz. 6 — ECU, 7 — HMI) generuje `scripts/skroty.py`; `scripts/kontrola.py` sprawdza, że obejmuje każdą sieć z netlisty.
 
 ## 1. Oznaczenia elementów
 
-Litera typu + numer arkusza bez kropki + dwie cyfry: **R9105** = rezystor nr 05 na arkuszu 9.1.
+Litera typu + numer arkusza bez kropki + dwie cyfry: **R9105** = rezystor nr 05 na arkuszu 9.1. W HMI (arkusze H1–H8) tak samo, bez litery H: **R102** = rezystor nr 02 na arkuszu H1.
 
 | Litera | Element |
 |---|---|
@@ -489,3 +489,22 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `WHEEL_SPD_G` | WHEEL SPeeD level shifter Gate | Bramka Q4310. | 4.3 |
 | `WHEEL_SW` | WHEEL (reed) SWitch wire | Przewód kontaktronu koła. | 4.3, 8.1 |
 <!-- SIECI-KONIEC -->
+
+## 7. Sieci HMI
+
+<!-- SIECI-HMI-START -->
+Sieci w schemacie: **10** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+
+| Sieć | Rozwinięcie | Znaczenie | Arkusze |
+|---|---|---|---|
+| `GND` | GrouND | Masa płytki HMI. | H1 |
+| `BUCK_BOOST` | BUCK converter BOOST capacitor | Podwyższone zasilanie klucza przetwornicy (C104). | H1 |
+| `BUCK_FB` | BUCK converter FeedBack | Dzielnik napięcia 3,15 V do pinu VFB (0,8 V). | H1 |
+| `BUCK_SW` | BUCK converter SWitch node | Węzeł przełączany przetwornicy 3,15 V. | H1 |
+| `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1 |
+| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1 |
+| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1 |
+| `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1 |
+<!-- SIECI-HMI-KONIEC -->

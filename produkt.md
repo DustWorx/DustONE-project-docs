@@ -936,7 +936,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | **Amphenol LTW M12A-08PMMP-SF8002** (M12, kod A, 8 styków, lutowane w płytkę, proste przez tylną ścianę obudowy); wtyk w wiązce **M12A-08BFFM-SL8D01** (**decyzje Pawła 31.12.2026**, rozdz. 8.5; dawniej Deutsch DTM04-4P). Jedno złącze na 7 obwodów: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) i 3 przewody przycisków | Jeden otwór w obudowie zamiast dwóch; IP69K z wtykiem; najmniejsze ze sprawdzonych; oba numery w TME |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P — **w odgałęzieniu wiązki, nie w obudowie HMI** (od 31.12.2026 przewody przycisków idą przez złącze główne) | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); przy wszystkich odchyłkach naraz 3,024–3,280 V, zapas 24 i 20 mV; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 173 mA, ciągle najwyżej 244 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
+| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); dzielnik 47 kΩ / 16 kΩ 0,1 %, przy wszystkich odchyłkach naraz 3,022–3,278 V, zapas 22 mV w obie strony; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 173 mA, ciągle najwyżej 244 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; **Infineon S25FL256LAGMFM000**, SO-16 (decyzja Pawła 31.12.2026, rozdz. 8.4; dawniej w module wyświetlacza) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | **Termistor NTC TDK NTCGS163JF103FT8, ten sam co w ECU**, na PCB blisko wyświetlacza, czytany przez ADC procesora (decyzja Pawła 31.12.2026; dawniej cyfrowy) | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
@@ -1033,7 +1033,7 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 
 ### 8.4 Wybrane układy HMI — arkusze kwalifikacji (31.12.2026, decyzje Pawła)
 
-Obliczenia: `scripts/hmi_szyny.py`, podświetlenie: `scripts/podswietlenie.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 4,7 kΩ 0,1 %; przy 70 °C błąd łączny ok. ±1,1 K.
+Obliczenia: `scripts/hmi_szyny.py`, elementy wejścia i zasilania: `scripts/hmi_wejscie.py` (arkusz H1), podświetlenie: `scripts/podswietlenie.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 4,7 kΩ 0,1 %; przy 70 °C błąd łączny ok. ±1,1 K.
 
 | Pole | Podświetlenie | Szyna 3,15 V | 5 V dla CAN | Pamięć 32 MB | Czujnik światła |
 |---|---|---|---|---|---|
@@ -1081,6 +1081,19 @@ Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magaz
 | C na wyjściu | 4–8 µF pod napięciem pracy | jw. |
 
 Prąd diod w symulacji: włączenie i skok jasności ≤ 82 mA, rozruch 12 → 7 → 12 V 69–88 mA, zrzut obciążenia 35 V ≤ 91 mA — poniżej 100 mA z karty panelu.
+
+**Wejście i zasilanie HMI (arkusz H1 rew. A, 31.12.2026; propozycje Claude, do zatwierdzenia przez Pawła):**
+
+| Element | Wybór | Co decyduje | Dostępność 31.12.2026 |
+|---|---|---|---|
+| Dioda na wejściu D101 i dioda przetwornicy D102 | Nexperia PMEG100T20ELP-QX, 100 V, 2 A, AEC-Q101 | ten sam numer co D1102 w ECU; D101 chroni przed odwrotnie podłączonym akumulatorem (klucz w ECU go nie zatrzyma), D102 widzi całe napięcie wejścia | jak w ECU |
+| Dławik L101 | Bourns SRP4020TA-150M, 15 µH, nasycenie 1,9 A, 2,0 mm, AEC-Q200 | karta MCP16331: 15 µH dla 3,3 V; szczyt prądu ≤ 0,49 A | DigiKey ok. 2000, Farnell ok. 2700, RS; TME tylko w paczce 841 szt. |
+| Dioda D103 (zasila klucz przetwornicy) | Diodes BAT46WQ-7-F, 100 V, ≤ 0,45 V przy 10 mA, AEC-Q101 | mały spadek, bo szyna ma tylko 3,15 V; wstecznie widzi 35 V, więc BAT54 (30 V) odpada | TME 2921 |
+| Kondensatory wyjścia 3,15 V | 4 × 10 µF 10 V X7R 0805 (jak w ECU) | karta: ≥ 20 µF; pod napięciem najmniej 22 µF | jak w ECU |
+| Dzielnik R102 / R103 | 47 kΩ / 16 kΩ 0,1 % | okno 3,0–3,3 V; zwykłe 1 % się nie mieści | 47 kΩ jak w ECU; ERA-3AEB163V: RS, TME 7 szt. i 5000 szt. 26.02.2027 |
+| Dioda TVS na wejściu | **bez niej** | TVS w ECU trzyma ten sam przewód: układy HMI widzą ≤ 34,5 V, pracują do 42 V. Druga dioda przejęłaby część udaru: do 13 A przez styk 2 A. Wyładowanie elektrostatyczne przyjmuje C101 1 µF (do 21 V przy 15 kV) | — |
+
+Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14,4 i 18 V, impulsy 1 i 2a, utrata akumulatora, skok do 33,8 V, wyładowania 8 i 15 kV.
 
 ### 8.5 Złącza HMI (31.12.2026, decyzje Pawła)
 
@@ -1134,7 +1147,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~173 mA, ciągle ≤ 244 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 235 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 261 mA |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~173 mA, ciągle ≤ 244 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 235 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 262 mA |
 | **System sterujący razem** | **~280 mA** | **~3,2 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |

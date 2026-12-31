@@ -1,15 +1,16 @@
-# Schemat ECU — arkusze PDF do przerysowania
+# Schemat ECU i HMI — arkusze PDF
 
 Paweł przerysowuje arkusze w Autodesk i projektuje PCB. Claude przygotowuje arkusze, netlistę i kontrolę (ustalenie 27.11.2026).
 
 ## Zasada: rysunek jest źródłem netlisty
 
-Każdy arkusz to skrypt w `ecu/`. Rysując element, skrypt zapisuje, do jakiej sieci należy każdy jego pin. Dwie różne sieci w jednym punkcie rysunku zatrzymują generowanie. Z tego samego zapisu powstają:
+Każdy arkusz to skrypt w `ecu/` albo `hmi/`. Rysując element, skrypt zapisuje, do jakiej sieci należy każdy jego pin. Dwie różne sieci w jednym punkcie rysunku zatrzymują generowanie. Z tego samego zapisu powstają:
 
 | Plik | Do czego |
 |---|---|
 | `wynik/ECU-schemat.pdf` | Arkusze A3 do przerysowania (od 29.11.2026 każdy arkusz: strona rysunku z uwagami, strony elementów ze źródłami wartości, strony listy połączeń — tabele dzielone na strony): rysunek, tabela elementów ze źródłem każdej wartości, uwagi do PCB, lista decyzji ⚠. **Po każdym arkuszu strona „lista połączeń pin po pinie”**: z czym, przez co, dlaczego (źródło) i kolumna ✓ do odhaczania — sprawdzenie poprawności z kartą i zgodności przerysowania (decyzja Pawła 28.11.2026) |
 | `SKROTY.md` | **Słownik:** oznaczenia elementów, budowa nazw sieci, piny złączy, oznaczenia diod serwisowych, skróty z opisów i tabela wszystkich sieci z rozwinięciem i znaczeniem (tabelę generuje `scripts/skroty.py`) |
+| `wynik/HMI-schemat.pdf`, `wynik/HMI-netlista.csv` | To samo dla płytki HMI (arkusze H1–H8, od 31.12.2026); numery części w `dane/bom_hmi.py` |
 | `wynik/ECU-netlista.csv` | Netlista (arkusz; sieć; element; pin) — porównanie ze schematem w Autodesk po eksporcie netlisty |
 | `wynik/ECU-BOM.xlsx` | **Lista materiałowa do zakupu** (etap zamknięty 23.12.2026): ECU A — oznaczenia, ilość na 1 ECU, numer, opis, kwalifikacja, zamienniki pozycji o słabej dostępności; osobne karty: różnice B i C, nieobsadzone, wtyki i narzędzia |
 | `wynik/ECU-BOM.csv` | Ta sama lista w postaci tekstowej, warianty A/B/C, ze statusem. Obie generuje `scripts/bom.py` z arkuszy i `dane/bom.py` (źródło numerów, zamienników i obsadzenia wariantowego). W tabelach elementów PDF numer z dopiskiem „(BOM)” pochodzi z `dane/bom.py` |
@@ -18,7 +19,7 @@ Każdy arkusz to skrypt w `ecu/`. Rysując element, skrypt zapisuje, do jakiej s
 
 **Jeden plik PDF dla całego ECU** (decyzja Pawła 28.11.2026): strona 1 — spis arkuszy z rewizją i statusem („sprawdzony” / „do przeglądu”), potem kolejno arkusze, każdy ze stroną listy połączeń. Rewizję, datę i status ustawia każdy arkusz (`REW`, `DATA`, `STATUS`); zmiana arkusza = nowa rewizja i status „do przeglądu”.
 
-Uruchomienie: `python3 schemat/generuj.py`. Wymaga `schemdraw` (biblioteka MIT, instalowana z repozytorium autora na GitHub) i matplotlib.
+Uruchomienie: `python3 schemat/generuj.py` (oba zestawy) albo z dopiskiem `ecu` lub `hmi`. Wymaga `schemdraw` (biblioteka MIT, instalowana z repozytorium autora na GitHub) i matplotlib.
 
 ## Kontrola (`kontrola_schematu.py`, przy każdym generowaniu)
 
@@ -73,4 +74,18 @@ Test negatywny kontroli: zła para pin/numer MCU, pin bez połączenia, element-
 | 8 Złącze | 8.1 | Złącze wiązki J8101: TE AMPSEAL 35 (1-776163-1), styki złocone — 34 obwody + 1 zapas (decyzja Pawła 20.12.2026); zapłon J3101 na 3.1 (`scripts/zlacze_bilans.py`) | **rew. C 21.12.2026 — tylko nazwy pinów J8101 po angielsku, sprawdzony przez Pawła 21.12.2026** (RELAY −, INJ1/2 −, LAMP PWM, SPARE, GND HMI/SW, GND PWR, WHEEL, CAM, PRESS, IBAT, NTC CLT, NTC IAT, GEAR, +5 V SENS, GND SENS; symbol „gold contacts, key 1”); **rew. B 20.12.2026 — sprawdzony przez Pawła 20.12.2026** (rew. A z Molex MX150 unieważniona) |
 | 9 Serwis | 9.1 | Diody serwisowe (12): szyny 3V3/5V/VSEN, USB, CAN (wydłużenie impulsu RXD: BSS84AK + RC 100 nF / 220 kΩ + BVSS138L), bufory ENDRV, KILL1, KILL2 (BVSS138L, bramka 1 MΩ), RUN/ERR/IGN z procesora, HV (4 × 390 kΩ do GND_IGN, BAS16-Q antyrównolegle) (ECU-DIA-006, `produkt.md` 3.5, `scripts/diody_serwisowe.py`) | **rew. E 31.12.2026 — tylko opisy, sprawdzony przez Pawła 31.12.2026:** łańcuch diody HV ma inną wartość niż łańcuch rozładowujący (330 kΩ w 3.1); połączenia bez zmian; **rew. D 22.12.2026 — sprawdzony przez Pawła 23.12.2026:** Q9102–Q9105 onsemi BVSS138L — zamienniki Nexperii -Q z długim terminem (decyzja Pawła 22.12.2026); **rew. C 21.12.2026:** obudowa D9113 BAS16-Q: SOT23; dioda HV z łańcuchem obsadzana tylko w A; **rew. B 21.12.2026 — tylko opisy, sprawdzony przez Pawła 21.12.2026:** łańcuch diody HV liczony dla napięcia projektowego 600 V (ECU-IGN-027, decyzja Pawła 21.12.2026) — 150 V i 58 mW na rezystor; **rew. A — sprawdzony przez Pawła 21.12.2026** (nazwy sieci i oznaczenia diod po angielsku: RUN, ERR, IGN, HV); diody LED ROHM SML-D15xWT86C i SMLD12BN1WT86C zatwierdzone przez Pawła 21.12.2026 |
 
-HMI — osobny zestaw arkuszy po ECU.
+## Arkusze HMI
+
+Osobny zestaw: numery H1–H8, oznaczenia elementów z trzema cyframi (arkusz H1 → R101, U101), wynik w `wynik/HMI-schemat.pdf`.
+
+| Arkusz | Zawartość | Stan |
+|---|---|---|
+| H1 | Zasilanie: wejście 12 V z diodą, przetwornica 3,15 V (MCP16331), stabilizator 5 V dla CAN (TLS810D1EJV50), włączanie z INH (`scripts/hmi_wejscie.py`, `scripts/hmi_szyny.py`) | **rew. A 31.12.2026 — do przeglądu** |
+| H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | — |
+| H3 | Układ graficzny BT818Q-R, pamięć S25FL256L, kwarc 12 MHz | — |
+| H4 | Ekran: gniazdo taśmy FH28K-50S-0.5SH, linie obrazu i start panelu | — |
+| H5 | Podświetlenie ekranu: TLD5097EP, SEPIC (`scripts/podswietlenie.py`) | — |
+| H6 | CAN TJA1043 i wybudzanie | — |
+| H7 | Przyciski z podświetleniem, pomiary, czujnik światła (`scripts/drabinka_hmi.py`) | — |
+| H8 | Złącze główne M12, dioda serwisowa, pola testowe | — |
+
