@@ -892,7 +892,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | # | Decyzja | Wybór | Uzasadnienie |
 |---|---|---|---|
 | H.1 | Własny procesor | Tak | Obsługa CAN, przycisków, wyświetlacza, lokalnej konfiguracji |
-| H.2 | Procesor | **STM32G474RET3** — ten sam procesor co ECU w obudowie LQFP-64: Cortex-M4 z FPU 170 MHz, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; −40…+125 °C (T3, margines SYS-ENV-003b przy panelu do 70 °C). **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. Wolne piny Quad-SPI i FDCAN w LQFP-64 — do sprawdzenia przy przydziale pinów |
+| H.2 | Procesor | **STM32G474RET3** — ten sam procesor co ECU w obudowie LQFP-64: Cortex-M4 z FPU, do 170 MHz, **w HMI 80 MHz** (ekran wzorcowy zajmuje do 9 %, a pobór z ECU spada o ok. 13 mA — `scripts/hmi_szyny.py`), przydział 39 z 52 pinów: `scripts/piny_hmi.py`, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; −40…+125 °C (T3, margines SYS-ENV-003b przy panelu do 70 °C). **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. Wolne piny Quad-SPI i FDCAN w LQFP-64 — do sprawdzenia przy przydziale pinów |
 | H.3 | Wyświetlacz | **Goły panel Riverdi RVT35HITNWC00-B** — 3,5", IPS, 480×320 w układzie poziomym (panel ma fizycznie 320×480, obraz obraca EVE), szkło przednie klejone optycznie, 1200 cd/m² przy 100 mA, złącze RGB i SPI (sterownik ILI9488 na szkle), szkło 93,34 × 59,56 mm, grubość 5,66 mm; dotyk nieużywany. **Podświetlenie do 80 mA** (960 cd/m²), żeby zmieścić się w prądzie z ECU. **Decyzja Pawła 31.12.2026** — zamiast gotowego modułu RVT35HHBFWN00 (karta: Rev 1.2) | Własna płytka i tak jest potrzebna; panel ze szkłem jest tańszy od modułu bez szkła, jaśniejszy i ma dwa razy więcej punktów. Kontrast w słońcu 3,4:1 (rozdz. 8.2) |
 | H.3a | Układ graficzny | **Bridgetek BT818Q-R (EVE4) na płytce HMI**, wyjście 24-bit RGB do panelu, Quad-SPI do procesora, kwarc 12 MHz, zasilanie 3,3 V. −40…+85 °C, **bez AEC-Q — odstępstwo zatwierdzone przez Pawła 31.12.2026** (`otwarte.md` rozdz. 9) | Te same możliwości co BT817Q z modułu; animacje i przezroczystości bez obciążania procesora. BT818 różni się od BT817 tylko wejściami dotyku, których nie używamy |
 | H.4 | Przyciski | 4 szt. (góra, dół, wybór, wstecz), IP6K7 + IP6K9K (SYS-ENV-005), automotive-grade, 1 M cykli, złocone styki | — |
@@ -902,11 +902,11 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | Deutsch DTM04-4P: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) | DTM to miniaturowa wersja DT: styki rozmiaru 20, 7,5 A/pin przy 125 °C (13 A ma DT z rozmiarem 16 — poprawione 18.12.2026); te same styki co Deutsch DRC |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | Dwie przetwornice: 5 V i 3,3 V, do tego przetwornica podświetlenia (ok. 14 V, 80 mA) i zasilanie panelu 2,5–3,3 V (karta: powyżej 3,3 V uszkodzenie) — **podział do przeliczenia przy drzewie zasilania HMI** (dawniej 5 V zasilało moduł wyświetlacza). **Obie włączane wyjściem INH transceivera HMI; w uśpieniu obie wyłączone** (zmiana 18.10.2026) | Ta sama architektura co ECU (rozdz. 6). TJA1043 HMI zasilany z +12 V stałego ze złącza DTM04 |
+| H.11 | Zasilanie | **Propozycja 31.12.2026 (`scripts/hmi_szyny.py`), do akceptacji Pawła:** (1) przetwornica z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V), zapas 48 mV z każdej strony przy odchyłkach i skokach napięcia; (2) mały stabilizator **5 V** tylko dla TJA1043; (3) **przetwornica podświetlenia wprost z 12 V**, stały prąd 80 mA przy 13,5–17 V, praca także przy napięciu akumulatora wyższym od napięcia diod, jasność sterowana przez procesor (PWM). Pobór typowo 159 mA, ciągle najwyżej 240 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu obie wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza DTM04 |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; numer do doboru przy arkuszu (od 31.12.2026; dawniej w module wyświetlacza) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | Cyfrowy na PCB, blisko wyświetlacza | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
-| H.15 | Czujnik światła (od 25.11.2026, O-055) | Cyfrowy, I²C (wspólna magistrala z czujnikiem temperatury), AEC-Q100 — **do doboru przy schemacie HMI** (arkusz 11 pól); rozdzielczość ≤ 1 lx w dolnym zakresie, nasycenie powyżej ~1000 lx dopuszczalne. Zasilany z szyn HMI — w uśpieniu wyłączony | Automatyczna jasność (HMI-UI-014). **Miejsce do ustalenia:** szkło panelu ma czarny brzeg bez okienka, więc czujnik nie może być za nim — potrzebne okienko w ramce obudowy (O-082) |
+| H.15 | Czujnik światła (od 25.11.2026, O-055) | Cyfrowy, I²C (wspólna magistrala z czujnikiem temperatury), AEC-Q100 — **do doboru przy schemacie HMI** (arkusz 11 pól); rozdzielczość ≤ 1 lx w dolnym zakresie, nasycenie powyżej ~1000 lx dopuszczalne. Zasilany z szyn HMI — w uśpieniu wyłączony | Automatyczna jasność (HMI-UI-014). **Za okienkiem w ramce obudowy** (decyzja Pawła 31.12.2026) — szkło panelu ma czarny brzeg bez okienka |
 
 ### 8.1 Uśpienie HMI
 
@@ -914,7 +914,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 **Zabezpieczenie przed utratą polecenia:** gdyby ramka zaginęła, HMI zostałoby wybudzone na stałe i rozładowało akumulator. Dlatego **HMI ma własny timeout awaryjny** — brak jakiejkolwiek ramki z ECU przez **30 s** skutkuje samodzielnym zaśnięciem.
 
-W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, dwie wyłączone przetwornice ≤ 10, TVS ≤ 5, dioda polaryzacji 0 — **razem ≤ 60 µA**. System ECU + HMI **≤ 191,0 µA** (ECU ≤ 131,0 — rozdz. 6.1, 29.11.2026; HMI ≤ 60) wobec SYS-PWR-002 (250 µA). *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
+W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy zasilania razem ≤ 10 (warunek doboru trzech układów z H.11), TVS ≤ 5, dioda polaryzacji 0 — **razem ≤ 60 µA**. System ECU + HMI **≤ 191,0 µA** (ECU ≤ 131,0 — rozdz. 6.1, 29.11.2026; HMI ≤ 60) wobec SYS-PWR-002 (250 µA). *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
 
 **Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 150 kΩ i drabinką ≤ 2,3 kΩ spełniony z dużym zapasem. Nacisk budzący tylko budzi.
 
@@ -980,7 +980,8 @@ W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera
 - **kolor jasny, aluminium** — czarna obudowa nie przechodzi przy żadnym kontakcie cieplnym;
 - **ramka obudowy zasłania czarny brzeg szkła** (szkło 93,34 × 59,56 mm, pole przezroczyste ok. 74 × 49,6 mm);
 - **kontakt cieplny panelu i płytki z obudową ≥ 0,5 W/K** (z odkrytym brzegiem byłoby ≥ 3,9 W/K);
-- bez dodatkowej szyby przed panelem — odbicia z drugiej szczeliny powietrznej psują kontrast.
+- bez dodatkowej szyby przed panelem — odbicia z drugiej szczeliny powietrznej psują kontrast;
+- **przezroczyste okienko nad czujnikiem światła** w ramce obok ekranu (decyzja Pawła 31.12.2026).
 
 **Czytelność (decyzje Pawła 11.11.2026 i 31.12.2026):** o czytelności w słońcu decyduje odbicie jasnego nieba od szkła. Model: niebo 6000 cd/m² odbite lustrzanie, 80 klx rozproszone (HMI-UI-005), kontrast panelu 700:1 (karta).
 
@@ -991,6 +992,8 @@ W uśpieniu (od 18.10.2026): **obie szyny HMI wyłączone przez INH transceivera
 | Dla porównania: szyba ze szczeliną powietrzną, bez powłok | ~15 % | 1,8:1 ❌ |
 
 **Kryterium projektowe: suma odbić ≤ 5 %, kontrast w modelu ≥ 3:1**; potwierdzenie testem HMI-UI-005. Kontrast 3:1 wymaga ≥ 810 cd/m² przy 80 mA; karta podaje tylko jasność typową, bez najmniejszej (O-082).
+
+**Przy najwyższym ciągłym poborze HMI** (2,87 W zamiast 2,4 W w modelu) panel ma 67,6 °C.
 
 **Ograniczenia modelu:** pochłanianie słońca w panelu (wrażliwość ±2,5 K), postój bez wiatru jako najgorszy przypadek (pominięte chłodzenie przez zimne niebo), kontakt cieplny jako jedna liczba, odbicia z typowych współczynników — do zweryfikowania na gotowym HMI (Z30).
 
@@ -1005,8 +1008,8 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~222 mA | ~2,4 W na szynach (nowy panel, 31.12.2026); do przeliczenia przy drzewie zasilania HMI. Granica: bezpiecznik F5401 w ECU trzyma 240 mA przy 82 °C |
-| **System sterujący razem** | **~330 mA** | **~3,9 W** |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~159 mA, ciągle ≤ 240 mA | ~1,9 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 w ECU: przy 83 °C w ECU trzyma 236 mA, HMI bierze wtedy ≤ 231 mA (akumulator ≥ 12,6 V); na postoju (63 °C) 321 mA |
+| **System sterujący razem** | **~280 mA** | **~3,2 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
 | Oświetlenie: przód 35 W (halogen fabryczny albo lampa LED — ECU-AUX-005, cel Pawła 26.11.2026), tył ~5 W | ~3,3 A | ~40 W |
@@ -1088,7 +1091,7 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | **HMI** — RAM (128 KB) | **32–59 KB** | 64 KB | ✅ |
 | **HMI** — procesor przy ekranie wzorcowym 60 Hz | **~2–4 %** | 60 % | ✅ |
 | **HMI** — pamięć zasobów (32 MB, H.12) | **~14,1 MB (44 %)** — `firmware.md` J.1 | 16 MB | ✅ |
-| **HMI** — pamięć graficzna EVE4 (1 MB) | **400–700 KB** — szacunek z animacją startową w 480×320, dowód na gotowej płytce (HMI-UI-015) | 768 KB (75 %, decyzja Pawła) | ✅ |
+| **HMI** — pamięć graficzna EVE4 (1 MB) | **648 KB w ekranie wzorcowym** (`scripts/ekran_eve.py`), dowód na gotowej płytce (HMI-UI-015) | 768 KB (75 %, decyzja Pawła) | ✅ |
 | **HMI** — lista wyświetlania EVE4 (2048 poleceń) | **600–1000** przy ekranie wzorcowym — szacunek, dowód na gotowej płytce | 1536 (75 %) | ✅ |
 
 **Zmiany wymuszone budżetem (decyzje Pawła 26.11.2026):** HMI na **STM32G474RE** — ten sam procesor co ECU (najpierw STM32G0B1xE z budżetu pamięci, potem zmiana ze względu na wymaganie wyglądu HMI-UI-015); osobna pamięć W25Q na płytce HMI usunięta — zasoby w 32 MB modułu wyświetlacza (31.12.2026: moduł zastąpiony własną płytką, pamięć 32 MB wraca na płytkę HMI); jeden slot aplikacji ECU i obrazy w pamięci zewnętrznej zamiast dwóch slotów (`firmware.md` H.1); W25Q128 zamiast W25Q64; CAN do 80 % tylko w trybie aktualizacji. Przy dwóch slotach aplikacja (112 KB granicy) i bootloader (16 KB) przekraczały granice.

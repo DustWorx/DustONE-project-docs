@@ -96,7 +96,10 @@ Ogólne:
 | `wal_wciskany.py` | Ogranicznik obrotów a wał z wciskanym czopem (`firmware.md` C.2.3): moment w połączeniu czopa przy odcince, zwykłej jeździe, poślizgu sprzęgła i zatarciu wobec szacowanej nośności wcisku; rozciąganie korbowodu |
 | `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu dla panelu RVT35HITNWC00-B; błąd = kod 1 (panel > 70 °C albo kontrast < 3:1) |
-| `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora |
+| `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora ECU |
+| `piny_hmi.py` | Przydział pinów procesora HMI (LQFP64) wobec tabeli z karty `schemat/dane/stm32g474ret_io.csv`: funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
+| `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
+| `hmi_szyny.py` | HMI: szyna logiki 3,15 V wobec granic BT818Q i panelu, porównanie układów zasilania, pobór z ECU wobec bezpiecznika F5401; po doborze przetwornic wpisać sprawności z kart; błąd = kod 1 |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |
 | `wejscia_adc.py` | Napięcia na pinach ADC przy zwarciu wiązki do akumulatora i bez zasilania procesora (O-073) |
 

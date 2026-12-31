@@ -25,8 +25,8 @@ SZK_APP_FLASH, SZK_APP_RAM = 37.7, 9.5   # KB; RAM z 4 KB stosu
 SZK_BOOT_FLASH = 15.9
 SZK_HMI_FLASH, SZK_HMI_RAM, SZK_HMI_BOOT = 14.8, 5.2, 6.2
 
-# --- HMI STM32G474RE: 170 MHz Cortex-M4F, 128 KB RAM (od 26.11.2026); ekran wzorcowy HMI-UI-015 przy 60 Hz
-HMI_SLOT_KB, HMI_BOOT_KB, HMI_RAM_KB, HMI_MHZ = 224, 32, 128, 170
+# --- HMI STM32G474RE: 80 MHz Cortex-M4F (do 170; mniejszy pobor z ECU, hmi_szyny.py), 128 KB RAM; ekran wzorcowy HMI-UI-015 przy 60 Hz
+HMI_SLOT_KB, HMI_BOOT_KB, HMI_RAM_KB, HMI_MHZ = 224, 32, 128, 80
 HMI_LOGIKA = [
     ('sterownik EVE4 BT818Q: koprocesor, Quad-SPI z DMA, flash zasobow, start panelu ILI9488', 6, 12),
     ('silnik animacji: krzywe, przejscia, sekwencje klatek', 3, 6),
@@ -65,7 +65,7 @@ MODUL = [
     ('ustawienia HMI (rekordy H.3)', 64),
 ]
 EVE_RAM_G_KB, EVE_DL = 1024, 2048
-EVE_RAM_G = (400, 700)   # KB, szacunek: czcionki, obrazy czeste, stale fragmenty listy, dekodowanie animacji startowej 480 x 320 x 2 B = 300 KB (320 x 240: 150 KB)
+EVE_RAM_G = (400, 700)   # KB, wyliczenie dla ekranu wzorcowego: 648 KB (ekran_eve.py); czcionki, obrazy czeste, stale fragmenty listy, dekodowanie animacji startowej 480 x 320 x 2 B = 300 KB (320 x 240: 150 KB)
 EVE_DL_WZOR = (600, 1000)  # polecen na klatke ekranu wzorcowego, szacunek
 
 # --- logika aplikacji ECU: (modul, KB min, KB max) - szacunek
@@ -198,6 +198,7 @@ def main():
     print('\nHMI - procesor (%d MHz, Cortex-M4F), ekran wzorcowy' % HMI_MHZ)
     lo = hi = 0.0
     for n, f, a, b in HMI_CPU:
+        a, b = a * 170 / HMI_MHZ, b * 170 / HMI_MHZ      # czasy w HMI_CPU podane dla 170 MHz
         wiersz(f'{n} ({f:.0f}/s)', 100 * f * a * 1e-6, 100 * f * b * 1e-6, '%')
         lo += 100 * f * a * 1e-6; hi += 100 * f * b * 1e-6
     ok &= ocena('razem', lo, hi, 100 * G_CPU, '%')
