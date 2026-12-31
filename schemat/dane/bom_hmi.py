@@ -16,6 +16,8 @@ CZESCI = {
     'BT818Q-R': ('Bridgetek', 'układ graficzny EVE4, VQFN-64 9 × 9 mm', 'bez AEC-Q — odstępstwo 31.12.2026'),
     'S25FL256LAGMFM000': ('Infineon', 'pamięć NOR flash 256 Mbit, SO-16', 'AEC-Q100'),
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Abracon', 'kwarc 12 MHz 12 pF, 3,2 × 2,5 mm', 'AEC-Q200'),
+    'FH28K-50S-0.5SH': ('Hirose', 'gniazdo taśmy 50 × 0,5 mm, styki od spodu, zatrzask', 'bez AEC-Q — złącze'),
+    'EXB38V470JV': ('Panasonic', 'drabinka 4 × 47 Ω ±5 %, 1206 (4 × 0603)', 'AEC-Q200'),
     'AC0603JRNPO9BN150': ('Yageo', 'MLCC 15 pF ±5 % 50 V C0G 0603', 'AEC-Q200'),
 }
 
@@ -28,6 +30,8 @@ WG_OZNACZENIA = {
     'U201': 'STM32G483VET6', 'FB201': 'BLM18KG601SH1D', 'Y201': 'ABM8AIG-8.000MHZ-8-V1R-T', 'J201': 'FTSH-105-01-L-DV-007-K',
     # H3 układ graficzny
     'U301': 'BT818Q-R', 'U302': 'S25FL256LAGMFM000', 'Y301': 'ABM8AIG-12.000MHZ-12-2Z-T3', 'C311': 'AC0603JRNPO9BN150', 'C312': 'AC0603JRNPO9BN150',
+    # H4 ekran
+    'J401': 'FH28K-50S-0.5SH', **{f'RN40{i}': 'EXB38V470JV' for i in range(1, 8)},
 }
 
 STATUS = {
@@ -36,8 +40,10 @@ STATUS = {
     'BAT46WQ-7-F': ('na stanie, cykl życia niesprawdzony', 'TME 2921 szt.', '2026-12-31'),
     'SRP4020TA-150M': ('Active', 'DigiKey ok. 2000 szt., Farnell ok. 2700 szt., RS; TME tylko w paczce 841 szt.', '2026-12-31'),
     'ERA-3AEB163V': ('na stanie, cykl życia niesprawdzony', 'RS; TME 7 szt., 5000 szt. 26.02.2027', '2026-12-31'),
-    'BT818Q-R': ('niesprawdzony u producenta', 'TME: BT818Q-R tylko szpula 2600 szt.; ten sam układ na tacce BT818Q-T 45 szt. (do wyczerpania)', '2026-12-31'),
+    'BT818Q-R': ('niesprawdzony u producenta', 'TME: BT818Q-R tylko szpula 2600 szt.; ten sam układ na tacce BT818Q-T 45 szt. (do wyczerpania); na stanie TME także według Pawła 31.12.2026', '2026-12-31'),
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Active', 'DigiKey ok. 71 000 szt., Farnell ok. 5000 szt.; TME nie prowadzi', '2026-12-31'),
+    'FH28K-50S-0.5SH': ('na stanie, cykl życia niesprawdzony', 'Mouser 2700 szt. (sprawdził Paweł)', '2026-12-31'),
+    'EXB38V470JV': ('Active', 'TME 15 000 szt., DigiKey ok. 36 900 szt. (EXB-38V470JV)', '2027-01-01'),
     'AC0603JRNPO9BN150': ('na stanie, cykl życia niesprawdzony', 'TME 3030 szt. (oznaczony: trudno dostępny)', '2026-12-31'),
 }
 

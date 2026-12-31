@@ -493,11 +493,13 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **89** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **119** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4 |
+| `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4 |
+| `BL_CATHODE` | BackLight CATHODE | Podświetlenie panelu, minus diod (80 mA). | H4 |
 | `BL_FAULT_N` | BackLight FAULT, Negated | Sterownik podświetlenia zgłasza przerwę albo przepięcie. | H2 |
 | `BL_PWM` | BackLight Pulse Width Modulation | Jasność ekranu. | H2 |
 | `BOOT0` | BOOT mode 0 | Wybór startu; w masie przez R201 = start z pamięci programu. | H2 |
@@ -534,43 +536,71 @@ Sieci w schemacie: **89** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `KEY_LED_PWM` | KEY LED Pulse Width Modulation | Jasność podświetlenia przycisków. | H2 |
 | `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków. | H2 |
 | `KEY_SUPPLY` | KEY ladder SUPPLY | Pomiar zasilania drabinki przycisków. | H2 |
-| `LCD_B0` | LCD Blue bit 0 | Obraz: kolor niebieski, bit 0. | H3 |
-| `LCD_B1` | LCD Blue bit 1 | Obraz: kolor niebieski, bit 1. | H3 |
-| `LCD_B2` | LCD Blue bit 2 | Obraz: kolor niebieski, bit 2. | H3 |
-| `LCD_B3` | LCD Blue bit 3 | Obraz: kolor niebieski, bit 3. | H3 |
-| `LCD_B4` | LCD Blue bit 4 | Obraz: kolor niebieski, bit 4. | H3 |
-| `LCD_B5` | LCD Blue bit 5 | Obraz: kolor niebieski, bit 5. | H3 |
-| `LCD_B6` | LCD Blue bit 6 | Obraz: kolor niebieski, bit 6. | H3 |
-| `LCD_B7` | LCD Blue bit 7 | Obraz: kolor niebieski, bit 7. | H3 |
-| `LCD_CS_N` | LCD Chip Select, Negated | Wybór sterownika panelu ILI9488. | H2 |
-| `LCD_DCX` | LCD Data / Command select | Rozróżnia polecenie i dane dla sterownika panelu. | H2 |
-| `LCD_DE` | LCD Data Enable | Znacznik ważnych punktów obrazu. | H3 |
-| `LCD_G0` | LCD Green bit 0 | Obraz: kolor zielony, bit 0. | H3 |
-| `LCD_G1` | LCD Green bit 1 | Obraz: kolor zielony, bit 1. | H3 |
-| `LCD_G2` | LCD Green bit 2 | Obraz: kolor zielony, bit 2. | H3 |
-| `LCD_G3` | LCD Green bit 3 | Obraz: kolor zielony, bit 3. | H3 |
-| `LCD_G4` | LCD Green bit 4 | Obraz: kolor zielony, bit 4. | H3 |
-| `LCD_G5` | LCD Green bit 5 | Obraz: kolor zielony, bit 5. | H3 |
-| `LCD_G6` | LCD Green bit 6 | Obraz: kolor zielony, bit 6. | H3 |
-| `LCD_G7` | LCD Green bit 7 | Obraz: kolor zielony, bit 7. | H3 |
-| `LCD_HSYNC` | LCD Horizontal SYNChronisation | Początek linii obrazu. | H3 |
-| `LCD_PCLK` | LCD Pixel CLocK | Zegar punktów obrazu, 12 MHz. | H3 |
-| `LCD_R0` | LCD Red bit 0 | Obraz: kolor czerwony, bit 0. | H3 |
-| `LCD_R1` | LCD Red bit 1 | Obraz: kolor czerwony, bit 1. | H3 |
-| `LCD_R2` | LCD Red bit 2 | Obraz: kolor czerwony, bit 2. | H3 |
-| `LCD_R3` | LCD Red bit 3 | Obraz: kolor czerwony, bit 3. | H3 |
-| `LCD_R4` | LCD Red bit 4 | Obraz: kolor czerwony, bit 4. | H3 |
-| `LCD_R5` | LCD Red bit 5 | Obraz: kolor czerwony, bit 5. | H3 |
-| `LCD_R6` | LCD Red bit 6 | Obraz: kolor czerwony, bit 6. | H3 |
-| `LCD_R7` | LCD Red bit 7 | Obraz: kolor czerwony, bit 7. | H3 |
-| `LCD_RESET_N` | LCD RESET, Negated | Reset panelu. | H2 |
-| `LCD_SCK` | LCD Serial ClocK | Zegar SPI do sterownika panelu. | H2 |
-| `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2 |
-| `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2 |
-| `LCD_VSYNC` | LCD Vertical SYNChronisation | Początek obrazu. | H3 |
+| `LCD_B0` | LCD Blue bit 0 | Pin B0 układu graficznego: niesie kolor czerwony, bit 0 (arkusz H4). | H3, H4 |
+| `LCD_B1` | LCD Blue bit 1 | Pin B1 układu graficznego: niesie kolor czerwony, bit 1 (arkusz H4). | H3, H4 |
+| `LCD_B2` | LCD Blue bit 2 | Pin B2 układu graficznego: niesie kolor czerwony, bit 2 (arkusz H4). | H3, H4 |
+| `LCD_B3` | LCD Blue bit 3 | Pin B3 układu graficznego: niesie kolor czerwony, bit 3 (arkusz H4). | H3, H4 |
+| `LCD_B4` | LCD Blue bit 4 | Pin B4 układu graficznego: niesie kolor czerwony, bit 4 (arkusz H4). | H3, H4 |
+| `LCD_B5` | LCD Blue bit 5 | Pin B5 układu graficznego: niesie kolor czerwony, bit 5 (arkusz H4). | H3, H4 |
+| `LCD_B6` | LCD Blue bit 6 | Pin B6 układu graficznego: niesie kolor czerwony, bit 6 (arkusz H4). | H3, H4 |
+| `LCD_B7` | LCD Blue bit 7 | Pin B7 układu graficznego: niesie kolor czerwony, bit 7 (arkusz H4). | H3, H4 |
+| `LCD_CS_N` | LCD Chip Select, Negated | Wybór sterownika panelu ILI9488. | H2, H4 |
+| `LCD_DCX` | LCD Data / Command select | Rozróżnia polecenie i dane dla sterownika panelu. | H2, H4 |
+| `LCD_DE` | LCD Data Enable | Znacznik ważnych punktów obrazu. | H3, H4 |
+| `LCD_G0` | LCD Green bit 0 | Pin G0 układu graficznego: niesie kolor zielony, bit 0 (arkusz H4). | H3, H4 |
+| `LCD_G1` | LCD Green bit 1 | Pin G1 układu graficznego: niesie kolor zielony, bit 1 (arkusz H4). | H3, H4 |
+| `LCD_G2` | LCD Green bit 2 | Pin G2 układu graficznego: niesie kolor zielony, bit 2 (arkusz H4). | H3, H4 |
+| `LCD_G3` | LCD Green bit 3 | Pin G3 układu graficznego: niesie kolor zielony, bit 3 (arkusz H4). | H3, H4 |
+| `LCD_G4` | LCD Green bit 4 | Pin G4 układu graficznego: niesie kolor zielony, bit 4 (arkusz H4). | H3, H4 |
+| `LCD_G5` | LCD Green bit 5 | Pin G5 układu graficznego: niesie kolor zielony, bit 5 (arkusz H4). | H3, H4 |
+| `LCD_G6` | LCD Green bit 6 | Pin G6 układu graficznego: niesie kolor zielony, bit 6 (arkusz H4). | H3, H4 |
+| `LCD_G7` | LCD Green bit 7 | Pin G7 układu graficznego: niesie kolor zielony, bit 7 (arkusz H4). | H3, H4 |
+| `LCD_HSYNC` | LCD Horizontal SYNChronisation | Początek linii obrazu. | H3, H4 |
+| `LCD_PCLK` | LCD Pixel CLocK | Zegar punktów obrazu, 12 MHz. | H3, H4 |
+| `LCD_R0` | LCD Red bit 0 | Pin R0 układu graficznego: niesie kolor niebieski, bit 0 (arkusz H4). | H3, H4 |
+| `LCD_R1` | LCD Red bit 1 | Pin R1 układu graficznego: niesie kolor niebieski, bit 1 (arkusz H4). | H3, H4 |
+| `LCD_R2` | LCD Red bit 2 | Pin R2 układu graficznego: niesie kolor niebieski, bit 2 (arkusz H4). | H3, H4 |
+| `LCD_R3` | LCD Red bit 3 | Pin R3 układu graficznego: niesie kolor niebieski, bit 3 (arkusz H4). | H3, H4 |
+| `LCD_R4` | LCD Red bit 4 | Pin R4 układu graficznego: niesie kolor niebieski, bit 4 (arkusz H4). | H3, H4 |
+| `LCD_R5` | LCD Red bit 5 | Pin R5 układu graficznego: niesie kolor niebieski, bit 5 (arkusz H4). | H3, H4 |
+| `LCD_R6` | LCD Red bit 6 | Pin R6 układu graficznego: niesie kolor niebieski, bit 6 (arkusz H4). | H3, H4 |
+| `LCD_R7` | LCD Red bit 7 | Pin R7 układu graficznego: niesie kolor niebieski, bit 7 (arkusz H4). | H3, H4 |
+| `LCD_RESET_N` | LCD RESET, Negated | Reset panelu. | H2, H4 |
+| `LCD_SCK` | LCD Serial ClocK | Zegar SPI do sterownika panelu. | H2, H4 |
+| `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2, H4 |
+| `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2, H4 |
+| `LCD_VSYNC` | LCD Vertical SYNChronisation | Początek obrazu. | H3, H4 |
 | `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2 |
-| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4 |
 | `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
+| `PNL_DB0` | PaNeL Data Bit 0 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 0. | H4 |
+| `PNL_DB1` | PaNeL Data Bit 1 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 1. | H4 |
+| `PNL_DB10` | PaNeL Data Bit 10 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 2. | H4 |
+| `PNL_DB11` | PaNeL Data Bit 11 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 3. | H4 |
+| `PNL_DB12` | PaNeL Data Bit 12 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 4. | H4 |
+| `PNL_DB13` | PaNeL Data Bit 13 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 5. | H4 |
+| `PNL_DB14` | PaNeL Data Bit 14 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 6. | H4 |
+| `PNL_DB15` | PaNeL Data Bit 15 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 7. | H4 |
+| `PNL_DB16` | PaNeL Data Bit 16 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 0. | H4 |
+| `PNL_DB17` | PaNeL Data Bit 17 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 1. | H4 |
+| `PNL_DB18` | PaNeL Data Bit 18 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 2. | H4 |
+| `PNL_DB19` | PaNeL Data Bit 19 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 3. | H4 |
+| `PNL_DB2` | PaNeL Data Bit 2 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 2. | H4 |
+| `PNL_DB20` | PaNeL Data Bit 20 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 4. | H4 |
+| `PNL_DB21` | PaNeL Data Bit 21 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 5. | H4 |
+| `PNL_DB22` | PaNeL Data Bit 22 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 6. | H4 |
+| `PNL_DB23` | PaNeL Data Bit 23 | Obraz za rezystorem 47 Ω, przy panelu: kolor czerwony, bit 7. | H4 |
+| `PNL_DB3` | PaNeL Data Bit 3 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 3. | H4 |
+| `PNL_DB4` | PaNeL Data Bit 4 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 4. | H4 |
+| `PNL_DB5` | PaNeL Data Bit 5 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 5. | H4 |
+| `PNL_DB6` | PaNeL Data Bit 6 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 6. | H4 |
+| `PNL_DB7` | PaNeL Data Bit 7 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 7. | H4 |
+| `PNL_DB8` | PaNeL Data Bit 8 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 0. | H4 |
+| `PNL_DB9` | PaNeL Data Bit 9 | Obraz za rezystorem 47 Ω, przy panelu: kolor zielony, bit 1. | H4 |
+| `PNL_DE` | PaNeL Data Enable | Znacznik ważnych punktów za rezystorem 47 Ω. | H4 |
+| `PNL_HSYNC` | PaNeL Horizontal SYNChronisation | Początek linii za rezystorem 47 Ω. | H4 |
+| `PNL_PCLK` | PaNeL Pixel CLocK | Zegar punktów obrazu za rezystorem 47 Ω, przy panelu. | H4 |
+| `PNL_VSYNC` | PaNeL Vertical SYNChronisation | Początek obrazu za rezystorem 47 Ω. | H4 |
 | `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
 | `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
@@ -580,7 +610,7 @@ Sieci w schemacie: **89** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU. | H2 |
 | `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4 |
 | `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1 |
 | `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2 |
 | `XTAL_DRV` | crysTAL DRiVe | Kwarc 12 MHz za rezystorem R304. | H3 |

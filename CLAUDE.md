@@ -102,6 +102,7 @@ Ogólne:
 | `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
 | `hmi_szyny.py` | HMI: szyna logiki 3,15 V (MCP16331) wobec granic BT818Q i panelu, pobór z ECU wobec bezpiecznika F5401, pobór podświetlenia (wzór z `podswietlenie.py`), uśpienie wobec przydziału 100 µA; błąd = kod 1 |
 | `hmi_grafika.py` | (H3) Układ graficzny HMI: kondensatory i start kwarcu 12 MHz, moc w kwarcu, stabilizator 1,2 V, poziomy logiczne przy najniższej szynie, czasy łącza z procesorem i z pamięcią, rezystory podciągające; błąd = kod 1 |
+| `hmi_linie.py` | (H4) Linie obrazu do panelu: rezystory szeregowe, zakłócenie zegara obrazu w taśmie (z warstwą masy i bez), czasy danych, łącze ustawień ILI9488, reset, prąd styków; błąd = kod 1 (ok. 10 s) |
 | `hmi_wejscie.py` | (H1) Wejście i zasilanie HMI: dzielnik i dławik szyny 3,15 V, kondensatory, włączanie z INH, ciepło, zakłócenia na przewodzie z ECU, porównanie z drugą diodą TVS; błąd = kod 1 |
 | `podswietlenie.py` | HMI: dobór dławika podświetlenia (SEPIC, TLD5097EP) — symulacja takt po takcie: skakanie prądu przy 10/15/22 µH, prądy wobec nasycenia i progu, stabilność pętli, prąd diod przy włączeniu, rozruchu i zrzucie 35 V, sprawność; funkcji `sepic()` używa `hmi_szyny.py`; błąd = kod 1 (ok. 20 s) |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |

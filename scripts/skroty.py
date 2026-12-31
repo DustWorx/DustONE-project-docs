@@ -221,7 +221,12 @@ ROZW_HMI = {
     **{f'FLASH_IO{i}': (f'FLASH Input/Output {i}', 'Dane między BT818Q a pamięcią obrazów.') for i in range(4)},
     'XTAL_IN': ('crysTAL INput', 'Kwarc 12 MHz układu graficznego.'), 'XTAL_OUT': ('crysTAL OUTput', 'Kwarc 12 MHz układu graficznego.'),
     'XTAL_DRV': ('crysTAL DRiVe', 'Kwarc 12 MHz za rezystorem R304.'),
-    **{f'LCD_{k}{i}': (f'LCD {e} bit {i}', f'Obraz: kolor {p}, bit {i}.') for k, e, p in (('R', 'Red', 'czerwony'), ('G', 'Green', 'zielony'), ('B', 'Blue', 'niebieski')) for i in range(8)},
+    # grupy R i B zamienione na płytce, prostuje je REG_SWIZZLE = 2 (arkusz H4)
+    **{f'LCD_{k}{i}': (f'LCD {e} bit {i}', f'Pin {k}{i} układu graficznego: niesie kolor {p}, bit {i} (arkusz H4).') for k, e, p in (('R', 'Red', 'niebieski'), ('G', 'Green', 'zielony'), ('B', 'Blue', 'czerwony')) for i in range(8)},
+    **{f'PNL_DB{i}': (f'PaNeL Data Bit {i}', f'Obraz za rezystorem 47 Ω, przy panelu: kolor {("niebieski", "zielony", "czerwony")[i // 8]}, bit {i % 8}.') for i in range(24)},
+    'PNL_PCLK': ('PaNeL Pixel CLocK', 'Zegar punktów obrazu za rezystorem 47 Ω, przy panelu.'), 'PNL_DE': ('PaNeL Data Enable', 'Znacznik ważnych punktów za rezystorem 47 Ω.'),
+    'PNL_HSYNC': ('PaNeL Horizontal SYNChronisation', 'Początek linii za rezystorem 47 Ω.'), 'PNL_VSYNC': ('PaNeL Vertical SYNChronisation', 'Początek obrazu za rezystorem 47 Ω.'),
+    'BL_ANODE': ('BackLight ANODE', 'Podświetlenie panelu, plus diod (80 mA).'), 'BL_CATHODE': ('BackLight CATHODE', 'Podświetlenie panelu, minus diod (80 mA).'),
     'LCD_PCLK': ('LCD Pixel CLocK', 'Zegar punktów obrazu, 12 MHz.'), 'LCD_DE': ('LCD Data Enable', 'Znacznik ważnych punktów obrazu.'),
     'LCD_HSYNC': ('LCD Horizontal SYNChronisation', 'Początek linii obrazu.'), 'LCD_VSYNC': ('LCD Vertical SYNChronisation', 'Początek obrazu.'),
 }
