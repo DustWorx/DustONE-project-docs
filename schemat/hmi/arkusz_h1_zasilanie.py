@@ -10,7 +10,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H1', 'Zasilanie HMI — wejście 12 V, 3,15 V i 5 V'
 REW, DATA = 'A', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — rew. A'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 SW, SS = 'scripts/hmi_wejscie.py', 'scripts/hmi_szyny.py'
 MCP = 'Microchip MCP16331 DS20005308C'
 TLS = 'Infineon TLS810D1EJV50 rev. 1.1'

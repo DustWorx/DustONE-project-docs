@@ -31,8 +31,9 @@ PODSIECI_ECU = {'VDDA': 'VDD3_3',
 
 # HMI: wejście razem z kondensatorem przy złączu ≤ 47 µF (łagodny start, scripts/hmi_zasilanie.py p. 3); wyjście MCP16331 ≥ 40 µF nominalnie
 # (≥ 20 µF pod napięciem, scripts/hmi_wejscie.py p. 2); wyjście TLS810D1 ≥ 1 µF (karta P_5.1, u nas 2,2 µF)
-SZYNY_HMI = {'GND', 'VBAT_HMI', 'VDD3_15', 'VDD5_CAN', 'NC'}
-POJEMNOSC_HMI = {'VBAT_HMI': (10e-6, 47e-6), 'VDD3_15': (40e-6, 200e-6), 'VDD5_CAN': (2e-6, 20e-6)}
+SZYNY_HMI = {'GND', 'VBAT_HMI', 'VDD3_15', 'VDD5_CAN', 'VDD1V2', 'NC'}
+POJEMNOSC_HMI = {'VBAT_HMI': (10e-6, 47e-6), 'VDD3_15': (40e-6, 200e-6), 'VDD5_CAN': (2e-6, 20e-6),
+                 'VDD1V2': (4.7e-6, 22e-6)}      # stabilizator w BT818Q: ≥ 3,3 µF pod napięciem (scripts/hmi_grafika.py p. 2)
 PODSIECI_HMI = {'HMI_PWR': 'VBAT_HMI', 'VDDA': 'VDD3_15'}
 
 

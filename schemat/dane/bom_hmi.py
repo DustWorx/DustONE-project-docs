@@ -13,6 +13,10 @@ CZESCI = {
     'BAT46WQ-7-F': ('Diodes Inc.', 'Schottky 100 V 150 mA, SOD-123', 'AEC-Q101'),
     'SRP4020TA-150M': ('Bourns', 'dławik 15 µH 1,5 A (nasycenie 1,9 A), 4,45 × 4,06 × 2,0 mm', 'AEC-Q200'),
     'ERA-3AEB163V': ('Panasonic', 'R 16 kΩ 0,1 % 0603 cienkowarstwowy', 'AEC-Q200'),
+    'BT818Q-R': ('Bridgetek', 'układ graficzny EVE4, VQFN-64 9 × 9 mm', 'bez AEC-Q — odstępstwo 31.12.2026'),
+    'S25FL256LAGMFM000': ('Infineon', 'pamięć NOR flash 256 Mbit, SO-16', 'AEC-Q100'),
+    'ABM8AIG-12.000MHZ-12-2Z-T3': ('Abracon', 'kwarc 12 MHz 12 pF, 3,2 × 2,5 mm', 'AEC-Q200'),
+    'AC0603JRNPO9BN150': ('Yageo', 'MLCC 15 pF ±5 % 50 V C0G 0603', 'AEC-Q200'),
 }
 
 WG_OZNACZENIA = {
@@ -22,6 +26,8 @@ WG_OZNACZENIA = {
     'R102': 'ERA-3VEB4702V', 'R103': 'ERA-3AEB163V',
     # H2 procesor
     'U201': 'STM32G483VET6', 'FB201': 'BLM18KG601SH1D', 'Y201': 'ABM8AIG-8.000MHZ-8-V1R-T', 'J201': 'FTSH-105-01-L-DV-007-K',
+    # H3 układ graficzny
+    'U301': 'BT818Q-R', 'U302': 'S25FL256LAGMFM000', 'Y301': 'ABM8AIG-12.000MHZ-12-2Z-T3', 'C311': 'AC0603JRNPO9BN150', 'C312': 'AC0603JRNPO9BN150',
 }
 
 STATUS = {
@@ -30,6 +36,9 @@ STATUS = {
     'BAT46WQ-7-F': ('na stanie, cykl życia niesprawdzony', 'TME 2921 szt.', '2026-12-31'),
     'SRP4020TA-150M': ('Active', 'DigiKey ok. 2000 szt., Farnell ok. 2700 szt., RS; TME tylko w paczce 841 szt.', '2026-12-31'),
     'ERA-3AEB163V': ('na stanie, cykl życia niesprawdzony', 'RS; TME 7 szt., 5000 szt. 26.02.2027', '2026-12-31'),
+    'BT818Q-R': ('niesprawdzony u producenta', 'TME: BT818Q-R tylko szpula 2600 szt.; ten sam układ na tacce BT818Q-T 45 szt. (do wyczerpania)', '2026-12-31'),
+    'ABM8AIG-12.000MHZ-12-2Z-T3': ('Active', 'DigiKey ok. 71 000 szt., Farnell ok. 5000 szt.; TME nie prowadzi', '2026-12-31'),
+    'AC0603JRNPO9BN150': ('na stanie, cykl życia niesprawdzony', 'TME 3030 szt. (oznaczony: trudno dostępny)', '2026-12-31'),
 }
 
 

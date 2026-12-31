@@ -215,6 +215,14 @@ ROZW_HMI = {
     'I2C_SCL': ('Inter-Integrated Circuit, Serial CLock', 'Czujnik światła — zegar.'), 'I2C_SDA': ('Inter-Integrated Circuit, Serial DAta', 'Czujnik światła — dane.'),
     'LED_STATUS': ('LED STATUS', 'Dioda serwisowa HMI.'),
     'DBG_TX': ('DeBuG Transmit', 'Pole testowe — komunikaty z programu.'), 'DBG_RX': ('DeBuG Receive', 'Pole testowe — polecenia do programu.'),
+    'VDD1V2': ('Voltage Drain Drain 1.2 V', 'Zasilanie rdzenia BT818Q z jego własnego stabilizatora.'),
+    'FLASH_CS_N': ('FLASH Chip Select, Negated', 'Wybór pamięci obrazów.'), 'FLASH_SCK': ('FLASH Serial ClocK', 'Zegar pamięci obrazów, 72 MHz.'),
+    **{f'FLASH_IO{i}': (f'FLASH Input/Output {i}', 'Dane między BT818Q a pamięcią obrazów.') for i in range(4)},
+    'XTAL_IN': ('crysTAL INput', 'Kwarc 12 MHz układu graficznego.'), 'XTAL_OUT': ('crysTAL OUTput', 'Kwarc 12 MHz układu graficznego.'),
+    'XTAL_DRV': ('crysTAL DRiVe', 'Kwarc 12 MHz za rezystorem R304.'),
+    **{f'LCD_{k}{i}': (f'LCD {e} bit {i}', f'Obraz: kolor {p}, bit {i}.') for k, e, p in (('R', 'Red', 'czerwony'), ('G', 'Green', 'zielony'), ('B', 'Blue', 'niebieski')) for i in range(8)},
+    'LCD_PCLK': ('LCD Pixel CLocK', 'Zegar punktów obrazu, 12 MHz.'), 'LCD_DE': ('LCD Data Enable', 'Znacznik ważnych punktów obrazu.'),
+    'LCD_HSYNC': ('LCD Horizontal SYNChronisation', 'Początek linii obrazu.'), 'LCD_VSYNC': ('LCD Vertical SYNChronisation', 'Początek obrazu.'),
 }
 # Nazwy budowane wzorem
 WZORY = [

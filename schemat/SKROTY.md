@@ -493,11 +493,11 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **50** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **88** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3 |
 | `BL_FAULT_N` | BackLight FAULT, Negated | Sterownik podświetlenia zgłasza przerwę albo przepięcie. | H2 |
 | `BL_PWM` | BackLight Pulse Width Modulation | Jasność ekranu. | H2 |
 | `BOOT0` | BOOT mode 0 | Wybór startu; w masie przez R201 = start z pamięci programu. | H2 |
@@ -511,14 +511,20 @@ Sieci w schemacie: **50** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `CAN_TXD` | CAN Transmit Data | Nadawanie do transceivera TJA1043. | H2 |
 | `DBG_RX` | DeBuG Receive | Pole testowe — polecenia do programu. | H2 |
 | `DBG_TX` | DeBuG Transmit | Pole testowe — komunikaty z programu. | H2 |
-| `EVE_CS_N` | EVE Chip Select, Negated | Wybór układu graficznego BT818Q (EVE = Embedded Video Engine). | H2 |
-| `EVE_INT_N` | EVE INTerrupt, Negated | BT818Q zgłasza zdarzenie. | H2 |
-| `EVE_IO0` | EVE Input/Output 0 | Dane łącza Quad-SPI. | H2 |
-| `EVE_IO1` | EVE Input/Output 1 | Dane łącza Quad-SPI. | H2 |
-| `EVE_IO2` | EVE Input/Output 2 | Dane łącza Quad-SPI. | H2 |
-| `EVE_IO3` | EVE Input/Output 3 | Dane łącza Quad-SPI. | H2 |
-| `EVE_PD_N` | EVE Power Down, Negated | Reset i uśpienie BT818Q. | H2 |
-| `EVE_SCK` | EVE Serial ClocK | Zegar łącza Quad-SPI do BT818Q, 20 MHz. | H2 |
+| `EVE_CS_N` | EVE Chip Select, Negated | Wybór układu graficznego BT818Q (EVE = Embedded Video Engine). | H2, H3 |
+| `EVE_INT_N` | EVE INTerrupt, Negated | BT818Q zgłasza zdarzenie. | H2, H3 |
+| `EVE_IO0` | EVE Input/Output 0 | Dane łącza Quad-SPI. | H2, H3 |
+| `EVE_IO1` | EVE Input/Output 1 | Dane łącza Quad-SPI. | H2, H3 |
+| `EVE_IO2` | EVE Input/Output 2 | Dane łącza Quad-SPI. | H2, H3 |
+| `EVE_IO3` | EVE Input/Output 3 | Dane łącza Quad-SPI. | H2, H3 |
+| `EVE_PD_N` | EVE Power Down, Negated | Reset i uśpienie BT818Q. | H2, H3 |
+| `EVE_SCK` | EVE Serial ClocK | Zegar łącza Quad-SPI do BT818Q, 20 MHz. | H2, H3 |
+| `FLASH_CS_N` | FLASH Chip Select, Negated | Wybór pamięci obrazów. | H3 |
+| `FLASH_IO0` | FLASH Input/Output 0 | Dane między BT818Q a pamięcią obrazów. | H3 |
+| `FLASH_IO1` | FLASH Input/Output 1 | Dane między BT818Q a pamięcią obrazów. | H3 |
+| `FLASH_IO2` | FLASH Input/Output 2 | Dane między BT818Q a pamięcią obrazów. | H3 |
+| `FLASH_IO3` | FLASH Input/Output 3 | Dane między BT818Q a pamięcią obrazów. | H3 |
+| `FLASH_SCK` | FLASH Serial ClocK | Zegar pamięci obrazów, 72 MHz. | H3 |
 | `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1 |
 | `HSE_IN` | High Speed External oscillator INput | Kwarc 8 MHz. | H2 |
 | `HSE_OUT` | High Speed External oscillator OUTput | Kwarc 8 MHz. | H2 |
@@ -527,14 +533,42 @@ Sieci w schemacie: **50** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `KEY_LED_PWM` | KEY LED Pulse Width Modulation | Jasność podświetlenia przycisków. | H2 |
 | `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków. | H2 |
 | `KEY_SUPPLY` | KEY ladder SUPPLY | Pomiar zasilania drabinki przycisków. | H2 |
+| `LCD_B0` | LCD Blue bit 0 | Obraz: kolor niebieski, bit 0. | H3 |
+| `LCD_B1` | LCD Blue bit 1 | Obraz: kolor niebieski, bit 1. | H3 |
+| `LCD_B2` | LCD Blue bit 2 | Obraz: kolor niebieski, bit 2. | H3 |
+| `LCD_B3` | LCD Blue bit 3 | Obraz: kolor niebieski, bit 3. | H3 |
+| `LCD_B4` | LCD Blue bit 4 | Obraz: kolor niebieski, bit 4. | H3 |
+| `LCD_B5` | LCD Blue bit 5 | Obraz: kolor niebieski, bit 5. | H3 |
+| `LCD_B6` | LCD Blue bit 6 | Obraz: kolor niebieski, bit 6. | H3 |
+| `LCD_B7` | LCD Blue bit 7 | Obraz: kolor niebieski, bit 7. | H3 |
 | `LCD_CS_N` | LCD Chip Select, Negated | Wybór sterownika panelu ILI9488. | H2 |
 | `LCD_DCX` | LCD Data / Command select | Rozróżnia polecenie i dane dla sterownika panelu. | H2 |
+| `LCD_DE` | LCD Data Enable | Znacznik ważnych punktów obrazu. | H3 |
+| `LCD_G0` | LCD Green bit 0 | Obraz: kolor zielony, bit 0. | H3 |
+| `LCD_G1` | LCD Green bit 1 | Obraz: kolor zielony, bit 1. | H3 |
+| `LCD_G2` | LCD Green bit 2 | Obraz: kolor zielony, bit 2. | H3 |
+| `LCD_G3` | LCD Green bit 3 | Obraz: kolor zielony, bit 3. | H3 |
+| `LCD_G4` | LCD Green bit 4 | Obraz: kolor zielony, bit 4. | H3 |
+| `LCD_G5` | LCD Green bit 5 | Obraz: kolor zielony, bit 5. | H3 |
+| `LCD_G6` | LCD Green bit 6 | Obraz: kolor zielony, bit 6. | H3 |
+| `LCD_G7` | LCD Green bit 7 | Obraz: kolor zielony, bit 7. | H3 |
+| `LCD_HSYNC` | LCD Horizontal SYNChronisation | Początek linii obrazu. | H3 |
+| `LCD_PCLK` | LCD Pixel CLocK | Zegar punktów obrazu, 12 MHz. | H3 |
+| `LCD_R0` | LCD Red bit 0 | Obraz: kolor czerwony, bit 0. | H3 |
+| `LCD_R1` | LCD Red bit 1 | Obraz: kolor czerwony, bit 1. | H3 |
+| `LCD_R2` | LCD Red bit 2 | Obraz: kolor czerwony, bit 2. | H3 |
+| `LCD_R3` | LCD Red bit 3 | Obraz: kolor czerwony, bit 3. | H3 |
+| `LCD_R4` | LCD Red bit 4 | Obraz: kolor czerwony, bit 4. | H3 |
+| `LCD_R5` | LCD Red bit 5 | Obraz: kolor czerwony, bit 5. | H3 |
+| `LCD_R6` | LCD Red bit 6 | Obraz: kolor czerwony, bit 6. | H3 |
+| `LCD_R7` | LCD Red bit 7 | Obraz: kolor czerwony, bit 7. | H3 |
 | `LCD_RESET_N` | LCD RESET, Negated | Reset panelu. | H2 |
 | `LCD_SCK` | LCD Serial ClocK | Zegar SPI do sterownika panelu. | H2 |
 | `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2 |
 | `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2 |
+| `LCD_VSYNC` | LCD Vertical SYNChronisation | Początek obrazu. | H3 |
 | `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2 |
-| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3 |
 | `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
 | `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
@@ -544,7 +578,11 @@ Sieci w schemacie: **50** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `V5_SENSE` | Voltage 5 V SENSE | Pomiar napięcia 5 V transceivera. | H2 |
 | `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU. | H2 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2 |
+| `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3 |
 | `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1 |
 | `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2 |
+| `XTAL_DRV` | crysTAL DRiVe | Kwarc 12 MHz za rezystorem R304. | H3 |
+| `XTAL_IN` | crysTAL INput | Kwarc 12 MHz układu graficznego. | H3 |
+| `XTAL_OUT` | crysTAL OUTput | Kwarc 12 MHz układu graficznego. | H3 |
 <!-- SIECI-HMI-KONIEC -->
