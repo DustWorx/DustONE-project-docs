@@ -44,6 +44,9 @@ def przeszkody(b,s):
         elif g.GetShape()==E.SHAPE_T_RECT:
             x0,y0,x1,y1=ramka(obrys(g,S)); w=g.GetWidth()/1e6
             linie+=[('ramka',q) for q in ((x0,y0,x1,y0+w),(x0,y1-w,x1,y1),(x0,y0,x0+w,y1),(x1-w,y0,x1,y1))]
+        elif g.GetShape()==E.SHAPE_T_POLY:   # ramka wielokątna: każdy bok osobno
+            c=g.GetPolyShape().Outline(0); w=g.GetWidth()/2e6; k=[(c.CPoint(i).x/1e6-X0,c.CPoint(i).y/1e6-Y0) for i in range(c.PointCount())]
+            linie+=[('ramka',(min(a[0],d[0])-w,min(a[1],d[1])-w,max(a[0],d[0])+w,max(a[1],d[1])+w)) for a,d in zip(k,k[1:]+k[:1])]
         else: linie.append(('płytka',ramka(obrys(g,S))))
     return pola,linie,stale,korp,ruch
 def odcinki(r,g):   # linia ukośna jako krótkie kawałki, żeby nie zajmowała całego prostokąta

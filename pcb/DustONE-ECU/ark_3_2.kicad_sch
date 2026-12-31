@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid d9c070c0-a664-5817-8b83-1aa9d48b1e87)
 (paper "A2")
-(title_block (title "3.2 Okna kill, bramka AND, impuls bramki tyrystora") (date "2026-12-23") (rev "G") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
+(title_block (title "3.2 Okna kill, bramka AND, impuls bramki tyrystora") (date "2026-12-23") (rev "H") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:U3201" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))

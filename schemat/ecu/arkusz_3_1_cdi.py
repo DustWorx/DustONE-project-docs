@@ -24,7 +24,7 @@ import schemdraw.elements as elm
 
 NR, TYTUL = '3.1', 'Blok AC-CDI: ładowanie, kondensator, tyrystor, ogranicznik, klucz kill'
 REW, DATA = 'T', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — dioda w szeregu, tłumik, 2 × 1,2 µF'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 BC = 'scripts/blok_cdi.py'
 DU = 'scripts/drgania_uzwojenia.py'
 TN = 'ST TN3050H Rev 3 (produkt.md 3.2)'

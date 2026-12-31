@@ -13,7 +13,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '3.3', 'Pomiary WN: kondensator i uzwojenie wzbudzające'
 REW, DATA = 'F', '2026-12-31'
-STATUS = 'DO PRZEGLĄDU — napięcie uzwojenia ze znakiem'
+STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
 PW = 'scripts/pomiary_wn.py'
 KOA = 'KOA HV73V2BTTD1004D (HV73V2B, AEC-Q200, 800 V, ±100 ppm/K) — dostępność O-063'
 PAN = 'Panasonic ERA-3AEB203V (0,1 %, ±25 ppm/K, AEC-Q200) — dostępność O-063'

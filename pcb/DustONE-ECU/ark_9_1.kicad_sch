@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid 65fb0b82-35a0-5b4d-a84b-e45ed84c30d5)
 (paper "A2")
-(title_block (title "9.1 Diody serwisowe") (date "2026-12-23") (rev "D") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
+(title_block (title "9.1 Diody serwisowe") (date "2026-12-23") (rev "E") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:Q9101" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "Q" (at 0 2.54 0) (effects (font (size 1.27 1.27))))

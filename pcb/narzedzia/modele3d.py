@@ -56,7 +56,7 @@ def modele():
     for s in (1,-1):
         for yy in (.3,4.3): a=sorted((s*4.3,s*5.8)); nogi+=[box(a[0],a[1],y(yy)-.65,y(yy)+.65,.15,.45),box(min(s*5.5,s*5.8),max(s*5.5,s*5.8),y(yy)-.6,y(yy)+.6,-.75,.3)]
     M['GCT_USB4720-03-A']=[(METAL,[kor.cut(otw)]+nogi),(CZARNY,[usz.cut(otw),box(-3.35,3.35,f(0),f(6.2),0,.7)]),(ZLOTO,[box(x-.13,x+.13,y(.35),y(-.35),0,.15) for x in (-1.75,-1.25,-.75,-.25,.25,.75,1.25,1.75)]+[box(x-.3,x+.3,y(.35),y(-.35),0,.15) for x in (-3.28,-2.43,2.43,3.28)])]
-    # C3101, C3102 — KEMET R76PN34705050J: 26,5 × 13 × 22, raster 22,5
+    # C3101, C3102 — KEMET F862DU125K310ZLH0J: 26,0 × 13 × 22, raster 22,5 (model i obrys zostają 26,5 mm, z dawnego R76 — zapas 0,25 mm z każdej strony)
     M['C_Film_L26.5mm_W13.0mm_P22.50mm']=[(NIEB,[box(-13.25,13.25,-6.5,6.5,0,22)]),(METAL,[walec(x,0,.8,-3,.1) for x in (-11.25,11.25)])]
     # L1201 — TDK SPM7054VC-D: 7,5 × 7,0 × 5,4
     M['TDK_SPM7054VC']=[(SZARY,[box(-3.5,3.5,-3.5,3.5,.05,5.4)]),(METAL,[box(-3.75,-1.8,-1.5,1.5,0,.3),box(1.8,3.75,-1.5,1.5,0,.3)])]

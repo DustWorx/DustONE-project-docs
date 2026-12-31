@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid aa90fd48-b8e5-5bbf-a058-9e20e16249a7)
 (paper "A2")
-(title_block (title "2.2 Procesor — przydział pinów I/O") (date "2026-12-23") (rev "L") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
+(title_block (title "2.2 Procesor — przydział pinów I/O") (date "2026-12-23") (rev "M") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: ECU-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:U2101" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at 0 63.50 0) (effects (font (size 1.27 1.27))))

@@ -96,11 +96,12 @@ WNO=[(0,0),(55.8,0),(55.8,47.4),(50.6,47.4),(50.6,49.1),(27.2,49.1),(27.2,60.2),
 strefa_cu('GND',[I1,I4],LV,'GND_plaszczyzna')
 strefa_cu('GND_USB',[I1,I4,B],[(57.5,e),(W-e,e),(W-e,13.9),(60.7,13.9),(60.7,9.4),(57.5,7.6)],'GND_USB')
 strefa_cu(None,[F,I1,I2,I3,I4,B],[(57,14.25),(W,14.25),(W,22.15),(57,22.15)],'BARIERA_USB_8mm',zakaz=True)
-strefa_cu(None,[I1,I2,I3,I4],WNO,'STREFA_WN_bez_warstw_wewnetrznych',zakaz=True).SetDoNotAllowVias(False)   # przelotka 400 V łączy górę ze spodem, bez miedzi na warstwach wewnętrznych
+strefa_cu(None,[I1,I4],WNO,'STREFA_WN_bez_masy_wewnetrznej',zakaz=True).SetDoNotAllowVias(False)   # przelotka 400 V łączy górę ze spodem, bez masy pod obwodami 400 V
+z=strefa_cu(None,[I2,I3],WNO,'STREFA_WN_In2_In3_tylko_EXC_IN',zakaz=True); z.SetDoNotAllowVias(False); z.SetDoNotAllowCopperPour(False)   # w środku płytki tylko pole EXC_IN (miedz.py); żadnych ścieżek
 def prost(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 def bez_elementow(poly,name):
     z=strefa_cu(None,[B],poly,name,zakaz=True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowCopperPour(False); z.SetDoNotAllowFootprints(True)
-bez_elementow(prost(*U.PAS),'POLE_STYKU_Z_PLYTA_AL_bez_elementow')
+bez_elementow(U.POLE,'POLE_STYKU_Z_PLYTA_AL_bez_elementow')
 a,c,cx,cy=U.CIEPLO['Q3501']; x,y,_,_=P['Q3501']; Q35=(x+cx-a,y+cy-c,x+cx+a,y+cy+c); bez_elementow(prost(*Q35),'POLE_STYKU_Q3501_tylko_B_C')
 for r in ('J8101','J3101'):
     x,y,rot,_=P[r]
@@ -108,7 +109,9 @@ for r in ('J8101','J3101'):
         p=[tr(q[0],q[1],x,y,rot,'F'),tr(q[2],q[3],x,y,rot,'F')]; bez_elementow(prost(min(p[0][0],p[1][0]),min(p[0][1],p[1][1]),max(p[0][0],p[1][0]),max(p[0][1],p[1][1])),f'LUTOWANIE_{r}_{n+1}_3mm')
 def ramka(x0,y0,x1,y1,lay,w=.15):
     q=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_RECT); q.SetStart(V(X0+x0,Y0+y0)); q.SetEnd(V(X0+x1,Y0+y1)); q.SetLayer(lay); q.SetWidth(MM(w)); b.Add(q)
-for lay in (pcbnew.B_SilkS,pcbnew.B_Fab): ramka(*U.PAS,lay); ramka(*Q35,lay)
+def wielobok(p,lay,w=.15):
+    q=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_POLY); q.SetPolyPoints([V(X0+x,Y0+y) for x,y in p]); q.SetFilled(False); q.SetLayer(lay); q.SetWidth(MM(w)); b.Add(q)
+for lay in (pcbnew.B_SilkS,pcbnew.B_Fab): wielobok(U.POLE,lay); ramka(*Q35,lay)
 for i,(x,y,rw) in enumerate(U.OTWORY):   # pod łbem śruby i podkładką bez ścieżek, przelotek i wylewek
     strefa_cu(None,[F,B],[(x+4*math.cos(k*math.pi/16),y+4*math.sin(k*math.pi/16)) for k in range(32)],f'OTWOR_H{i+1}_bez_miedzi',zakaz=True)
 # --- opisy
@@ -125,7 +128,7 @@ tekst('HIGH VOLTAGE 400 V',55.1,34.0,1.1,kat=90,gr=.18)
 S=pcbnew.B_SilkS
 from logo import LOGO; f=pcbnew.FootprintLoad(L,'Logo_DustWorx'); f.SetFPID(pcbnew.LIB_ID('DustONE','Logo_DustWorx')); f.SetReference('LOGO1'); f.SetPosition(V(X0+LOGO[0],Y0+LOGO[1])); b.Add(f); f.Flip(f.GetPosition(),False); f.SetOrientationDegrees(180)   # odbicie góra–dół + 180° = logo czytelne od spodu
 tekst('Dust ONE ECU',60.4,19.7,1.2,S,gr=.18); tekst('PCB rev. A  2026-12',60.4,21.6,.8,S,gr=.12)
-tekst('HIGH VOLTAGE 400 V',41,33.35,1.4,S,gr=.22)
+tekst('HIGH VOLTAGE 400 V',42.6,33.35,1.4,S,gr=.22)
 for lay in (S,pcbnew.B_Fab):
     tekst('HEATSINK CONTACT  -  KEEP FREE',11.3,46,1.0,lay,kat=90)
     for n,(q,h) in enumerate((('HEATSINK',1.2),('CONTACT',1.2),('Q3501 (B/C)',.8),('KEEP FREE',.8))): tekst(q,(Q35[0]+Q35[2])/2,Q35[1]+2.4+1.85*n,h,lay)
@@ -155,15 +158,17 @@ open(D+'/DustONE-ECU.kicad_dru','w').write('''(version 1)
 (rule "WN w obrebie jednego elementu 1,8 mm" (condition "A.NetClass == 'WN' && A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent") (constraint clearance (min 1.8mm)))
 # Pole miedzi pod elementem 400 V (nazwa konczy sie oznaczeniem elementu) siega do krawedzi pola lutowniczego: od drugiego pola tego samego elementu dzieli je odstep obudowy, od wszystkiego innego 3,0 mm
 (rule "WN pole pod elementem D3101" (condition "A.Type == 'Zone' && A.Name == 'RM_*_D3101' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'D3101')) || (B.Type == 'Zone' && B.Name == 'RM_*_D3101'))") (constraint clearance (min 1.89mm)))
-(rule "WN pole pod elementem D3103_4" (condition "A.Type == 'Zone' && A.Name == 'RM_*_D3103_4' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'D3103' || B.Parent == 'D3104')) || (B.Type == 'Zone' && B.Name == 'RM_*_D3103_4'))") (constraint clearance (min 1.79mm)))
+(rule "WN pole pod elementem C3111" (condition "A.Type == 'Zone' && A.Name == 'RM_*_C3111' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'C3111')) || (B.Type == 'Zone' && B.Name == 'RM_*_C3111'))") (constraint clearance (min 1.79mm)))
 (rule "WN pole pod elementem C3103" (condition "A.Type == 'Zone' && A.Name == 'RM_*_C3103' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'C3103')) || (B.Type == 'Zone' && B.Name == 'RM_*_C3103'))") (constraint clearance (min 2.39mm)))
 (rule "WN pole pod elementem Q3101" (condition "A.Type == 'Zone' && A.Name == 'RM_*_Q3101' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'Q3101')) || (B.Type == 'Zone' && B.Name == 'RM_*_Q3101'))") (constraint clearance (min 2.14mm)))
 (rule "WN pole pod elementem Q3102" (condition "A.Type == 'Zone' && A.Name == 'RM_*_Q3102' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'Q3102')) || (B.Type == 'Zone' && B.Name == 'RM_*_Q3102'))") (constraint clearance (min 2.14mm)))
 (rule "WN pole pod elementem Q3501" (condition "A.Type == 'Zone' && A.Name == 'RM_*_Q3501' && (A.NetClass == 'WN' || B.NetClass == 'WN') && ((B.Type == 'Pad' && (B.Parent == 'Q3501')) || (B.Type == 'Zone' && B.Name == 'RM_*_Q3501'))") (constraint clearance (min 2.14mm)))
+# Ogranicznik i tlumik: miedzy sasiednimi wezlami stoi jedna dioda TVS albo jeden rezystor, wiec odstep jak miedzy polami tego elementu
+(rule "WN sasiednie wezly ogranicznika i tlumika 1,8 mm" (condition "(A.NetName == 'CAP_HV' && B.NetName == 'LIM_T1') || (A.NetName == 'LIM_T1' && B.NetName == 'LIM_T2') || (A.NetName == 'LIM_T2' && B.NetName == 'LIM_G') || (A.NetName == 'EXC_IN' && B.NetName == 'DAMP_1') || (A.NetName == 'DAMP_1' && B.NetName == 'DAMP_2')") (constraint clearance (min 1.79mm)))
 # R9119 to pierwszy z czterech rezystorow lancucha diody: na kazdym najwyzej 1/4 napiecia, wiec jak w lancuchach pomiarowych
 (rule "WN pole CAP_HV przy R9119 1,8 mm" (condition "A.Type == 'Zone' && A.Name == 'RM_CAP_HV_F*' && B.NetName == 'LED_HV_1'") (constraint clearance (min 1.79mm)))
 # Łańcuchy rezystorów: ścieżka łącząca sąsiednie rezystory ma od sąsiedniego węzła tyle, co pola rezystora 1206 (>= 1,8 mm); na jeden rezystor przypada najwyżej 1/3 napięcia
-(rule "WN lancuchy rezystorow 1,8 mm" (condition "(A.Type == 'Track' || B.Type == 'Track' || A.Type == 'Via' || B.Type == 'Via') && ((A.NetName == 'EXC_HOT' && B.NetName == 'EXC_V_SENSE_D1') || (A.NetName == 'EXC_V_SENSE_D1' && B.NetName == 'EXC_V_SENSE_D2') || (A.NetName == 'EXC_V_SENSE_D2' && B.NetName == 'EXC_V_SENSE_D3') || (A.NetName == 'EXC_V_SENSE_D3' && B.NetName == 'EXC_V_SENSE_D4') || (A.NetName == 'EXC_V_SENSE_D4' && B.NetName == 'EXC_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'CAP_V_SENSE_D1') || (A.NetName == 'CAP_V_SENSE_D1' && B.NetName == 'CAP_V_SENSE_D2') || (A.NetName == 'CAP_V_SENSE_D2' && B.NetName == 'CAP_V_SENSE_D3') || (A.NetName == 'CAP_V_SENSE_D3' && B.NetName == 'CAP_V_SENSE_D4') || (A.NetName == 'CAP_V_SENSE_D4' && B.NetName == 'CAP_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'RDIS_1') || (A.NetName == 'RDIS_1' && B.NetName == 'RDIS_2') || (A.NetName == 'RDIS_2' && B.NetName == 'COIL_OUT') || (A.NetName == 'CAP_HV' && B.NetName == 'LED_HV_1') || (A.NetName == 'LED_HV_1' && B.NetName == 'LED_HV_2') || (A.NetName == 'LED_HV_2' && B.NetName == 'LED_HV_3') || (A.NetName == 'LED_HV_3' && B.NetName == 'LED_HV_A') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_Z1') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_F1') || (A.NetName == 'LIM_T2' && B.NetName == 'LIM_G'))") (constraint clearance (min 1.8mm)))
+(rule "WN lancuchy rezystorow 1,8 mm" (condition "(A.Type == 'Track' || B.Type == 'Track' || A.Type == 'Via' || B.Type == 'Via') && ((A.NetName == 'EXC_IN' && B.NetName == 'EXC_V_SENSE_D1') || (A.NetName == 'EXC_V_SENSE_D1' && B.NetName == 'EXC_V_SENSE_D2') || (A.NetName == 'EXC_V_SENSE_D2' && B.NetName == 'EXC_V_SENSE_D3') || (A.NetName == 'EXC_V_SENSE_D3' && B.NetName == 'EXC_V_SENSE_D4') || (A.NetName == 'EXC_V_SENSE_D4' && B.NetName == 'EXC_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'CAP_V_SENSE_D1') || (A.NetName == 'CAP_V_SENSE_D1' && B.NetName == 'CAP_V_SENSE_D2') || (A.NetName == 'CAP_V_SENSE_D2' && B.NetName == 'CAP_V_SENSE_D3') || (A.NetName == 'CAP_V_SENSE_D3' && B.NetName == 'CAP_V_SENSE_D4') || (A.NetName == 'CAP_V_SENSE_D4' && B.NetName == 'CAP_V_SENSE') || (A.NetName == 'CAP_HV' && B.NetName == 'RDIS_1') || (A.NetName == 'RDIS_1' && B.NetName == 'RDIS_2') || (A.NetName == 'RDIS_2' && B.NetName == 'COIL_OUT') || (A.NetName == 'CAP_HV' && B.NetName == 'LED_HV_1') || (A.NetName == 'LED_HV_1' && B.NetName == 'LED_HV_2') || (A.NetName == 'LED_HV_2' && B.NetName == 'LED_HV_3') || (A.NetName == 'LED_HV_3' && B.NetName == 'LED_HV_A') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_Z1') || (A.NetName == 'COIL_OUT' && B.NetName == 'TCI_F1'))") (constraint clearance (min 1.8mm)))
 (rule "WN do podkladki sruby M3 3,0 mm (podkladka 7 mm, otwor 3,2 mm)" (condition "A.NetClass == 'WN' && (B.Parent == 'H1' || B.Parent == 'H2' || B.Parent == 'H3' || B.Parent == 'H4' || B.Parent == 'H5')") (constraint physical_hole_clearance (min 4.9mm)))
 (rule "TCI 200 V 1,5 mm" (condition "A.NetClass == 'WN_250V' && B.NetClass != 'WN'") (constraint clearance (min 1.5mm)))
 (rule "Strona laptopa USB do reszty 4 mm (arkusz 6.2)" (condition "A.NetClass == 'USB_IZO' && B.NetClass != 'USB_IZO' && B.NetName != ''") (constraint clearance (min 4.0mm)))

@@ -215,7 +215,19 @@
    },
    {
     "netclass": "WN",
+    "pattern": "DAMP_1"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "DAMP_2"
+   },
+   {
+    "netclass": "WN",
     "pattern": "EXC_HOT"
+   },
+   {
+    "netclass": "WN",
+    "pattern": "EXC_IN"
    },
    {
     "netclass": "WN",
