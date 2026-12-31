@@ -415,46 +415,46 @@ ZAMIENNIKI = {
     'STM32G474VET3': ('TME, Mouser i Farnell: 0 szt. (Mouser 52 tyg., Farnell 54 tyg.); LCSC 1898 szt. (31.12.2026)', [
         ('STM32G474VET3TR', 'STMicroelectronics', '1:1', 'ten sam układ na taśmie'),
         ('STM32G474VET6', 'STMicroelectronics', 'z warunkiem', 'ten sam układ w klasie −40…+85 °C zamiast +125 °C; TME, Mouser, Farnell i RS 0 szt. (31.12.2026)')]),
-    'TPS65381AQDAPRQ1': ('Mouser: 0 szt. (26 tyg.), TME: szpula 2000; DigiKey ok. 2,8 tys. szt.', [
-        ('TPS65381AQDAPTQ1', 'Texas Instruments', '1:1', 'ten sam układ, mniejsza szpula (T zamiast R); LCSC 46 szt.')]),
-    'MAX9926UAEE/V+': ('Mouser i TME nie prowadzą; DigiKey 364 szt. (tuba)', [
+    'TPS65381AQDAPRQ1': ('Mouser 0 szt. (3739 zamówionych), Farnell nie prowadzi, TME: szpula 2000 (31.12.2026); kupić wersję …PTQ1', [
+        ('TPS65381AQDAPTQ1', 'Texas Instruments', '1:1', 'ten sam układ, mniejsza szpula (T zamiast R); Mouser 413 szt. (31.12.2026)')]),
+    'MAX9926UAEE/V+': ('Farnell 67 szt. (31.12.2026); Mouser i TME nie prowadzą; DigiKey 364 szt. (23.12.2026)', [
         ('MAX9926UAEE/V+T', 'Analog Devices', '1:1', 'ten sam układ na taśmie'),
-        ('MAX9926UAEE+T', 'Analog Devices', 'z warunkiem', 'ten sam układ, −40…+125 °C, bez AEC-Q100 (brak /V); DigiKey ok. 3,8 tys. szt.')]),
-    'AIS2IHTR': ('Mouser: 0 szt. (24 tyg.), TME nie prowadzi; DigiKey ok. 7 tys. szt., LCSC 4755 szt.', [
-        ('AIS2DW12TR', 'STMicroelectronics', 'z warunkiem', 'te same wyprowadzenia i obudowa, AEC-Q100, ale −40…+85 °C zamiast +115 °C i zakres ±2/±4 g; inny sterownik; DigiKey ok. 4,2 tys. szt.')]),
-    'KP464XTMA2': ('DigiKey ok. 2,9 tys. szt.; stan w Mouser nieznany', [
+        ('MAX9926UAEE+T', 'Analog Devices', 'z warunkiem', 'ten sam układ, −40…+125 °C, bez AEC-Q100 (brak /V); Farnell 7008 szt. (31.12.2026)')]),
+    'AIS2IHTR': ('Mouser 0, Farnell 0 (dostawa od 16.04.2027), TME nie prowadzi; LCSC 4608 szt. (31.12.2026); DigiKey ok. 7 tys. szt. (23.12.2026)', [
+        ('AIS2DW12TR', 'STMicroelectronics', 'z warunkiem', 'te same wyprowadzenia i obudowa, AEC-Q100, ale −40…+85 °C zamiast +115 °C i zakres ±2/±4 g zamiast ±16 g; inny sterownik; Farnell 3484, Mouser 3400 szt. (31.12.2026)')]),
+    'KP464XTMA2': ('Mouser 3233, Farnell 3299 szt. (31.12.2026)', [
         ('KP464XTMA1', 'Infineon', '1:1', 'ten sam układ, poprzedni numer, do wyczerpania: Mouser 344 szt., Farnell ok. 3 tys. szt.'),
         ('KP464EXTMA1', 'Infineon', '1:1', 'ta sama obudowa, dokładność i SPI, szerszy zakres pomiaru temperatury; aktywny; Avnet szpula 3400')]),
-    'IPBE65R145CFD7AATMA1': ('Mouser i TME: tylko szpula 1000; DigiKey ok. 1000 szt. z taśmy ciętej', [
-        ('IPBE65R115CFD7AATMA1', 'Infineon', '1:1', 'ta sama obudowa D²PAK-7 i seria, 115 mΩ, Qg 41 nC; przeliczone: szczyt przy usterce ogranicznika 587 V ≤ 600 V (ECU-IGN-027)')]),
-    'IAUC120N06S5L015ATMA1': ('Mouser i TME: tylko szpula 5000; Newark/Farnell ok. 4,1 tys. szt. z taśmy ciętej, Rochester 11 tys.', [
+    'IPBE65R145CFD7AATMA1': ('Farnell 1000 szt. na sztuki (31.12.2026); Mouser i TME: tylko szpula 1000', [
+        ('IPBE65R115CFD7AATMA1', 'Infineon', '1:1', 'ta sama obudowa D²PAK-7 i seria, 115 mΩ, Qg 41 nC; przeliczone: szczyt przy usterce ogranicznika 587 V ≤ 600 V (ECU-IGN-027); Mouser 393 szt. (31.12.2026)')]),
+    'IAUC120N06S5L015ATMA1': ('Farnell 3066 szt. na sztuki (31.12.2026); Mouser i TME: tylko szpula 5000', [
         ('IAUC120N06S5N017ATMA1', 'Infineon', 'z warunkiem', 'ta sama obudowa PG-TDSON-8-43, 1,7 mΩ przy 10 V, próg bramki do 3,4 V (nie logic level) — większy RDS(on) przy akumulatorze < 8 V; DigiKey ok. 3,4 tys. szt.')]),
     'BC847B-QR': ('Mouser: 0 szt. (100 tyg.); TME 3770 szt.', [
         ('SBC847BLT1G', 'onsemi', '1:1', 'AEC-Q101; TME 15 tys. szt., Mouser 6 tys. szt.'),
         ('BC847BQ-7-F', 'Diodes Inc.', '1:1', 'AEC-Q101; Mouser 21 tys. szt.')]),
     'ESD2CAN24DBZRQ1': ('Mouser: 0 szt. (26 tyg.), TME nie prowadzi; LCSC 1231 szt.', [
-        ('ESD2CANFD24DBZRQ1', 'Texas Instruments', '1:1', 'ta sama karta i wyprowadzenia, 2,5 pF zamiast 3 pF, ±25 kV zamiast ±30 kV, AEC-Q101; LCSC 4990 szt.')]),
+        ('ESD2CANFD24DBZRQ1', 'Texas Instruments', '1:1', 'ta sama karta i wyprowadzenia, 2,5 pF zamiast 3 pF, ±25 kV zamiast ±30 kV, AEC-Q101; Mouser 37 705 szt. (31.12.2026)')]),
     'F862DU125K310ZLH0J': ('TME 352 szt., Mouser 753 szt., Farnell 833 szt. (30.12.2026)', [
         ('B32653A4105J', 'TDK', 'z warunkiem', '1,0 µF ±5 % 400 V, ten sam raster 22,5 mm; energia iskry 62 mJ zamiast 75 mJ przy 250 V; oba naraz; Mouser 2599 szt., Farnell 1558 szt.')]),
     'CGA5F4C0G2J472J085AA': ('Mouser 30 szt. (potrzeba 2), TME szpula 4000', [
         ('C1206C472JBGACAUTO', 'KEMET', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; Mouser 318 szt.'),
         ('GCM31C5C2J472JX03L', 'Murata', '1:1', '4,7 nF 630 V C0G 1206, AEC-Q200; TME od 2000 szt.')]),
-    'HV73V2BTTD1004D': ('Mouser: 0 szt. (7 tyg.), TME szpula 5000', [
+    'HV73V2BTTD1004D': ('Mouser 0, dostawa 5000 szt. 11.01.2027; Farnell nie prowadzi, TME szpula 5000 (31.12.2026)', [
         ('HV732BTTD1004D', 'KOA Speer', 'z warunkiem', 'ta sama wartość, 0,5 %, 100 ppm/K, 800 V, 1206; wersja bez AEC-Q200, 0,25 W zamiast 0,33 W; DigiKey ok. 85 tys. szt.'),
         ('RV1206FR-071ML', 'Yageo', 'z warunkiem', '1 %, 200 ppm/K, 500 V (na rezystorze ≤ 120 V), AEC-Q200; przeliczone: 358 V > 355 V, zapas tylko 3 V; TME 9521 szt.')]),
     'TNPW060331K2BEEA': ('Mouser: 0 szt. (10 tyg.), TME nie prowadzi; LCSC 110 szt.', [
-        ('TNPW060331K2BEEN', 'Vishay', '1:1', 'ten sam rezystor, inne opakowanie (DigiKey)'),
+        ('TNPW060331K2BEEN', 'Vishay', '1:1', 'ten sam rezystor, inne opakowanie; Mouser 135 szt. (31.12.2026)'),
         ('ERA-3AEB3092V', 'Panasonic', '1:1', '30,9 kΩ zamiast 31,2 kΩ, wymieniać oba (R3206 i R3226); przeliczone: górny próg kill 2,88–3,24 V w oknie; TME 2130 szt.')]),
     'ERA-3AEB472V': ('Mouser: 0 szt. (41 tyg.), TME 16 szt.; LCSC 1375 szt.', [
         ('ERA-3VEB4701V', 'Panasonic', '1:1', '0,1 %, 25 ppm/K, AEC-Q200; Mouser 7571 szt.'),
         ('TNPW06034K70BEEA', 'Vishay', '1:1', '0,1 %, 25 ppm/K, AEC-Q200')]),
-    'ERA-3VEB4702V': ('Mouser 81 szt. (potrzeba 8, 41 tyg.)', [
+    'ERA-3VEB4702V': ('Farnell 9290 szt. (31.12.2026); Mouser 81 szt.', [
         ('TNPW060347K0BEEA', 'Vishay', 'z warunkiem', '0,1 %, 25 ppm/K, AEC-Q200; bez podwyższonej odporności ESD serii ERA-V na wejściach z wiązki; LCSC 2320 szt.')]),
     'GCM1885C1H680JA16D': ('Mouser 100 szt. (53 tyg.), TME nie prowadzi', [
         ('AC0603JRNPO9BN680', 'Yageo', '1:1', '68 pF 50 V C0G ±5 %, AEC-Q200; LCSC 700 szt.')]),
     'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA': ('Mouser: 0 szt. (5 tyg.), TME nie prowadzi; LCSC 5500 szt.', [
         ('ABS07AIG-32.768KHZ-7-T', 'Abracon', '1:1', '7 pF, 70 kΩ, 20 ppm, −40…+125 °C, AEC-Q200, 3,2 × 1,5 mm; LCSC 2917 szt.'),
-        ('ABS07AIG-32.768KHZ-7-1-T', 'Abracon', '1:1', 'jak wyżej, 10 ppm; Mouser ok. 2,4 tys. szt.')]),
+        ('ABS07AIG-32.768KHZ-7-1-T', 'Abracon', '1:1', 'jak wyżej, 10 ppm; Mouser 6903 szt. (31.12.2026)')]),
     'SML-D15MWT86C': ('Mouser: 0 szt. (53 tyg.), TME: brak', [
         ('SML-D13MWT86C', 'ROHM', '1:1', '571 nm, 0603, wersja motoryzacyjna; ciemniejsza (45 mcd); LCSC 1275 szt.')]),
     'SML-D15YWT86C': ('Mouser: 0 szt. (53 tyg.), TME: brak', [
