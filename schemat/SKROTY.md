@@ -493,7 +493,7 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **88** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **89** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
@@ -524,6 +524,7 @@ Sieci w schemacie: **88** (tabela generowana przez `scripts/skroty.py` z arkuszy
 | `FLASH_IO1` | FLASH Input/Output 1 | Dane między BT818Q a pamięcią obrazów. | H3 |
 | `FLASH_IO2` | FLASH Input/Output 2 | Dane między BT818Q a pamięcią obrazów. | H3 |
 | `FLASH_IO3` | FLASH Input/Output 3 | Dane między BT818Q a pamięcią obrazów. | H3 |
+| `FLASH_RST_N` | FLASH ReSeT, Negated | Reset pamięci obrazów, osobno od układu graficznego. | H2, H3 |
 | `FLASH_SCK` | FLASH Serial ClocK | Zegar pamięci obrazów, 72 MHz. | H3 |
 | `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1 |
 | `HSE_IN` | High Speed External oscillator INput | Kwarc 8 MHz. | H2 |

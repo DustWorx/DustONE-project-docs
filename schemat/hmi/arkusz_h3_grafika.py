@@ -24,11 +24,13 @@ def rysuj():
       f'produkt.md H.3a. Karta {BT} v1.2: 3,0–3,6 V, 30 mA, −40…+85 °C; bez AEC-Q (zatwierdzone odstępstwo). BT818Q-T to ten sam układ, inne opakowanie')
     E('U302', 'S25FL256LAGMFM000, 32 MB', 'S25FL256LAGMFM000 — decyzja Pawła 31.12.2026', 'SO-16, 300 mil',
       f'produkt.md H.12; ta sama pamięć jest w układzie producenta ({BT} rys. 7-1). Karta {FL} Rev. *L: odczyt do 133 MHz, u nas 72 MHz')
-    E('Y301', 'kwarc 12 MHz, CL 12 pF', 'ABM8AIG-12.000MHZ-12-2Z-T3 — do zatwierdzenia', 'SMD 3,2×2,5 (4 pady)',
+    E('Y301', 'kwarc 12 MHz, CL 12 pF', 'ABM8AIG-12.000MHZ-12-2Z-T3 — decyzja Pawła 31.12.2026', 'SMD 3,2×2,5 (4 pady)',
       f'{BT} tab. 6-9: 12 MHz. Ta sama seria co kwarc procesora (AEC-Q200, −40…+125 °C): ESR ≤ 100 Ω, C0 ≤ 2 pF, do 100 µW. Pady 2 i 4 = pokrywa → GND')
     for r in ('C311', 'C312'):
         E(r, '15 pF 50 V C0G', 'do doboru', '0603', 'jw.' if r == 'C312' else
           '(15 pF + pin i płytka 3–12 pF) / 2 = 9,0–13,5 pF wobec 12 pF kwarcu; start łatwiejszy niż z 18 pF producenta (hmi_grafika.py p. 1)')
+    E('R305', '10 kΩ 1 % 0,1 W', 'do doboru', '0603',
+      f'Trzyma pamięć w resecie, dopóki procesor nie ruszy: 2 µA daje 0,02 V. Przez pierwsze 4 µs pamięć ciągnie 150 µA, ale wtedy pinu nie czyta ({FL} tab. 63, uw. 74)')
     E('R304', '0 Ω', 'do doboru', '0603',
       'Miejsce na ok. 470 Ω: moc w kwarcu do 100 µW, a amplitudy na X1 karta układu nie podaje. Pomiar na gotowej płytce: powyżej 1,4 V zmienić (p. 1)')
     E('C301', '10 µF 10 V X7R', 'do doboru', '0805', f'{BT} pin 25: co najmniej 3,3 µF, typowo 4,7 albo 10 µF; pod napięciem i w temperaturze zostaje ≥ 6,6 µF (p. 2)')
@@ -39,8 +41,7 @@ def rysuj():
     for r, p in (('C306', 'pin 9'), ('C307', 'pin 17'), ('C308', 'pin 24'), ('C309', 'piny 27 i 28')):
         E(r, '100 nF 16 V X7R', 'do doboru', '0603', f'{BT} rys. 7-1 i {EV} rys. 4-1: 4 × 100 nF; {p}. 24 linie obrazu naraz: zapad 22 mV (p. 7)' if r == 'C306' else f'jw.; {p}')
     E('C310', '100 nF 16 V X7R', 'do doboru', '0603', f'{BT} rys. 7-1: 100 nF przy pinie 2 pamięci')
-    E('R301', '4,7 kΩ 1 %', 'do doboru', '0603',
-      'Trzyma układ i pamięć w resecie, dopóki procesor nie ruszy. Pamięć po włączeniu podciąga ten pin prądem 150 µA: 4,7 kΩ daje 0,71 V < 0,8 V, 10 kΩ dałoby 1,5 V (p. 6)')
+    E('R301', '10 kΩ 1 % 0,1 W', 'do doboru', '0603', 'Trzyma układ graficzny w resecie, dopóki procesor nie ruszy: upływ 10 µA daje 0,1 V wobec granicy 0,8 V (p. 6)')
     E('R302', '4,7 kΩ 1 %', 'do doboru', '0603', f'{EV} rys. 4-3: 4,7 kΩ; INT_N zwiera tylko do masy (otwarty dren)')
     E('R303', '10 kΩ 1 % 0,1 W', 'do doboru', '0603', f'{EV} rys. 4-1: 10 kΩ. CS# pamięci musi rosnąć razem z zasilaniem, a w resecie BT818Q nie steruje tą linią ({BT} tab. 4-23)')
 
@@ -90,8 +91,8 @@ def rysuj():
     a.dwojnik('R', 'R302', (10.5, yi), (10.5, yi + 3), 'EVE_INT_N', 'VDD3_15', '4,7 kΩ', strona='right'); a.zasilanie((10.5, yi + 3), 'VDD3_15')
     yp = P['12'][1]
     a.pin('U301', '12', 'EVE_PD_N', P['12']); a.kreska([P['12'], (XL, yp)], 'EVE_PD_N'); a.zewnetrzna((XL, yp), 'EVE_PD_N', 'H2')
-    a.kropka((9.0, yp), 'EVE_PD_N'); a.kropka((12.0, yp), 'EVE_PD_N')
-    a.dwojnik('R', 'R301', (9.0, yp), (9.0, yp - 3), 'EVE_PD_N', 'GND', '4,7 kΩ', strona='left'); a.masa((9.0, yp - 3))
+    a.kropka((9.0, yp), 'EVE_PD_N')
+    a.dwojnik('R', 'R301', (9.0, yp), (9.0, yp - 3), 'EVE_PD_N', 'GND', '10 kΩ', strona='left'); a.masa((9.0, yp - 3))
     for p in ('10', '13'):
         a.nc('U301', p, P[p], '', strona='left')
 
@@ -111,9 +112,10 @@ def rysuj():
     a.kropka((xv, yv + 0.7), 'VDD3_15'); a.kreska([(xv, yv + 0.7), (xv + 3.5, yv + 0.7)], 'VDD3_15')
     a.dwojnik('C', 'C310', (xv + 3.5, yv + 0.7), (xv + 6.3, yv + 0.7), 'VDD3_15', 'GND', '100 nF', strona='right'); a.masa((xv + 6.3, yv + 0.7))
     a.pin('U302', '10', 'GND', M['10']); a.masa(M['10'])
-    a.pin('U302', '3', 'EVE_PD_N', M['3'])
-    a.kreska([(12.0, yp), (12.0, 0.9), (M['3'][0], 0.9), M['3']], 'EVE_PD_N')
-    a.tekst((32.0, 1.15), 'EVE_PD_N — wspólny reset układu graficznego i pamięci')
+    xr, yr = M['3'][0], 4.6
+    a.pin('U302', '3', 'FLASH_RST_N', M['3']); a.kreska([M['3'], (xr, yr)], 'FLASH_RST_N'); a.kropka((xr, yr), 'FLASH_RST_N')
+    a.kreska([(xr, yr), (xr + 2, yr)], 'FLASH_RST_N'); a.zewnetrzna((xr + 2, yr), 'FLASH_RST_N', 'H2', 'right')
+    a.dwojnik('R', 'R305', (xr, yr), (xr, yr - 3), 'FLASH_RST_N', 'GND', '10 kΩ', strona='left'); a.masa((xr, yr - 3))
     for p in ('4', '5', '6', '14', '11', '12', '13'):
         a.nc('U302', p, M[p], '', strona='right')
 
@@ -143,11 +145,11 @@ def rysuj():
 
 def uzasadnienia(a):
     a.uwagi += [
-        'EVE_PD_N resetuje razem układ graficzny i pamięć (RESET#, pin 3). Pamięć pracuje w trybie czterech linii i sama z niego nie wychodzi; bez wspólnego resetu po '
-        'restarcie procesora układ graficzny mógłby jej nie rozpoznać. Połączenie usuwa przyczynę bez dodatkowych części i bez obejścia w programie.',
+        'Procesor resetuje układ graficzny (EVE_PD_N) i pamięć (FLASH_RST_N) osobnymi pinami — decyzja Pawła 31.12.2026. Po każdym restarcie procesora jego piny są bez sterowania, '
+        'a R301 i R305 same ściągają obie linie do masy: oba układy startują od zera i pamięć nie zostaje w szybkim trybie. Żaden z układów nie steruje tymi liniami.',
         'PCB: C301 i C302 przy pinie 25, C303 i C304 przy 2, C305 przy 57, C306 przy 9, C307 przy 17, C308 przy 24, C309 przy 27 i 28. Pole U301 do masy przelotkami.',
         'PCB: pamięć U302 do 15 mm od U301 (72 MHz; dane ma do 6 ns przy obciążeniu ≤ 15 pF), linie bez odgałęzień nad jednolitą masą. Kwarc z C311, C312 i R304 przy pinach 21 i 22.',
-        'Program: EVE_PD_N niski ≥ 5 ms, potem ACTIVE; uruchomienie do 300 ms. Zegar pamięci na 10 mA (PINDRIVE 14h) — przy domyślnych 5 mA zbocze 0,95 V/ns jest za wolne (p. 5). '
+        'Program: obie linie niskie ≥ 5 ms, najpierw zwolnić pamięć, potem układ graficzny, potem ACTIVE; uruchomienie do 300 ms. Zegar pamięci na 10 mA (PINDRIVE 14h) — przy domyślnych 5 mA zbocze 0,95 V/ns jest za wolne (p. 5). '
         'Na liniach EVE_IO0…3 podciąganie w procesorze: przy zmianie kierunku nikt nimi nie steruje (karta rozdz. 4.1.1). GPIO2 i GPIO3 jako wyjścia, dotyk wyłączony.',
         'Rezystory szeregowe linii obrazu są na arkuszu H4, ale na płytce leżą przy U301.',
     ]
@@ -174,7 +176,7 @@ def uzasadnienia(a):
     for p, t in [
         ('2', 'Zasilanie 3,15 V (karta: 2,7–3,6 V); C310.'), ('10', 'Masa.'), ('7', 'Wybór pamięci z U301; R303.'), ('16', 'Zegar z U301.'), ('15', 'Dane 0.'), ('8', 'Dane 1.'),
         ('9', 'Dane 2; do włączenia czterech linii działa jako WP# z podciąganiem w pamięci.'), ('1', 'Dane 3; funkcja RESET# na tym pinie jest fabrycznie wyłączona (CR2NV[7] = 0).'),
-        ('3', f'Reset razem z U301 (EVE_PD_N): impuls ≥ 200 ns, gotowość po 100 µs ({FL} tab. 63).'),
+        ('3', f'Reset z procesora (PC4), R305 trzyma go do startu programu: impuls ≥ 200 ns, gotowość po 100 µs ({FL} tab. 63).'),
         ('4', 'Pin bez połączenia w środku.'), ('5', 'Pin bez połączenia w środku.'), ('6', 'Zarezerwowany przez producenta — zostaje wolny.'), ('14', 'Zarezerwowany przez producenta — zostaje wolny.'),
         ('11', 'Do testów producenta — zostaje wolny.'), ('12', 'Do testów producenta — zostaje wolny.'), ('13', 'Do testów producenta — zostaje wolny.')]:
         U('U302', p, t)

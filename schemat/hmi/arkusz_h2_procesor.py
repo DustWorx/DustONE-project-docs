@@ -10,18 +10,18 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'A', '2026-12-31'
-STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
+REW, DATA = 'B', '2026-12-31'
+STATUS = 'DO PRZEGLĄDU — rew. B: pin PC4'
 DS = 'ST DS12997 Rev 4'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
 # arkusz docelowy według początku nazwy sieci
-CEL = [('EVE_', 'H3'), ('LCD_', 'H4'), ('BL_', 'H5'), ('CAN_', 'H6'), ('KEY_', 'H7'), ('VBAT_', 'H7'), ('V5_', 'H7'), ('TEMP_', 'H7'), ('I2C_', 'H7'),
+CEL = [('EVE_', 'H3'), ('FLASH_', 'H3'), ('LCD_', 'H4'), ('BL_', 'H5'), ('CAN_', 'H6'), ('KEY_', 'H7'), ('VBAT_', 'H7'), ('V5_', 'H7'), ('TEMP_', 'H7'), ('I2C_', 'H7'),
        ('LED_', 'H8'), ('DBG_', 'H8')]
 EVE, LCD, CAN = 'szybkie łącze (Quad-SPI, 20 MHz) do układu graficznego BT818Q', 'ustawianie sterownika panelu ILI9488 przy starcie', 'transceiver CAN TJA1043'
 OPIS = {
     'EVE_CS_N': f'{EVE} — wybór układu', 'EVE_SCK': f'{EVE} — zegar', 'EVE_IO0': f'{EVE} — dane', 'EVE_IO1': f'{EVE} — dane', 'EVE_IO2': f'{EVE} — dane',
-    'EVE_IO3': f'{EVE} — dane', 'EVE_PD_N': 'reset i uśpienie BT818Q', 'EVE_INT_N': 'BT818Q zgłasza zdarzenie, np. koniec obrazu',
+    'EVE_IO3': f'{EVE} — dane', 'EVE_PD_N': 'reset i uśpienie BT818Q', 'FLASH_RST_N': 'reset pamięci obrazów, osobno od BT818Q (decyzja Pawła 31.12.2026)', 'EVE_INT_N': 'BT818Q zgłasza zdarzenie, np. koniec obrazu',
     'LCD_CS_N': f'{LCD} — wybór układu', 'LCD_SCK': f'{LCD} — zegar', 'LCD_SDO': 'odczyt identyfikatora i stanu panelu', 'LCD_SDI': f'{LCD} — dane',
     'LCD_DCX': f'{LCD} — rozróżnia polecenie i dane', 'LCD_RESET_N': 'reset panelu, niski od włączenia zasilania',
     'CAN_RXD': f'{CAN} — odbiór', 'CAN_TXD': f'{CAN} — nadawanie', 'CAN_STB_N': f'{CAN} — tryb pracy', 'CAN_EN': f'{CAN} — tryb pracy', 'CAN_ERR_N': f'{CAN} — zgłoszenie błędu i źródła wybudzenia',
@@ -150,7 +150,7 @@ def rysuj():
     ktory = lambda siec: next(pr for pr, _ in CEL if siec.startswith(pr))
     kolejno = {n: i for i, (n, _, _) in enumerate(porty.values())}
     uzyte.sort(key=lambda t: (kol[ktory(t[2])], kolejno[t[2]]))
-    L = [t[0] for t in uzyte if ktory(t[2]) in ('EVE_', 'LCD_', 'CAN_')]
+    L = [t[0] for t in uzyte if ktory(t[2]) in ('EVE_', 'FLASH_', 'LCD_', 'CAN_')]
     Pr = [t[0] for t in uzyte if t[0] not in L]
     ile_l = (len(reszta) + 1) // 2
     L, Pr = L + wolne[:ile_l - len(L)], Pr + wolne[ile_l - len(L):]
@@ -175,7 +175,7 @@ def rysuj():
 def uzasadnienia(a, vdd):
     a.uwagi += [
         f'C201–C205 każdy przy swoim pinie VDD (24, 49, 64, 75, 100), C206 przy pinie 6, C207 przy procesorze; C209 przy pinie 37, C210 przy 36, masa do pinu 35 ({AN} 7.4).',
-        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 47 z 86 pinów (55 %, wymagane ≥ 20 %).',
+        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 46 z 86 pinów (53 %, wymagane ≥ 20 %).',
         'Bez kwarcu zegarkowego i baterii: godzinę podaje ECU po CAN. Nadzór: watchdog w procesorze i odcięcie zasilania przez ECU (produkt.md H.14).',
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
         'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026). Wystaje ok. 5,6 mm, a do tylnej ściany jest 5 mm: w ścianie wgłębienie co najmniej 1,5 mm nad złączem '

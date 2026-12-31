@@ -72,7 +72,7 @@ WY = {'procesor': (V_DOL - 0.4, 0.4), 'BT818Q': (V_DOL - 0.5, 0.4), 'pamiec': (V
 WE = {'procesor': (0.7 * V_DOL, 0.3 * V_DOL), 'BT818Q': (2.0, 0.8), 'pamiec': (0.7 * V_DOL, 0.3 * V_DOL)}
 for z, do in (('procesor', 'BT818Q'), ('BT818Q', 'procesor'), ('BT818Q', 'pamiec'), ('pamiec', 'BT818Q'), ('procesor', 'pamiec')):
     zh, zl = WY[z][0] - WE[do][0], WE[do][1] - WY[z][1]
-    ocen(f'{z} -> {do}', min(zh, zl) >= 0.2, f'zapas {zh:.2f} V w stanie wysokim, {zl:.2f} V w niskim' + (' (reset RESET#)' if (z, do) == ('procesor', 'pamiec') else ''))
+    ocen(f'{z} -> {do}', min(zh, zl) >= 0.2, f'zapas {zh:.2f} V w stanie wysokim, {zl:.2f} V w niskim' + (' (FLASH_RST_N)' if (z, do) == ('procesor', 'pamiec') else ''))
 
 # --- 4. lacze z procesorem ---
 print('\n4. Lacze procesor <-> BT818Q, Quad-SPI 20 MHz, tryb 0')
@@ -97,10 +97,11 @@ for st, i in (('DSD1', 5e-3), ('DSD2', 10e-3), ('DSD3', 15e-3)):
 
 # --- 6. rezystory ---
 print('\n6. Rezystory podciagajace i sciagajace')
-R_PD = 4700 * 1.01
-ocen('R301 4,7 kom w dol na EVE_PD_N', 150e-6 * R_PD < 0.8,
-     f'pamiec po wlaczeniu zasilania podciaga RESET# pradem do 150 uA przez 4 us: {150e-6*R_PD:.2f} V < 0,8 V, uklad pozostaje w resecie; 10 kom daloby {150e-6*10100:.2f} V')
-print(f'         gdy procesor trzyma stan wysoki: {V_GORA/4700*1e3:.2f} mA')
+R_PD = 10e3 * 1.01
+ocen('R301 10 kom w dol na EVE_PD_N', 10e-6 * R_PD < 0.8 / 2, f'uplyw BT818Q do 10 uA: {10e-6*R_PD:.2f} V wobec 0,8 V; stan wysoki kosztuje {V_GORA/10e3*1e3:.2f} mA')
+ocen('R305 10 kom w dol na FLASH_RST_N', 2e-6 * R_PD < 0.3 * V_DOL / 2,
+     f'podciaganie w pamieci do 2 uA: {2e-6*R_PD:.2f} V wobec {0.3*V_DOL:.2f} V; przez pierwsze 4 us 150 uA = {150e-6*R_PD:.1f} V, ale przez 300 us od wlaczenia pamiec tego pinu nie czyta (uw. 74)')
+ocen('czas resetu pamieci', 5e-3 > 100e-6, 'linia niska 5 ms wobec 0,1 ms potrzebnych pamieci; po zwolnieniu gotowa po 150 ns')
 ocen('R302 4,7 kom w gore na EVE_INT_N', V_GORA / 4700 < 5e-3, f'{V_GORA/4700*1e3:.2f} mA wobec 5 mA wyjscia; narastanie {2.2*4700*20e-12*1e6:.2f} us')
 ocen('R303 10 kom w gore na CS# pamieci', V_DOL - 12e-6 * 10100 > 0.7 * V_DOL, f'uplywy do 12 uA: {V_DOL-12e-6*10100:.2f} V wobec {0.7*V_DOL:.2f} V')
 

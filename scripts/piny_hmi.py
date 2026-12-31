@@ -36,6 +36,7 @@ PRZYDZIAL = [
     ('EVE_IO2', 'PA7', 'QUADSPI1_BK1_IO2', 'jw.'),
     ('EVE_IO3', 'PA6', 'QUADSPI1_BK1_IO3', 'jw.'),
     ('EVE_PD_N', 'PA4', 'GPIO', 'reset i uspienie BT818Q'),
+    ('FLASH_RST_N', 'PC4', 'GPIO', 'reset pamieci obrazow, osobno od BT818Q (decyzja Pawla 31.12.2026)'),
     ('EVE_INT_N', 'PA5', 'GPIO', 'przerwanie z BT818Q'),
     ('LCD_CS_N', 'PB12', 'GPIO', 'ustawianie sterownika ILI9488 przy starcie'),
     ('LCD_SCK', 'PB13', 'SPI2_SCK', 'jw.'),

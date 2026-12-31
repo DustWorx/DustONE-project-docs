@@ -216,6 +216,7 @@ ROZW_HMI = {
     'LED_STATUS': ('LED STATUS', 'Dioda serwisowa HMI.'),
     'DBG_TX': ('DeBuG Transmit', 'Pole testowe — komunikaty z programu.'), 'DBG_RX': ('DeBuG Receive', 'Pole testowe — polecenia do programu.'),
     'VDD1V2': ('Voltage Drain Drain 1.2 V', 'Zasilanie rdzenia BT818Q z jego własnego stabilizatora.'),
+    'FLASH_RST_N': ('FLASH ReSeT, Negated', 'Reset pamięci obrazów, osobno od układu graficznego.'),
     'FLASH_CS_N': ('FLASH Chip Select, Negated', 'Wybór pamięci obrazów.'), 'FLASH_SCK': ('FLASH Serial ClocK', 'Zegar pamięci obrazów, 72 MHz.'),
     **{f'FLASH_IO{i}': (f'FLASH Input/Output {i}', 'Dane między BT818Q a pamięcią obrazów.') for i in range(4)},
     'XTAL_IN': ('crysTAL INput', 'Kwarc 12 MHz układu graficznego.'), 'XTAL_OUT': ('crysTAL OUTput', 'Kwarc 12 MHz układu graficznego.'),
