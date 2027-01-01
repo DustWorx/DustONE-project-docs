@@ -1213,7 +1213,7 @@ Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y
 | Złącze M12 (J801) | środek (82,0; 11,6), prawy górny róg; **3 mm wolnego od kołnierza dookoła, po obu stronach płytki**, także do podkładki śruby H801 | wybór Pawła; w środku płytki przecinałoby linie obrazu. Odstęp 3 mm: uwaga Pawła 1.01.2027, tyle co przy złączach ECU — miejsce na lutownicę, wymianę części i słupek obudowy. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
 | Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |
 | J201 | (89,5; 27,7), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
-| Diody serwisowe, pola testowe | rzędy y = 5 i y = 11,3, x od 43,5 | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
+| Diody serwisowe, pola testowe | rzędy y = 5 i y = 11,3, x od 43; między polami testowymi 2 mm | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
 
 Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 3,6 mm od strony ściany (L501).
 

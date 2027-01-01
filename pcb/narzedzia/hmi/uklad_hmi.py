@@ -39,7 +39,7 @@ STALE={
 }
 for i,y in enumerate((43.6,39.9,36.2,32.5,28.8,25.1,21.4)): STALE[f'RN40{i+1}']=(51.5,y,180,'B')
 for i in range(6): STALE[f'D80{i+1}']=(43.5+4.6*i,5.0,0,'F'); STALE[f'R80{i+2}']=(43.5+4.6*i,7.4,0,'F')   # rezystor pod swoją diodą
-for i in range(8): STALE[f'TP80{i+1}']=(43.5+3.4*i,11.3,0,'F')
+for i in range(8): STALE[f'TP80{i+1}']=(42.8+3.5*i,11.3,0,'F')   # 2 mm między polami: arkusz H8
 SZESC=[(-10.7,0),(-5.35,-9.27),(5.35,-9.27),(10.7,0),(5.35,9.27),(-5.35,9.27)]   # kołnierz M12 po obrocie, 0,4 mm zapasu
 def od_kolnierza(o):
     """odległość prostokąta (x0, y0, x1, y1) od sześciokąta kołnierza M12 [mm]; 0 = pod kołnierzem"""
