@@ -193,7 +193,7 @@ _Sekcja generowana przez `scripts/wytyczne_pcb.py` z uwag arkuszy i opisów elem
 - PCB: C6101 przy pinie 10, C6102 przy pinie 3, C6103 między pinami 5 i 3 (VIO–VCC); terminacja, C6105, C6106 i D6101 przy złączu; CANH/CANL jako para.
 - **C6101:** NXP AH1014 Rev. 1.4 rozdz. 6.3: ok. 10 nF przy pinie BAT (filtr z R6101); 50 V ≥ 40 V (produkt.md 13.1)
 - **C6103:** NXP AH1014 Rev. 1.4 rozdz. 8.9: VIO odsprzęgany do VCC, nie do masy; przy pinie
-- **D6101:** TI ESD2CAN24-Q1: 2 kanały, ±24 V, 3 pF typ., ±30 kV, piny 1 IO1, 2 IO2, 3 GND; PESD2CAN (AH1014 8.3) u Nexperii „Not for Design In” — odrzucona 21.12.2026. Przy złączu; z 68 pF C0G suma < 100 pF
+- **D6101:** TI SLVSFW5D: 2 kanały, ±24 V, 2,5 pF typ. (≤ 4,2), ±25 kV, 36 V przy 16 A, piny 1 IO1, 2 IO2, 3 GND; zamiast ESD2CAN24-Q1 (stan 0 do 04.2027) — ta sama karta, piny i pole. Przy złączu; z 68 pF C0G suma < 100 pF
 
 ### Arkusz 6.2 — Komunikacja — USB z izolacją galwaniczną
 

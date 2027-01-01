@@ -2066,7 +2066,7 @@ Silnik pracuje przez cały czas odzyskiwania.
 - Po resecie MCU wymagana poprawna **reinicjalizacja koprocesora EVE4** (decyzja L22)
 - **Timeout wyświetlacza 3 min** bez interakcji (decyzja A.2)
 - **Uśpienie na polecenie ECU po CAN** (sekwencja: `produkt.md` rozdz. 6.4). ECU dyryguje; HMI potwierdza **po fizycznym wysłaniu ramki** i dopiero wtedy przechodzi w Go-to-Sleep; naciśnięcie przycisku w trakcie przerywa usypianie. **Własny timeout awaryjny 30 s** bez ramek z ECU. Obsługa zignorowanego Go-to-Sleep jak w ECU (A.4)
-- **Wybudzanie przyciskiem (od 18.10.2026):** drabinka przycisków jest węzłem WAKE transceivera HMI; naciśnięcie włącza szyny HMI, firmware startuje od zera i dopiero wtedy ADC określa, który przycisk. **Nacisk budzący tylko budzi.** Przy starcie ta sama sekwencja odczytu ERR_N co w ECU (A.4)
+- **Wybudzanie przyciskiem (od 18.10.2026):** drabinka przycisków jest węzłem WAKE transceivera HMI, ten sam rezystor 2,2 kΩ w pracy i w uśpieniu (1.01.2027); naciśnięcie włącza szyny HMI, firmware startuje od zera i dopiero wtedy ADC określa, który przycisk. **Nacisk budzący tylko budzi.** Przy starcie ta sama sekwencja odczytu ERR_N co w ECU (A.4)
 - **Jasność wg temperatury (HMI-UI-004, decyzja Pawła 11.11.2026):** pełna jasność do 70 °C panelu; powyżej ograniczenie do 50 % i zgłoszenie DTC-HMI-03 do ECU; powrót poniżej 67 °C. Temperatura panelu = czujnik + przesunięcie z T-UI-004. Ściemnianie w zakresie pracy odrzucone — podświetlenie to ~10 % ciepła na słońcu (`produkt.md` 8.2)
 - Przy zasypianiu: zakończenie zapisów, potwierdzenie do ECU, TJA1043 w Go-to-Sleep — szyny HMI gasną przez INH
 

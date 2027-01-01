@@ -14,8 +14,8 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 13;KEMET;F862DU125K310ZLH0J;PP 1,2 µF ±10 % 630 V DC (X2 310 V AC), raster 22,5 mm, 26×13×22 mm;2;0;0;C3101 C3102;3.1;AEC-Q200;Active;"TME 352, Mouser 753, Farnell 833 szt.; karta KEMET F3092 (AEC-Q200)";"wariantowe: B: —; C: —";"B32653A4105J (TDK; z warunkiem)"
 14;Murata;GCJ32EC71H106KA01L;MLCC 10 µF 50 V X7S 1210, miękkie wyprowadzenia;9;9;9;C1102 C1103 C1104 C1105 C1209 C1210 C1211 C1212 C1302;1.1, 1.2, 1.3;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;
 15;Murata;GCM1885C1H102JA16D;MLCC 1 nF 50 V C0G 0603;0;1;1;C3501;3.5;AEC-Q200;niesprawdzony;;wariantowe: A: —;
-16;Murata;GCM1885C1H680JA16D;MLCC 68 pF 50 V C0G 0603;2;2;2;C6105 C6106;6.1;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;"AC0603JRNPO9BN680 (Yageo; 1:1)"
-17;Murata;GCM1885C1H8R2DA16D;MLCC 8,2 pF ±0,5 pF 50 V C0G 0603;2;2;2;C2112 C2113;2.1;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;
+16;Murata;GCM1885C2A680JA16D;MLCC 68 pF ±5 % 100 V C0G 0603;2;2;2;C6105 C6106;6.1;AEC-Q200;Active;DigiKey 12 966 szt.;;"CGA3E2C0G1H680J080AA (TDK; 1:1)"
+17;Murata;GCM1885C2A8R2DA16D;MLCC 8,2 pF ±0,5 pF 100 V C0G 0603;2;2;2;C2112 C2113;2.1;AEC-Q200;Active;DigiKey 2260 szt.;;"C0603C829D5GACAUTO (KEMET; 1:1)"
 18;Murata;GCM188R71C105KA64D;MLCC 1 µF 16 V X7R 0603;4;4;4;C2106 C4202 C4204 C4401;2.1, 4.2, 4.4;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;
 19;Murata;GCM188R71E474KA64D;MLCC 470 nF 25 V X7R 0603;1;1;1;C2107;2.1;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;
 20;Murata;GCM188R71H473KA55D;MLCC 47 nF 50 V X7R 0603;0;2;2;C5501 C5502;5.5;AEC-Q200;niesprawdzony;;wariantowe: A: —;
@@ -33,7 +33,7 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 32;Vishay;BYG23MHM3_A/H;dioda 1000 V 1,5 A, SMA;1;0;0;D3101;3.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;"wariantowe: B: —; C: —";
 33;Nexperia;BZX84-C20-QR;Zener 20 V, SOT23;0;1;1;D3501;3.5;AEC-Q101;niesprawdzony;;wariantowe: A: —;
 34;Nexperia;BZX84-C22-QR;Zener 22 V, SOT23;0;1;1;D3504;3.5;AEC-Q101;niesprawdzony;;wariantowe: A: —;
-35;Texas Instruments;ESD2CAN24DBZRQ1;ESD CAN 2-kan. ±24 V 3 pF, SOT-23;1;1;1;D6101;6.1;AEC-Q101;Active;"karta TI SLVSFW5C, tabela zamówieniowa (ESD2CAN24DBZRQ1, SOT-23 DBZ); Mouser na stanie; numer ESD2CAN24DBZRQ1 nie istnieje — poprawiony 22.12.2026";;"ESD2CANFD24DBZRQ1 (Texas Instruments; 1:1)"
+35;Texas Instruments;ESD2CANFD24DBZRQ1;ESD CAN 2-kan. ±24 V 2,5 pF, SOT-23;1;1;1;D6101;6.1;AEC-Q101;Active;"karta TI SLVSFW5D; Mouser 37 705 szt. (31.12.2026), DigiKey 48 818 szt.; TME nie prowadzi";;
 36;Taiwan Semiconductor;HS3MH;dioda szybka 1000 V 3 A, trr 75 ns, SMC;1;0;0;D3102;3.1;AEC-Q101;Active;"Mouser 878 szt.; TME na zamówienie 18 tyg.; karta Taiwan Semiconductor A2102 (AEC-Q101)";"wariantowe: B: —; C: —";
 37;Nexperia;PESD1IVN24-AX;ESD 24 V, SOD323;8;8;8;D4201 D4202 D4203 D4204 D4205 D4206 D4311 D5301;4.2, 4.3, 5.3;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
 38;Nexperia;PMEG100T20ELP-QX;Schottky 100 V 2 A, CFP5;1;1;1;D1102;1.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;

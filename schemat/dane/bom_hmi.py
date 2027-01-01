@@ -22,7 +22,7 @@ CZESCI = {
     'DMN10H220LQ-7': ('Diodes Inc.', 'MOSFET N 100 V 250 mΩ przy 4,5 V, SOT-23', 'AEC-Q101'),
     'SRF0703HA-100M': ('Bourns', 'dławik sprzężony 2 × 10 µH, 7,6 × 7,6 × 3,4 mm', 'AEC-Q200'),
     'ERJ-8BWFR082V': ('Panasonic', 'R 82 mΩ 1 % 1 W 1206, pomiar prądu', 'AEC-Q200'),
-    'ERJ-3BQF7R5V': ('Panasonic', 'R 7,5 Ω 1 % 0,25 W 0603', 'AEC-Q200'),
+    'CRCW06037R50FKEA': ('Vishay', 'R 7,5 Ω 1 % 0,1 W 100 ppm/K 0603', 'AEC-Q200'),
     'ERJ-3EKF1432V': ('Panasonic', 'R 14,3 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
     'AC0603FR-076K2L': ('Yageo', 'R 6,2 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
     'AC0603FR-0710RL': ('Yageo', 'R 10 Ω 1 % 0,1 W 0603', 'AEC-Q200'),
@@ -43,8 +43,10 @@ WG_OZNACZENIA = {
     'J401': 'FH28K-50S-0.5SH', **{f'RN40{i}': 'EXB38V470JV' for i in range(1, 8)},
     # H5 podświetlenie
     'U501': 'TLD5097EPXUMA1', 'Q501': 'DMN10H220LQ-7', 'L501': 'SRF0703HA-100M', 'D501': 'PMEG100T20ELP-QX', 'D502': 'BAT46WQ-7-F',
-    'R501': 'ERJ-8BWFR082V', 'R502': 'ERJ-3BQF7R5V', 'R503': 'ERJ-3BQF7R5V', 'R504': 'ERJ-3EKF1432V', 'R506': 'AC0603FR-0710RL', 'R508': 'AC0603FR-076K2L',
+    'R501': 'ERJ-8BWFR082V', 'R502': 'CRCW06037R50FKEA', 'R503': 'CRCW06037R50FKEA', 'R504': 'ERJ-3EKF1432V', 'R506': 'AC0603FR-0710RL', 'R508': 'AC0603FR-076K2L',
     'C505': 'C0603C224K4RACAUTO',
+    # H6 CAN
+    'U601': 'TJA1043T/1J', 'D601': 'ESD2CANFD24DBZRQ1',
 }
 
 STATUS = {
@@ -61,7 +63,7 @@ STATUS = {
     'DMN10H220LQ-7': ('na stanie, cykl życia niesprawdzony', 'TME 5894 szt.', '2026-12-31'),
     'SRF0703HA-100M': ('Active', 'Mouser 1200 szt. (sprawdził Paweł), DigiKey 1336 szt.', '2026-12-31'),
     'ERJ-8BWFR082V': ('Active', 'TME 244 szt., DigiKey ok. 31 000 szt.', '2027-01-01'),
-    'ERJ-3BQF7R5V': ('Active', 'DigiKey ok. 40 800 szt.; TME 0', '2027-01-01'),
+    'CRCW06037R50FKEA': ('Active', 'DigiKey 32 650 szt.; TME 0 na półce, 55 000 szt. w magazynie zewnętrznym od 13.01.2027', '2027-01-01'),
     'ERJ-3EKF1432V': ('Active', 'TME 177 szt., DigiKey 3935 szt.', '2027-01-01'),
     'AC0603FR-076K2L': ('na stanie, cykl życia niesprawdzony', 'TME 21 260 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
     'AC0603FR-0710RL': ('na stanie, cykl życia niesprawdzony', 'TME 17 340 szt. (oznaczony: trudno dostępny)', '2027-01-01'),

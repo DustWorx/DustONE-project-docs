@@ -243,6 +243,7 @@ WYCOFANE_CZESCI = ['R76PN34705050J', 'W25Q64', 'W25Q128', 'STM32G0B1', 'TPS3430'
                    'Molex CMC', 'GND_ZAP', 'EXC_LAD_EN', 'BKP_OGN', 'LED_STAN', 'LED_BLAD', 'LED_ZAP', 'LED_WN', 'ZGASZONA ≠',
                    'RVT35HHB',   # gotowy moduł HMI, zastąpiony własną płytką 31.12.2026
                    'BUK6M61',    # Q5401, zastąpiony SQS415ENW 31.12.2026
+                   'ESD2CAN24', 'GCM1885C1H680', 'GCM1885C1H8R2',   # D6101 (stan 0) i MLCC 68 i 8,2 pF (NRND), zastąpione 1.01.2027
                    'DTM04-4P',   # złącze główne HMI, zastąpione M12 31.12.2026
                    '1,5 kV AC',   # wymóg złącza WN z 18.12.2026, zastąpiony 19.12.2026
                    'projektowe 900 V', 'projektowym 900 V', 'projektowego 900 V', '≥ 4,5 mm', '2,8 kV']   # ECU-IGN-027 sprzed 21.12.2026

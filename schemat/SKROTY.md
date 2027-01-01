@@ -493,11 +493,11 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **132** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **138** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5, H6 |
 | `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4, H5 |
 | `BL_COMP` | BackLight COMPensation | Regulacja prądu diod. | H5 |
 | `BL_COMP_RC` | BackLight COMPensation, RC node | Między R505 i C505. | H5 |
@@ -519,11 +519,16 @@ Sieci w schemacie: **132** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `BUCK_BOOST` | BUCK converter BOOST capacitor | Podwyższone zasilanie klucza przetwornicy (C104). | H1 |
 | `BUCK_FB` | BUCK converter FeedBack | Dzielnik napięcia 3,15 V do pinu VFB (0,8 V). | H1 |
 | `BUCK_SW` | BUCK converter SWitch node | Węzeł przełączany przetwornicy 3,15 V. | H1 |
-| `CAN_EN` | CAN ENable | Tryb pracy transceivera. | H2 |
-| `CAN_ERR_N` | CAN ERRor, Negated | Transceiver zgłasza błąd i źródło wybudzenia. | H2 |
-| `CAN_RXD` | CAN Receive Data | Odbiór z transceivera TJA1043. | H2 |
-| `CAN_STB_N` | CAN STandBy, Negated | Tryb pracy transceivera. | H2 |
-| `CAN_TXD` | CAN Transmit Data | Nadawanie do transceivera TJA1043. | H2 |
+| `CANH` | CAN High | Przewód CAN, styk 3 złącza HMI. | H6 |
+| `CANL` | CAN Low | Przewód CAN, styk 4 złącza HMI. | H6 |
+| `CAN_EN` | CAN ENable | Tryb pracy transceivera. | H2, H6 |
+| `CAN_ERR_N` | CAN ERRor, Negated | Transceiver zgłasza błąd i źródło wybudzenia. | H2, H6 |
+| `CAN_RXD` | CAN Receive Data | Odbiór z transceivera TJA1043. | H2, H6 |
+| `CAN_STB_N` | CAN STandBy, Negated | Tryb pracy transceivera. | H2, H6 |
+| `CAN_TERM` | CAN TERMination | Środek zakończenia magistrali 2 × 60 Ω, pin SPLIT. | H6 |
+| `CAN_TXD` | CAN Transmit Data | Nadawanie do transceivera TJA1043. | H2, H6 |
+| `CAN_VBAT` | CAN VBAT | Zasilanie czuwania transceivera, za R601. | H6 |
+| `CAN_WAKE` | CAN WAKE | Wejście budzenia transceivera, za R602. | H6 |
 | `DBG_RX` | DeBuG Receive | Pole testowe — polecenia do programu. | H2 |
 | `DBG_TX` | DeBuG Transmit | Pole testowe — komunikaty z programu. | H2 |
 | `EVE_CS_N` | EVE Chip Select, Negated | Wybór układu graficznego BT818Q (EVE = Embedded Video Engine). | H2, H3 |
@@ -546,8 +551,9 @@ Sieci w schemacie: **132** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `HSE_OUT` | High Speed External oscillator OUTput | Kwarc 8 MHz. | H2 |
 | `I2C_SCL` | Inter-Integrated Circuit, Serial CLock | Czujnik światła — zegar. | H2 |
 | `I2C_SDA` | Inter-Integrated Circuit, Serial DAta | Czujnik światła — dane. | H2 |
+| `KEY_LADDER` | KEY LADDER | Węzeł drabinki przycisków na poziomie akumulatora; budzi transceiver. | H6 |
 | `KEY_LED_PWM` | KEY LED Pulse Width Modulation | Jasność podświetlenia przycisków. | H2 |
-| `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków. | H2 |
+| `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków po dzielniku, do procesora. | H2 |
 | `KEY_SUPPLY` | KEY ladder SUPPLY | Pomiar zasilania drabinki przycisków. | H2 |
 | `LCD_B0` | LCD Blue bit 0 | Pin B0 układu graficznego: niesie kolor czerwony, bit 0 (arkusz H4). | H3, H4 |
 | `LCD_B1` | LCD Blue bit 1 | Pin B1 układu graficznego: niesie kolor czerwony, bit 1 (arkusz H4). | H3, H4 |
@@ -614,17 +620,17 @@ Sieci w schemacie: **132** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `PNL_HSYNC` | PaNeL Horizontal SYNChronisation | Początek linii za rezystorem 47 Ω. | H4 |
 | `PNL_PCLK` | PaNeL Pixel CLocK | Zegar punktów obrazu za rezystorem 47 Ω, przy panelu. | H4 |
 | `PNL_VSYNC` | PaNeL Vertical SYNChronisation | Początek obrazu za rezystorem 47 Ω. | H4 |
-| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5 |
+| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5, H6 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
 | `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
 | `SWO` | Serial Wire Output | Podgląd pracy programu. | H2 |
 | `TEMP_PANEL` | TEMPerature of PANEL | Termistor NTC przy ekranie. | H2 |
 | `V5_SENSE` | Voltage 5 V SENSE | Pomiar napięcia 5 V transceivera. | H2 |
-| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5 |
+| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5, H6 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU. | H2 |
 | `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4 |
-| `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4, H6 |
+| `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1, H6 |
 | `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2 |
 | `XTAL_DRV` | crysTAL DRiVe | Kwarc 12 MHz za rezystorem R304. | H3 |
 | `XTAL_IN` | crysTAL INput | Kwarc 12 MHz układu graficznego. | H3 |

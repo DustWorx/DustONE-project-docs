@@ -476,7 +476,7 @@ Reakcja na wykryty problem: wpis do diagnostyki, ostrzeżenie na HMI, ewentualne
 Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych końcach, nie przy każdym module.
 
 - **ECU:** 120 Ω na stałe (jako gateway zawsze pozostaje jednym końcem)
-- **HMI i każdy przyszły moduł:** terminacja przełączana zworką. Dziś HMI jest drugim końcem; po dołożeniu modułu za HMI zworka schodzi i terminacja przechodzi na nowy ostatni moduł
+- **HMI i każdy przyszły moduł:** terminacja na płytce, do odłączenia. Dziś HMI jest drugim końcem; po dołożeniu modułu za HMI wylutowuje się R603 i R604 (arkusz H6, od 1.01.2027 zamiast zworki) i terminacja przechodzi na nowy ostatni moduł
 - **Terminacja dzielona:** 2×60 Ω szeregowo z kondensatorem ~4,7 nF ze środka do masy zamiast pojedynczego 120 Ω — tłumi zakłócenia wspólne, standard automotive, koszt marginalny. Zgodne z rys. 30 noty NXP AH1014, która dodaje **ok. 100 pF z CANH i z CANL do masy** (w ECU **68 pF** — suma z TVS < 100 pF przy 500 kbit/s, AH1014 rozdz. 8.2; rozdz. 6.2, 28.11.2026)
 
 ### 4.4 Ochrona przed przepięciami, ESD i EMI
@@ -788,13 +788,13 @@ Z karty TJA1043 (rys. 9) i noty AH1014 (rys. 30, rozdz. 6.3–6.4), sprawdzone n
 |---|---|
 | BAT | Za diodą zabezpieczającą; **ok. 1 kΩ szeregowo + ok. 10 nF** przy pinie |
 | INH → wejście IGN PMIC (od 1.11.2026) | Przez rezystor szeregowy **≥ 10 kΩ** (zalecenie karty PMIC; spełnia też obciążenie INH ≥ 10 kΩ wg AH1014). IGN: próg 2–3 V, wewnętrzne ściąganie, odporność −7…40 V, upływ ≤ 50 µA, filtr 7,5–22 ms. **Bit podtrzymania IGN_PWRL nieużywany** — opadnięcie INH wyłącza PMIC |
-| WAKE | Przełącznik do masy (przycisk startu; w HMI drabinka przycisków), **Rexbias ≤ 150 kΩ** do BAT za diodą, **RS ≥ 2,7 kΩ** szeregowo (maks. 15 mA pinu przy utracie masy, U do 40 V). **ECU: RS 3,3 kΩ, Rexbias 20 kΩ** — AH1014 rozdz. 6.4 (3 kΩ przy VBAT ≤ 40 V; Rexbias typowo 20 kΩ — prąd styku ok. 0,7 mA tylko przy wciśnięciu), sprawdzone z kartą TJA1043 Rev. 7.0 tab. 7 i 9 (28.11.2026) |
+| WAKE | Przełącznik do masy (przycisk startu; w HMI drabinka przycisków), **Rexbias ≤ 150 kΩ** do BAT za diodą, **RS ≥ 2,7 kΩ** szeregowo (maks. 15 mA pinu przy utracie masy, U do 40 V). **ECU: RS 3,3 kΩ, Rexbias 20 kΩ** — AH1014 rozdz. 6.4 (3 kΩ przy VBAT ≤ 40 V; Rexbias typowo 20 kΩ — prąd styku ok. 0,7 mA tylko przy wciśnięciu), sprawdzone z kartą TJA1043 Rev. 7.0 tab. 7 i 9 (28.11.2026). **HMI: RS 3,3 kΩ, Rexbias 2,2 kΩ** (decyzja Pawła 1.01.2027, rozdz. 8.3) |
 | Linia przycisku startu do MCU | **Osobny przewód START_SW** (od 8.12.2026, decyzja Pawła): podciągnięcie 20 kΩ do VBAT_PROT, z WAKE_SW przez diodę (przycisk budzi ECU, USB nie udaje przycisku); w uśpieniu niesie napięcie akumulatora — przesuwnik Q4301 (4.3) |
 | USB | **Nie budzi ECU** (decyzja Pawła 12.12.2026): port USB izolowany galwanicznie (rozdz. 6.5, arkusz 6.2), strona ECU izolatora bez zasilania w uśpieniu. Wcześniej (8.12.2026) tranzystor na WAKE_SW — usunięty |
 | STB_N, EN | Wprost do portów procesora, **bez zewnętrznych rezystorów** — jak w schematach NXP (decyzja Pawła 18.10.2026). Stan przy niesterowanych pinach: założenie Z16 |
 | ERR_N | Do wejścia procesora z włączonym wewnętrznym podciąganiem. Diagnostyka: Pwon, źródło wybudzenia, usterka magistrali, usterka lokalna |
-| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora. **VCC: 100 nF przy pinie** (AH1014 rozdz. 7.1.1: 47–100 nF); **VIO: kondensator do VCC, nie do masy** (AH1014 rozdz. 8.9) — 28.11.2026 |
-| CANH, CANL | Terminacja dzielona (rozdz. 4.3) + **68 pF C0G** z każdej linii do masy — suma pojemności linii z TVS < 100 pF przy 500 kbit/s (AH1014 rozdz. 8.2; zmiana z ok. 100 pF 28.11.2026); TVS ≤ 20 pF — **TI ESD2CAN24-Q1** (3 pF, ±24 V, AEC-Q101; decyzja Pawła 21.12.2026 — PESD2CAN z AH1014 rozdz. 8.3 ma u Nexperii status „Not for Design In”). Rezystory terminacji **1206, 0,25 W** — podwójne zwarcie w wiązce (CANH do +16 V i CANL do masy, ~1,1 W na rezystor) przerywa je; ryzyko przyjęte (decyzja Pawła 28.11.2026, `otwarte.md` 9) |
+| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora (HMI 3,15 V). **VCC: 100 nF przy pinie** (AH1014 rozdz. 7.1.1: 47–100 nF), w HMI dodatkowo 10 µF (C607, `scripts/hmi_can.py`); **VIO: kondensator do VCC, nie do masy** (AH1014 rozdz. 8.9) — 28.11.2026 |
+| CANH, CANL | Terminacja dzielona (rozdz. 4.3) + **68 pF C0G** z każdej linii do masy — suma pojemności linii z TVS < 100 pF przy 500 kbit/s (AH1014 rozdz. 8.2; zmiana z ok. 100 pF 28.11.2026); TVS ≤ 20 pF — **TI ESD2CANFD24-Q1** (2,5 pF, ±24 V, 36 V przy 16 A, AEC-Q101; w ECU i HMI, decyzja Pawła 1.01.2027 — zamiast ESD2CAN24-Q1, której nie ma na stanie do kwietnia 2027; te same piny i pole; PESD2CAN z AH1014 rozdz. 8.3 ma u Nexperii status „Not for Design In”). Rezystory terminacji **1206, 0,25 W** — podwójne zwarcie w wiązce (CANH do +16 V i CANL do masy, ~1,1 W na rezystor) przerywa je; ryzyko przyjęte (decyzja Pawła 28.11.2026, `otwarte.md` 9) |
 | SPLIT | **Do środka terminacji dzielonej** — wyjście 0,5·VCC stabilizuje poziom recesywny przy wyłączonym HMI (decyzja Pawła 28.11.2026; NXP TR1135). Przy zamienniku bez SPLIT (TCAN1043) pin 11 nieużywany |
 
 ### 6.3 Źródła wybudzenia
@@ -950,7 +950,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy zasilania z kart 21 (MCP16331 10, TLD5097EP 10, TLS810D1 1), kondensatory wejściowe ≤ 1, dioda polaryzacji 0 (bez TVS w HMI — decyzja Pawła 31.12.2026) — **razem ≤ 62 µA wobec przydziału HMI 100 µA** (podniesiony z 60 µA decyzją Pawła 31.12.2026; ECU ≤ 150 + HMI ≤ 100 = 250 µA). System ECU + HMI **≤ 196,0 µA** (ECU ≤ 134,0 — rozdz. 6.1) wobec SYS-PWR-002 (250 µA). Bez dodatkowego wyłącznika zasilania: transceiver i przyciski muszą zostać pod napięciem, bo budzą HMI i ECU. *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
 
-**Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 150 kΩ i drabinką ≤ 2,3 kΩ spełniony z dużym zapasem. Nacisk budzący tylko budzi.
+**Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 2,2 kΩ i drabinką ≤ 2,3 kΩ spełniony: przycisk P1 daje 3,38 V wobec progu 3,47 V (`scripts/hmi_can.py`). Nacisk budzący tylko budzi.
 
 **Sekwencja usypiania:** rozdz. 6.4.
 
@@ -958,32 +958,31 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 
 ### 8.3 Drabinka przycisków — analiza najgorszego przypadku (O-035, decyzje Pawła 9.11.2026)
 
-**Dawny układ nie przechodził:** drabinka na samym Rexbias 150 kΩ — prąd styku < 0,1 mA (styki się nie samooczyszczają), a upływ 50 kΩ z wody lub błota przesuwa poziomy o dziesiątki procent. Ta sama sytuacja co przy kill switchu (reguła drabinki niskoomowej, `firmware.md` B.2.5.1).
+**Dawne układy nie przechodziły.** (1) Drabinka na samym Rexbias 150 kΩ — prąd styku < 0,1 mA (styki się nie samooczyszczają), a upływ 50 kΩ z wody lub błota przesuwa poziomy o dziesiątki procent. Ta sama sytuacja co przy kill switchu (reguła drabinki niskoomowej, `firmware.md` B.2.5.1). (2) Układ z 9.11.2026: 2,2 kΩ tylko w pracy i 150 kΩ w uśpieniu — znalezione 1.01.2027: przy tym samym upływie napięcie węzła spada zaraz po zaśnięciu z 12,1 do 3,1 V, TJA1043 bierze to za przycisk, HMI budzi się w kółko razem z ECU. Bez samoczynnego budzenia dopiero przy upływie ≥ 960 kΩ (`scripts/hmi_can.py` p. 2).
 
 **Układ:**
-- **Rexbias 150 kΩ** od zasilania drabinki (akumulator przez diodę) — stały, **wyłącznie do budzenia**.
-- **Rb 2,2 kΩ** dołączany tranzystorem P-MOS, gdy HMI jest obudzone (tranzystor N-MOS sterowany szyną 3,3 V HMI — w uśpieniu wyłączony bez udziału firmware). Prąd styku 3–6 mA. Moc Rb przy zwarciu kabla i 16 V: 0,12 W — obudowa ≥ 0,25 W.
+- **Jeden rezystor Rb 2,2 kΩ na stałe** od VBAT_HMI (akumulator przez diodę), w pracy i w uśpieniu (decyzja Pawła 1.01.2027). Zaśnięcie nie zmienia napięcia węzła, więc wilgoć nie budzi HMI przy upływie ≥ 14 kΩ; upływ poniżej 28 kΩ HMI zgłasza jako DTC-HMI-01, zanim zaśnie. Prąd styku 3–6 mA. Moc Rb przy zwarciu kabla i 16 V: 0,12 W — obudowa ≥ 0,25 W. Bez tranzystorów przełączających.
 - **Przyciski P1–P4 zwierają do masy równolegle 2,26 kΩ / 1,50 kΩ / 499 Ω / 118 Ω** (1 %, E96).
-- **Pomiar stosunkowy:** r = U węzła / U zasilania drabinki za tranzystorem, przez **dwa dzielniki odcinane w uśpieniu** (jak dzielnik akumulatora w ECU). Napięcie akumulatora, spadek na diodzie i rezystancja tranzystora się znoszą; w uśpieniu bez poboru i bez prądu do pinu ADC.
+- **Pomiar stosunkowy:** r = U węzła / U zasilania drabinki (VBAT_HMI), przez **dwa dzielniki odcinane w uśpieniu** (jak dzielnik akumulatora w ECU). Napięcie akumulatora i spadek na diodzie się znoszą; w uśpieniu bez poboru i bez prądu do pinu ADC.
 - **Masa drabinki wraca kablem przycisków** (złącze DTM04-3P w wiązce, potem styk 5 złącza głównego) do masy HMI, nie przez ramę.
 
-**Najgorszy przypadek** (program `scripts/drabinka_hmi.py`, kod wyjścia 1 przy nakładaniu): rezystory 1 % + dryf 100 ppm/K, dzielniki 0,5 %, ADC 0,1 % zakresu, styk 0–10 Ω, upływ do masy ≥ 50 kΩ albo do B+ ≥ 100 kΩ. **Minimalny odstęp okien 5,8 % zakresu (238 LSB).** Kryterium: **żadna kombinacja nie może wyglądać jak przycisk nienaciśnięty.**
+**Najgorszy przypadek** (program `scripts/drabinka_hmi.py`, kod wyjścia 1 przy nakładaniu): rezystory 1 % + dryf 100 ppm/K, dzielniki 0,5 %, ADC 0,1 % zakresu, styk 0–10 Ω, upływ do masy ≥ 50 kΩ albo do B+ ≥ 100 kΩ. **Minimalny odstęp okien 5,7 % zakresu (237 LSB).** Kryterium: **żadna kombinacja nie może wyglądać jak przycisk nienaciśnięty.**
 
 | Stan | r (najgorszy przypadek) | Okno dekodowania | Znaczenie |
 |---|---|---|---|
-| Brak naciśnięcia | 0,947–1,011 | ≥ 0,927 | — |
-| P1 | 0,486–0,530 | 0,466–0,550 | wybór / **potwierdzenie** |
-| P2 | 0,390–0,428 | 0,370–0,448 | wstecz |
-| P1+P2 | 0,280–0,310 | — | **nieprawidłowy** |
-| P3 | 0,178–0,201 | 0,174–0,221 | góra |
-| P1+P3, P2+P3, P1+P2+P3 | 0,123–0,171 | — | **nieprawidłowy** |
-| P4 i **każda kombinacja z P4** | 0,036–0,060 | 0,016–0,080 | dół — kombinacja z P4 czyta się jako P4 |
+| Brak naciśnięcia | 0,946–1,011 | ≥ 0,927 | — |
+| P1 | 0,482–0,527 | 0,462–0,547 | wybór / **potwierdzenie** |
+| P2 | 0,386–0,425 | 0,366–0,445 | wstecz |
+| P1+P2 | 0,277–0,307 | — | **nieprawidłowy** |
+| P3 | 0,176–0,199 | 0,172–0,219 | góra |
+| P1+P3, P2+P3, P1+P2+P3 | 0,121–0,169 | — | **nieprawidłowy** |
+| P4 i **każda kombinacja z P4** | 0,035–0,060 | 0,016–0,080 | dół — kombinacja z P4 czyta się jako P4 |
 | Zwarcie kabla do masy | ≈ 0 | < 0,016 | usterka |
 | Wartości poza oknami | — | — | **nieprawidłowy** |
 
 **Przydział przycisków (reguła):** potwierdzenie i każda komenda istotna **nie mogą leżeć na P4** — kombinacje z P4 nie dają się od niego odróżnić. Proponowany przydział: P1 wybór/potwierdzenie, P2 wstecz, P3 góra, P4 dół.
 
-**Czego układ nie wykrywa:** przerwy w kablu przycisków — wygląda jak brak naciśnięcia. Kierowca widzi brak reakcji; odblokowanie K4 zostaje dostępne kill switchem. **Zablokowany przycisk lub zwarcie kabla w uśpieniu:** ~93 µA przez Rexbias do usunięcia usterki (ryzyko zaakceptowane).
+**Czego układ nie wykrywa:** przerwy w kablu przycisków — wygląda jak brak naciśnięcia. Kierowca widzi brak reakcji; odblokowanie K4 zostaje dostępne kill switchem. **Zablokowany przycisk lub zwarcie kabla w uśpieniu:** 2,8–5,7 mA przez Rb do usunięcia usterki — akumulator 4 Ah starcza na 28–55 dni (przyjęte przez Pawła 1.01.2027, `otwarte.md` rozdz. 9).
 
 ### 8.2 Termika i czytelność HMI (przebudowa 11.11.2026, przeliczona na nowy panel 31.12.2026, O-034, decyzje Pawła)
 
@@ -1088,7 +1087,7 @@ Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magaz
 
 Prąd diod w symulacji: włączenie i skok jasności ≤ 82 mA, rozruch 12 → 7 → 12 V 69–88 mA, zrzut obciążenia 35 V ≤ 91 mA — poniżej 100 mA z karty panelu.
 
-Dostępność 1.01.2027: ERJ-8BWFR082V (82 mΩ) TME 244, DigiKey ok. 31 000; ERJ-3BQF7R5V (7,5 Ω) DigiKey ok. 40 800, TME 0; ERJ-3EKF1432V TME 177, DigiKey 3935; reszta w TME po kilka tysięcy szt.
+Dostępność 1.01.2027: ERJ-8BWFR082V (82 mΩ) TME 244, DigiKey ok. 31 000; CRCW06037R50FKEA (7,5 Ω, Vishay, AEC-Q200; zamiast ERJ-3BQF7R5V, którego Paweł nie znalazł w sklepach) DigiKey 32 650, TME z magazynu zewnętrznego od 13.01.2027; ERJ-3EKF1432V TME 177, DigiKey 3935; reszta w TME po kilka tysięcy szt.
 
 **Wejście i zasilanie HMI (arkusz H1; decyzje Pawła 31.12.2026):**
 
@@ -1112,14 +1111,18 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 | 3. Kwalifikacja | przemysłowa, bez AEC-Q200 | przemysłowa, wymiary M12 kod A; karta nie podaje wibracji | jw.; karta nie podaje wibracji |
 | 4. Temperatura | −40…+125 °C (DigiKey) | −40…+105 °C (DigiKey) | **−25…+85 °C** (rysunek rev. C, s. 1) — odstępstwo od SYS-ENV-004, decyzja Pawła 31.12.2026 |
 | 5. Prąd i napięcie | 0,5 A na styk, 50 V (DigiKey) | 2 A, 30 V | 2 A, 30 V (s. 1) |
-| 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, zatrzask klapkowy, wysokość 2,55 mm, złocone | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
+| 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, złocone (≥ 0,03 µm); klapka zatrzasku otwiera się do 116°; wysokość 2,55 ± 0,2 mm, z otwartą klapką do 5,6 mm (rysunek EDC-380099-00-00 rev. 3) | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
 | 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
-| 8. Trwałość | siostrzana seria FH28: 20 połączeń, drgania 10–55 Hz (katalog FH28, s. 2); FH28K — do sprawdzenia w jej rysunku ⚠️ | karta nie podaje | karta nie podaje |
-| 9. U nas | taśma 0,30 mm, karta złącza 0,3 ± 0,05 mm | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
+| 8. Trwałość | rysunek FH28K nie podaje; siostrzana seria FH28: 20 połączeń, drgania 10–55 Hz (katalog FH28, s. 2) | karta nie podaje | karta nie podaje |
+| 9. U nas | taśma 0,30 mm wobec 0,3 ± 0,05 mm; szerokość 25,50 ± 0,10 mm wobec otworu 25,57 mm; odsłonięte żyły 3,5 mm, tyle co najmniejsze wymagane | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
 | 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — na płytce HMI: +12 V kondensator C101 (arkusz H1), CAN i przyciski na swoich arkuszach | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
 | 11. Dostępność 31.12.2026 | TME 1989, DigiKey 4345 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
 
-**Rysunek gniazda:** FH28K to osobna seria Hirose, głębsza od FH28 (7,2 zamiast 6,5 mm). Pola lutownicze i miejsce znaku △ wziąć przy PCB z rysunku FH28K-50S-0.5SH (CL0586-1875-0-00), nie z katalogu FH28 — **rysunek jeszcze niepobrany ⚠️**.
+**Rysunek gniazda (Hirose EDC-380099-00-00 rev. 3, dostarczył Paweł 1.01.2027; FH28K-50S-0.5SH = CL586-1875-0-00) — dane do płytki:**
+- Pola: 50 × 0,30 × 1,30 mm co 0,5 mm (skrajne 24,5 mm od siebie) i dwa pola mocujące 1,8 × 2,2 mm, krawędzie 27,0 i 30,6 mm; przerwa między rzędem pól styków a polami mocującymi 3,9 mm. Szablon pasty 0,15 mm, okienka 0,25 × 1,30 mm.
+- Obrys: szerokość 29,9 ± 0,2 mm, głębokość 7,2 mm z końcówkami. Patrząc z góry, z taśmą od dołu, styk nr 1 Hirose i znak △ są **po lewej**, czyli przy naszym pinie 50 — zgodnie z arkuszem H4.
+- Taśma panelu jest prosta, bez bocznych wypustek; Hirose na to pozwala, ale taśmę trzeba wkładać i wyjmować poziomo i przytrzymać (u nas pianka w obudowie), bez naciągu i bez zginania przy samym gnieździe. Najszersza taśma (25,60 mm) jest o 0,03 mm szersza od najwęższego otworu — może wchodzić ciasno.
+- Zakazy: żadnych elementów pod usztywnieniem taśmy i w miejscu, gdzie otwiera się klapka. Lutowanie ręczne: mało cyny i topnika, żeby nie wciekły do styków. Ugięcie płytki ≤ 0,5 mm na 100 mm.
 
 **Położenie gniazda taśmy:** styki taśmy są po stronie szkła, a po zagięciu taśmy za panel patrzą na płytkę; lewa i prawa strona się przy tym nie zamieniają. Gniazdo ma styki od spodu, więc stoi **na stronie płytki zwróconej do ekranu**. Numer pinu = numer żyły taśmy: patrząc na gniazdo z góry, z taśmą od dołu, pin 1 jest po prawej, a znak △ na gnieździe wypada przy pinie 50 (arkusz H4). Usztywnienie i drobne elementy na taśmie (do 1,3 mm) po zagięciu patrzą na płytkę — pod zagięciem zostawić wolne miejsce. Przed zamówieniem płytki sprawdzić na wydruku 1:1 z panelem w ręku.
 

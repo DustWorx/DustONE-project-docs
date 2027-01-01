@@ -10,8 +10,8 @@ from arkusz import Arkusz
 NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
-REW, DATA = 'H', '2026-12-21'
-STATUS = 'SPRAWDZONY przez Pawła 23.12.2026'
+REW, DATA = 'I', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. I, numer D6101'
 
 
 def rysuj():
@@ -30,7 +30,7 @@ def rysuj():
     a.element('C6104', '4,7 nF 50 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rys. 32 i karta TJA1043 Rev. 7.0 tab. 9 (CSPLIT = 4,7 nF); produkt.md 4.3')
     a.element('C6105', '68 pF 50 V C0G', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 8.2: pojemność linii do masy < 100 pF przy 500 kbit/s — 68 pF ±5 % + TVS ≤ 20 pF')
     a.element('C6106', '68 pF 50 V C0G', 'do doboru (O-063)', '0603', 'jw.')
-    a.element('D6101', 'TVS CAN 2-kan., ±24 V, 3 pF', 'TI ESD2CAN24-Q1 (SOT-23, AEC-Q101) — zatwierdzona przez Pawła 21.12.2026', 'SOT-23', 'TI ESD2CAN24-Q1: 2 kanały, ±24 V, 3 pF typ., ±30 kV, piny 1 IO1, 2 IO2, 3 GND; PESD2CAN (AH1014 8.3) u Nexperii „Not for Design In” — odrzucona 21.12.2026. Przy złączu; z 68 pF C0G suma < 100 pF')
+    a.element('D6101', 'TVS CAN 2-kan., ±24 V, 2,5 pF', 'TI ESD2CANFD24-Q1 (SOT-23, AEC-Q101) — zatwierdzona przez Pawła 1.01.2027', 'SOT-23', 'TI SLVSFW5D: 2 kanały, ±24 V, 2,5 pF typ. (≤ 4,2), ±25 kV, 36 V przy 16 A, piny 1 IO1, 2 IO2, 3 GND; zamiast ESD2CAN24-Q1 (stan 0 do 04.2027) — ta sama karta, piny i pole. Przy złączu; z 68 pF C0G suma < 100 pF')
 
     P = a.ic('U6101', 'TJA1043T', (26, 12), (12, 10), [
         ('1', 'TXD', 'L'), ('4', 'RXD', 'L'), ('6', 'EN', 'L'), ('14', 'STB_N', 'L'), ('8', 'ERR_N', 'L'),
@@ -122,7 +122,7 @@ def rysuj():
     a.pin('U6101', '11', 'CAN_TERM', (x, y))
     a.kreska([(x, y), (X1, y)], 'CAN_TERM')
     a.uwagi += [
-        'ECU jest stałym końcem magistrali — terminacja dzielona na stałe (produkt.md 4.3); w HMI terminacja przełączana zworką.',
+        'ECU jest stałym końcem magistrali — terminacja dzielona na stałe (produkt.md 4.3); w HMI terminację odłącza się przez wylutowanie R603 i R604 (arkusz H6).',
         'STB_N i EN wprost do portów MCU, bez rezystorów (decyzja Pawła 18.10.2026, założenie Z16). ERR_N — podciąganie wewnętrzne MCU.',
         'INH → IGN PMIC: opadnięcie INH wyłącza PMIC; bit IGN_PWRL nieużywany (produkt.md 6.2).',
         'WAKE_SW w uśpieniu ma napięcie akumulatora (przez R6104). Od 8.12.2026 przycisk START ściąga WAKE_SW przez diodę D5202 (5.2) z osobnego przewodu START_SW. Rew. F (12.12.2026, decyzja Pawła): USB nie budzi ECU — port USB jest izolowany (arkusz 6.2), WAKE_SW ściąga tylko przycisk START.',

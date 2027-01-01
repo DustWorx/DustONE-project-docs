@@ -11,7 +11,7 @@ import schemdraw.elements as elm
 
 NR, TYTUL = 'H5', 'Podświetlenie ekranu — przetwornica 80 mA'
 REW, DATA = 'A', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. A'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 SP = 'podswietlenie.py'
 TL = 'Infineon TLD5097EP Rev. 1.00'
 PIN_U = [('14', 'IN', 'L'), ('13', 'EN/PWMI', 'L'), ('5', 'ST', 'L'), ('10', 'SET', 'L'), ('8', 'COMP', 'L'), ('11', 'FREQ/SYNC', 'L'),
@@ -53,8 +53,8 @@ def rysuj():
           f'Wygładza prąd diod między taktami. Razem 4,2–9,0 µF pod napięciem; dla obu krańców pętla stabilna, zapas fazy ≥ 74° ({SP} p. 3)')
     E('R501', '82 mΩ 1 %', 'ERJ-8BWFR082V', '1206', f'Pomiar prądu klucza: sterownik wyłącza go przy 130–170 mV, czyli 1,31–2,07 A — ponad szczyt w pracy, pod nasyceniem L501 ({TL} P_5.2.6). Straty 22 mW')
     for r in ('R502', 'R503'):
-        E(r, '7,5 Ω 1 %', 'ERJ-3BQF7R5V', '0603', 'jw.' if r == 'R503' else
-          'Pomiar prądu diod: razem 3,75 Ω, a sterownik trzyma na nich 0,300 V, więc prąd 80 mA (± 3 %; P_5.2.1). Dwa równolegle, bo pojedynczego 3,74 Ω nie ma na stanie; przerwa w jednym daje połowę jasności zamiast ciemnego ekranu')
+        E(r, '7,5 Ω 1 %', 'CRCW06037R50FKEA', '0603', 'jw.' if r == 'R503' else
+          'Pomiar prądu diod: razem 3,75 Ω, a sterownik trzyma na nich 0,300 V, więc prąd 80 mA (± 3 %; P_5.2.1). Dwa równolegle, bo pojedynczego 3,74 Ω nie ma na stanie; przerwa w jednym daje połowę jasności zamiast ciemnego ekranu. Ciepło 12 mW w każdym wobec 100 mW (Vishay 20035, 14-Apr-2026, s. 1–2)')
     E('R504', '14,3 kΩ 1 %', 'ERJ-3EKF1432V', '0603', 'Takt 400 kHz (wzór 6.1); z odchyłką układu 333–467 kHz')
     E('R505', '4,7 kΩ 1 %', 'do doboru', '0603', f'Z C505 ustala, jak szybko układ poprawia prąd: zapas fazy ≥ 74° przy zalecanych 60° ({SP} p. 3)')
     E('C505', '220 nF 16 V X7R', 'C0603C224K4RACAUTO', '0603', 'Z R505 ustala szybkość regulacji prądu diod')

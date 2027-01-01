@@ -73,7 +73,7 @@ CZESCI = {
     'BZX84-C20-QR': ('Nexperia', 'Zener 20 V, SOT23', 'AEC-Q101'),
     'BZX84-C22-QR': ('Nexperia', 'Zener 22 V, SOT23', 'AEC-Q101'),
     'PESD1IVN24-AX': ('Nexperia', 'ESD 24 V, SOD323', 'AEC-Q101'),
-    'ESD2CAN24DBZRQ1': ('Texas Instruments', 'ESD CAN 2-kan. ±24 V 3 pF, SOT-23', 'AEC-Q101'),
+    'ESD2CANFD24DBZRQ1': ('Texas Instruments', 'ESD CAN 2-kan. ±24 V 2,5 pF, SOT-23', 'AEC-Q101'),
     'BYG23MHM3_A/H': ('Vishay', 'dioda 1000 V 1,5 A, SMA', 'AEC-Q101'),
     'S3MHE3_A/I': ('Vishay', 'dioda 1000 V 3 A, SMC', 'AEC-Q101'),
     'HS3MH': ('Taiwan Semiconductor', 'dioda szybka 1000 V 3 A, trr 75 ns, SMC', 'AEC-Q101'),
@@ -111,8 +111,8 @@ CZESCI = {
     'AC0603JRNPO9BN101': ('Yageo', 'MLCC 100 pF 50 V C0G 0603', 'AEC-Q200'),
     'AC0603JRNPO9BN471': ('Yageo', 'MLCC 470 pF 50 V C0G 0603', 'AEC-Q200'),
     'AC0603JRNPO9BN100': ('Yageo', 'MLCC 10 pF ±5 % (±0,5 pF) 50 V C0G 0603', 'AEC-Q200'),
-    'GCM1885C1H680JA16D': ('Murata', 'MLCC 68 pF 50 V C0G 0603', 'AEC-Q200'),
-    'GCM1885C1H8R2DA16D': ('Murata', 'MLCC 8,2 pF ±0,5 pF 50 V C0G 0603', 'AEC-Q200'),
+    'GCM1885C2A680JA16D': ('Murata', 'MLCC 68 pF ±5 % 100 V C0G 0603', 'AEC-Q200'),
+    'GCM1885C2A8R2DA16D': ('Murata', 'MLCC 8,2 pF ±0,5 pF 100 V C0G 0603', 'AEC-Q200'),
     'GCM21BR71H105KA03L': ('Murata', 'MLCC 1 µF 50 V X7R 0805', 'AEC-Q200'),
     'GCM21BR71E225KA73L': ('Murata', 'MLCC 2,2 µF 25 V X7R 0805', 'AEC-Q200'),
     'GCM31CR71H225KA55K': ('Murata', 'MLCC 2,2 µF 50 V X7R 1206', 'AEC-Q200'),
@@ -196,7 +196,7 @@ WG_WARTOSCI = {
     ('1 µF 16 V X7R', '0603'): 'GCM188R71C105KA64D',
     ('470 nF 16 V X7R', '0603'): 'GCM188R71E474KA64D',
     ('10 pF 50 V C0G', '0603'): 'AC0603JRNPO9BN100',   # ±5 % = ±0,5 pF jak dotąd
-    ('8,2 pF 50 V C0G', '0603'): 'GCM1885C1H8R2DA16D',   # Mouser 2922 szt.; Yageo AC0603DRNPO9BN8R2: Mouser nie prowadzi
+    ('8,2 pF 50 V C0G', '0603'): 'GCM1885C2A8R2DA16D',   # wersja 100 V: GCM1885C1H8R2DA16D (50 V) ma w DigiKey status NRND (1.01.2027)
     ('10 kΩ 1 % 0,1 W', '0603'): _yageo('0603', '10K'),
     ('150 Ω 1 % 0,25 W', '1206'): _yageo('1206', '150R'),
     ('47 Ω 0,5 W, impulsowy', '2010'): 'CRCW201047R0FKEFHP',
@@ -257,7 +257,7 @@ WG_WARTOSCI = {
     ('3,3 kΩ 1 %', '0603'): _yageo('0603', '3K3'),
     ('60,4 Ω 1 % 0,25 W', '1206'): _yageo('1206', '60R4'),
     ('4,7 nF 50 V X7R', '0603'): 'AC0603KRX7R9BB472',
-    ('68 pF 50 V C0G', '0603'): 'GCM1885C1H680JA16D',   # TDK: Mouser brak
+    ('68 pF 50 V C0G', '0603'): 'GCM1885C2A680JA16D',   # wersja 100 V: GCM1885C1H680JA16D (50 V) ma w DigiKey status NRND (1.01.2027)
     ('5,1 kΩ 1 %', '0603'): _yageo('0603', '5K1'),
     ('10 µF 10 V X7R — nieobsadzony', '0805'): 'GCM21BR71A106KE22L',
     ('10 µF 10 V X7R', '0805'): 'GCM21BR71A106KE22L',                 # BIAS MAX9926 (4.1 rew. F)
@@ -308,7 +308,7 @@ _G = [
     (['D3501'], 'BZX84-C20-QR', 'BZX84-C20-Q'),
     (['D3504'], 'BZX84-C22-QR', 'BZX84-C22-Q'),
     (['D5301', 'D4201', 'D4202', 'D4203', 'D4204', 'D4205', 'D4206', 'D4311', 'D4321'], 'PESD1IVN24-AX', 'PESD1IVN24-AX'),
-    (['D6101'], 'ESD2CAN24DBZRQ1', 'ESD2CAN24-Q1'),
+    (['D6101'], 'ESD2CANFD24DBZRQ1', 'ESD2CANFD24-Q1'),
     (['D3101'], 'BYG23MHM3_A/H', 'BYG23MHM3_A/H'),
     (['D3102'], 'HS3MH', 'HS3MH'),
     (['D3107'], 'S3MHE3_A/I', 'S3MHE3_A/I'),
@@ -435,8 +435,6 @@ ZAMIENNIKI = {
     'BC847B-QR': ('Mouser: 0 szt. (100 tyg.); TME 3770 szt.', [
         ('SBC847BLT1G', 'onsemi', '1:1', 'AEC-Q101; TME 15 tys. szt., Mouser 6 tys. szt.'),
         ('BC847BQ-7-F', 'Diodes Inc.', '1:1', 'AEC-Q101; Mouser 21 tys. szt.')]),
-    'ESD2CAN24DBZRQ1': ('Mouser: 0 szt. (26 tyg.), TME nie prowadzi; LCSC 1231 szt.', [
-        ('ESD2CANFD24DBZRQ1', 'Texas Instruments', '1:1', 'ta sama karta i wyprowadzenia, 2,5 pF zamiast 3 pF, ±25 kV zamiast ±30 kV, AEC-Q101; Mouser 37 705 szt. (31.12.2026)')]),
     'F862DU125K310ZLH0J': ('TME 352 szt., Mouser 753 szt., Farnell 833 szt. (30.12.2026)', [
         ('B32653A4105J', 'TDK', 'z warunkiem', '1,0 µF ±5 % 400 V, ten sam raster 22,5 mm; energia iskry 62 mJ zamiast 75 mJ przy 250 V; oba naraz; Mouser 2599 szt., Farnell 1558 szt.')]),
     'CGA5F4C0G2J472J085AA': ('Mouser 30 szt. (potrzeba 2), TME szpula 4000', [
@@ -453,8 +451,10 @@ ZAMIENNIKI = {
         ('TNPW06034K70BEEA', 'Vishay', '1:1', '0,1 %, 25 ppm/K, AEC-Q200')]),
     'ERA-3VEB4702V': ('Farnell 9290 szt. (31.12.2026); Mouser 81 szt.', [
         ('TNPW060347K0BEEA', 'Vishay', 'z warunkiem', '0,1 %, 25 ppm/K, AEC-Q200; bez podwyższonej odporności ESD serii ERA-V na wejściach z wiązki; LCSC 2320 szt.')]),
-    'GCM1885C1H680JA16D': ('Mouser 100 szt. (53 tyg.), TME nie prowadzi', [
-        ('AC0603JRNPO9BN680', 'Yageo', '1:1', '68 pF 50 V C0G ±5 %, AEC-Q200; LCSC 700 szt.')]),
+    'GCM1885C2A680JA16D': ('DigiKey 12 966 szt. (1.01.2027)', [
+        ('CGA3E2C0G1H680J080AA', 'TDK', '1:1', '68 pF 50 V C0G ±5 %, AEC-Q200; DigiKey 3900 szt. (1.01.2027)')]),
+    'GCM1885C2A8R2DA16D': ('DigiKey 2260 szt. (1.01.2027)', [
+        ('C0603C829D5GACAUTO', 'KEMET', '1:1', '8,2 pF ±0,5 pF 50 V C0G, AEC-Q200; DigiKey 3417 szt. (1.01.2027)')]),
     'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA': ('Mouser: 0 szt. (5 tyg.), TME nie prowadzi; LCSC 5500 szt.', [
         ('ABS07AIG-32.768KHZ-7-T', 'Abracon', '1:1', '7 pF, 70 kΩ, 20 ppm, −40…+125 °C, AEC-Q200, 3,2 × 1,5 mm; LCSC 2917 szt.'),
         ('ABS07AIG-32.768KHZ-7-1-T', 'Abracon', '1:1', 'jak wyżej, 10 ppm; Mouser 6903 szt. (31.12.2026)')]),
@@ -507,7 +507,7 @@ ERA-3AEB472V
 # — na stanie Mouser, TME lub LCSC; oznaczenia cyklu życia nie odczytano
 NA_STANIE = '''
 GCJ32EC71H106KA01L AC0603KRX7R9BB104 AC0603KRX7R9BB103 AC0603KRX7R9BB333 AC0603KRX7R9BB472 GCM188R71E474KA64D
-AC0603JRNPO9BN101 AC0603JRNPO9BN471 AC0603JRNPO9BN100 GCM1885C1H680JA16D GCM1885C1H8R2DA16D GCM21BR71H105KA03L
+AC0603JRNPO9BN101 AC0603JRNPO9BN471 AC0603JRNPO9BN100 GCM21BR71H105KA03L
 GCM21BR71E225KA73L GCM31CR71H225KA55K GCM32ER71H475KA55K C1206C105K5RACAUTO ERJ-3GEY0R00V ERJ-3EKF2202V
 ERJ-6ENF2201V
 '''.split()
@@ -546,7 +546,9 @@ STATUS = {
     'ERJ-3EKF3300V': ('Active', 'TME 62 tys. (22.12.2026)', '2026-12-22'),
     'ERJ-6ENF4700V': ('Active', 'TME 1950 (22.12.2026)', '2026-12-22'),
     'USB4720-03-A': ('Active', 'DigiKey (21.12.2026, 1233 szt.)', '2026-12-21'),
-    'ESD2CAN24DBZRQ1': ('Active', 'karta TI SLVSFW5C, tabela zamówieniowa (ESD2CAN24DBZRQ1, SOT-23 DBZ); Mouser na stanie; numer ESD2CAN24DBZRQ1 nie istnieje — poprawiony 22.12.2026', '2026-12-22'),
+    'ESD2CANFD24DBZRQ1': ('Active', 'karta TI SLVSFW5D; Mouser 37 705 szt. (31.12.2026), DigiKey 48 818 szt.; TME nie prowadzi', '2027-01-01'),
+    'GCM1885C2A680JA16D': ('Active', 'DigiKey 12 966 szt.', '2027-01-01'),
+    'GCM1885C2A8R2DA16D': ('Active', 'DigiKey 2260 szt.', '2027-01-01'),
     'CRCW201047R0FKEFHP': ('Active', 'DigiKey (AEC-Q200, 3991 szt.)', '2026-12-21'),
     'CR2032A': ('do potwierdzenia', 'energy.panasonic.com: −40…+125 °C; Mouser 316 szt. (22.12.2026)', '2026-12-21'),
     'STM32G483VET6': ('Active', 'st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0', '2026-12-31'),
