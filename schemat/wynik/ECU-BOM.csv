@@ -149,15 +149,14 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 148;Nexperia;PUMD3,115;NPN/PNP z rezystorami, SOT363;1;1;1;U5401;5.4;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
 149;Infineon;S25FL128LAGMFM010;Flash SPI 128 Mbit, SOIC-8 208 mil;1;1;1;U7101;7.1;AEC-Q100 G1;bez oznaczenia wycofania;eksport BOM Mouser;;
 150;Texas Instruments;SN74ACT10QPWRG4Q1;NAND ×3, wejścia TTL, TSSOP-14;1;1;1;U5202;5.2;AEC-Q100;Active;"TI SN74ACT10-Q1; DigiKey ok. 2,1 tys. (strona DigiKey, 22.12.2026)";;
-151;STMicroelectronics;STM32G474VET3;MCU Cortex-M4 170 MHz, LQFP-100, −40…+125 °C;0;1;1;U2101;2.1, 2.2;bez AEC-Q;bez oznaczenia wycofania;eksport BOM Mouser;wariantowe: A: —;"STM32G474VET3TR (STMicroelectronics; 1:1) | STM32G474VET6 (STMicroelectronics; z warunkiem)"
-152;STMicroelectronics;STM32G483VET6;MCU Cortex-M4 170 MHz, LQFP-100, −40…+85 °C (złącze do +105 °C), bez HRTIM;1;0;0;U2101;2.1, 2.2;bez AEC-Q;Active;"st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0";"wariantowe: B: —; C: —";"STM32G474VET3 (STMicroelectronics; 1:1) | STM32G474VET6 (STMicroelectronics; 1:1)"
-153;NXP;TJA1043T/1J;transceiver CAN FD z wybudzaniem, SO14;1;1;1;U6101;6.1;AEC-Q100;Active;"DigiKey: AEC-Q100; „temporary constrained supply”";;
-154;Infineon;TLE9104SHXUMA1;driver low-side ×4, PG-DSO-20;0;1;1;U5501;5.5;AEC-Q100;niesprawdzony;;wariantowe: A: —;
-155;Texas Instruments;TLV1822QDRQ1;komparator ×2, push-pull, SOIC-8;1;2;2;U3201 U3406;3.2, 3.4;AEC-Q100 G1;bez oznaczenia wycofania;eksport BOM Mouser;wariantowe: A: U3201;
-156;Texas Instruments;TPS65381AQDAPRQ1;PMIC, watchdog, nadzór szyn;1;1;1;U1201;1.2;AEC-Q100 G1;bez oznaczenia wycofania;eksport BOM Mouser;;"TPS65381AQDAPTQ1 (Texas Instruments; 1:1)"
-157;STMicroelectronics;USBLC6-2SC6Y;ochrona ESD USB, SOT23-6L;1;1;1;U6201;6.2;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
-158;Abracon;ABM8AIG-8.000MHZ-8-V1R-T;kwarc 8 MHz CL 8 pF, 3,2×2,5;1;1;1;Y2101;2.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;
-159;Micro Crystal;CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA;kwarc 32,768 kHz CL 7 pF;1;1;1;Y2102;2.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;"ABS07AIG-32.768KHZ-7-T (Abracon; 1:1) | ABS07AIG-32.768KHZ-7-1-T (Abracon; 1:1)"
+151;STMicroelectronics;STM32G474VET3;MCU Cortex-M4 170 MHz, LQFP-100, −40…+125 °C;1;1;1;U2101;2.1, 2.2;bez AEC-Q;Active;"st.com (STM32G474VET3: Active, −40…+125 °C); LCSC C2970837: 1730 szt.";;"STM32G474VET3TR (STMicroelectronics; 1:1) | STM32G483VET6 (STMicroelectronics; z warunkiem)"
+152;NXP;TJA1043T/1J;transceiver CAN FD z wybudzaniem, SO14;1;1;1;U6101;6.1;AEC-Q100;Active;"DigiKey: AEC-Q100; „temporary constrained supply”";;
+153;Infineon;TLE9104SHXUMA1;driver low-side ×4, PG-DSO-20;0;1;1;U5501;5.5;AEC-Q100;niesprawdzony;;wariantowe: A: —;
+154;Texas Instruments;TLV1822QDRQ1;komparator ×2, push-pull, SOIC-8;1;2;2;U3201 U3406;3.2, 3.4;AEC-Q100 G1;bez oznaczenia wycofania;eksport BOM Mouser;wariantowe: A: U3201;
+155;Texas Instruments;TPS65381AQDAPRQ1;PMIC, watchdog, nadzór szyn;1;1;1;U1201;1.2;AEC-Q100 G1;bez oznaczenia wycofania;eksport BOM Mouser;;"TPS65381AQDAPTQ1 (Texas Instruments; 1:1)"
+156;STMicroelectronics;USBLC6-2SC6Y;ochrona ESD USB, SOT23-6L;1;1;1;U6201;6.2;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
+157;Abracon;ABM8AIG-8.000MHZ-8-V1R-T;kwarc 8 MHz CL 8 pF, 3,2×2,5;1;1;1;Y2101;2.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;
+158;Micro Crystal;CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA;kwarc 32,768 kHz CL 7 pF;1;1;1;Y2102;2.1;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;"ABS07AIG-32.768KHZ-7-T (Abracon; 1:1) | ABS07AIG-32.768KHZ-7-1-T (Abracon; 1:1)"
 
 ;NIEOBSADZONE (DNP);numer dla opcji;wartość;;;;oznaczenie;arkusz
 ;;AC0603JRNPO9BN101;100 pF 50 V C0G;0;0;0;C4111;4.1

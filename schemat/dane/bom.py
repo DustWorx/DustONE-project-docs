@@ -27,7 +27,6 @@ OGOLNE = re.compile(r'do doboru|^jw\.|^jak |cienkowarstwowy|nie obsadzać|^—$|
 CZESCI = {
     # półprzewodniki i układy scalone
     'TPS65381AQDAPRQ1': ('Texas Instruments', 'PMIC, watchdog, nadzór szyn', 'AEC-Q100 G1'),
-    'STM32G483VET6': ('STMicroelectronics', 'MCU Cortex-M4 170 MHz, LQFP-100, −40…+85 °C (złącze do +105 °C), bez HRTIM', 'bez AEC-Q'),
     'STM32G474VET3': ('STMicroelectronics', 'MCU Cortex-M4 170 MHz, LQFP-100, −40…+125 °C', 'bez AEC-Q'),
     'TLV1822QDRQ1': ('Texas Instruments', 'komparator ×2, push-pull, SOIC-8', 'AEC-Q100 G1'),
     'LM2903BQDRQ1': ('Texas Instruments', 'komparator ×2, otwarty kolektor, SOIC-8', 'AEC-Q100 G1'),
@@ -269,6 +268,7 @@ WG_WARTOSCI = {
 # NA_ARKUSZU: fragment, który musi wystąpić w polu numeru na arkuszu (zgodność arkusz ↔ BOM);
 # None — arkusz odsyła do innego elementu („jak …”, „jw.”) albo podaje tylko rodzinę.
 _G = [
+    (['U2101'], 'STM32G474VET3', 'STM32G474VET3'),
     (['U1201'], 'TPS65381AQDAPRQ1', 'TPS65381AQDAPRQ1'),
     (['U3201', 'U3406'], 'TLV1822QDRQ1', 'TLV1822'),
     (['U3202'], 'LM2903BQDRQ1', 'LM2903B-Q1'),
@@ -398,8 +398,6 @@ ELEMENT_WARIANTY = _E
 
 # Wartość zależna od wariantu: oznaczenie → {wariant: numer}
 WARTOSC_WARIANTU = {
-    # procesor: te same 100 pinów i ta sama struktura krzemu; HRTIM (zapłon TCI, wtrysk) ma tylko G474 — decyzja Pawła 31.12.2026
-    'U2101': {'A': 'STM32G483VET6', 'B': 'STM32G474VET3', 'C': 'STM32G474VET3'},
     'R4413': {'A': _yageo('0603', '3K32'), 'B': _yageo('0603', '10K'), 'C': _yageo('0603', '30K1')},
     'R3316': {'A': 'ERA-3AEB203V', 'B': 'ERA-3AEB154V', 'C': 'ERA-3AEB154V'},
     'R3317': {'A': 'ERA-3AEB203V', 'B': 'ERA-3AEB154V', 'C': 'ERA-3AEB154V'},
@@ -410,17 +408,14 @@ WARTOSC_WARIANTU = {
 # zgodność: „1:1” — ta sama obudowa i wyprowadzenia, wartości w granicach obliczeń, kupować bez zmian w schemacie;
 #           „z warunkiem” — ta sama obudowa, ale parametr gorszy (opisany); „inny footprint” — wymaga zmiany PCB.
 # Dostępność: eksport BOM Mouser (Paweł) 22.12.2026, tme.eu i lcsc.com 23.12.2026; DigiKey i Farnell z wyników wyszukiwania
-# (data odczytu dystrybutora nieznana). Przeliczenia: scripts/blok_cdi.py, pomiary_wn.py, kill_progi.py z podstawioną wartością.
+# (data odczytu dystrybutora nieznana). Farnell zakłada konta tylko firmom, Paweł tam nie kupuje (1.01.2027). Przeliczenia: scripts/blok_cdi.py, pomiary_wn.py, kill_progi.py z podstawioną wartością.
 ZAMIENNIKI = {
-    'STM32G483VET6': ('Farnell 1546 szt. (nr 3246928), Mouser 0 (1050 zamówionych), TME brak w ofercie (31.12.2026)', [
-        ('STM32G474VET3', 'STMicroelectronics', '1:1', 'układ wariantów B i C, do +125 °C; LCSC 1898 szt., TME, Mouser i Farnell 0 (31.12.2026)'),
-        ('STM32G474VET6', 'STMicroelectronics', '1:1', 'ta sama klasa temperatury; TME, Mouser, Farnell i RS 0 szt. (31.12.2026)')]),
-    'STM32G474VET3': ('TME, Mouser i Farnell: 0 szt. (Mouser 52 tyg., Farnell 54 tyg.); LCSC 1898 szt. (31.12.2026)', [
-        ('STM32G474VET3TR', 'STMicroelectronics', '1:1', 'ten sam układ na taśmie'),
-        ('STM32G474VET6', 'STMicroelectronics', 'z warunkiem', 'ten sam układ w klasie −40…+85 °C zamiast +125 °C; TME, Mouser, Farnell i RS 0 szt. (31.12.2026)')]),
+    'STM32G474VET3': ('LCSC 1730 szt. na sztuki, nr C2970837 (1.01.2027) — tam kupuje Paweł; TME, Mouser i Farnell 0 (52–54 tyg.)', [
+        ('STM32G474VET3TR', 'STMicroelectronics', '1:1', 'ten sam układ na taśmie; LCSC 0 szt. (1.01.2027)'),
+        ('STM32G483VET6', 'STMicroelectronics', 'z warunkiem', 'tylko ECU A i HMI: te same piny, bez HRTIM, −40…+85 °C zamiast +125 °C (zapas na krzemie 9,6 °C); Farnell 1546 szt. — konto tylko dla firm')]),
     'TPS65381AQDAPRQ1': ('Mouser 0 szt. (3739 zamówionych), Farnell nie prowadzi, TME: szpula 2000 (31.12.2026); kupić wersję …PTQ1', [
         ('TPS65381AQDAPTQ1', 'Texas Instruments', '1:1', 'ten sam układ, mniejsza szpula (T zamiast R); Mouser 413 szt. (31.12.2026)')]),
-    'MAX9926UAEE/V+': ('Farnell 67 szt. (31.12.2026); Mouser i TME nie prowadzą; DigiKey 364 szt. (23.12.2026)', [
+    'MAX9926UAEE/V+': ('DigiKey 364 szt. (23.12.2026); Mouser i TME nie prowadzą; Farnell 67 szt. (konto tylko dla firm)', [
         ('MAX9926UAEE/V+T', 'Analog Devices', '1:1', 'ten sam układ na taśmie'),
         ('MAX9926UAEE+T', 'Analog Devices', 'z warunkiem', 'ten sam układ, −40…+125 °C, bez AEC-Q100 (brak /V); Farnell 7008 szt. (31.12.2026)')]),
     'AIS2IHTR': ('Mouser 0, Farnell 0 (dostawa od 16.04.2027), TME nie prowadzi; LCSC 4608 szt. (31.12.2026); DigiKey ok. 7 tys. szt. (23.12.2026)', [
@@ -428,9 +423,9 @@ ZAMIENNIKI = {
     'KP464XTMA2': ('Mouser 3233, Farnell 3299 szt. (31.12.2026)', [
         ('KP464XTMA1', 'Infineon', '1:1', 'ten sam układ, poprzedni numer, do wyczerpania: Mouser 344 szt., Farnell ok. 3 tys. szt.'),
         ('KP464EXTMA1', 'Infineon', '1:1', 'ta sama obudowa, dokładność i SPI, szerszy zakres pomiaru temperatury; aktywny; Avnet szpula 3400')]),
-    'IPBE65R145CFD7AATMA1': ('Farnell 1000 szt. na sztuki (31.12.2026); Mouser i TME: tylko szpula 1000', [
+    'IPBE65R145CFD7AATMA1': ('DigiKey 982 szt. na sztuki (1.01.2027); Mouser i TME: tylko szpula 1000', [
         ('IPBE65R115CFD7AATMA1', 'Infineon', '1:1', 'ta sama obudowa D²PAK-7 i seria, 115 mΩ, Qg 41 nC; przeliczone: szczyt przy usterce ogranicznika 587 V ≤ 600 V (ECU-IGN-027); Mouser 393 szt. (31.12.2026)')]),
-    'IAUC120N06S5L015ATMA1': ('Farnell 3066 szt. na sztuki (31.12.2026); Mouser i TME: tylko szpula 5000', [
+    'IAUC120N06S5L015ATMA1': ('DigiKey 2597 szt. na sztuki (1.01.2027); Mouser i TME: tylko szpula 5000', [
         ('IAUC120N06S5N017ATMA1', 'Infineon', 'z warunkiem', 'ta sama obudowa PG-TDSON-8-43, 1,7 mΩ przy 10 V, próg bramki do 3,4 V (nie logic level) — większy RDS(on) przy akumulatorze < 8 V; DigiKey ok. 3,4 tys. szt.')]),
     'BC847B-QR': ('Mouser: 0 szt. (100 tyg.); TME 3770 szt.', [
         ('SBC847BLT1G', 'onsemi', '1:1', 'AEC-Q101; TME 15 tys. szt., Mouser 6 tys. szt.'),
@@ -449,7 +444,7 @@ ZAMIENNIKI = {
     'ERA-3AEB472V': ('Mouser: 0 szt. (41 tyg.), TME 16 szt.; LCSC 1375 szt.', [
         ('ERA-3VEB4701V', 'Panasonic', '1:1', '0,1 %, 25 ppm/K, AEC-Q200; Mouser 7571 szt.'),
         ('TNPW06034K70BEEA', 'Vishay', '1:1', '0,1 %, 25 ppm/K, AEC-Q200')]),
-    'ERA-3VEB4702V': ('Farnell 9290 szt. (31.12.2026); Mouser 81 szt.', [
+    'ERA-3VEB4702V': ('Mouser 81 szt. (31.12.2026); Farnell 9290 szt. (konto tylko dla firm)', [
         ('TNPW060347K0BEEA', 'Vishay', 'z warunkiem', '0,1 %, 25 ppm/K, AEC-Q200; bez podwyższonej odporności ESD serii ERA-V na wejściach z wiązki; LCSC 2320 szt.')]),
     'GCM1885C2A680JA16D': ('TME 400 szt., Mouser 4000 szt. (sprawdził Paweł 1.01.2027), DigiKey 12 966 szt.', [
         ('CGA3E2C0G1H680J080AA', 'TDK', '1:1', '68 pF 50 V C0G ±5 %, AEC-Q200; DigiKey 3900 szt. (1.01.2027)')]),
@@ -496,7 +491,7 @@ WIAZKA = [
 # Odczyty dostępności (22–23.12.2026): numery bez wpisu w STATUS
 # — w eksporcie BOM Mouser, bez oznaczenia wycofania (End of Life / NRND)
 MOUSER_BEZ_WYCOFANIA = '''
-TPS65381AQDAPRQ1 STM32G474VET3 TLV1822QDRQ1 LM2903BQDRQ1 BTS70082EPAXUMA1 74HCT11PW-Q100J PUMD3,115 USBLC6-2SC6Y
+TPS65381AQDAPRQ1 TLV1822QDRQ1 LM2903BQDRQ1 BTS70082EPAXUMA1 74HCT11PW-Q100J PUMD3,115 USBLC6-2SC6Y
 ISOUSB211DPRQ1 S25FL128LAGMFM010 AIS2IHTR TN3050H-12GY-TR IPBE65R145CFD7AATMA1 IAUC120N06S5L015ATMA1
 BUK9Y15-100E,115 BSS84AK,215 SMCJ22CAQ-13-F SMCJ24AQ-13-F PMEG100T20ELP-QX PMEG100T30ELP-QX
 PNE20030EP-QX PESD1IVN24-AX BYG23MHM3_A/H S3MHE3_A/I SML-D15MWT86C SML-D15YWT86C SMLD12BN1WT86C 1-776163-1
@@ -556,7 +551,7 @@ STATUS = {
     'GCM1885C2A8R2DA16D': ('Active', 'Mouser 28 000 szt. (sprawdził Paweł), DigiKey 2260 szt.', '2027-01-01'),
     'CRCW201047R0FKEFHP': ('Active', 'DigiKey (AEC-Q200, 3991 szt.)', '2026-12-21'),
     'CR2032A': ('do potwierdzenia', 'energy.panasonic.com: −40…+125 °C; Mouser 316 szt. (22.12.2026)', '2026-12-21'),
-    'STM32G483VET6': ('Active', 'st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0', '2026-12-31'),
+    'STM32G474VET3': ('Active', 'st.com (STM32G474VET3: Active, −40…+125 °C); LCSC C2970837: 1730 szt.', '2027-01-01'),
     'BAS16-QR': ('Active', 'Arrow / Nexperia', '2026-12-21'),
     'BC847B-QR': ('Active', 'nexperia.com', '2026-12-21'),
     'SML-D15DWT86C': ('fabryka nie przyjmuje zamówień', 'Mouser 20.12.2026 (7820 szt.)', '2026-12-20'),

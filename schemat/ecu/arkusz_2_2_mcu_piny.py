@@ -1,4 +1,4 @@
-"""Arkusz 2.2 — Procesor STM32G483VET6 [A] / STM32G474VET3 [B/C]: przydział pinów I/O (etykiety sieci do arkuszy funkcji).
+"""Arkusz 2.2 — Procesor STM32G474VET3: przydział pinów I/O (etykiety sieci do arkuszy funkcji).
 
 Druga część układu U2101 (część systemowa — arkusz 2.1). Przydział z produkt.md 3.1 (scripts/piny_mcu.py,
 dane ST STM32_open_pin_data); numery pinów — schemat/dane/stm32g474vet_io.csv. Nazwy sieci wprowadzone
@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
-REW, DATA = 'N', '2026-12-31'
-STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
+REW, DATA = 'O', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — tylko opis procesora'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {
@@ -111,7 +111,7 @@ BLOK_2 = (['82', '83', '84', '85', '86', '87', '88', '89', '55', '56', '57', '58
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     a.kontynuacje = {'U2101': '2.1'}
-    a.element('U2101', 'STM32G4 (część I/O)', 'STM32G483VET6 [A] / STM32G474VET3 [B/C] — część systemowa na arkuszu 2.1', 'LQFP-100',
+    a.element('U2101', 'STM32G474VET3 (część I/O)', 'STM32G474VET3 — część systemowa na arkuszu 2.1', 'LQFP-100',
               'produkt.md 3.1 (przydział, scripts/piny_mcu.py); numery: schemat/dane/stm32g474vet_io.csv (ST STM32_open_pin_data)')
     for (lewa, prawa), xy, nazwa in [(BLOK_1, (16, 2.5), 'porty A, B, C'), (BLOK_2, (57, 2.5), 'porty D, E, F')]:
         piny = [(n, PINY[n][0], 'L') for n in lewa] + [(n, PINY[n][0], 'R') for n in prawa]

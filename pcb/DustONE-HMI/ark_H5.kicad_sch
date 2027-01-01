@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid 93cadbbb-1499-5d60-bc83-21090b2aae38)
 (paper "A2")
-(title_block (title "H5 Podświetlenie ekranu — przetwornica 80 mA") (date "2027-01-01") (rev "A") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
+(title_block (title "H5 Podświetlenie ekranu — przetwornica 80 mA") (date "2027-01-01") (rev "B") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:U501" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at 0 12.70 0) (effects (font (size 1.27 1.27))))

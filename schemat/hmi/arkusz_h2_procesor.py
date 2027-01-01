@@ -1,8 +1,8 @@
-"""Arkusz H2 (HMI) — Procesor STM32G483VET6: zasilanie, zegar, reset, programowanie i przydział pinów.
+"""Arkusz H2 (HMI) — Procesor STM32G474VET3: zasilanie, zegar, reset, programowanie i przydział pinów.
 
-Decyzja Pawła 31.12.2026: ten sam procesor co w ECU wariantu A (produkt.md H.2). Przydział pinów: scripts/piny_hmi.py (lista PRZYDZIAL) —
+Decyzja Pawła 1.01.2027: ten sam procesor co w ECU (produkt.md H.2). Przydział pinów: scripts/piny_hmi.py (lista PRZYDZIAL) —
 sieci na tym arkuszu powstają z tej listy, kontrola porównuje je pin po pinie. Numery pinów: schemat/dane/stm32g474vet_io.csv.
-Źródła: ST DS12997 Rev 4 (karta STM32G483xE); ST AN5093 Rev 2 (rozdz. 2.1, 4, 5, 6.4, 7.4, tab. 10, rys. 8); Abracon ABM8AIG (06-13-19) — jak arkusz ECU 2.1.
+Źródła: ST DS12288 Rev 6 (karta STM32G474xE); ST AN5093 Rev 2 (rozdz. 2.1, 4, 5, 6.4, 7.4, tab. 10, rys. 8); Abracon ABM8AIG (06-13-19) — jak arkusz ECU 2.1.
 """
 import sys, os, re
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -10,9 +10,9 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'E', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. E'
-DS = 'ST DS12997 Rev 4'
+REW, DATA = 'F', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — procesor'
+DS = 'ST DS12288 Rev 6'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
 # arkusz docelowy według początku nazwy sieci
@@ -50,8 +50,8 @@ def przydzial():
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
-    E('U201', 'STM32G483VET6', 'STM32G483VET6 — decyzja Pawła 31.12.2026', 'LQFP-100',
-      'produkt.md H.2: ten sam numer co w ECU A; w HMI 80 MHz; krzem 78 °C przy 70 °C za panelem (scripts/temperatura_procesora.py)')
+    E('U201', 'STM32G474VET3', 'STM32G474VET3 — decyzja Pawła 1.01.2027', 'LQFP-100',
+      'produkt.md H.2: ten sam numer co w ECU; w HMI 80 MHz; krzem 78 °C ze 130 °C przy 70 °C za panelem (scripts/temperatura_procesora.py)')
     vdd = ['24', '49', '64', '75', '100']
     for i, p in enumerate(vdd, 1):
         E(f'C20{i}', '100 nF 16 V X7R', 'do doboru', '0603', f'{AN} 7.4 i rys. 8: 100 nF przy każdym pinie VDD; pin {p}' if i == 1 else f'jw.; pin {p}')
@@ -76,7 +76,7 @@ def rysuj():
     lewe = [(p, 'VDD', 'L') for p in vdd] + [('6', 'VBAT', 'L'), ('37', 'VDDA', 'L'), ('36', 'VREF+', 'L')]
     prawe = [(p, n, 'R') for p, n in SYSTEMOWE.items()]
     dol = [(p, 'VSS', 'B') for p in ('23', '48', '63', '74', '99')] + [('35', 'VSSA', 'B')]
-    P = a.ic('U201', 'STM32G483\nVET6', (22, 4.5), (13, 25), lewe + prawe + dol, odstep={'L': 2.6, 'R': 3.2, 'T': 2, 'B': 1.6})
+    P = a.ic('U201', 'STM32G474\nVET3', (22, 4.5), (13, 25), lewe + prawe + dol, odstep={'L': 2.6, 'R': 3.2, 'T': 2, 'B': 1.6})
     y = lambda p: P[p][1]
     XB, YT = 19.8, 34.5
     for p in vdd + ['6']:

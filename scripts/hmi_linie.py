@@ -4,7 +4,7 @@
 Liczy: poziomy logiczne, zaklocenie zegara obrazu PCLK, gdy przelaczaja sie wszystkie linie kolorow (tasma jako 28 sprzezonych zyl z powrotem
 przez piny 1, 2, 42 i 48: bez warstwy masy i z warstwa masy - karta panelu tego nie podaje, Z73), czasy ustawienia i trzymania danych, lacze SPI
 panelu, reset, kondensatory i prad stykow. Zrodla: Riverdi RVT35HITNWC00-B V1.0A (rozdz. 4, 5, 6, 9, 10), ILI9488 V090 (rozdz. 3.3, 13.4, 17.4.3,
-17.4.4), Bridgetek BRT_000302 v1.2 (rozdz. 4.5, tab. 4-13, 6-4, 6-11), Hirose FH28 (s. 2), Panasonic EXB (AOC0000C14), ST DS12997 Rev 4.
+17.4.4), Bridgetek BRT_000302 v1.2 (rozdz. 4.5, tab. 4-13, 6-4, 6-11), Hirose FH28 (s. 2), Panasonic EXB (AOC0000C14), ST DS12288 Rev 6.
 Blad = kod 1 (ok. 10 s).
 """
 import itertools
@@ -22,7 +22,7 @@ R_WYBR = 47                                    # RN401...RN407, om
 F_PCLK, T_SYS = 12e6, 1e9 / 72e6               # zegar obrazu; takt ukladu w ns (REG_CSPREAD przesuwa kolory o jeden takt)
 R_WY = (53, 70, 90, 120, 160)                  # wyjscie 2,5 mA: 0,4 V / 2,5 mA = 160 om, najmocniejszy egzemplarz 3 razy mniej (zalozenie Z73)
 C_PANEL = (5, 10, 15)                          # wejscie ILI9488 z szyba, pF (karta nie podaje, Z73)
-HIST = 0.20                                    # histereza wejscia: BT818Q 0,20-0,30 V (tab. 6-5, 6-6), STM32G483 0,2 V; panel jej nie podaje (Z73)
+HIST = 0.20                                    # histereza wejscia: BT818Q 0,20-0,30 V (tab. 6-5, 6-6), STM32G474 0,2 V; panel jej nie podaje (Z73)
 SKEW = (0.5, 2.0, 4.0)                         # opoznienie danych za PCLK (tab. 6-11), ns
 bledy = []
 

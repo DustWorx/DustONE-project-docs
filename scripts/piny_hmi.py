@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Przydzial pinow procesora HMI STM32G483VET6 (LQFP100) - O-082, produkt.md H.2 (decyzja Pawla 31.12.2026).
+"""Przydzial pinow procesora HMI STM32G474VET3 (LQFP100) - O-082, produkt.md H.2 (decyzja Pawla 1.01.2027).
 
-Numery pinow: schemat/dane/stm32g474vet_io.csv (te same w G483VET6 - baza ST STM32_open_pin_data). Funkcje: schemat/dane/stm32g474ret_io.csv
+Numery pinow: schemat/dane/stm32g474vet_io.csv (baza ST STM32_open_pin_data). Funkcje: schemat/dane/stm32g474ret_io.csv
 (ST DS12288 Rev 6 tab. 12) - funkcja nalezy do portu i nie zalezy od obudowy; uzyte sa tylko porty z tej tabeli, bez HRTIM.
 Sprawdza: kazda funkcja istnieje na tym porcie w karcie,
 zaden pin nie jest uzyty dwa razy, piny z ograniczeniami sa wolne albo uzyte zgodnie z ograniczeniem, rezerwa >= 20 %.
@@ -74,7 +74,7 @@ OGRANICZENIA = {
 bledy, zajete = [], {}
 if len(numer) != 86 or len(set(numer.values())) != 86:
     bledy.append(f'tabela pinow LQFP100 ma {len(numer)} pinow I/O zamiast 86')
-print('Procesor HMI STM32G483VET6, LQFP100')
+print('Procesor HMI STM32G474VET3, LQFP100')
 for siec, pin, fun, opis in PRZYDZIAL:
     nr = numer.get(pin)
     if nr is None:

@@ -390,7 +390,7 @@ W dwusuwie nie występuje też **utrata synchronizacji** w sensie czterosuwowym:
 
 Uzasadnienie liczbowe: przy 6000 obr/min jeden stopień obrotu wału trwa 27,8 µs, przy 10 000 obr/min — 16,7 µs. Wymaganie ECU-IGN-002 dopuszcza błąd ≤ 1,0° w 99,9 percentylu. Wyjście przełączane z poziomu zadania podlega opóźnieniom obsługi przerwań i szeregowania rzędu dziesiątek mikrosekund, czyli rzędu całego budżetu błędu — **wymaganie byłoby niespełnialne niezależnie od jakości kodu**. Układ porównania w timerze wystawia zbocze z jitterem rzędu nanosekund.
 
-To jest standard branżowy, nie rozwiązanie autorskie: NXP eTPU to osobny procesor z własnym rdzeniem i pamięcią, z gotowymi funkcjami *Spark and Dwell Time*, sterowania wtryskiem i trybem kątowym; Infineon AURIX ma GTM, Renesas RH850 ma ATU. Decyzja porządkuje też wybór STM32G474 — układ wybrano za HRTIM, potrzebny w B/C do zapłonu TCI i dwóch wtryskiwaczy. Wariant A nie używa HRTIM, dlatego od 31.12.2026 ma STM32G483VET6 bez tego licznika (I.3).
+To jest standard branżowy, nie rozwiązanie autorskie: NXP eTPU to osobny procesor z własnym rdzeniem i pamięcią, z gotowymi funkcjami *Spark and Dwell Time*, sterowania wtryskiem i trybem kątowym; Infineon AURIX ma GTM, Renesas RH850 ma ATU. Decyzja porządkuje też wybór STM32G474 — układ wybrano za HRTIM, potrzebny w B/C do zapłonu TCI i dwóch wtryskiwaczy. Wariant A ma ten sam procesor, ale HRTIM nie używa (I.3).
 
 ##### Impulsowa bramka tyrystora — domknięcie ECU-IGN-005 (25.10.2026)
 
@@ -1871,7 +1871,7 @@ Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem uk
 
 ### H.1 Instalacja i wybór obrazu przez bootloader (zmiana 26.11.2026 — decyzja Pawła, O-067; wcześniej dwa sloty, 25.11.2026, O-041; ECU-BTL-007)
 
-**Podział Flash procesora ECU (512 KB; A: STM32G483VE, B/C: STM32G474VE):** bootloader **≤ 64 KB** na początku, chroniony przed zapisem (ECU-BTL-006); **rekord startowy** — 2 strony po 2 KB na końcu Flash, poza ochroną; **jeden slot aplikacji 444 KB** między nimi — z niego zawsze wykonuje się program. **Obrazy w S25FL128L (F.5):** obszar *nowy* i obszar *poprzedni*, po 448 KB. Pakiet zawiera jeden obraz zlinkowany pod adres slotu.
+**Podział Flash procesora ECU (STM32G474VE, 512 KB):** bootloader **≤ 64 KB** na początku, chroniony przed zapisem (ECU-BTL-006); **rekord startowy** — 2 strony po 2 KB na końcu Flash, poza ochroną; **jeden slot aplikacji 444 KB** między nimi — z niego zawsze wykonuje się program. **Obrazy w S25FL128L (F.5):** obszar *nowy* i obszar *poprzedni*, po 448 KB. Pakiet zawiera jeden obraz zlinkowany pod adres slotu.
 
 **Powód zmiany (O-067):** przy dwóch slotach po 224 KB granica 50 % (SYS-RES-001) dawała 112 KB na aplikację przy szacunku 88–127 KB, a 32 KB bootloadera — 16 KB przy zmierzonych 15,9 KB samej warstwy USB i sterowników.
 
@@ -1884,7 +1884,7 @@ Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem uk
 | 5. Start próbny i zatwierdzenie (H.2) | jak w H.2 |
 | 3 nieudane starty próbne | bootloader kopiuje obszar *poprzedni* do slotu, rekord *przywrócony* |
 
-**HMI (STM32G483VE, 512 KB, dwa banki po 256 KB; od 31.12.2026 zamiast STM32G474RE o tej samej pamięci):** bootloader ≤ 32 KB na początku banku 1, chroniony przed zapisem; slot A — reszta banku 1 (224 KB), slot B — bank 2; rekord startowy w dwóch kopiach (2 × 2 KB na końcu banku 2); obraz ≤ 224 KB, granica SYS-RES-001 — 112 KB. Zapis zawsze do banku, z którego nie wykonuje się kod (H.2) — HMI zostaje przy dwóch slotach, bo nie ma własnej pamięci zewnętrznej na obrazy.
+**HMI (STM32G474VE, 512 KB, dwa banki po 256 KB):** bootloader ≤ 32 KB na początku banku 1, chroniony przed zapisem; slot A — reszta banku 1 (224 KB), slot B — bank 2; rekord startowy w dwóch kopiach (2 × 2 KB na końcu banku 2); obraz ≤ 224 KB, granica SYS-RES-001 — 112 KB. Zapis zawsze do banku, z którego nie wykonuje się kod (H.2) — HMI zostaje przy dwóch slotach, bo nie ma własnej pamięci zewnętrznej na obrazy.
 
 **Kolejność gwarantuje kompletną kopię *poprzedni*, zanim slot zostanie nadpisany.** Rekord startowy w dwóch kopiach (numer sekwencji, CRC) w Flash procesora — bootloader nie zależy od S25FL128L przy zwykłym starcie: przy niedostępnej S25FL128L uruchamia slot z poprawnym CRC (aplikacja zgłasza DTC-SYS-05). **Option bytes nie są zapisywane** w ścieżce aktualizacji — ich przerwany zapis zostawia procesor w stanie zależnym od mechanizmu ładowania, czego nie da się zabezpieczyć kopią.
 
@@ -1955,7 +1955,7 @@ Watchdog PMIC jest zaprojektowany do nadzoru procesora (karta PMIC rozdz. 5.4.10
 - zadania wyzwalane zboczem wału nadzorowane tylko przy ważnej synchronizacji;
 - priorytety przerwań tak, by CAN, USB i logi nie mogły zagłodzić funkcji bezpieczeństwa (I.4).
 
-### I.1 Errata STM32G474 i STM32G483 (ES0430) — obejścia obowiązkowe (O-028, 3.11.2026)
+### I.1 Errata STM32G474 (ES0430) — obejścia obowiązkowe (O-028, 3.11.2026)
 
 Rewizje krzemu: Z, Y, X. Lista obowiązujących pozycji do potwierdzenia dla rewizji kupionej partii.
 
@@ -1978,7 +1978,7 @@ Rewizje krzemu: Z, Y, X. Lista obowiązujących pozycji do potwierdzenia dla rew
 
 ### I.3 Konfiguracja procesora wynikająca ze schematu (arkusz 2.1, 29.11.2026)
 
-- **Dwa numery procesora, jeden program (decyzja Pawła 31.12.2026):** ECU A i HMI mają STM32G483VET6, ECU B/C — STM32G474VET3. Pamięć, piny i liczniki są te same (jedna karta errata ES0430, ta sama struktura krzemu w bazie ST), G483 nie ma tylko HRTIM. **Program wariantu A nie włącza i nie ustawia HRTIM**; zapłon A pracuje na TIM3 (C.1.3).
+- **Jeden numer procesora: STM32G474VET3 w ECU A, B, C i w HMI (decyzja Pawła 1.01.2027).** **Program wariantu A nie włącza i nie ustawia HRTIM**; zapłon A pracuje na TIM3 (C.1.3). Dzięki temu w razie braku można w A i w HMI wlutować zamiennik STM32G483VET6 (te same piny, bez HRTIM) bez zmiany programu.
 - **LSE:** napęd **LSEDRV = 10** (średnio-wysoki) ustawiony **przed** LSEON — po włączeniu napędu nie można zwiększyć (ST AN5093 4.3). Kwarc CM7V-T1A 7 pF: gm_crit 0,80 µA/V; napęd średnio-niski (0,75 µA/V) za słaby.
 - **Wyjścia PROFET:** piny sterujące, DEN, DSEL i IS — tabela w C.3 (przypisanie z 26.12.2026).
 - **HSE:** kwarc 8 MHz → PLL (rdzeń 170 MHz, FDCAN, USB). Czas startu HSE do 2 ms typowo (DS12712 tab. 44) — uwzględniony w czasie od wybudzenia (A.4).
@@ -2043,7 +2043,7 @@ Silnik pracuje przez cały czas odzyskiwania.
 
 ### J.1 Wygląd, pamięć zasobów i profile (O-067, decyzje Pawła 26.11.2026)
 
-**Wymaganie jakości (HMI-UI-015):** wygląd na wysokim poziomie — przezroczystości, gradienty, cienie i poświaty, obracane wskazówki, animowane symbole i przejścia, wygładzane czcionki. Realizacja: układ graficzny BT818Q (EVE4, na płytce HMI) rysuje i miesza warstwy sam; **cienie i poświaty jako gotowe obrazy z kanałem przezroczystości** (EVE nie liczy rozmycia na żywo); animowane symbole jako sekwencje klatek z pamięci zasobów, odtwarzane przez koprocesor; procesor HMI (STM32G483VE, FPU) liczy co klatkę pozycje, krzywe animacji i formatowanie, buduje listę poleceń i wysyła ją przez Quad-SPI z DMA. **Ekran wzorcowy** przed projektem płytki HMI obliczony i odtworzony w emulatorze, sprawdzany na gotowej płytce (T-UI-015, decyzja Pawła 31.12.2026). **Obrazy w kierunku panelu (31.12.2026, `scripts/ekran_eve.py`):** panel ma fizycznie 320×480, a ekran jest poziomy, więc obrazy, czcionki i film startowy są obrócone o 90° już w plikach (robi to aplikacja), a BT818Q rysuje bez obracania. Wtedy obowiązują szybkości z karty: najgorsza linia ekranu wzorcowego zajmuje 2156 z 2358 taktów, przy przejściu między ekranami 2180 (lista do 1178 poleceń). Dla obracania przez sam układ karta nie podaje szybkości — tylko jako opcja, po pomiarze licznika niezdążonych linii (REG_UNDERRUN) na gotowej płytce. Teksty procesor układa znak po znaku.
+**Wymaganie jakości (HMI-UI-015):** wygląd na wysokim poziomie — przezroczystości, gradienty, cienie i poświaty, obracane wskazówki, animowane symbole i przejścia, wygładzane czcionki. Realizacja: układ graficzny BT818Q (EVE4, na płytce HMI) rysuje i miesza warstwy sam; **cienie i poświaty jako gotowe obrazy z kanałem przezroczystości** (EVE nie liczy rozmycia na żywo); animowane symbole jako sekwencje klatek z pamięci zasobów, odtwarzane przez koprocesor; procesor HMI (STM32G474VE, FPU) liczy co klatkę pozycje, krzywe animacji i formatowanie, buduje listę poleceń i wysyła ją przez Quad-SPI z DMA. **Ekran wzorcowy** przed projektem płytki HMI obliczony i odtworzony w emulatorze, sprawdzany na gotowej płytce (T-UI-015, decyzja Pawła 31.12.2026). **Obrazy w kierunku panelu (31.12.2026, `scripts/ekran_eve.py`):** panel ma fizycznie 320×480, a ekran jest poziomy, więc obrazy, czcionki i film startowy są obrócone o 90° już w plikach (robi to aplikacja), a BT818Q rysuje bez obracania. Wtedy obowiązują szybkości z karty: najgorsza linia ekranu wzorcowego zajmuje 2156 z 2358 taktów, przy przejściu między ekranami 2180 (lista do 1178 poleceń). Dla obracania przez sam układ karta nie podaje szybkości — tylko jako opcja, po pomiarze licznika niezdążonych linii (REG_UNDERRUN) na gotowej płytce. Teksty procesor układa znak po znaku.
 
 **Start panelu RVT35HITNWC00-B (sterownik ILI9488, karta V090):** reset niski od włączenia zasilania i jeszcze ≥ 10 µs po ustaleniu szyny → ustawienia przez 4-przewodowe SPI (piny IM = 111): 3Ah = 24 bity na punkt, B0h = polaryzacje, B6h = tryb RGB z sygnałem DE (RM = 1, DM = 1, RCM = 0) → 11h (wyjście z uśpienia), 120 ms → sygnały RGB z BT818Q (12 MHz, 393 × 508, 60,1 Hz) → 29h → podświetlenie. Przed odcięciem zasilania: podświetlenie wyłączone, 10h, 120 ms; nagły zanik zasilania nie uszkadza panelu (karta rozdz. 11.3). **Jasność (arkusz H5):** wyjście BL_PWM 20 kHz, wypełnienie = (0,1 V + 1,5 V × jasność) / 2,58 V, czyli 5 % jasności = 6,8 %, 50 % = 32,9 %; pełna jasność = stale wysoki. Stan niski gasi ekran w ok. 7 ms. BL_FAULT_N niski = usterka podświetlenia (odpięta taśma, przegrzanie, za niskie 12 V); tuż po włączeniu zasilania jest niski także bez usterki. Sterownik sam przerywa i wznawia pracę; co robi wtedy program — do ustalenia z resztą części J. **Znana wada BT818Q (BRT_TN_005):** polecenie zaraz za końcem listy może się częściowo wykonać — każda lista kończy się dwoma poleceniami DISPLAY, jak podaje producent.
 

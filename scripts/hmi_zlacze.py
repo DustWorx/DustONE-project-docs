@@ -6,7 +6,7 @@
 3. Obudowa: bez polaczenia, wprost do masy, przez opornik i kondensator - porownanie przy wyladowaniu 8 i 15 kV i roznicy mas.
 4. Wolny styk 8 przy wyladowaniu.  5. Diody serwisowe (6, dowolne LED 0603).  6. Pola testowe.
 Zrodla: Amphenol LTW M12A-08PMMP rysunek rev. J (2 A, 30 V, okrag 5,5 mm, otwory 1,0 mm); ISO 10605 (330 pF, 8 i 15 kV);
-ISO 16750-2 (przesuniecie mas 1 V); Lite-On LTST-C191KGKT (VF <= 2,4 V przy 20 mA, -55...+85 st.C), ROHM SML-D15UW i D13FW s. 15 (VF przy 1 mA); ST DS12997 Rev 4. Pojemnosc pod napieciem: dc_bias.py.
+ISO 16750-2 (przesuniecie mas 1 V); Lite-On LTST-C191KGKT (VF <= 2,4 V przy 20 mA, -55...+85 st.C), ROHM SML-D15UW i D13FW s. 15 (VF przy 1 mA); ST DS12288 Rev 6. Pojemnosc pod napieciem: dc_bias.py.
 Przeskok w powietrzu: U = 24,22 d + 6,08 pierw(d) kV, d w cm (pole rownomierne, 1 bar) - przy ostrych krawedziach mniej, wiec to gorna granica.
 Zalozenia: masa HMI od zlacza do ECU 0,05 om (hmi_wejscie.py); obudowa wobec otoczenia 50 pF; droga sruba-slupek-kondensator 5 nH.
 Blad = kod 1 (ok. 2 s).

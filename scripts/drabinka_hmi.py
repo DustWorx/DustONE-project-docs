@@ -5,7 +5,7 @@ Węzeł drabinki: jeden stały rezystor Rb 2,2 kΩ od VBAT_HMI, w pracy i w uśp
 2,2 kΩ tylko w pracy i 150 kΩ na stałe). Przyciski 1–4 zwierają do masy rezystory R1–R4 (równolegle).
 Mierzony stosunek r = KEY_NODE / VBAT_SENSE: napięcie węzła do napięcia zasilania drabinki, przez dwa jednakowe dzielniki
 100 k / 20 k 0,1 % odcinane w uśpieniu (arkusz H7, 1.01.2027). Dzielnik węzła obciąża drabinkę (120 kΩ do masy) — policzone.
-Błąd pomiaru z kart: rezystory 0,1 % i 25 ppm/K (60 K), ADC ±8 LSB i upływ pinu 150 nA (ST DS12997 tab. 54, 63, 67).
+Błąd pomiaru z kart: rezystory 0,1 % i 25 ppm/K (60 K), ADC ±8 LSB i upływ pinu 150 nA (ST DS12288 tab. 54, 68, 72).
 Funkcji odstep() używają hmi_can.py (budzenie przy wilgoci) i hmi_przyciski.py (arkusz H7).
 Uruchomienie: python3 scripts/drabinka_hmi.py  — kod wyjścia 1, gdy okna nie są rozłączne.
 """

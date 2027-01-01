@@ -2,7 +2,7 @@
 
 Decyzje Pawła 1.01.2027: drabinka zasilana na stałe przez 2,2 kΩ; VBAT_SENSE jest też odniesieniem dla przycisków (bez osobnego pomiaru);
 podświetlenie przycisków ze źródła prądowego TLD1114-1EP, 40 mA. Obliczenia: scripts/hmi_przyciski.py, scripts/drabinka_hmi.py.
-Źródła: Infineon TLD1114-1EP Rev. 1.20; Vishay VEML6031X00 80007 Rev. 1.4; onsemi BVSS138LT1G; ST DS12997 Rev 4; produkt.md 8.3.
+Źródła: Infineon TLD1114-1EP Rev. 1.20; Vishay VEML6031X00 80007 Rev. 1.4; onsemi BVSS138LT1G; ST DS12288 Rev 6; produkt.md 8.3.
 """
 import sys, os
 import schemdraw.elements as elm

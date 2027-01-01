@@ -5,7 +5,7 @@ nota Infineon "TLD5095/TLD5098 Dimensioning and Stability Guideline" V1.3: wzor 
 pradu), 70 (kompensacja nachylenia 50 mV na takt); Bourns SRF0703HA REV. 10/26 (s. 1: indukcyjnosc +-20 %, Isat, opor
 uzwojen; s. 3: wykres L przy 125 st.C); Riverdi RVT35HITNWC00-B Rev 1.2 (diody 13,5-17 V, 100 mA typowo).
 Karta TLD5097EP do p. 6: P_5.2.10-11 prady wejsc pomiarowych, P_8.1 zasilanie bramki, P_9.2 progi ochrony i ST, rozdz. 10 SET, rys. 21 uklad SEPIC.
-Pojemnosci pod napieciem: dc_bias.py. Poziomy wejsc procesora: ST DS12997 Rev 4 (0,3 i 0,7 napiecia szyny; pin 5 V bez zasilania <= 4,0 V).
+Pojemnosci pod napieciem: dc_bias.py. Poziomy wejsc procesora: ST DS12288 Rev 6 (0,3 i 0,7 napiecia szyny; pin 5 V bez zasilania <= 4,0 V).
 Zalozenia: sprzezenie uzwojen 0,98; opor dynamiczny diod 8-40 om; wzmocnienie gm +-50 % (nota podaje tylko wartosc typowa);
 liczby z noty dotycza ukladow TLD5095/TLD5098, karta TLD5097EP ich nie podaje (Z72).
 Sprawdzenie 31.12.2026: petla zmierzona w symulacji (krok 10 ns, 2-10 kHz) i model sredni z p. 3 roznia sie o <= 8 % i 5 st.;

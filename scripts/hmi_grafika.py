@@ -5,7 +5,7 @@ Liczy: kondensatory kwarcu i zapas startu wobec ukladu producenta, moc w kwarcu,
 procesor <-> BT818Q <-> pamiec przy najnizszej szynie, czasy lacza z procesorem (20 MHz) i z pamiecia (72 MHz), rezystory
 podciagajace i sciagajace, zapady szyny przy przelaczaniu linii obrazu.
 Zrodla: Bridgetek BRT_000302 v1.2 (BT817/8: rozdz. 4.1.1, 4.9, tab. 4-23, 6-3...6-5, 6-9, 6-10, rys. 7-1) i BRT_000325 v1.0 (plytka ME817EV,
-rys. 4-1, 4-3); Infineon 002-00124 Rev. *L (S25FL256L: rozdz. 3.10, tab. 62-64); ST DS12997 Rev 4 (tab. 54, 55, 103); Abracon ABM8AIG (06-13-19).
+rys. 4-1, 4-3); Infineon 002-00124 Rev. *L (S25FL256L: rozdz. 3.10, tab. 62-64); ST DS12288 Rev 6 (tab. 54, 55, 108); Abracon ABM8AIG (06-13-19).
 Szyna 3,15 V: hmi_szyny.py; pojemnosc pod napieciem: dc_bias.py. Blad = kod 1 (ponizej 1 s).
 """
 import math

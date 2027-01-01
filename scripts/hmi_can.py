@@ -2,7 +2,7 @@
 """HMI, arkusz H6 - transceiver CAN TJA1043, wybudzanie z magistrali i przyciskami.
 
 Zrodla: NXP TJA1043 Rev. 7.0 (tab. 7, 9, 10; rozdz. 7.3, 7.7); NXP AH1014 Rev. 1.4 (rozdz. 6.3, 6.4, 7.1, 8.2, rys. 32); TI ESD2CANFD24-Q1 SLVSFW5D
-(tab. 5.1, 5.3, 5.7); Infineon TLS810D1EJV50 rev. 1.1 (P_5.1.1, P_5.1.3); ST DS12997 Rev 4 (podciagniecie 25-55 kom, progi 0,3 i 0,7 szyny).
+(tab. 5.1, 5.3, 5.7); Infineon TLS810D1EJV50 rev. 1.1 (P_5.1.1, P_5.1.3); ST DS12288 Rev 6 (podciagniecie 25-55 kom, progi 0,3 i 0,7 szyny).
 Prad ERR_N w stanie niskim: Rev. 7.0 pisze 0,1-2 uA, Rev. 6 (10.11.2017) 0,1-2 mA - przyjete mA, bo zmiana jednostki wyglada na pomylke w druku.
 Uplyw w zlaczu przyciskow: 50 kom do masy - ta sama granica co w drabinka_hmi.py (zalozenie z O-035). Blad = kod 1 (ok. 1 s).
 """

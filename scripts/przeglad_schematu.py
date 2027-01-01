@@ -99,7 +99,7 @@ HMI = {
              frozenset(('BL_OVFB', 'BL_VOUT')): 23, frozenset(('BL_POL', 'BL_VOUT')): 23, frozenset(('BL_FAULT_N', 'BL_ST')): 5.5, frozenset(('V5_SENSE', 'VDD5_CAN')): 5.1,
              frozenset(('TEMP_PANEL', 'VDDA')): 3.3, frozenset(('BL_COMP', 'BL_COMP_RC')): 3, frozenset(('BL_PWM', 'BL_SET')): 3.3, frozenset(('BUCK_FB', 'VDD3_15')): 3.3},
     'IMPULS': {},
-    # Typy pinów: DS12997 Rev 4 tab. 12 (G483, te same co w G474)
+    # Typy pinów: DS12288 Rev 6 tab. 12
     'PIN_TYP': {'PC0': 'FT_a', 'PC2': 'FT_a', 'PA8': 'FT_a', 'PA0': 'TT_a', 'PB5': 'FT_f'},
     'ZRODLO_PRACA': {'VDD5_CAN': 5.1, 'BL_ST': 5.5},
     'PIN_ZASILANIA': re.compile(r'^(VDD|VCC|VBAT|VIO|VS(?!Y)|VREF\+|VIN|VOUT1V2|IN$|I$|Q$)'),      # także wejścia i wyjścia stabilizatorów

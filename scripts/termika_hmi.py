@@ -29,7 +29,7 @@ A_B = 0.50 * 0.60          # podczerwien przechodzi przez polaryzatory, ~60 % po
 H_PB = 50.0                # W/m2K, szklo LCD -> podswietlenie (szczelina + folie + swiatlowod)
 P_MOD_LOGIKA = 0.27        # W, BT818Q 30 mA (karta BRT_000302 tab. 6-3) i panel ok. 20 mA przy 3,3 V, pamiec flash ok. 0,1 W
 P_PODSW = 14.0 * 0.080 / 0.88   # W, podswietlenie 14 V x 80 mA (80 % z 100 mA, karta s. 8), przetwornica 88 %
-P_PLYTKA = 0.86            # W, STM32G483VE (liczone dla 170 MHz, w HMI 80 MHz), CAN, straty przetwornic, LED przyciskow (razem ~2,4 W, produkt.md 9.1)
+P_PLYTKA = 0.86            # W, STM32G474VE (liczone dla 170 MHz, w HMI 80 MHz), CAN, straty przetwornic, LED przyciskow (razem ~2,4 W, produkt.md 9.1)
 
 
 def h_zewn(v):

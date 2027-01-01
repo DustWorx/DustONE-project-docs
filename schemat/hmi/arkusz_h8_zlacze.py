@@ -1,7 +1,7 @@
 """Arkusz H8 (HMI) — Złącze główne M12, połączenie metalowej obudowy z masą, diody serwisowe, pola testowe.
 
 Przydział styków: decyzja Pawła 31.12.2026 (produkt.md 8.5). Obudowa przez opornik i kondensator: produkt.md 4.4.1 (O-039).
-Obliczenia: scripts/hmi_zlacze.py. Źródła: Amphenol LTW M12A-08PMMP rysunek rev. J; Lite-On LTST-C191KGKT BNS-OD-C131/A4; ST DS12997 Rev 4; ISO 16750-2, ISO 10605.
+Obliczenia: scripts/hmi_zlacze.py. Źródła: Amphenol LTW M12A-08PMMP rysunek rev. J; Lite-On LTST-C191KGKT BNS-OD-C131/A4; ST DS12288 Rev 6; ISO 16750-2, ISO 10605.
 """
 import sys, os
 import schemdraw.elements as elm

@@ -1,5 +1,5 @@
-"""Arkusz 2.1 — Procesor STM32G483VET6 [A] / STM32G474VET3 [B/C]: zasilanie, odsprzęganie, VDDA/VREF+, zegary, reset, BOOT0, SWD.
-Rew. E (31.12.2026): w wariancie A STM32G483VET6 (decyzja Pawła 31.12.2026) — tylko opis, piny i połączenia bez zmian.
+"""Arkusz 2.1 — Procesor STM32G474VET3: zasilanie, odsprzęganie, VDDA/VREF+, zegary, reset, BOOT0, SWD.
+Rew. F (1.01.2027): STM32G474VET3 we wszystkich wariantach (decyzja Pawła 1.01.2027) — tylko opis, piny i połączenia bez zmian.
 
 Część systemowa układu U2101 (piny zasilania, zegarów, resetu, BOOT0, SWD, VBAT). Wyprowadzenia
 peryferiów — arkusz 2.2. Decyzje Pawła 29.11.2026: łączna pojemność szyny 3,3 V ≤ 5 µF (karta PMIC),
@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = '2.1', 'Procesor — zasilanie, zegary, reset, SWD'
-REW, DATA = 'E', '2026-12-31'
-STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
+REW, DATA = 'F', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — tylko opis procesora'
 DS = 'ST DS12712 Rev 1'
 AN = 'ST AN5093 Rev 2'
 TI = 'TPS65381A-Q1 SLVSDJ1A'
@@ -23,8 +23,8 @@ TI = 'TPS65381A-Q1 SLVSDJ1A'
 
 def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
-    a.element('U2101', 'STM32G4 (część systemowa)', 'STM32G483VET6 [A] / STM32G474VET3 [B/C]', 'LQFP-100',
-              'produkt.md 3, 3.1; te same piny w obu układach (ST open pin data STM32G483VETx i STM32G474V(B-C-E)Tx); G483 nie ma HRTIM; peryferia — arkusz 2.2')
+    a.element('U2101', 'STM32G474VET3 (część systemowa)', 'STM32G474VET3', 'LQFP-100',
+              'produkt.md 3, 3.1; numery pinów: ST open pin data STM32G474V(B-C-E)Tx; krzem do 130 °C (ST DS12288 Rev 6 tab. 17); peryferia — arkusz 2.2')
     for i in range(1, 6):
         a.element(f'C210{i}', '100 nF 16 V X7R', 'do doboru (O-063)', '0603',
                   f'{AN} 7.4 i rys. 8: 100 nF przy każdym pinie VDD; pin {[24, 49, 64, 75, 100][i-1]}' if i == 1 else
@@ -65,7 +65,7 @@ def rysuj():
               'Wersja -007: brak pinu 7 — pasują też kable z zaślepionym gniazdem 7 (klucz ARM). ARM „Cortex-M Debug Connectors”: 1 VCC (VTref), 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 KEY, 8 NC/TDI, 9 GNDDetect, 10 nRESET. '
               f'{AN} 6.4.2: bez zewnętrznych rezystorów na SWD (podciągania wewnętrzne)')
 
-    P = a.ic('U2101', 'STM32G4 (LQFP-100)', (34, 6), (14, 25), [
+    P = a.ic('U2101', 'STM32G474VET3', (34, 6), (14, 25), [
         ('24', 'VDD', 'L'), ('49', 'VDD', 'L'), ('64', 'VDD', 'L'), ('75', 'VDD', 'L'), ('100', 'VDD', 'L'),
         ('6', 'VBAT', 'L'), ('37', 'VDDA', 'L'), ('36', 'VREF+', 'L'),
         ('14', 'PG10-NRST', 'R'), ('95', 'PB8-BOOT0', 'R'), ('76', 'PA13 SWDIO', 'R'), ('77', 'PA14 SWCLK', 'R'),

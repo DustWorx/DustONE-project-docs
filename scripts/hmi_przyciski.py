@@ -3,7 +3,7 @@
 
 Uklad (decyzje Pawla 1.01.2027): Rb 2,2 kom na stale z VBAT_HMI, 1 uF przy zlaczu; dwa dzielniki 100 k / 20 k odlaczane w uspieniu
 tranzystorami BVSS138L z bramka na VDD5_CAN; podswietlenie przyciskow ze zrodla pradowego TLD1114-1EP 40 mA.
-Zrodla: Infineon TLD1114-1EP Rev. 1.20 (tab. 2-5, 7, 8; rozdz. 2.2, 5.1); onsemi BVSS138LT1G; ST DS12997 Rev 4 (tab. 14, 54, 63, 67);
+Zrodla: Infineon TLD1114-1EP Rev. 1.20 (tab. 2-5, 7, 8; rozdz. 2.2, 5.1); onsemi BVSS138LT1G; ST DS12288 Rev 6 (tab. 14, 54, 68, 72);
 Vishay VEML6031X00 80007 Rev. 1.4; TDK NTCGS163JF103FT8; Infineon TLS810D1 (5 V +-2 %). Blad = kod 1 (ok. 1 s).
 """
 import math, os, sys

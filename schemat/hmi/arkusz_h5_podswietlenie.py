@@ -10,8 +10,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = 'H5', 'Podświetlenie ekranu — przetwornica 80 mA'
-REW, DATA = 'A', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'B', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — tylko uwaga PCB'
 SP = 'podswietlenie.py'
 TL = 'Infineon TLD5097EP Rev. 1.00'
 PIN_U = [('14', 'IN', 'L'), ('13', 'EN/PWMI', 'L'), ('5', 'ST', 'L'), ('10', 'SET', 'L'), ('8', 'COMP', 'L'), ('11', 'FREQ/SYNC', 'L'),
@@ -180,7 +180,7 @@ def uzasadnienia(a):
         'Program: BL_PWM 20 kHz. Wypełnienie = (0,1 V + 1,5 V × jasność) / 2,58 V: 5 % jasności to 6,8 %, 50 % to 32,9 %; pełna jasność = stale wysoki (wtedy prąd ustala sam układ, ± 3 %, a nie szyna 3,15 V). '
         'Przy 5 % jasności prąd 4 mA ma odchyłkę ± 35 % (SET i wejście pomiarowe).',
         'BL_FAULT_N niski = odpięta taśma (napięcie doszło do 20,2–22,6 V), przerwa w pomiarze prądu, przegrzanie albo za niskie 12 V. Sterownik sam przerywa pracę i sam wraca. Nie wykrywa przepalonej pojedynczej diody w ekranie.',
-        'PCB: pętla Q501 – C502 – D501 – C503 – masa R501 jak najmniejsza (strome prądy 400 kHz), na jednej warstwie, nad jednolitą masą; miedź BL_SW i BL_SEC mała, z dala od czujnika światła i taśmy. '
+        'PCB: pętla Q501 – C502 – D501 – C503 – masa R501 jak najmniejsza (strome prądy 400 kHz), na jednej warstwie, nad jednolitą masą; miedź BL_SW i BL_SEC mała, z dala od czujnika światła, a od taśmy ekranu oddzielona dwiema pełnymi warstwami masy (pcb/narzedzia/hmi/zasilacz_tasma.py). '
         'R501 tuż przy Q501, pin 3 (SGND) osobną ścieżką do jego masy. R502 i R503 przy sobie; ścieżki do pinów 6 i 7 razem, wprost z ich pól.',
         'PCB: R504, R505, C505, R508 i C507 przy swoich pinach, masa przy pinie 12. Pole EP do masy z przelotkami. Najwyższy element: L501 3,6 mm, mieści się w 5 mm od tylnej ściany.',
     ]
