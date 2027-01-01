@@ -1,7 +1,7 @@
-"""Arkusz H8 (HMI) — Złącze główne M12, połączenie metalowej obudowy z masą, dioda serwisowa, pola testowe.
+"""Arkusz H8 (HMI) — Złącze główne M12, połączenie metalowej obudowy z masą, diody serwisowe, pola testowe.
 
 Przydział styków: decyzja Pawła 31.12.2026 (produkt.md 8.5). Obudowa przez opornik i kondensator: produkt.md 4.4.1 (O-039).
-Obliczenia: scripts/hmi_zlacze.py. Źródła: Amphenol LTW M12A-08PMMP rysunek rev. J; ROHM SML-D15; ST DS12997 Rev 4; ISO 16750-2, ISO 10605.
+Obliczenia: scripts/hmi_zlacze.py. Źródła: Amphenol LTW M12A-08PMMP rysunek rev. J; Lite-On LTST-C191KGKT BNS-OD-C131/A4; ST DS12997 Rev 4; ISO 16750-2, ISO 10605.
 """
 import sys, os
 import schemdraw.elements as elm
@@ -9,14 +9,21 @@ from matplotlib.patches import Circle
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
 from arkusz import Arkusz
 
-NR, TYTUL = 'H8', 'Złącze główne, obudowa, dioda serwisowa, pola testowe'
-REW, DATA = 'A', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. A'
+NR, TYTUL = 'H8', 'Złącze główne, obudowa, diody serwisowe, pola testowe'
+REW, DATA = 'B', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. B: 6 diod zamiast jednej'
 SP = 'hmi_zlacze.py'
 # styk, kolor żyły wtyku, nazwa pinu, sieć w HMI, arkusz, pin J8101 w ECU (None: przewód idzie do przycisków)
 STYKI = [('1', 'biały', '+12V', 'HMI_PWR', 'H1 D101', '10'), ('2', 'brązowy', 'GND', 'GND', None, '21'), ('3', 'zielony', 'CANH', 'CANH', 'H6 D601', '9'),
          ('4', 'żółty', 'CANL', 'CANL', 'H6 D601', '20'), ('5', 'szary', 'KEY_GND', 'GND', None, None), ('6', 'różowy', 'KEY_LADDER', 'KEY_LADDER', 'H7 R701 · H6', None),
          ('7', 'niebieski', 'KEY_LED', 'KEY_LED_OUT', 'H7 R714', None), ('8', 'czerwony', 'NC', 'NC', None, None)]
+# dioda, opornik, napis na płytce, kolor, przykładowy numer, zasilanie, skąd, kiedy świeci (wybór zestawu: decyzja Pawła 1.01.2027)
+DIODY = [('D801', 'R802', '3V15', 'zielona', 'LTST-C191KGKT', 'VDD3_15', 'H1', 'jest zasilanie logiki (bez udziału programu)'),
+         ('D802', 'R803', '5V', 'zielona', 'LTST-C191KGKT', 'VDD5_CAN', 'H1', 'jest zasilanie CAN (bez udziału programu)'),
+         ('D803', 'R804', 'RUN', 'zielona', 'LTST-C191KGKT', 'LED_RUN', 'H2 PD2 (84)', 'miga, gdy program działa'),
+         ('D804', 'R805', 'GFX', 'zielona', 'LTST-C191KGKT', 'LED_GFX', 'H2 PD3 (85)', 'układ graficzny i panel odpowiedziały przy starcie'),
+         ('D805', 'R806', 'CAN', 'pomarańczowa', 'LTST-C191KFKT', 'LED_CAN', 'H2 PD4 (86)', 'miga, gdy przychodzą dane z ECU'),
+         ('D806', 'R807', 'ERR', 'czerwona', 'SML-D15UWT86C', 'LED_ERR', 'H2 PD5 (87)', 'jest aktywna usterka HMI')]
 # pole, sieć, opis na sitodruku, po co
 POLA = [('TP801', 'VBAT_HMI', '12V', '12 V za diodą wejściową'), ('TP802', 'VDD3_15', '3V15', 'szyna logiki: 3,02–3,28 V'), ('TP803', 'VDD5_CAN', '5V', '5 V transceivera: 4,9–5,1 V, w uśpieniu 0'),
         ('TP804', 'PWR_EN', 'PWR_EN', 'włączanie zasilania: w pracy ok. napięcia akumulatora, w uśpieniu ≤ 0,28 V'), ('TP805', 'DBG_TX', 'TX', 'komunikaty z programu'),
@@ -40,9 +47,10 @@ def rysuj():
     E('C801', '1 µF 50 V X7R', 'do doboru', '1206',
       f'Przejmuje wyładowanie z palca w obudowę: 8 kV podnosi ją tylko o ok. 4 V, a 15 kV o ok. 7 V ({SP} p. 3). Ta sama część co C101')
     E('R801', '1,0 MΩ 1 %', 'do doboru', '0603', f'Rozładowuje C801 w kilka sekund, żeby kolejne wyładowania się nie sumowały. Prądu z ramy nie przepuszcza: ≤ 36 µA ({SP} p. 3)')
-    E('D801', 'LED pomarańczowa 605 nm', 'SML-D15DWT86C — jak D9111 w ECU', '0603',
-      'ROHM SML-D15 (AEC-Q102, −40…+100 °C): przy 1 mA 1,75–1,95 V. Miga, gdy program HMI działa. Widać ją tylko przy otwartej obudowie')
-    E('R802', '1,5 kΩ 1 %', 'do doboru', '0603', f'Ogranicza prąd diody do 0,6–1,0 mA ({SP} p. 5); tyle samo co w ECU')
+    for d, r, napis, kol, nr, siec, skad, opis in DIODY:
+        v5 = siec == 'VDD5_CAN'
+        E(d, f'LED {kol}', f'dowolna, np. {nr} — wybiera Paweł', '0603', f'„{napis}”: {opis}. Zwykła dioda 0603 w tym kolorze, ok. 2 V (decyzja Pawła 1.01.2027)')
+        E(r, '2,2 kΩ 1 %' if v5 else '1,0 kΩ 1 %', 'do doboru', '0603', f'Ogranicza prąd diody {napis} do {"1,2–1,6" if v5 else "0,7–1,6"} mA ({SP} p. 5)')
     for ref, siec, napis, opis in POLA:
         E(ref, 'pole testowe Ø 1,5 mm', 'bez zakupu — miedź na płytce', 'pole na spodzie', f'Opis na płytce „{napis}”: {opis}')
 
@@ -73,14 +81,20 @@ def rysuj():
     a.dwojnik('C', 'C801', (53, yh), (53, yh - 4), 'CHASSIS', 'GND', '1 µF 50 V', strona='left'); a.masa((53, yh - 4))
     a.dwojnik('R', 'R801', (58, yh), (58, yh - 4), 'CHASSIS', 'GND', '1,0 MΩ', strona='left'); a.masa((58, yh - 4))
 
-    # ================= dioda serwisowa =================
-    a.ax.text(47, 23.3, 'Dioda serwisowa „RUN”', fontsize=9, fontweight='bold')
-    yd = 20.0
-    a.zewnetrzna((48.5, yd), 'LED_STATUS', 'H2 PD2 (84)', 'left')
-    a.dwojnik('R', 'R802', (48.5, yd), (53, yd), 'LED_STATUS', 'LED_RUN_A', '1,5 kΩ')
-    a.d.add(elm.LED().endpoints((53, yd), (57.5, yd)))
-    a.ax.text(55.2, yd + 1.3, 'D801\npomarańczowa', ha='center', va='bottom', fontsize=7.5)
-    a.pin('D801', 'A', 'LED_RUN_A', (53, yd)); a.pin('D801', 'K', 'GND', (57.5, yd)); a.masa((57.5, yd))
+    # ================= diody serwisowe =================
+    a.ax.text(47, 24.6, 'Diody serwisowe (dowolne LED 0603, ok. 2 V)', fontsize=9, fontweight='bold')
+    yd = 22.6
+    for d, r, napis, kol, nr, siec, skad, opis in DIODY:
+        an = f'LED_{napis}_A'
+        a.zewnetrzna((48.5, yd), siec, skad, 'left')
+        a.d.add(elm.Resistor().endpoints((48.5, yd), (53, yd))); a.pin(r, '1', siec, (48.5, yd)); a.pin(r, '2', an, (53, yd))
+        a.ax.text(50.75, yd + 0.4, f'{r}  {"2,2" if siec == "VDD5_CAN" else "1,0"} kΩ', ha='center', va='bottom', fontsize=7)
+        a.d.add(elm.LED().endpoints((53, yd), (57, yd))); a.pin(d, 'A', an, (53, yd)); a.pin(d, 'K', 'GND', (57, yd)); a.kreska([(57, yd), (58.5, yd)], 'GND')
+        a.ax.text(60, yd, f'{d} „{napis}” {kol}: {opis}', ha='left', va='center', fontsize=7)
+        yd -= 2.0
+    a.kreska([(58.5, 22.6 - 2.0 * i) for i in range(6)] + [(58.5, 11.9)], 'GND'); a.masa((58.5, 11.9))
+    for i in range(1, 6):
+        a.kropka((58.5, 22.6 - 2.0 * i), 'GND')
 
     # ================= pola testowe =================
     a.ax.text(10, 10.6, 'Pola testowe (na spodzie, od strony tylnej ściany)', fontsize=9, fontweight='bold')
@@ -104,8 +118,10 @@ def uzasadnienia(a):
         f'Połączona wprost stałaby się drugim przewodem masy: 0,1 V różnicy między ramą a ECU przepchnęłoby 2 A przez cienki przewód HMI. C801 przepuszcza tylko krótki impuls, R801 prawie nic ({SP} p. 3).',
         'Obudowa: pod śrubą H801 goły metal. Warstwa anodowania i farba nie przewodzą, więc miejsce pod słupkiem i śrubą trzeba zostawić czyste; pod łeb podkładka sprężysta.',
         'Wyładowania na styki: +12 V przyjmuje C101 (H1), CAN dioda D601 (H6), drabinkę C701, podświetlenie C708 (H7). Ze styku 8 iskra przeskoczy na sąsiedni styk, a każdy sąsiad ma ochronę.',
+        'Diody: widać je tylko przy otwartej obudowie. 3V15 i 5V świecą wprost z szyn, więc działają także bez programu; pozostałe zapala procesor. W uśpieniu obie szyny są wyłączone i wszystkie diody gasną. '
+        'Diody na 12 V nie ma, bo świeciłaby też w uśpieniu: ok. 1 mA wobec 0,065 mA całego HMI. Można wlutować dowolną LED 0603 ok. 2 V; niebieska i biała potrzebują ok. 3 V i na 3,15 V mogą nie zaświecić.',
         'PA9 i PA10 w stanie wysokim włączają wewnątrz procesora oporniki 5,1 kΩ na PB6 i PB4, dopóki program tego nie wyłączy. W HMI oba te piny są wolne, więc nic się nie dzieje.',
-        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm. C801 i R801 tuż przy H801, krótko do masy. Pola testowe z opisem na płytce; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
+        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm. C801 i R801 tuż przy H801, krótko do masy. Diody w jednym rzędzie na spodzie, od strony tylnej ściany, z opisem i zaznaczoną katodą; czujnik światła jest na górze, więc płytka go zasłania. Pola testowe z opisem na płytce; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
         'Żadnych pól na szybkich liniach ekranu i kwarcach — ich przebieg zmieniłby się od samego pola.',
     ]
     for n, kol, naz, siec, cel, ecu in STYKI:
@@ -115,8 +131,9 @@ def uzasadnienia(a):
     for s, t in [('GND', 'Masa HMI.'), ('HMI_PWR', '12 V z ECU, przed diodą D101 (H1).'), ('CANH', 'Linia CAN do transceivera (H6).'), ('CANL', 'Linia CAN do transceivera (H6).'),
                  ('KEY_LADDER', 'Drabinka przycisków (H7) i budzenie (H6).'), ('KEY_LED_OUT', 'Podświetlenie przycisków (H7).'),
                  ('CHASSIS', f'Metalowa obudowa: dla krótkich impulsów połączona z masą przez C801, dla prądu stałego odcięta przez 1 MΩ ({SP} p. 3).'),
-                 ('LED_STATUS', 'Z pinu PD2: stan wysoki świeci; przy starcie pin nic nie wymusza, dioda zgaszona.'), ('LED_RUN_A', 'Między opornikiem a diodą.'),
-                 ('VBAT_HMI', '12 V za diodą D101 (H1) — pomiar.'), ('VDD3_15', 'Szyna logiki (H1) — pomiar.'), ('VDD5_CAN', '5 V transceivera (H1) — pomiar.'),
+                 *[(s_, f'Dioda {n_}: stan wysoki świeci; przy starcie pin nic nie wymusza, dioda zgaszona.') for _, _, n_, _, _, s_, _, _ in DIODY if s_.startswith('LED_')],
+                 *[(f'LED_{n_}_A', f'Między opornikiem {r_} a diodą {d_}.') for d_, r_, n_, *_ in DIODY],
+                 ('VBAT_HMI', '12 V za diodą D101 (H1) — pomiar.'), ('VDD3_15', 'Szyna logiki (H1) — pomiar i dioda D801.'), ('VDD5_CAN', '5 V transceivera (H1) — pomiar i dioda D802.'),
                  ('PWR_EN', 'Wyjście INH transceivera (H6) włącza zasilanie (H1) — pomiar.'), ('DBG_TX', 'Komunikaty z programu: 3,15 V, przejściówka USB–UART 3,3 V.'),
                  ('DBG_RX', 'Polecenia do programu; program włącza podciąganie w pinie, żeby wejście nie wisiało.')]:
         a.uzasadnij_siec(s, t)

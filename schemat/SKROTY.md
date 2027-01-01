@@ -493,7 +493,7 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **145** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **153** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
@@ -594,8 +594,16 @@ Sieci w schemacie: **145** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2, H4 |
 | `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2, H4 |
 | `LCD_VSYNC` | LCD Vertical SYNChronisation | Początek obrazu. | H3, H4 |
-| `LED_RUN_A` | LED RUN, Anode | Między opornikiem R802 a diodą serwisową. | H8 |
-| `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2, H8 |
+| `LED_3V15_A` | LED 3V15, Anode | Między opornikiem R802 a diodą 3V15. | H8 |
+| `LED_5V_A` | LED 5V, Anode | Między opornikiem R803 a diodą 5V. | H8 |
+| `LED_CAN` | LED CAN | Dioda serwisowa: przychodzą dane z ECU. | H2, H8 |
+| `LED_CAN_A` | LED CAN, Anode | Między opornikiem R806 a diodą CAN. | H8 |
+| `LED_ERR` | LED ERRor | Dioda serwisowa: aktywna usterka HMI. | H2, H8 |
+| `LED_ERR_A` | LED ERRor, Anode | Między opornikiem R807 a diodą ERR. | H8 |
+| `LED_GFX` | LED GraFiX | Dioda serwisowa: układ graficzny i panel odpowiedziały przy starcie. | H2, H8 |
+| `LED_GFX_A` | LED GraFiX, Anode | Między opornikiem R805 a diodą GFX. | H8 |
+| `LED_RUN` | LED RUN | Dioda serwisowa: program HMI działa. | H2, H8 |
+| `LED_RUN_A` | LED RUN, Anode | Między opornikiem R804 a diodą RUN. | H8 |
 | `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4, H7, H8 |
 | `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
 | `PNL_DB0` | PaNeL Data Bit 0 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 0. | H4 |

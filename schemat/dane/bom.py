@@ -458,14 +458,19 @@ ZAMIENNIKI = {
     'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA': ('Mouser: 0 szt. (5 tyg.), TME nie prowadzi; LCSC 5500 szt.', [
         ('ABS07AIG-32.768KHZ-7-T', 'Abracon', '1:1', '7 pF, 70 kΩ, 20 ppm, −40…+125 °C, AEC-Q200, 3,2 × 1,5 mm; LCSC 2917 szt.'),
         ('ABS07AIG-32.768KHZ-7-1-T', 'Abracon', '1:1', 'jak wyżej, 10 ppm; Mouser 6903 szt. (31.12.2026)')]),
-    'SML-D15MWT86C': ('Mouser: 0 szt. (53 tyg.), TME: brak', [
-        ('SML-D13MWT86C', 'ROHM', '1:1', '571 nm, 0603, wersja motoryzacyjna; ciemniejsza (45 mcd); LCSC 1275 szt.')]),
-    'SML-D15YWT86C': ('Mouser: 0 szt. (53 tyg.), TME: brak', [
-        ('SML-D12Y8WT86C', 'ROHM', '1:1', '590 nm, 0603, AEC-Q101; ciemniejsza (63 mcd)')]),
-    'SML-D15DWT86C': ('Mouser 7,8 tys. szt., fabryka nie przyjmuje zamówień; DigiKey ok. 21 tys. szt.', [
-        ('SML-D13DWT86C', 'ROHM', '1:1', '605 nm, 0603, wersja motoryzacyjna; 120 mcd')]),
-    'SML-D15VWT86C': ('Mouser 188 szt., fabryka nie przyjmuje zamówień', [
-        ('SML-D13VWT86C', 'ROHM', '1:1', '630 nm, 0603, wersja motoryzacyjna; 55 mcd; DigiKey ok. 8,4 tys. szt.')]),
+    # diody serwisowe: dowolne LED 0603, wybiera Paweł (decyzja 1.01.2027, otwarte.md rozdz. 9); niebieskie tylko na D9104 i D9105 (5 V)
+    'SML-D15MWT86C': ('Mouser 0 szt., TME 0 szt. Dioda dowolna 0603 w tym kolorze, ok. 2 V — wybiera Paweł (1.01.2027)', [
+        ('LTST-C191KGKT', 'Lite-On', '1:1', 'zielona 571 nm; TME 209 tys. szt. (1.01.2027)'),
+        ('SML-D13FWT86C', 'ROHM', '1:1', 'zielona 565 nm, AEC-Q102; TME 323 szt. (1.01.2027)')]),
+    'SML-D15YWT86C': ('Mouser 0 szt., TME 0 szt. Dioda dowolna 0603 w tym kolorze, ok. 2 V — wybiera Paweł (1.01.2027)', [
+        ('LTST-C191KSKT', 'Lite-On', '1:1', 'żółta; TME 14 957 szt. (1.01.2027)')]),
+    'SML-D15DWT86C': ('Mouser 7,8 tys. szt., fabryka nie przyjmuje zamówień. Dioda dowolna 0603 w tym kolorze, ok. 2 V — wybiera Paweł (1.01.2027)', [
+        ('LTST-C191KFKT', 'Lite-On', '1:1', 'pomarańczowa; TME 8345 szt. (1.01.2027)')]),
+    'SML-D15VWT86C': ('Mouser 188 szt., fabryka nie przyjmuje zamówień. Dioda dowolna 0603 w tym kolorze, ok. 2 V — wybiera Paweł (1.01.2027)', [
+        ('SML-D15UWT86C', 'ROHM', '1:1', 'czerwona 620 nm, AEC-Q102; TME 834 szt. (1.01.2027)'),
+        ('SML-D13VWT86C', 'ROHM', '1:1', 'czerwona 630 nm; DigiKey ok. 8,4 tys. szt.')]),
+    'SMLD12BN1WT86C': ('TME 0 szt. Dioda dowolna niebieska 0603 — wybiera Paweł (1.01.2027)', [
+        ('LTST-C191TBKT', 'Lite-On', '1:1', 'niebieska; TME 7728 szt. (1.01.2027)')]),
     '19427-0032': ('Mouser 51 szt. (26 tyg.), TME nie prowadzi; Farnell 841 szt.', [
         ('194270107', 'Molex', 'z warunkiem', 'to samo gniazdo z pinami złoconymi — wtedy styki we wtyku też złocone (nie mieszać z cyną)')]),
     'CR2032A': ('Mouser 316 szt., TME nie prowadzi', [

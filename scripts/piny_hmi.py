@@ -58,7 +58,10 @@ PRZYDZIAL = [
     ('KEY_LED_PWM', 'PC7', 'TIM8_CH2', 'podswietlenie przyciskow 200 Hz (TIM3 pracuje 20 kHz dla ekranu)'),
     ('I2C_SCL', 'PC8', 'I2C3_SCL', 'czujnik swiatla'),
     ('I2C_SDA', 'PC9', 'I2C3_SDA', 'jw.'),
-    ('LED_STATUS', 'PD2', 'GPIO', 'dioda serwisowa'),
+    ('LED_RUN', 'PD2', 'GPIO', 'dioda serwisowa RUN: program dziala'),
+    ('LED_GFX', 'PD3', 'GPIO', 'dioda serwisowa GFX: uklad graficzny i panel odpowiedzialy'),
+    ('LED_CAN', 'PD4', 'GPIO', 'dioda serwisowa CAN: przychodza dane z ECU'),
+    ('LED_ERR', 'PD5', 'GPIO', 'dioda serwisowa ERR: aktywna usterka HMI'),
     ('DBG_TX', 'PA9', 'USART1_TX', 'pole testowe'),
     ('DBG_RX', 'PA10', 'USART1_RX', 'pole testowe'),
 ]

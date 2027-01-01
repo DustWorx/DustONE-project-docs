@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""HMI, arkusz H8: zlacze glowne M12, polaczenie metalowej obudowy z masa, dioda serwisowa, pola testowe - najgorsze przypadki.
+"""HMI, arkusz H8: zlacze glowne M12, polaczenie metalowej obudowy z masa, diody serwisowe, pola testowe - najgorsze przypadki.
 
 1. Przydzial stykow J801: arkusz H8 = tabela w produkt.md 8.5 = etykiety arkuszy H1, H6, H7 = styki J8101 w netliscie ECU.
 2. Prad i napiecie stykow, sasiedztwo przy wodzie w zlaczu.
 3. Obudowa: bez polaczenia, wprost do masy, przez opornik i kondensator - porownanie przy wyladowaniu 8 i 15 kV i roznicy mas.
-4. Wolny styk 8 przy wyladowaniu.  5. Dioda serwisowa.  6. Pola testowe.
+4. Wolny styk 8 przy wyladowaniu.  5. Diody serwisowe (6, dowolne LED 0603).  6. Pola testowe.
 Zrodla: Amphenol LTW M12A-08PMMP rysunek rev. J (2 A, 30 V, okrag 5,5 mm, otwory 1,0 mm); ISO 10605 (330 pF, 8 i 15 kV);
-ISO 16750-2 (przesuniecie mas 1 V); ROHM SML-D15 i diody_serwisowe.py (VF przy 1 mA); ST DS12997 Rev 4. Pojemnosc pod napieciem: dc_bias.py.
+ISO 16750-2 (przesuniecie mas 1 V); Lite-On LTST-C191KGKT (VF <= 2,4 V przy 20 mA, -55...+85 st.C), ROHM SML-D15UW i D13FW s. 15 (VF przy 1 mA); ST DS12997 Rev 4. Pojemnosc pod napieciem: dc_bias.py.
 Przeskok w powietrzu: U = 24,22 d + 6,08 pierw(d) kV, d w cm (pole rownomierne, 1 bar) - przy ostrych krawedziach mniej, wiec to gorna granica.
 Zalozenia: masa HMI od zlacza do ECU 0,05 om (hmi_wejscie.py); obudowa wobec otoczenia 50 pF; droga sruba-slupek-kondensator 5 nH.
 Blad = kod 1 (ok. 2 s).
@@ -16,7 +16,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 S = os.path.join(TU, '..', 'schemat')
 sys.path[:0] = [TU, os.path.join(S, 'hmi'), os.path.join(S, 'lib')]
 import matplotlib; matplotlib.use('Agg')
-from arkusz_h8_zlacze import POLA, STYKI
+from arkusz_h8_zlacze import DIODY, POLA, STYKI
 from dc_bias import P90, V1206, zachowana
 
 I_HMI, I_STYK, U_STYK = 0.29, 2.0, 30.0          # A ciagle przy 12 V (produkt.md 8.4); karta zlacza
@@ -101,10 +101,21 @@ with open(os.path.join(S, 'wynik', 'HMI-netlista.csv'), encoding='utf-8-sig') as
     hmi = {(w['siec'], w['element']) for w in csv.DictReader(f, delimiter=';')}
 ocen('ochrona kazdego styku jest na schemacie', all(s == 'GND' or (s, OCHRONA[s]) in hmi for s in okrag), ', '.join(f'{s} {o}' for s, o in OCHRONA.items()))
 
-print('\n5. Dioda serwisowa D801 (stan wysoki PD2)')
-VF, R_L = (1.75, 1.95), 1500
-i_min, i_max = (V_DOL - 0.1 - VF[1]) / (R_L * 1.01), (V_GORA - VF[0]) / (R_L * 0.99)
-ocen('prad', i_min > 0.5e-3 and i_max < 8e-3, f'{i_min*1e3:.2f}-{i_max*1e3:.2f} mA; pin daje 8 mA, dioda znosi 35 mA')
+print('\n5. Diody serwisowe D801-D806: dowolna LED 0603, VF 1,7-2,2 V przy ok. 1 mA (zielona, zolta, pomaranczowa, czerwona)')
+VF, V5 = (1.70, 2.20), (4.90, 5.10)
+razem = {'LOG': 0.0, 'V5': 0.0}
+for d, _, napis, _, _, siec, *_ in DIODY:
+    (lo, hi), r_, szyna = (V5, 2200, 'V5') if siec == 'VDD5_CAN' else ((V_DOL - (0.1 if siec.startswith('LED_') else 0), V_GORA), 1000, 'LOG')
+    i_min, i_max, i_zw = (lo - VF[1]) / (r_ * 1.01), (hi - VF[0]) / (r_ * 0.99), hi / (r_ * 0.99)
+    razem[szyna] += i_max
+    ocen(f'{d} {napis}', i_min > 0.4e-3 and i_zw < 8e-3, f'{i_min*1e3:.2f}-{i_max*1e3:.2f} mA, po zwarciu diody {i_zw*1e3:.1f} mA (pin daje 8 mA)')
+i12 = razem['LOG'] * 3.15 / 0.85 / 12 + razem['V5']
+ocen('razem', i12 < 5e-3, f'{razem["LOG"]*1e3:.1f} mA z 3,15 V i {razem["V5"]*1e3:.1f} mA z 5 V = najwyzej {i12*1e3:.1f} mA z 12 V; w uspieniu 0, bo obie szyny sa wylaczone')
+i_nb = (V_DOL - 0.1 - 2.9) / 1010
+ocen('niebieska albo biala (ok. 2,6-2,9 V) tylko na D802', i_nb < 0.4e-3, f'z 3,15 V w najgorszym razie {max(0, i_nb)*1e3:.2f} mA - moze nie swiecic; z 5 V {(V5[0]-2.9)/2222*1e3:.1f} mA')
+
+piny = dict(re.findall(r"^    \('(LED_\w+)', '(P[A-G]\d+)'", open(os.path.join(TU, 'piny_hmi.py'), encoding='utf-8').read(), re.M))
+ocen('piny procesora jak w piny_hmi.py', all(piny.get(x[5]) == x[6].split()[1] for x in DIODY if x[5].startswith('LED_')) and len(piny) == 4, ', '.join(f'{k} {v}' for k, v in piny.items()))
 
 print('\n6. Pola testowe')
 ocen('kazde pole ma siec i opis po angielsku', len({p[0] for p in POLA}) == len(POLA) and all(re.fullmatch(r'[A-Z0-9_]+', p[2]) for p in POLA), ', '.join(f'{p[0]} {p[2]}' for p in POLA))

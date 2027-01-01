@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'C', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'D', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. D: trzy nowe diody'
 DS = 'ST DS12997 Rev 4'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
@@ -29,7 +29,8 @@ OPIS = {
     'VBAT_SENSE': 'napięcie 12 V z ECU, także odniesienie dla przycisków (decyzja Pawła 1.01.2027)', 'V5_SENSE': 'napięcie 5 V transceivera; pin znosi 5 V, gdy pęknie dolny rezystor dzielnika', 'TEMP_PANEL': 'termistor NTC przy ekranie',
     'BL_PWM': 'jasność ekranu: przez filtr RC na wejście SET sterownika TLD5097EP; stan niski gasi ekran', 'BL_FAULT_N': 'sterownik podświetlenia zgłasza przerwę albo przepięcie',
     'KEY_LED_PWM': 'podświetlenie przycisków, 200 Hz', 'I2C_SCL': 'czujnik światła — zegar', 'I2C_SDA': 'czujnik światła — dane',
-    'LED_STATUS': 'dioda serwisowa', 'DBG_TX': 'pole testowe — komunikaty z programu', 'DBG_RX': 'pole testowe — polecenia do programu',
+    'LED_RUN': 'dioda serwisowa: program działa', 'LED_GFX': 'dioda serwisowa: układ graficzny i panel odpowiedziały', 'LED_CAN': 'dioda serwisowa: przychodzą dane z ECU',
+    'LED_ERR': 'dioda serwisowa: aktywna usterka HMI', 'DBG_TX': 'pole testowe — komunikaty z programu', 'DBG_RX': 'pole testowe — polecenia do programu',
 }
 
 
@@ -176,7 +177,7 @@ def rysuj():
 def uzasadnienia(a, vdd):
     a.uwagi += [
         f'C201–C205 każdy przy swoim pinie VDD (24, 49, 64, 75, 100), C206 przy pinie 6, C207 przy procesorze; C209 przy pinie 37, C210 przy 36, masa do pinu 35 ({AN} 7.4).',
-        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne jest 47 z 86 pinów (55 %, wymagane ≥ 20 %).',
+        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 44 z 86 pinów (51 %, wymagane ≥ 20 %).',
         'Bez kwarcu zegarkowego i baterii: godzinę podaje ECU po CAN. Nadzór: watchdog w procesorze i odcięcie zasilania przez ECU (produkt.md H.14).',
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
         'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026). Wystaje ok. 5,6 mm, a do tylnej ściany jest 5 mm: w ścianie wgłębienie co najmniej 1,5 mm nad złączem '

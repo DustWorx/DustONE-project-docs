@@ -81,11 +81,11 @@ Osobny zestaw: numery H1–H8, oznaczenia elementów z trzema cyframi (arkusz H1
 | Arkusz | Zawartość | Stan |
 |---|---|---|
 | H1 | Zasilanie: wejście 12 V z diodą, przetwornica 3,15 V (MCP16331), stabilizator 5 V dla CAN (TLS810D1EJV50), włączanie z INH (`scripts/hmi_wejscie.py`, `scripts/hmi_szyny.py`) | rew. A 31.12.2026 — sprawdzony przez Pawła 31.12.2026 |
-| H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | rew. C 1.01.2027 — sprawdzony przez Pawła 1.01.2027: bez KEY_SUPPLY (decyzja Pawła 1.01.2027), V5_SENSE na PA8 zamiast PC3 (pin znosi 5 V), VDDA wychodzi na H7; wcześniejsze rew. A i B przyjęte 31.12.2026 |
+| H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | **rew. D 1.01.2027 — do przeglądu:** trzy nowe piny diod serwisowych (PD3, PD4, PD5). Rew. C przyjęta 1.01.2027: bez KEY_SUPPLY (decyzja Pawła 1.01.2027), V5_SENSE na PA8 zamiast PC3 (pin znosi 5 V), VDDA wychodzi na H7; wcześniejsze rew. A i B przyjęte 31.12.2026 |
 | H3 | Układ graficzny BT818Q-R, pamięć S25FL256L, kwarc 12 MHz (`scripts/hmi_grafika.py`) | rew. B 1.01.2027 (opisy kolorów) — sprawdzony przez Pawła 1.01.2027 |
 | H4 | Ekran: gniazdo taśmy FH28K-50S-0.5SH, linie obrazu z rezystorami, start panelu (`scripts/hmi_linie.py`) | rew. B 1.01.2027 (pin 50 wprost do masy) — sprawdzony przez Pawła 1.01.2027 |
 | H5 | Podświetlenie ekranu: TLD5097EP, SEPIC (`scripts/podswietlenie.py`) | rew. A 1.01.2027 — sprawdzony przez Pawła 1.01.2027 |
 | H6 | CAN TJA1043 i budzenie: wyjście INH włącza zasilanie HMI, pin WAKE na drabince przycisków, terminacja 2 × 60,4 Ω, dioda ESD2CANFD24 (`scripts/hmi_can.py`) | rew. B 1.01.2027 — sprawdzony przez Pawła 1.01.2027: C603 przy pinie VIO do masy zamiast do VCC (decyzja Pawła 1.01.2027); rew. A przyjęta 1.01.2027 |
 | H7 | Przyciski i ich podświetlenie (TLD1114-1EP, 40 mA), pomiary 12 V, 5 V i temperatury, czujnik światła VEML6031X00 (`scripts/hmi_przyciski.py`, `scripts/drabinka_hmi.py`) | rew. A 1.01.2027 — sprawdzony przez Pawła 1.01.2027 |
-| H8 | Złącze główne M12A-08PMMP-SF8002, metalowa obudowa przez 1 µF i 1 MΩ do masy, dioda serwisowa, 8 pól testowych (`scripts/hmi_zlacze.py`) | **rew. A 1.01.2027 — do przeglądu** |
+| H8 | Złącze główne M12A-08PMMP-SF8002, metalowa obudowa przez 1 µF i 1 MΩ do masy, 6 diod serwisowych, 8 pól testowych (`scripts/hmi_zlacze.py`) | **rew. B 1.01.2027 — do przeglądu:** 6 diod zamiast jednej; reszta jak w rew. A przyjętej 1.01.2027 |
 

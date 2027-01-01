@@ -44,11 +44,11 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 43;Bourns;SMBJ130A-Q;TVS VRWM 130 V (VBR 144–159 V) 600 W, SMB;2;0;0;D3103 D3104;3.1;AEC-Q101;Active;"karta Bourns SMBJ-Q (VBR 144–159 V, VC 209 V przy 2,9 A); DigiKey ok. 9 tys.; TME 0";"wariantowe: B: —; C: —";
 44;Diodes Inc.;SMCJ22CAQ-13-F;TVS dwukierunkowa 22 V 1500 W, SMC;1;1;1;D1101;1.1;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
 45;Diodes Inc.;SMCJ24AQ-13-F;TVS 24 V 1500 W, SMC;1;1;1;D5204;5.2;AEC-Q101;bez oznaczenia wycofania;eksport BOM Mouser;;
-46;ROHM;SML-D15DWT86C;LED pomarańczowa 605 nm, 0603;1;1;1;D9111;9.1;AEC-Q102;fabryka nie przyjmuje zamówień;Mouser 20.12.2026 (7820 szt.);;"SML-D13DWT86C (ROHM; 1:1)"
-47;ROHM;SML-D15MWT86C;LED żółtozielona 571 nm, 0603;4;4;4;D9101 D9102 D9103 D9109;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;"SML-D13MWT86C (ROHM; 1:1)"
-48;ROHM;SML-D15VWT86C;LED czerwona 630 nm, 0603;2;1;1;D9110 D9112;9.1;AEC-Q102;fabryka nie przyjmuje zamówień;Mouser 20.12.2026 (753 szt.);"wariantowe: B: D9110; C: D9110";"SML-D13VWT86C (ROHM; 1:1)"
-49;ROHM;SML-D15YWT86C;LED żółta 590 nm, 0603;3;3;3;D9106 D9107 D9108;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;"SML-D12Y8WT86C (ROHM; 1:1)"
-50;ROHM;SMLD12BN1WT86C;LED niebieska 470 nm, 0603;2;2;2;D9104 D9105;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;
+46;ROHM;SML-D15DWT86C;LED pomarańczowa 605 nm, 0603;1;1;1;D9111;9.1;AEC-Q102;fabryka nie przyjmuje zamówień;Mouser 20.12.2026 (7820 szt.);;"LTST-C191KFKT (Lite-On; 1:1)"
+47;ROHM;SML-D15MWT86C;LED żółtozielona 571 nm, 0603;4;4;4;D9101 D9102 D9103 D9109;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;"LTST-C191KGKT (Lite-On; 1:1) | SML-D13FWT86C (ROHM; 1:1)"
+48;ROHM;SML-D15VWT86C;LED czerwona 630 nm, 0603;2;1;1;D9110 D9112;9.1;AEC-Q102;fabryka nie przyjmuje zamówień;Mouser 20.12.2026 (753 szt.);"wariantowe: B: D9110; C: D9110";"SML-D15UWT86C (ROHM; 1:1) | SML-D13VWT86C (ROHM; 1:1)"
+49;ROHM;SML-D15YWT86C;LED żółta 590 nm, 0603;3;3;3;D9106 D9107 D9108;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;"LTST-C191KSKT (Lite-On; 1:1)"
+50;ROHM;SMLD12BN1WT86C;LED niebieska 470 nm, 0603;2;2;2;D9104 D9105;9.1;AEC-Q102;bez oznaczenia wycofania;eksport BOM Mouser;;"LTST-C191TBKT (Lite-On; 1:1)"
 51;onsemi;SZBZX84C15LT1G;Zener 15 V, SOT23;3;2;2;D3106 D5101 D5401;3.1, 5.1, 5.4;AEC-Q101;Active;"onsemi BZX84C2V4LT1/D; TME 4346 (22.12.2026)";"wariantowe: B: D5101,D5401; C: D5101,D5401";
 52;Bourns;MF-SM050-2;PTC 0,5 A 60 V, SMD;1;1;1;F1101;1.1;AEC-Q200;Active;"karta Bourns MF-SM (AEC-Q200); TME 3900, LCSC 4295";;
 53;Bourns;MF-SM075-2;PTC 0,75 A 30 V, SMD;1;1;1;F5401;5.4;AEC-Q200;Active;"TME 4335, DigiKey 21 635 szt.; karta Bourns MF-SM (AEC-Q200)";;

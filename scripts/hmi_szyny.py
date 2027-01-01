@@ -23,8 +23,10 @@ ODBIORY = [
     ('pamiec flash S25FL256L', 'LOG', 5, 25, 'Infineon 002-00124 tab. 60: odczyt poczworny 108 MHz 25 mA typ., 35 mA najwyzej, tylko w czasie ladowania obrazow; srednia - PRZYDZIAL'),
     ('panel: logika i sterownik ILI9488', 'LOG', 20, 40, 'karta Riverdi Rev 1.2 nie podaje pradu VCI - PRZYDZIAL, zmierzyc'),
     ('czujniki temperatury i swiatla', 'LOG', 0.5, 1, 'PRZYDZIAL'),
-    ('TJA1043 VIO, dzielniki, dioda serwisowa', 'LOG', 2, 4, 'NXP TJA1043 IIO <= 0,5 mA + PRZYDZIAL'),
+    ('TJA1043 VIO, dzielniki', 'LOG', 1, 3, 'NXP TJA1043 IIO <= 0,5 mA + PRZYDZIAL'),
+    ('5 diod serwisowych z 3,15 V', 'LOG', 4, 8, 'hmi_zlacze.py p. 5: najwyzej 1,6 mA na diode; typowo ERR zgaszona, RUN i CAN migaja'),
     ('TJA1043 VCC', 'V5', 12, 23, 'NXP: 9 mA recesywnie, 65 mA dominujaco; HMI nadaje <= 10 % / 25 % czasu'),
+    ('dioda serwisowa 5V', 'V5', 1.4, 1.6, 'hmi_zlacze.py p. 5'),
     ('LED przyciskow (U702) i dzielniki', 'VBAT', 42, 48, 'TLD1114-1EP: 40 mA typ., 45 mA najwyzej + pobor wlasny 1,5 / 3 mA (hmi_przyciski.py p. 4)'),
 ]
 P_LED = (14.0 * 0.080, 17.0 * 0.080)       # W, karta panelu: VF 14,0 typ., 17,0 najwyzej; prad 80 mA
