@@ -1,7 +1,8 @@
 """Numery katalogowe HMI (od 31.12.2026) — uzupełnienie bom.py; wartości wspólne z ECU biorą numer z bom.WG_WARTOSCI.
 
 CZESCI: numer → (producent, opis, kwalifikacja). WG_OZNACZENIA: oznaczenie na arkuszach H1…H8 → numer.
-STATUS: numer → (status, źródło, data) — tak jak w bom.py. Lista do zakupu HMI powstanie po narysowaniu wszystkich arkuszy.
+STATUS: numer → (status, źródło, data) — tak jak w bom.py. ZAMIENNIKI jak w bom.py; POZA_PLYTKA: ekran, wtyk, przyciski.
+Generator: scripts/bom.py → schemat/wynik/HMI-BOM.xlsx (do zakupu) i HMI-BOM.csv.
 """
 import bom
 
@@ -67,17 +68,22 @@ WG_OZNACZENIA = {
 BEZ_ZAKUPU = ('TP', 'H8')
 
 STATUS = {
-    'MCP16331T-E/CH': ('niesprawdzony u producenta', 'TME 608, Farnell 104 997, RS', '2026-12-31'),
-    'TLS810D1EJV50XUMA1': ('niesprawdzony u producenta', '7000 szt. (sprawdził Paweł), Farnell 1539, RS', '2026-12-31'),
-    'BAT46WQ-7-F': ('na stanie, cykl życia niesprawdzony', 'TME 2921 szt.', '2026-12-31'),
+    'MCP16331T-E/CH': ('Active', 'TME 608, DigiKey 2012, Farnell 104 997 szt.', '2027-01-01'),
+    'TLS810D1EJV50XUMA1': ('Active', 'Mouser 7000 szt. (sprawdził Paweł), DigiKey 3542, Farnell 1539 szt.; TME 0', '2027-01-01'),
+    'BAT46WQ-7-F': ('Active', 'TME 2921 szt.; DigiKey 0, 40 tyg.', '2027-01-01'),
     'SRP4020TA-150M': ('Active', 'DigiKey ok. 2000 szt., Farnell ok. 2700 szt., RS; TME tylko w paczce 841 szt.', '2026-12-31'),
-    'ERA-3AEB163V': ('na stanie, cykl życia niesprawdzony', 'RS; TME 7 szt., 5000 szt. 26.02.2027', '2026-12-31'),
-    'BT818Q-R': ('niesprawdzony u producenta', 'TME: BT818Q-R tylko szpula 2600 szt.; ten sam układ na tacce BT818Q-T 45 szt. (do wyczerpania); na stanie TME także według Pawła 31.12.2026', '2026-12-31'),
+    'ERA-3AEB163V': ('Active', 'DigiKey 36 734 szt., RS; TME 7 szt., 5000 szt. 26.02.2027', '2027-01-01'),
+    'BT818Q-R': ('Active', 'DigiKey 1657 szt.; TME: tylko szpula 2600 szt.', '2027-01-01'),
+    'S25FL256LAGMFM000': ('Active', 'DigiKey 998, Mouser 931, Farnell 263 szt.; TME: tylko paczka 480 szt.', '2027-01-01'),
+    'AC0603FR-0715KL': ('na stanie, cykl życia niesprawdzony', 'DigiKey, RS (stan z wyników wyszukiwania — sprawdzić przy zakupie)', '2027-01-01'),
+    'PMEG100T20ELP-QX': ('Active', 'DigiKey 1270 szt.; TME nie prowadzi', '2027-01-01'),
+    'NTCGS163JF103FT8': ('Active', 'DigiKey 4288 szt.; TME na zapytanie', '2027-01-01'),
+    'TJA1043T/1J': ('Active', 'TME: 0 na półce, 85 000 szt. w magazynie zewnętrznym od 11.01.2027, tylko szpula 2500', '2027-01-01'),
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Active', 'DigiKey ok. 71 000 szt., Farnell ok. 5000 szt.; TME nie prowadzi', '2026-12-31'),
-    'FH28K-50S-0.5SH': ('na stanie, cykl życia niesprawdzony', 'Mouser 2700 szt. (sprawdził Paweł)', '2026-12-31'),
+    'FH28K-50S-0.5SH': ('Active', 'TME 1989 szt. (symbol FH28K-50S-05SH), Mouser 2700 szt. (sprawdził Paweł), DigiKey 4345 szt.', '2027-01-01'),
     'EXB38V470JV': ('Active', 'TME 15 000 szt., DigiKey ok. 36 900 szt. (EXB-38V470JV)', '2027-01-01'),
-    'TLD5097EPXUMA1': ('niesprawdzony u producenta', 'Mouser 2700 szt. (sprawdził Paweł), Farnell 2852', '2026-12-31'),
-    'DMN10H220LQ-7': ('na stanie, cykl życia niesprawdzony', 'TME 5894 szt.', '2026-12-31'),
+    'TLD5097EPXUMA1': ('Active', 'Mouser 2700 szt. (sprawdził Paweł), DigiKey 4924, Farnell 2852 szt.; TME: tylko szpula 3000', '2027-01-01'),
+    'DMN10H220LQ-7': ('Active', 'TME 5894 szt.; DigiKey 0, 40 tyg.', '2027-01-01'),
     'SRF0703HA-100M': ('Active', 'Mouser 1200 szt. (sprawdził Paweł), DigiKey 1336 szt.', '2026-12-31'),
     'ERJ-8BWFR082V': ('Active', 'TME 244 szt., DigiKey ok. 31 000 szt.', '2027-01-01'),
     'CRCW06037R50FKEA': ('Active', 'DigiKey 32 650 szt.; TME 0 na półce, 55 000 szt. w magazynie zewnętrznym od 13.01.2027', '2027-01-01'),
@@ -86,7 +92,7 @@ STATUS = {
     'AC0603FR-0710RL': ('na stanie, cykl życia niesprawdzony', 'TME 17 340 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
     'C0603C224K4RACAUTO': ('na stanie, cykl życia niesprawdzony', 'TME 3970 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
     'AC0603JRNPO9BN150': ('na stanie, cykl życia niesprawdzony', 'TME 3030 szt. (oznaczony: trudno dostępny)', '2026-12-31'),
-    'VEML6031X00': ('niesprawdzony u producenta', 'Mouser 6000 szt. (sprawdził Paweł)', '2026-12-31'),
+    'VEML6031X00': ('Active', 'Mouser 6000 szt. (sprawdził Paweł), DigiKey 4170 szt.; TME nie prowadzi', '2027-01-01'),
     'TLD11141EPXUMA1': ('Active', 'DigiKey 5925 szt.; TME 0 na półce, tylko szpula 3000 szt.', '2027-01-01'),
     'ERJ-P06F2201V': ('Active', 'TME 5343 szt., DigiKey 18 506 szt.', '2027-01-01'),
     'ERJ-3EKF2742V': ('Active', 'TME 7070 szt., DigiKey 72 878 szt.', '2027-01-01'),
@@ -96,6 +102,22 @@ STATUS = {
     'SML-D15UWT86C': ('Active', 'TME 834 szt.', '2027-01-01'),
     'M12A-08PMMP-SF8002': ('Active', 'TME 20 szt. (DigiKey: Active)', '2026-12-31'),
 }
+
+
+# --- zamienniki pozycji o słabej dostępności, jak w bom.py; części wspólne z ECU mają wpis w bom.ZAMIENNIKI ---
+ZAMIENNIKI = {
+    'BT818Q-R': ('DigiKey 1657 szt.; TME: tylko szpula 2600 szt. (1.01.2027)', [
+        ('BT818Q-T', 'Bridgetek', '1:1', 'ten sam układ na tacce; TME 45 szt., tylko do wyczerpania (1.01.2027)')]),
+}
+
+# --- poza płytką: (grupa, numer, producent, opis, ilość, uwaga) ---
+POZA_PLYTKA = [
+    ('Ekran', 'RVT35HITNWC00-B', 'Riverdi', 'goły panel 3,5 cala 480 × 320, szkło klejone, taśma 50 żył', 1,
+     'sklep producenta riverdi.com; stanu i terminu strona nie podaje — zapytać przed zamówieniem płytek. Nie mylić z RVT35HHB… (moduł 320 × 240) ani RVT35HITNWN00 (bez klejonego szkła)'),
+    ('Wtyk główny (J801)', 'M12A-08BFFM-SL8D01', 'Amphenol LTW', 'wtyk M12 kod A, 8 styków żeńskich, z przewodem 1 m', 1, 'TME 16 szt. (symbol 12-08AFFM-SL7A01), 50 szt. 5.03.2027 (odczyt 31.12.2026)'),
+    ('Przyciski P1–P4', '', '', 'R 2,26 kΩ, 1,50 kΩ, 499 Ω i 118 Ω, 1 %, 100 ppm/K, ≥ 0,25 W — po jednym', 4, 'przy przyciskach na kierownicy, zalane; numery dowolne (produkt.md 8.3)'),
+    ('Złącze przycisków', 'DTM04-3P', 'TE Deutsch', 'złącze 3-stykowe w odgałęzieniu wiązki, z drugą połową i stykami', 1, 'produkt.md 8.1 H.9; pełne numery kompletu dobierze się przy wiązce'),
+]
 
 
 def numer(ref, e):

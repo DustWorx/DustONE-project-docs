@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lista materiałowa ECU (BOM) z narysowanych arkuszy — nie z pamięci.
+"""Lista materiałowa ECU i HMI (BOM) z narysowanych arkuszy — nie z pamięci.
 
 1. Zbiera wszystkie elementy arkuszy (schemat/generuj.ARKUSZE).
 2. Każdemu przypisuje numer producenta z schemat/dane/bom.py: po oznaczeniu (elementy z numerem
@@ -10,6 +10,8 @@
 5. Zapisuje schemat/wynik/ECU-BOM.xlsx (do zakupu: lista ECU A z zamiennikami, różnice B/C, nieobsadzone, wtyki i narzędzia)
    oraz ECU-BOM.csv (pełna lista A/B/C z kwalifikacją i statusem — źródło dla PCB i kontroli zmian w git).
    Ceny, sklepy i ilości zakupu prowadzi Paweł (decyzja 23.12.2026) — skrypt podaje ilość na 1 ECU.
+6. To samo dla HMI (numery: schemat/dane/bom_hmi.py): HMI-BOM.xlsx (lista HMI, zakup razem z ECU A, części poza płytką)
+   i HMI-BOM.csv. Zgodność arkuszy HMI z numerami sprawdza bom_hmi.braki().
 
 Uruchomienie: python3 scripts/bom.py   (kod wyjścia 1 przy brakach lub niezgodności)
               python3 scripts/bom.py --sprawdz   (nie zapisuje; błąd, gdy pliki w wynik/ są nieaktualne — scripts/kontrola.py)
@@ -17,14 +19,16 @@ Uruchomienie: python3 scripts/bom.py   (kod wyjścia 1 przy brakach lub niezgodn
 import os, sys, csv, io, collections
 TU = os.path.dirname(os.path.abspath(__file__))
 S = os.path.join(TU, '..', 'schemat')
-sys.path[:0] = [S, os.path.join(S, 'ecu'), os.path.join(S, 'lib'), os.path.join(S, 'dane')]
+sys.path[:0] = [S, os.path.join(S, 'ecu'), os.path.join(S, 'hmi'), os.path.join(S, 'lib'), os.path.join(S, 'dane')]
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import generuj
 import bom as D
+import bom_hmi as H
 
 WARIANTY = 'ABC'
 OGOLNE = D.OGOLNE
+GLOWNE = ('BOM ECU A', 'BOM HMI')         # karty z kolumnami zamienników
 
 
 def elementy():
@@ -122,9 +126,9 @@ def zapisz_xlsx(tabele, sciezka):
                 c.border = Border(top=linia, bottom=linia, left=linia, right=linia)
                 if i == 1:
                     c.fill = wypeln['naglowek']
-            if nazwa == 'BOM ECU A' and i > 1:
+            if nazwa in GLOWNE and i > 1:
                 ws.cell(i, 4).font = Font(name=CZCIONKA, size=9, bold=True)
-                if w[7]:
+                if w[8]:
                     for k in (2, 3, 4, 5, 6, 7, 8):
                         ws.cell(i, k).fill = wypeln['slaba']
                     for k in (11, 15):
@@ -136,10 +140,10 @@ def zapisz_xlsx(tabele, sciezka):
             ws.row_dimensions[i].height = max(30 if i == 1 else 13, 12.5 * max(1, linii) + 2)
         for k, s_ in enumerate(szer, 1):
             ws.column_dimensions[get_column_letter(k)].width = s_
-        ws.freeze_panes = 'E2' if nazwa == 'BOM ECU A' else 'A2'
+        ws.freeze_panes = 'E2' if nazwa in GLOWNE else 'A2'
         if nazwa != 'Informacje':
             ws.auto_filter.ref = f'A1:{get_column_letter(len(szer))}{len(wier)}'
-        ws.page_setup.orientation, ws.page_setup.paperSize = 'landscape', 8 if nazwa == 'BOM ECU A' else 9
+        ws.page_setup.orientation, ws.page_setup.paperSize = 'landscape', 8 if nazwa in GLOWNE else 9
         ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
         ws.sheet_properties.pageSetUpPr.fitToPage = True
         ws.print_title_rows = '1:1'
@@ -159,6 +163,74 @@ def klucz_sort(ref):
     lit = ''.join(c for c in ref if c.isalpha())
     num = ''.join(c for c in ref if c.isdigit())
     return (lit, int(num or 0))
+
+
+def hmi(ecu_a):
+    """Lista HMI: (tabele XLSX, tekst CSV, błędy, liczba pozycji, liczba sztuk). ecu_a: numer → ilość na 1 ECU A."""
+    arkusze = [m.rysuj() for m in generuj.ARKUSZE_HMI]
+    plt.close('all')
+    bledy = H.braki(arkusze)
+    refy, ark = collections.defaultdict(list), collections.defaultdict(set)
+    for a in arkusze:
+        for ref, e in a.elementy.items():
+            n = H.numer(ref, e)
+            if n:
+                refy[n].append(ref)
+                ark[n].add(a.nr)
+    zam = {**{n: z for n, z in D.ZAMIENNIKI.items() if n in refy}, **H.ZAMIENNIKI}
+    bledy += [f'bom_hmi ZAMIENNIKI: {n} nie ma na liście — usuń' for n in H.ZAMIENNIKI if n not in refy]
+    bledy += [f'bom_hmi STATUS: {n} nie ma na liście — usuń' for n in H.STATUS if n not in refy]
+    bledy += [f'bom_hmi: {n} jest też w bom.py — zostawić jeden wpis' for n in H.CZESCI if n in D.CZESCI]
+
+    def opis(n):
+        return H.CZESCI.get(n) or D.CZESCI[n]
+
+    def status(n):
+        return H.STATUS.get(n) or D.STATUS.get(n) or D.STATUS_ODCZYT.get(n) or ('niesprawdzony', '', '')
+
+    def data(d):
+        return '.'.join(str(int(x)) if i == 0 else x for i, x in enumerate(reversed(d.split('-')))) if d else ''
+
+    numery = sorted((n for n in refy if n in H.CZESCI or n in D.CZESCI), key=lambda n: (klucz_sort(sorted(refy[n], key=klucz_sort)[0])[0], n))
+    naglowek = ['Lp', 'Oznaczenia', 'Ilość na 1 HMI', 'Numer producenta', 'Producent', 'Opis', 'Kwalifikacja', 'Dostępność (data odczytu)']
+    for k in (1, 2):
+        naglowek += [f'Zamiennik {k}', f'Producent zam. {k}', f'Zgodność {k}', f'Uwaga do zam. {k}']
+    glowna, f = [naglowek], io.StringIO()
+    w = csv.writer(f, delimiter=';', lineterminator='\n')
+    w.writerow(['Lp', 'Producent', 'Numer producenta', 'Opis', 'Ilość', 'Oznaczenia', 'Arkusze', 'Kwalifikacja', 'Status',
+                'Źródło statusu', 'Zamienniki'])
+    for i, n in enumerate(numery, 1):
+        r = sorted(refy[n], key=klucz_sort)
+        prod, op, kwal = opis(n)
+        st = status(n)
+        gdzie = zam[n][0] if n in D.ZAMIENNIKI and n not in H.STATUS else f'{st[1]} — {data(st[2])}' if st[1] else ''
+        lista = zam[n][1] if n in zam else []
+        glowna.append([i, ', '.join(r), len(r), n, prod, op, kwal, gdzie]
+                      + [v for k in range(2) for v in (lista[k][:4] if k < len(lista) else [''] * 4)])
+        w.writerow([i, prod, n, op, len(r), ' '.join(r), ', '.join(sorted(ark[n])), kwal, st[0], f'{st[1]} ({st[2]})' if st[1] else '',
+                    ' | '.join(f'{z[0]} ({z[1]}; {z[2]})' for z in lista)])
+    razem = [['Numer producenta', 'Producent', 'Opis', 'ECU A', 'HMI', 'Razem na 1 zestaw', 'Zamiennik, gdy brak']]
+    for n in sorted(set(ecu_a) | set(numery)):
+        prod, op, _ = opis(n)
+        razem.append([n, prod, op, ecu_a.get(n, 0), len(refy.get(n, ())), ecu_a.get(n, 0) + len(refy.get(n, ())),
+                      ' albo '.join(f'{z[0]} ({z[2]})' for z in {**D.ZAMIENNIKI, **H.ZAMIENNIKI}.get(n, ('', []))[1])])
+    poza = [['Grupa', 'Numer producenta', 'Producent', 'Opis', 'Ilość', 'Uwaga']] + [list(x) for x in H.POZA_PLYTKA]
+    info = [['Temat', 'Opis'],
+            ['Zakres', 'HMI Dust ONE. Lista generowana ze schematu (schemat/wynik/HMI-schemat.pdf) skryptem scripts/bom.py — ilości na 1 HMI, bez zapasu.'],
+            ['BOM HMI', 'Wszystko, co lutuje się na płytkę HMI.'],
+            ['Zakup ECU A + HMI', 'Ta sama lista razem z ECU wariantu A, zsumowana po numerach — do jednego zamówienia.'],
+            ['Poza płytką', 'Ekran, wtyk do wiązki i części przy przyciskach.'],
+            ['Kolor żółty', 'Pozycja o słabej dostępności — ma podany zamiennik.'],
+            ['Zgodność 1:1', 'Ta sama obudowa i wyprowadzenia, parametry w granicach obliczeń — można kupić bez zmian w projekcie.'],
+            ['Zgodność: z warunkiem', 'Pasuje na płytkę, ale ma gorszy parametr podany w uwadze — przed zakupem dać znać Claude.'],
+            ['Diody D801–D806', 'Numery przykładowe. Pasuje dowolna dioda 0603 w danym kolorze, ok. 2 V — wybiera Paweł (decyzja 1.01.2027).'],
+            ['Poza listą', 'Płytka PCB, obudowa, pianka dociskająca taśmę, śruby i przewody — dobierane w projekcie płytki i obudowy.']]
+    tabele = collections.OrderedDict([
+        ('BOM HMI', ([5, 34, 9, 27, 18, 40, 15, 42, 25, 16, 13, 46, 25, 16, 13, 46], glowna)),
+        ('Zakup ECU A + HMI', ([28, 20, 60, 9, 9, 12, 60], razem)),
+        ('Poza płytką', ([24, 24, 18, 46, 8, 70], poza)),
+        ('Informacje', ([26, 110], info))])
+    return tabele, f.getvalue(), bledy, len(numery), sum(len(refy[n]) for n in numery)
 
 
 def main():
@@ -267,13 +339,15 @@ def main():
                 bledy.append(f'ZAMIENNIKI: {n} → {z[0]}: zgodność „{z[2]}” spoza {ZGODNOSC} albo brak uwagi')
             if z[0] == n:
                 bledy.append(f'ZAMIENNIKI: {n} — zamiennik taki sam jak numer główny')
-    tabele = tabele_xlsx(wiersze, dnp)
-    sciezka = os.path.join(out, 'ECU-BOM.xlsx')
-    if '--sprawdz' in sys.argv:
-        if czytaj_xlsx(sciezka) != {k: v[1] for k, v in tabele.items()}:
-            bledy.append('schemat/wynik/ECU-BOM.xlsx: nieaktualny (python3 scripts/bom.py)')
-    else:
-        zapisz_xlsx(tabele, sciezka)
+    hmi_tabele, pliki['HMI-BOM.csv'], hmi_bledy, hmi_poz, hmi_szt = hmi({r[1]: r[3] for r in wiersze if r[3]})
+    bledy += hmi_bledy
+    for nazwa, tabele in (('ECU-BOM.xlsx', tabele_xlsx(wiersze, dnp)), ('HMI-BOM.xlsx', hmi_tabele)):
+        sciezka = os.path.join(out, nazwa)
+        if '--sprawdz' in sys.argv:
+            if czytaj_xlsx(sciezka) != {k: v[1] for k, v in tabele.items()}:
+                bledy.append(f'schemat/wynik/{nazwa}: nieaktualny (python3 scripts/bom.py)')
+        else:
+            zapisz_xlsx(tabele, sciezka)
     for nazwa, tresc in pliki.items():
         sciezka = os.path.join(out, nazwa)
         if '--sprawdz' in sys.argv:
@@ -292,6 +366,7 @@ def main():
     niespr = [r for r in wiersze if r[9] == 'niesprawdzony']
     print(f'ECU A: {sum(1 for r in wiersze if r[3])} pozycji, z zamiennikiem {sum(1 for r in wiersze if r[3] and r[1] in D.ZAMIENNIKI)}; '
           f'status niesprawdzony: {len(niespr)} z {len(wiersze)} (w tym w A: {", ".join(r[1] for r in niespr if r[3]) or "brak"})')
+    print(f'HMI: {hmi_poz} pozycji, {hmi_szt} szt. na HMI')
     for b in bledy:
         print('  ✗ ' + b)
     print('BOM: OK' if not bledy else f'BOM: {len(bledy)} błędów')

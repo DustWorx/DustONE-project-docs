@@ -1057,7 +1057,7 @@ Obliczenia: `scripts/hmi_szyny.py`, elementy wejścia i zasilania: `scripts/hmi_
 | Pole | Podświetlenie | Szyna 3,15 V | 5 V dla CAN | Pamięć 32 MB | Czujnik światła |
 |---|---|---|---|---|---|
 | 1. Numer | Infineon **TLD5097EPXUMA1** (TSDSO-14 z polem) + klucz Diodes **DMN10H220LQ-7** (SOT-23) | Microchip **MCP16331T-E/CH** (SOT-23-6) | Infineon **TLS810D1EJV50XUMA1** (SO-8 z polem) | Infineon **S25FL256LAGMFM000** (SO-16, 300 mil) | Vishay **VEML6031X00** (2,67 × 2,45 × 0,6 mm) |
-| 2. Status | w sprzedaży 31.12.2026; statusu na stronie producenta nie sprawdzono ⚠️ | jw. ⚠️ | jw. ⚠️ | jw. ⚠️ | jw. ⚠️ (karta rev. 1.4 z 18.12.2025) |
+| 2. Status | „Active”, klucz też (DigiKey, 1.01.2027) | „Active” (DigiKey, 1.01.2027) | „Active” (DigiKey, 1.01.2027) | „Active” (DigiKey, 1.01.2027) | „Active” (DigiKey, 1.01.2027); karta rev. 1.4 z 18.12.2025 |
 | 3. Kwalifikacja | „Product validation according to AEC-Q100/101” (rev. 1.00); klucz AEC-Q101 (DS39122, s. 1) | AEC-Q100 Rev. G Grade 1 (DS20005308C, s. 1) | „AEC Qualified” (rev. 1.1, s. 2) | AEC-Q100 Grade 1 (002-00124 Rev. *L, s. 2 i 169) | AEC-Q100 (s. 1) |
 | 4. Temperatura | krzem −40…+150 °C (P_4.2.4) | otoczenie −40…+125 °C (s. 4) | krzem −40…+150 °C | otoczenie −40…+125 °C (s. 154) | −40…+110 °C (s. 2) |
 | 5. Zasilanie, pobór | 4,5–45 V (P_4.2.1); praca ≤ 7 mA, wyłączony ≤ 10 µA (P_7.1.8) | 4,4–50 V; 1,7 mA, wyłączony ≤ 10 µA (s. 3) | 2,75–42 V; wyłączony ≤ 1 µA (P_5.3.1) | odczyt 25 mA typ., 35 mA najwyżej, spoczynek ≤ 80 µA (s. 154) | 2,5–3,6 V; wyłączony 0,5 µA typ. (s. 1) |
@@ -1185,7 +1185,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 
 Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F5401) i z podświetleniem, a nie z CAN ani z drabinką; wolny styk w środku oddala od siebie pozostałe.
 
-**Obudowa, diody serwisowe i pola testowe (arkusz H8, 1.01.2027, `scripts/hmi_zlacze.py`; do przeglądu Pawła):**
+**Obudowa, diody serwisowe i pola testowe (arkusz H8, 1.01.2027, `scripts/hmi_zlacze.py`; sprawdzony przez Pawła 1.01.2027):**
 - **Obudowa:** otwór H801 z polem miedzi łączy śrubą metalową obudowę z siecią CHASSIS, a ta idzie do masy przez C801 1 µF 50 V i R801 1 MΩ. Wyładowanie 8 kV podnosi obudowę o 4 V, a 15 kV o 7 V. Bez połączenia obudowa miałaby 6,9 kV i iskra skoczyłaby na płytkę (1 mm powietrza trzyma najwyżej 4,3 kV). Połączenie wprost zrobiłoby z ramy drugi przewód masy: już 0,1 V różnicy przepycha 2 A, czyli granicę styku złącza. **Pod śrubą i słupkiem goły metal** — anodowanie i farba izolują. Pozostałe otwory bez metalizacji.
 - **Sześć diod serwisowych** (decyzja Pawła 1.01.2027), widocznych przy otwartej obudowie, w jednym rzędzie na spodzie: **3V15** i **5V** (zielone, wprost z szyn, bez udziału programu), **RUN** (zielona, PD2), **GFX** (zielona, PD3 — układ graficzny i panel odpowiedziały), **CAN** (pomarańczowa, PD4 — przychodzą dane z ECU), **ERR** (czerwona, PD5 — aktywna usterka HMI). Wzory: `firmware.md` E.1. Oporniki 1,0 kΩ, a przy 5 V 2,2 kΩ: 0,7–1,6 mA na diodę, razem najwyżej 4 mA z 12 V, w uśpieniu 0. Diody na 12 V nie ma, bo świeciłaby w uśpieniu (ok. 1 mA wobec 0,065 mA całego HMI). **Diody dowolne 0603, ok. 2 V — wybiera Paweł**; niebieska i biała (ok. 3 V) mogą nie zaświecić z 3,15 V.
   **Ciemny ekran — co mówią diody:** nic nie świeci = brak 12 V albo HMI śpi; 3V15 świeci, a RUN zgaszona = program nie działa; RUN miga, a GFX zgaszona = układ graficzny nie odpowiada; GFX miga = panel albo taśma; GFX świeci = podświetlenie.

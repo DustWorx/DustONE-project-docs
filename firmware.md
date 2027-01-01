@@ -1471,7 +1471,7 @@ Zakres: wymiarowość map, interpolacja, parametry konfiguracyjne, profile per m
 
 ### E.1 Diody serwisowe sterowane przez procesor (ECU-DIA-006, 2.12.2026)
 
-**HMI** (arkusz H8, `produkt.md` 8.5): procesor steruje czterema diodami, stan wysoki świeci; wszystkie świecą 0,5 s po starcie. Propozycja do przeglądu Pawła z arkuszem H8:
+**HMI** (arkusz H8, `produkt.md` 8.5): procesor steruje czterema diodami, stan wysoki świeci; wszystkie świecą 0,5 s po starcie. Wzory przyjęte przez Pawła 1.01.2027:
 
 | Dioda HMI | Wzór | Znaczenie |
 |---|---|---|
