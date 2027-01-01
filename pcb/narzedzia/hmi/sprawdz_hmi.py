@@ -38,6 +38,7 @@ def main():
     # kołnierz M12: sześciokąt, pod nim i 3 mm dookoła nic; 3,0 mm nad płytką (5,5 − 2,5, rysunek Amphenol rev. J)
     od=sorted((round(od_kolnierza(obrys(r,P[r][3])),2),r) for r in el if r not in('J801','H801')); wynik(od[0][0]>=ODSTEP_M12,f'od kołnierza złącza M12 do części po obu stronach ≥ {ODSTEP_M12} mm: najbliżej {od[:4]}')
     x,y=P['H801'][:2]; hm=od_kolnierza((x-.001,y-.001,x+.001,y+.001))-PODKLADKA; wynik(hm>=ODSTEP_M12-.02,f'od kołnierza M12 do podkładki Ø 7 śruby H801: {hm:.2f} mm')
+    br=sorted((round(min(o[0]-XL,o[1],W-o[2],H-o[3]),2),r) for r in el if el[r]['arkusz']=='H5' for o in [obrys(r,P[r][3])]); wynik(br[0][0]>=ODSTEP_BRZEG,f'podświetlenie (H5) ≥ {ODSTEP_BRZEG} mm od brzegu płytki: najbliżej {br[:4]}')
     # wysokości
     hF=sorted(((wysokosc(r),r) for r in el if P[r][3]=='F'),reverse=True); hB=sorted(((wysokosc(r),r) for r in el if P[r][3]=='B'),reverse=True); za=[x for x in hF if x[0]>SZCZELINA_F-.8 and x[1]!='J201']; wynik(not za,f'strona ekranu: szczelina {SZCZELINA_F} mm, najwyższe {hF[:3]}'); wynik(hB[0][0]<SZCZELINA_B-.8,f'strona ściany: szczelina {SZCZELINA_B} mm, najwyższe {hB[:3]}')
     x0=P['J201'][0]-1.75; x1=P['J201'][0]+1.75; wynik(x0>TFT[2]+1 and wysokosc('J201')<SZCZELINA_F+4,f'J201 ({wysokosc("J201")} mm) stoi za szkłem obok panelu: {x0-TFT[2]:.2f} mm od obudowy panelu'); wynik(.9<SZCZELINA_F-1,'końcówki M12 wystają po stronie ekranu 2,5 − 1,6 = 0,9 mm')

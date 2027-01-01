@@ -6,7 +6,7 @@ W,H=99.5,60.0; XL=32.5; SZKLO=(0,.22,93.34,59.78); TFT=(2.65,2.77,85.59,57.23); 
 SZCZELINA_F,SZCZELINA_B=4.0,5.0
 PAS=(XL,15.0,39.2,45.0)   # od brzegu płytki do gniazda taśmy: nic nie stoi; usztywniony koniec taśmy ma ok. 6,0 mm i wchodzi w gniazdo poziomo, 0,7 mm nad płytką
 PODKLADKA=3.5; OTWORY=[(XL+3.8,3.8,5.0),(XL+3.8,H-3.8,5.0),(W-3.8,H-3.8,5.0)]   # czwarta śruba to H801 (metalizowana) przy złączu M12
-M12=(82.0,11.6); ODSTEP_M12=3.0   # od kołnierza złącza do części i do podkładki śruby H801, po obu stronach (uwaga Pawła 1.01.2027)
+M12=(82.0,11.6); ODSTEP_M12=3.0; ODSTEP_BRZEG=3.0   # M12: od kołnierza złącza do części i do podkładki śruby H801, po obu stronach (uwaga Pawła 1.01.2027)
 STALE={
  # strona od ekranu: gniazdo taśmy, czujnik światła, złącze programowania za szkłem obok panelu, diody i pola testowe
  'J401':(46.5,30.0,270,'F'),'U701':(96.4,30.0,0,'F'),'J201':(89.45,27.7,0,'F'),'C305':(58.5,28.25,0,'F'),'RT701':(50.5,55.6,0,'F'),
@@ -21,11 +21,11 @@ STALE={
  'R301':(61.8,20.7,90,'F'),'R302':(59.8,20.7,90,'F'),
  # złącze główne, śruba z masą obudowy, układ graficzny z drabinkami
  'J801':(*M12,270,'B'),'H801':(W-3.8,3.8,0,'B'),'U301':(60.8,28.5,90,'B'),'U302':(77.5,29.3,0,'B'),'D601':(87.7,26.3,270,'B'),'U601':(88,38.8,270,'B'),
- # przetwornica podświetlenia (H5) za gniazdem taśmy: pętla Q501 – C502 – D501 – C503 – R501 w pionie, potem sterownik U501 i jego części
- 'C501':(43.8,10.6,180,'B'),'C502':(37.4,18.8,180,'B'),'C503':(39.8,29.1,90,'B'),'C504':(43,29.1,90,'B'),'C505':(40.7,47.2,90,'B'),'C506':(35.9,30.5,180,'B'),'C507':(36.7,43.7,90,'B'),'D501':(39.4,23.6,270,'B'),
- 'D502':(36.9,33,0,'B'),'L501':(37.4,13,0,'B'),'Q501':(35,22.4,270,'B'),'R501':(34.05,26.8,90,'B'),'R502':(42.9,25.5,180,'B'),'R503':(42.9,23.5,180,'B'),'R504':(34.7,43.7,90,'B'),'R505':(40.7,43.7,90,'B'),
- 'R506':(36.6,26,270,'B'),'R507':(38.7,47.2,270,'B'),'R508':(38.7,43.7,90,'B'),'R509':(41.4,33,180,'B'),'R510':(34.7,47.2,270,'B'),'R511':(36.7,47.2,90,'B'),'R512':(41.4,35.5,180,'B'),'R513':(44.9,35.5,180,'B'),
- 'U501':(36.9,38,90,'B'),
+ # przetwornica podświetlenia (H5) za gniazdem taśmy: pętla Q501 – C502 – D501 – C503 – R501 w pionie, potem sterownik U501 i jego części; cała grupa ≥ 3 mm od brzegu płytki (uwaga Pawła 1.01.2027)
+ 'C501':(46.4,10.6,180,'B'),'C502':(40,18.8,180,'B'),'C503':(42.4,29.1,90,'B'),'C504':(45.6,29.1,90,'B'),'C505':(43.3,47.2,90,'B'),'C506':(38.5,30.5,180,'B'),'C507':(39.3,43.7,90,'B'),'D501':(42,23.6,270,'B'),
+ 'D502':(39.5,33,0,'B'),'L501':(40,13,0,'B'),'Q501':(37.6,22.4,270,'B'),'R501':(36.65,26.8,90,'B'),'R502':(45.5,25.5,180,'B'),'R503':(45.5,23.5,180,'B'),'R504':(37.3,43.7,90,'B'),'R505':(43.3,43.7,90,'B'),
+ 'R506':(39.2,26,270,'B'),'R507':(41.3,47.2,270,'B'),'R508':(41.3,43.7,90,'B'),'R509':(44,33,180,'B'),'R510':(37.3,47.2,270,'B'),'R511':(39.3,47.2,90,'B'),'R512':(44,34.95,180,'B'),'R513':(44,36.95,0,'B'),
+ 'U501':(39.5,38,90,'B'),
  # wejście 12 V i przetwornica 3,15 V (H1): pętla C102 – U101 – D102
  'C101':(69.9,3.2,90,'B'),'D101':(65.2,3,180,'B'),'C103':(58.8,3.1,0,'B'),'U101':(59.3,8,180,'B'),'C102':(64,6.7,180,'B'),'D102':(64.6,10,180,'B'),'L101':(60.1,14,0,'B'),'C104':(59.2,10.65,180,'B'),'D103':(56.1,10.5,90,'B'),
  'R103':(54.9,7,0,'B'),'R102':(54.9,5.05,180,'B'),'C109':(54.9,3.1,180,'B'),
@@ -35,7 +35,7 @@ STALE={
  'C311':(68.7,23.6,180,'B'),'C312':(69.5,31.5,0,'B'),
  'C310':(84.6,26.2,90,'B'),'R305':(84.6,29.4,90,'B'),   # pamięć graficzna: zasilanie (pin 2) i reset (pin 3)
  # CAN: kondensator zasilania przy pinie 10; panel: reset i zasilanie przy pinach 6 i 2 gniazda
- 'C601':(86.7,32.8,270,'B'),'R401':(45.5,39.0,0,'B'),'C402':(45.5,41.5,0,'B'),'C401':(45.5,44.0,0,'B'),
+ 'C601':(86.7,32.8,270,'B'),'R401':(45.85,39.0,0,'B'),'C402':(45.85,41.5,0,'B'),'C401':(45.85,44.0,0,'B'),
 }
 for i,y in enumerate((43.6,39.9,36.2,32.5,28.8,25.1,21.4)): STALE[f'RN40{i+1}']=(51.5,y,180,'B')
 for i in range(6): STALE[f'D80{i+1}']=(43.5+4.6*i,5.0,0,'F'); STALE[f'R80{i+2}']=(43.5+4.6*i,7.4,0,'F')   # rezystor pod swoją diodą
@@ -69,7 +69,7 @@ SLABE={'GND':0,'NC':0,'VDD3_15':.05,'VBAT_HMI':.35,'VDD5_CAN':.25,'PWR_EN':.4,'C
 WAGA_SIECI={'FLASH_SCK':4,'FLASH_IO0':3,'FLASH_IO1':3,'FLASH_IO2':3,'FLASH_IO3':3,'FLASH_CS_N':3,'XTAL_IN':8,'XTAL_OUT':8,'XTAL_DRV':8,'HSE_IN':8,'HSE_OUT':8,'CANH':3,'CANL':3,'EVE_SCK':2,'BUCK_FB':6,'BL_COMP':4,'BL_IVCC':4,'BL_SET':3,'BL_OVFB':3}
 START={}
 # miejsca zakazane: x0, y0, x1, y1, strona. Kołnierz M12 z odstępem 3 mm, pas linii od U301 do drabinek, pole wokół śrub, góra pod taśmą
-ZAKAZ=[(M12[0]-a-ODSTEP_M12,M12[1]-c-ODSTEP_M12,M12[0]+a+ODSTEP_M12,M12[1]+c+ODSTEP_M12,s) for s in 'BF' for a,c in ((10.7,2.6),(9.2,5.2),(7.7,9.27))]+[(47.3,19.5,49.95,45.4,'B'),(53.05,19.5,55.65,45.4,'B'),(55.65,33.6,61.5,45.4,'B')]
+ZAKAZ=[(M12[0]-a-ODSTEP_M12,M12[1]-c-ODSTEP_M12,M12[0]+a+ODSTEP_M12,M12[1]+c+ODSTEP_M12,s) for s in 'BF' for a,c in ((10.7,2.6),(9.2,5.2),(7.7,9.27))]+[(47.35,19.5,49.95,45.4,'B'),(53.05,19.5,55.65,45.4,'B'),(55.65,33.6,61.5,45.4,'B')]
 ZAKAZ+=[(*PAS,'F'),(47.45,15.5,53,44.5,'F')]   # pas przed gniazdem; wyjście linii obrazu z gniazda
 OBSZAR={'U702':(62,30,98.7,59.2),'U102':(66,30,98.7,59.2)}   # element → prostokąt, w którym ma stać
 # luz na ścieżki dookoła części, którą program sam ustawia [mm]; części ustawione ręcznie mają swój obrys

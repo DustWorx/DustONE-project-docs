@@ -1208,7 +1208,7 @@ Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y
 | Ekran | szkło od x = 0; taśma z lewej, zawinięta pod ekran do gniazda J401 (46,5; 30) | rysunek Riverdi s. 6; kierunek taśmy z rysunku gniazda Hirose |
 | Pod taśmą ekranu | nie ma płytki; między jej brzegiem a gniazdem J401 wolne 6,7 mm | usztywniony koniec taśmy (ok. 6,0 mm) wchodzi w gniazdo poziomo; układy na taśmie wypadają poza płytką |
 | Procesor U201 | (68; 47,3), strona od ekranu | za nim, od strony ściany, układ graficzny U301 |
-| Zasilacz podświetlenia | za gniazdem J401, strona od ściany (x 33–46) | krótka droga do pinu 49 taśmy. Dwie warstwy masy oddzielają go od taśmy: zakłócenie linii obrazu ≤ 15 mV wobec 545 mV zapasu, bez nich 1,45 V (`pcb/narzedzia/hmi/zasilacz_tasma.py`) |
+| Zasilacz podświetlenia | za gniazdem J401, strona od ściany (x 35,5–49), ≥ 3 mm od brzegu płytki (uwaga Pawła 1.01.2027) | krótka droga do pinu 49 taśmy. Dwie warstwy masy oddzielają go od taśmy: zakłócenie linii obrazu ≤ 15 mV wobec 545 mV zapasu, bez nich 1,45 V (`pcb/narzedzia/hmi/zasilacz_tasma.py`) |
 | Śruby | 4 × M3: (36,3; 3,8), (36,3; 56,2), (95,7; 56,2) i metalizowana H801 (95,7; 3,8) | rogi płytki, przykręcone do tylnej ściany; lewe dwie wypadają za ekranem, 36 mm od jego lewej krawędzi |
 | Złącze M12 (J801) | środek (82,0; 11,6), prawy górny róg; **3 mm wolnego od kołnierza dookoła, po obu stronach płytki**, także do podkładki śruby H801 | wybór Pawła; w środku płytki przecinałoby linie obrazu. Odstęp 3 mm: uwaga Pawła 1.01.2027, tyle co przy złączach ECU — miejsce na lutownicę, wymianę części i słupek obudowy. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
 | Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |

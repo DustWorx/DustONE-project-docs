@@ -262,8 +262,8 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | Elementy | 158: 59 na F (strona od ekranu), 99 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
 | F | procesor U201 z kwarcem i kondensatorami (C211 na B, przy pinie 14), J401 (taśma), J201, U701 (czujnik światła), RT701 pod panelem, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
 | Taśma ekranu | pod nią nie ma płytki (decyzja Pawła 1.01.2027). Od brzegu płytki do gniazda J401 zostaje wolne 6,7 mm — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo |
-| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401 |
-| Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V. **Przy ścieżkach: żadnej przerwy w In1 i In2 nad miedzią BL_SW i BL_SEC; ta miedź ≥ 1 mm od lewego brzegu** |
+| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401, **≥ 3 mm od brzegu płytki** (uwaga Pawła 1.01.2027; pilnuje `sprawdz_hmi.py`) |
+| Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V; na linie obrazu po tej samej stronie płytki, 4,5 mm dalej, 0,3 mV. **Przy ścieżkach: żadnej przerwy w In1 i In2 nad miedzią BL_SW i BL_SEC; ta miedź ≥ 1 mm od lewego brzegu** |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką. Pod nim i **3 mm dookoła nie ma części, po obu stronach** (uwaga Pawła 1.01.2027); do podkładki Ø 7 śruby H801 też 3 mm. Pilnuje `sprawdz_hmi.py` |
 | Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
