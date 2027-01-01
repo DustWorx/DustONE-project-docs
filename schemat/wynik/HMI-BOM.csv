@@ -55,7 +55,7 @@ Lp;Producent;Numer producenta;Opis;Ilość;Oznaczenia;Arkusze;Kwalifikacja;Statu
 54;Microchip;MCP16331T-E/CH;przetwornica 50 V 0,5 A, SOT-23-6;1;U101;H1;AEC-Q100 G1;Active;TME 608, DigiKey 2012, Farnell 104 997 szt. (2027-01-01);
 55;Infineon;S25FL256LAGMFM000;pamięć NOR flash 256 Mbit, SO-16;1;U302;H3;AEC-Q100;Active;"DigiKey 998, Mouser 931, Farnell 263 szt.; TME: tylko paczka 480 szt. (2027-01-01)";
 56;STMicroelectronics;STM32G483VET6;MCU Cortex-M4 170 MHz, LQFP-100, −40…+85 °C (złącze do +105 °C), bez HRTIM;1;U201;H2;bez AEC-Q;Active;"st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0 (2026-12-31)";"STM32G474VET3 (STMicroelectronics; 1:1) | STM32G474VET6 (STMicroelectronics; 1:1)"
-57;NXP;TJA1043T/1J;transceiver CAN FD z wybudzaniem, SO14;1;U601;H6;AEC-Q100;Active;TME: 0 na półce, 85 000 szt. w magazynie zewnętrznym od 11.01.2027, tylko szpula 2500 (2027-01-01);
+57;NXP;TJA1043T/1J;transceiver CAN FD z wybudzaniem, SO14;1;U601;H6;AEC-Q100;Active;"DigiKey na sztuki, kilka tys. szt. (z wyników wyszukiwania — sprawdzić przy zakupie); TME: 0 na półce, od 11.01.2027 tylko szpula 2500 (2027-01-01)";
 58;Infineon;TLD11141EPXUMA1;źródło prądowe LED 1-kan., TSDSO-14 z polem;1;U702;H7;AEC-Q100;Active;"DigiKey 5925 szt.; TME 0 na półce, tylko szpula 3000 szt. (2027-01-01)";
 59;Infineon;TLD5097EPXUMA1;sterownik przetwornicy LED, TSDSO-14 z polem;1;U501;H5;AEC-Q100;Active;"Mouser 2700 szt. (sprawdził Paweł), DigiKey 4924, Farnell 2852 szt.; TME: tylko szpula 3000 (2027-01-01)";
 60;Infineon;TLS810D1EJV50XUMA1;stabilizator liniowy 5 V 100 mA, SO-8 z polem;1;U102;H1;AEC-Q100;Active;"Mouser 7000 szt. (sprawdził Paweł), DigiKey 3542, Farnell 1539 szt.; TME 0 (2027-01-01)";

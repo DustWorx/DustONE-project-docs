@@ -78,7 +78,7 @@ STATUS = {
     'AC0603FR-0715KL': ('na stanie, cykl życia niesprawdzony', 'DigiKey, RS (stan z wyników wyszukiwania — sprawdzić przy zakupie)', '2027-01-01'),
     'PMEG100T20ELP-QX': ('Active', 'DigiKey 1270 szt.; TME nie prowadzi', '2027-01-01'),
     'NTCGS163JF103FT8': ('Active', 'DigiKey 4288 szt.; TME na zapytanie', '2027-01-01'),
-    'TJA1043T/1J': ('Active', 'TME: 0 na półce, 85 000 szt. w magazynie zewnętrznym od 11.01.2027, tylko szpula 2500', '2027-01-01'),
+    'TJA1043T/1J': ('Active', 'DigiKey na sztuki, kilka tys. szt. (z wyników wyszukiwania — sprawdzić przy zakupie); TME: 0 na półce, od 11.01.2027 tylko szpula 2500', '2027-01-01'),
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Active', 'DigiKey ok. 71 000 szt., Farnell ok. 5000 szt.; TME nie prowadzi', '2026-12-31'),
     'FH28K-50S-0.5SH': ('Active', 'TME 1989 szt. (symbol FH28K-50S-05SH), Mouser 2700 szt. (sprawdził Paweł), DigiKey 4345 szt.', '2027-01-01'),
     'EXB38V470JV': ('Active', 'TME 15 000 szt., DigiKey ok. 36 900 szt. (EXB-38V470JV)', '2027-01-01'),
