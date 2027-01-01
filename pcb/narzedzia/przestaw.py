@@ -5,7 +5,7 @@ Z --siec najpierw netlista i lista materiałowa do płytki: sieci pól, wartośc
 Potem --wypelnij: płaszczyzny miedzi liczone w zainstalowanym KiCad (moduł pcbnew, 7 lub nowszy), wynik wpisywany do tego samego pliku."""
 from sciezki import *
 import re, sys, math, shutil, tempfile
-PCB=PROJ+'/DustONE-ECU.kicad_pcb'; X0,Y0=60.0,40.0
+PCB=PLIK+'.kicad_pcb'; X0,Y0=60.0,40.0
 g=lambda v: f'{round(v,6):g}' if abs(v)<1e5 else str(v)
 def norm(a): a=a%360; return a-360 if a>180 else a
 def liczba(v): s=f'{v:.6f}'.rstrip('0').rstrip('.'); return '0' if s=='-0' else s
@@ -96,7 +96,7 @@ def przestaw(uklad=NARZ+'/uklad_v2.txt'):
     open(PCB,'w',encoding='utf-8',newline='').write(glowa+''.join(bl)+ogon); print('przestawione',len(zm),' '.join(sorted(zm)))
 def wypelnij():
     import pcbnew
-    d=tempfile.mkdtemp(); shutil.copytree(PROJ,d+'/p'); b=pcbnew.LoadBoard(d+'/p/DustONE-ECU.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); t=open(PCB,encoding='utf-8',newline='').read()
+    d=tempfile.mkdtemp(); shutil.copytree(PROJ,d+'/p'); b=pcbnew.LoadBoard(d+'/p/'+os.path.basename(PCB)); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); t=open(PCB,encoding='utf-8',newline='').read()
     for z in b.Zones():
         if z.GetIsRuleArea(): continue
         o=[]

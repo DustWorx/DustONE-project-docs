@@ -1204,7 +1204,7 @@ Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y
 | Co | Wartość | Dlaczego |
 |---|---|---|
 | Obrys | **67 × 60** (x od 32,5 do 99,5), naroża R 2 | decyzja Pawła 1.01.2027, było 99,5 × 60. Po przeniesieniu procesora na stronę ekranu wszystko mieści się na prawo od taśmy, a połączenia są krótsze o 12 % (2857 zamiast 3247 mm). Z prawej płytka wystaje 6 mm poza szkło (93,34) — tam jest czujnik światła |
-| Warstwy | 4, laminat TG155 | obie wewnętrzne to masa; jeśli ścieżki się nie zmieszczą, wracamy do 6 |
+| Warstwy | 4, laminat TG155 | obie wewnętrzne to masa, bez żadnej ścieżki; wszystkie połączenia zmieściły się na F i B (1.01.2027), więc 6 warstw nie trzeba |
 | Ekran | szkło od x = 0; taśma z lewej, zawinięta pod ekran do gniazda J401 (46,5; 30) | rysunek Riverdi s. 6; kierunek taśmy z rysunku gniazda Hirose |
 | Pod taśmą ekranu | nie ma płytki; między jej brzegiem a gniazdem J401 wolne 6,7 mm | usztywniony koniec taśmy (ok. 6,0 mm) wchodzi w gniazdo poziomo; układy na taśmie wypadają poza płytką |
 | Procesor U201 | (68; 47,3), strona od ekranu | za nim, od strony ściany, układ graficzny U301 |

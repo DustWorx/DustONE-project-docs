@@ -1,4 +1,4 @@
-// trasy.cpp — prowadzenie prostych sygnałów płytki ECU. Siatka 0,1 mm, warstwy 0 F, 1 In2, 2 B, 3 In3 (płaszczyzny masy In1 i In4 bez ścieżek).
+// trasy.cpp — prowadzenie prostych sygnałów płytki ECU i HMI. Siatka 0,1 mm, warstwy 0 F, 1 In2, 2 B, 3 In3 (płaszczyzny masy In1 i In4 bez ścieżek); w HMI tylko 0 i 2, resztę zamyka trasy_wejscie.py.
 // Metoda, trzy etapy: (1) A* z negocjacją zajętości: ścieżki mogą na siebie wchodzić za rosnącą karę; (2) wypychanie bez kolizji: brakujące połączenie idzie najtańszą trasą, połączenia, na które weszło, szukają nowej drogi
 // (część prób zdejmuje wszystko w małej okolicy końca albo miejsca sporu), próba zostaje, gdy braków nie przybyło; (3) wygładzanie: każda sieć jeszcze raz przy zakazie kolizji, skręt najwyżej o 45 stopni.
 // Każde połączenie ma jedną szerokość od środka pola do środka pola; kierunki 0/45/90 stopni; przelotka nigdy na polu lutowniczym: 0,5/0,2 mm (PRZELOTKA, OTWOR), a dla ścieżek od 0,35 mm szerokości 0,6/0,3 mm.
@@ -39,7 +39,7 @@ struct Net{string name; double w,ex; int dom,tryb; double prio,kl[4],kv; bool ma
 struct Wezel{int l,x,y;};
 struct Pol{vector<Wezel> p; double w; int kl; int s=-1,e=-1; char se=0,ee=0; bool plan=false; double koszt=0; int a=0,b=0,c=-1,d=-1;};   // a: składnik początku, b/c: składnik albo połączenie, do którego dochodzi, d: połączenie, z którego wychodzi; połączenie na siatce: s,e = numer elementu (skladniki), se/ee rodzaj końca
 struct Jedn{int net; vector<vector<Item>> sk; vector<Pol> tr; bool ok=true; double koszt=0; int kol=0,opc=0; string klucz;}; vector<Jedn> J;
-map<int,vector<P2>> plan; map<int,vector<uint8_t>> planB; vector<P2> kraw;
+map<int,vector<P2>> plan; map<int,vector<uint8_t>> planB; vector<P2> kraw; double WYC[4]={1,0,0,.5}; /* BRZEG x0 x1 y odstęp: inny odstęp od krawędzi przy wycięciu (gniazdo USB w ECU) */
 double dpo(double px,double py,double ax,double ay,double bx,double by){double dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L>0?((px-ax)*dx+(py-ay)*dy)/L:0;t=t<0?0:t>1?1:t;return hypot(px-ax-t*dx,py-ay-t*dy);}
 bool wsr(double x,double y,const vector<P2>&g){bool w=false;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)if((g[i].second>y)!=(g[j].second>y)&&x<(g[j].first-g[i].first)*(y-g[i].second)/(g[j].second-g[i].second)+g[i].first)w=!w;return w;}
 double dpw(double x,double y,const vector<P2>&g){double d=1e9;for(size_t i=0,j=g.size()-1;i<g.size();j=i++)d=min(d,dpo(x,y,g[j].first,g[j].second,g[i].first,g[i].second));return d;}
@@ -51,7 +51,7 @@ inline int C(int x,int y){return (y>>3)<<13|(x>>3)<<6|(y&7)<<3|(x&7);} inline in
 void buduj(){
   St z{(int16_t)lround(VMAX*100),-2,(int16_t)lround(VMAX*100),-3};
   for(int d=0;d<ND;d++){stat_[d].assign((size_t)NL*NC,z);vst[d].assign(NC,z);} vown.assign(NC,(int16_t)lround(VMAX*100));
-  for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){double X=x*G,Y=y*G; if(X>1.5&&X<78.5&&Y>7&&Y<110.5)continue; double q=wsr(X,Y,kraw)?dpw(X,Y,kraw)-(X>57&&X<72&&Y<7?.2:.5):-1; /* 0,5 mm od krawędzi, 0,2 mm przy wycięciu gniazda USB */ if(q<VMAX)for(int d=0;d<ND;d++){for(int l=0;l<NL;l++)wst(stat_[d][l*NC+C(x,y)],lround(q*100),-1);wst(vst[d][C(x,y)],lround(q*100),-1);}}
+  for(int y=0;y<NY;y++){double dal=0; for(int x=0;x<NX;x++){double X=x*G,Y=y*G; if(dal>0){dal-=G;continue;} double q=-1; if(wsr(X,Y,kraw)){q=dpw(X,Y,kraw);dal=q-VMAX-.5-G;q-=X>WYC[0]&&X<WYC[1]&&Y<WYC[2]?WYC[3]:.5;} /* 0,5 mm od krawędzi; dal: tyle mm w prawo krawędź na pewno nie przeszkadza */ if(q<VMAX)for(int d=0;d<ND;d++){for(int l=0;l<NL;l++)wst(stat_[d][l*NC+C(x,y)],lround(q*100),-1);wst(vst[d][C(x,y)],lround(q*100),-1);}}}
   for(auto&k:KS){double m=0;for(int d=0;d<ND;d++)m=max(m,k.cl[d]); m+=VMAX+.05;
     int xa=max(0,(int)floor((k.x0-m)/G)),xb=min(NX-1,(int)ceil((k.x1+m)/G)),ya=max(0,(int)floor((k.y0-m)/G)),yb=min(NY-1,(int)ceil((k.y1+m)/G));
     for(int y=ya;y<=yb;y++)for(int x=xa;x<=xb;x++){double q=k.d(x*G,y*G)-.0049; if(q>m)continue;
@@ -192,7 +192,7 @@ void dostep(FILE*g,double beta=0){ struct Pole{int j,s;string op;double x,y;int 
 int main(int ac,char**av){ auto t0=chrono::steady_clock::now(); auto czas=[&]{return chrono::duration<double>(chrono::steady_clock::now()-t0).count();};
   ifstream f(av[1]); string ln; int seed=ac>3?atoi(av[3]):1; double lim=ac>4?atof(av[4]):60; int RUND=ac>5?atoi(av[5]):3; mt19937 rn(seed); vector<double> szw; double BW=80,BH=112;
   while(getline(f,ln)){istringstream i(ln);string t;i>>t; auto pun=[&](vector<P2>&g){int n;i>>n;g.resize(n);for(auto&p:g)i>>p.first>>p.second;};
-    if(t=="PLYTKA"){i>>BW>>BH;pun(kraw);} else if(t=="SIEC"){Net n;i>>n.name>>n.w>>n.ex>>n.dom>>n.tryb>>n.prio>>n.kl[0]>>n.kl[1]>>n.kl[2]>>n.kl[3]>>n.kv;N.push_back(n);}
+    if(t=="PLYTKA"){i>>BW>>BH;pun(kraw);} else if(t=="BRZEG"){for(double&c:WYC)i>>c;} else if(t=="SIEC"){Net n;i>>n.name>>n.w>>n.ex>>n.dom>>n.tryb>>n.prio>>n.kl[0]>>n.kl[1]>>n.kl[2]>>n.kl[3]>>n.kv;N.push_back(n);}
     else if(t=="KLASA"){double w,e;i>>w>>e;K.push_back({w/2,e});} else if(t=="PLASZCZ"){int n;i>>n;pun(plan[n]);}
     else if(t=="K"||t=="O"){Kszt k;i>>k.net>>k.mask>>k.typ;for(double&c:k.cl)i>>c;k.kap=t=="O";if(k.kap){i>>k.ax>>k.ay>>k.bx>>k.by>>k.r;k.x0=min(k.ax,k.bx)-k.r;k.x1=max(k.ax,k.bx)+k.r;k.y0=min(k.ay,k.by)-k.r;k.y1=max(k.ay,k.by)+k.r;}else{pun(k.g);k.x0=k.y0=1e9;k.x1=k.y1=-1e9;for(auto&p:k.g){k.x0=min(k.x0,p.first);k.x1=max(k.x1,p.first);k.y0=min(k.y0,p.second);k.y1=max(k.y1,p.second);}}KS.push_back(k);}
     else if(t=="JEDN"){Jedn j;i>>j.net>>j.klucz>>j.opc;J.push_back(j);} else if(t=="SKL")J.back().sk.push_back({});

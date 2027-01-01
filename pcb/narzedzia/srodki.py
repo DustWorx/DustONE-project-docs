@@ -2,8 +2,8 @@
 """srodki.py dane.json [srodki.exe] [rundy] — układa od nowa ścieżki programu, które zahaczają o własne pole lutownicze albo przelotkę i nie trafiają w ich środek; zapisuje trasy.txt.
 Dane z trasy_dane.py (płytka z wpisaną miedzią), odstępy z trasy_wejscie.py, układanie w srodki.cpp. Potem trasy.py --wypelnij, DRC i trasy_normy.py. SIEC=nazwa: tylko jedna sieć, WSZYSTKIE=1: także grupy bez wad."""
 import json,sys,os,runpy,subprocess,re
-from sciezki import NARZ,TMP
-dane=sys.argv[1]; exe=sys.argv[2] if len(sys.argv)>2 else NARZ+'/srodki'; rundy=sys.argv[3] if len(sys.argv)>3 else '3'; D=json.load(open(dane,encoding='utf-8')); TR=NARZ+'/trasy.txt'
+from sciezki import NARZ,TMP,TRASY,PLYTA
+dane=sys.argv[1]; exe=sys.argv[2] if len(sys.argv)>2 else NARZ+'/srodki'; rundy=sys.argv[3] if len(sys.argv)>3 else '3'; D=json.load(open(dane,encoding='utf-8')); TR=TRASY
 arg=sys.argv; sys.argv=['trasy_wejscie.py',dane,TMP+'/we.txt']; os.environ['KEX']='0'; w=runpy.run_path(NARZ+'/trasy_wejscie.py'); sys.argv=arg; nn,ix,cl,DOM,EX,W4,mk,pl=(w[k] for k in ('nn','ix','cl','DOM','DODATEK','W4','mk','pl'))
 baz=lambda n,b:max(b,(.4 if n=='KILL_IN' and b<.2 else .2) if n and n.startswith('KILL') else 0)   # kill switch: 0,20 mm, KILL_IN 0,40 mm od innych ścieżek
 cc=lambda n,b:' '.join(f'{cl(n,baz(n,b),d):.3f}' for d in range(8)); NR={v:k for k,v in W4.items()}; RECZNE={'GND','GND_USB'}
@@ -28,7 +28,7 @@ for v in D['via']:
 for z in D['strefy']:
     if z['rule'] and z['nt'] and mk(z['lay']): L.append(f"OW -1 {mk(z['lay'])} "+'.03 '*8+pl(z['poly']))
     if z['net']=='GND_USB': L.append(f"OW {ix['GND_USB']} 15 4 4 -9 4 4 4 4 4 "+pl(z['poly']))
-L.append('OW -1 1 '+'.2 '*8+pl([(23.48,56.28),(25.72,56.28),(25.72,58.52),(23.48,58.52)]))   # NT3101
+if PLYTA=='ECU': L.append('OW -1 1 '+'.2 '*8+pl([(23.48,56.28),(25.72,56.28),(25.72,58.52),(23.48,58.52)]))   # NT3101
 for z in D['wyp']:
     if z['name'].startswith('RM_') and not z['name'].startswith('RM_WYL') and z['l'] in W4: L+=[f"OW {ix[z['n']]} {1<<W4[z['l']]} {cc(z['n'],.2)} "+pl(z['poly']),f"Z {ix[z['n']]} {W4[z['l']]} "+pl(z['poly'])]
 for a,b in zip(D['kraw'],D['kraw'][1:]+D['kraw'][:1]): L.append('OO -1 15 '+'.3 '*8+f"{a[0]} {a[1]} {b[0]} {b[1]} 0")

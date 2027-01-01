@@ -3,8 +3,9 @@
 1. Każda wyspa wylewki GND albo GND_USB i każde pole masy bez połączenia z płaszczyznami In1 i In4 dostaje własną przelotkę 0,5/0,2 mm: w wyspie albo krótką ścieżką z pola; gdy nie ma na nią miejsca, ścieżkę do 5 mm do sąsiedniej masy.
 2. Wylewka jest zszywana z płaszczyznami przelotkami 0,6/0,3 mm co ok. 6 mm, tylko tam, gdzie jest na nie miejsce. Wynik dopisuje do trasy.txt; czego nie da się dołączyć, wypisuje."""
 import json,sys,math,numpy as np
+from sciezki import PLYTA,ROZMIAR,PLASZCZYZNY
 D=json.load(open(sys.argv[1],encoding='utf-8')); CO=float(sys.argv[3]) if len(sys.argv)>3 else 6.
-KL=D['klasy']; ODST={'WN':3.0,'WN_250V':1.5,'USB_IZO':4.0}; P=D['pady']; WAR=(0,2,3,4); MASY=('GND','GND_USB')
+KL=D['klasy']; ODST={'WN':3.0,'WN_250V':1.5,'USB_IZO':4.0}; P=D['pady']; WAR=(0,2,3,4) if PLYTA=='ECU' else (0,3); MASY=('GND','GND_USB') if PLYTA=='ECU' else ('GND',)
 TAB={}
 def tab(g):   # wielokąt jako tablice (boki), zapamiętane
     k=id(g)
@@ -41,7 +42,7 @@ def zbuduj(net):   # przeszkody dla miedzi sieci `net`: odcinki z połową szero
         A[l]=np.array(L)
     return A
 OTW=[(p['x'],p['y'],max(p['drill'])/2) for p in P if p['drill'][0]>0]+[(*v['p'],v['h']/2) for v in D['via']]
-GX,GY=np.meshgrid(np.arange(801)*.1,np.arange(1121)*.1)   # mapa miejsca na przelotkę, siatka 0,1 mm
+GX,GY=np.meshgrid(np.arange(ROZMIAR[0]*10+1)*.1,np.arange(ROZMIAR[1]*10+1)*.1)   # mapa miejsca na przelotkę, siatka 0,1 mm
 def okno(x0,y0,x1,y1): return slice(max(0,int(y0*10)),max(0,int(y1*10)+2)),slice(max(0,int(x0*10)),max(0,int(x1*10)+2))
 def wypelnij(M,g,v):   # punkty siatki wewnątrz wielokąta, bok po boku tylko w wierszach, które bok przecina
     w=okno(min(c[0] for c in g),min(c[1] for c in g),max(c[0] for c in g),max(c[1] for c in g)); X,Y=GX[w],GY[w]; q=np.zeros(X.shape,bool)
@@ -74,7 +75,7 @@ ZP={}; MP={}
 def moze(net,A,x,y,d,h):   # przelotka d/h w punkcie (x,y)
     if net not in ZP: ZP[net]=zapas(net,A)
     if (net,d) not in MP: MP[net,d]=(ZP[net][0]>=d/2-1e-4)&(ZP[net][1]>=h/2-1e-4)
-    return 0<x<80 and 0<y<112 and bool(MP[net,d][round(y*10),round(x*10)])
+    return 0<x<ROZMIAR[0] and 0<y<ROZMIAR[1] and bool(MP[net,d][round(y*10),round(x*10)])
 def otwor(x,y,h):
     OTW.append((x,y,h/2))
     for M,O in ZP.values(): odsun(O,(x,y,x,y),h/2+.25)
@@ -86,7 +87,7 @@ def sciezka(net,A,l,a,b,w):   # tylko przeszkody z kratki 5 mm wokół początku
         x0,y0=k[2]*5-8,k[3]*5-8; T=A[l]; LOK[k]=T[(np.maximum(T[:,0],T[:,2])>=x0)&(np.minimum(T[:,0],T[:,2])<=x0+21)&(np.maximum(T[:,1],T[:,3])>=y0)&(np.minimum(T[:,1],T[:,3])<=y0+21)]
     T=LOK[k]; return (odl((*a,*b),T)-T[:,4]-T[:,6]).min()>=w/2-1e-4
 nowe=[]; brak=[]
-PLANY={n:[z for z in D['wyp'] if z['n']==n and z['l'] in(1,5)] for n in MASY}
+PLANY={n:[z for z in D['wyp'] if z['n']==n and z['l'] in PLASZCZYZNY] for n in MASY}
 for net in MASY:
     A=zbuduj(net); W=[z for z in D['wyp'] if z['n']==net and z['l'] in WAR]; el=[('w',z) for z in W]+[('p',p) for p in P if p['net']==net]+[('s',s) for s in D['seg'] if s['n']==net]+[('v',v) for v in D['via'] if v['n']==net]
     R=list(range(len(el)+1)); K=len(el)   # K = płaszczyzny

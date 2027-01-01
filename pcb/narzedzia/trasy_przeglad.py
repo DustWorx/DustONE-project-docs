@@ -3,10 +3,11 @@
   1. czy KiCad nie zmienił sieci ścieżkom i przelotkom względem miedz.py i plików tras (ukryte zwarcie),
   2. pola dużego prądu rozcięte przez obce przelotki,
   3. trasy dłuższe niż trzeba i czułe sygnały biegnące obok zakłócających,
-  4. droga od pinów zasilania do kondensatorów i od pól masy do przelotek.
+  4. droga od pinów zasilania do kondensatorów i od pól masy do przelotek,
+  5. HMI: długości linii obrazu, pamięci i kwarców oraz całe płaszczyzny masy nad przetwornicą — wobec założeń obliczeń; błąd = kod 1.
 Numpy, scipy, PIL (Python z FreeCAD)."""
 def sieci():
-    import json,sys; import miedz
+    import json,sys; from sciezki import reczna; miedz=reczna()
     D=json.load(open(sys.argv[1],encoding='utf-8')); W=['F.Cu','In1.Cu','In2.Cu','B.Cu','In3.Cu']; r=lambda p:(round(p[0]*20),round(p[1]*20)); S={}; V={}; S0=[]
     for t in D['seg']: S.setdefault((t['l'],*sorted((r(t['a']),r(t['b'])))),set()).add(t['n']); S0.append((t['l'],t['a'],t['b'],t['n']))
     for v in D['via']: [V.setdefault((r(v['p'])[0]+i,r(v['p'])[1]+j),set()).add(v['n']) for i in(-1,0,1) for j in(-1,0,1)]
@@ -59,6 +60,8 @@ def dlugosci():
     for d,n,a,m,v,k in T[:28]: print(f'{d:6.1f}  {n:18s} {a:6.1f}/{m:6.1f}  {v:3d} {k:3d}')
     print('suma długości',round(sum(t[2] for t in T)),'najkrótsza',round(sum(t[3] for t in T)))
     CZ=re.compile(r'^(CRANK|CAM|VR_|KNOCK|CLT|IAT|TPS|MAP_|ACC_VDD|BARO|NTC|.*_SENSE$|.*_NTC$|OSC|HSE|XTAL|LSE|.*_IS$|KILL_(LADDER|CMP|SW)|GEAR_POS|FUEL|VREF|VDDA|RUN_|O2|EGT|AN_)'); SZ=re.compile(r'^(SPI|.*SCK|.*MOSI|.*MISO|.*SDI|.*SDO|SWCLK|SWDIO|SWO|USB_D|CAN_[TR]XD|LAMP_PWM|.*PWM|INJ|IGN_|TCI_(HG|DRV|PC|PB|ZB|E|F2|LB|Z1|F1)|OUT\d|STARTER|PMIC_(SW|SDN6)|MEM_)')
+    from sciezki import PLYTA
+    if PLYTA=='HMI': CZ=re.compile(r'^(KEY_(NODE|DIV|LADDER|LED_SET)|VBAT_(SENSE|DIV)|V5_SENSE|TEMP_PANEL|VDDA|NRST|XTAL|HSE|BUCK_FB|BL_(CS|COMP|COMP_RC|FREQ|SET|OVFB|ANODE)$|CAN[HL]$)'); SZ=re.compile(r'^(LCD_(?!RESET)|PNL_|EVE_(SCK|IO|CS)|FLASH_(SCK|IO|CS)|SWCLK|SWDIO|SWO|CAN_[TR]XD|DBG_|I2C|BL_(PWM|DRV|GATE|SW|SEC)$|BUCK_(SW|BOOST)|KEY_LED_PWM)')
     seg=[(s['n'],s['l'],*s['a'],*s['b'],s['w']) for s in D['seg']]; cz=[s for s in seg if CZ.match(s[0]) and not SZ.match(s[0])]; sz=[s for s in seg if SZ.match(s[0])]; R=defaultdict(float)
     def rown(a,b,g):
         ux,uy=a[4]-a[2],a[5]-a[3]; l=math.hypot(ux,uy); vx,vy=b[4]-b[2],b[5]-b[3]; m=math.hypot(vx,vy)
@@ -75,8 +78,8 @@ def dlugosci():
     print('\nczuła  zakłócająca  gdzie  mm'); [print(f'{k[0]:18s} {k[1]:16s} {k[2]:12s} {v:5.1f}') for k,v in sorted(R.items(),key=lambda x:-x[1])[:40]]
 def odsprzeganie():
     import json,sys,math,numpy as np; from PIL import Image,ImageDraw; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
-    D=json.load(open(sys.argv[1],encoding='utf-8')); G=.1; NX,NY=801,1121; S=3; LL=[0,2,4,3]
-    SZ='VDD3_3 VDD5 VDD5_IGN VSOUT1 VDDA VDD6 VBAT_PROT USB_VBUS ACC_VDD BKP_D USB_V3P3V1 USB_V3P3V2 USB_V1P8V1 USB_V1P8V2'.split()
+    D=json.load(open(sys.argv[1],encoding='utf-8')); G=.1; from sciezki import ROZMIAR,PLYTA; NX,NY=ROZMIAR[0]*10+1,ROZMIAR[1]*10+1; S=3; LL=[0,2,4,3]
+    SZ='VDD3_3 VDD5 VDD5_IGN VSOUT1 VDDA VDD6 VBAT_PROT USB_VBUS ACC_VDD BKP_D USB_V3P3V1 USB_V3P3V2 USB_V1P8V1 USB_V1P8V2'.split()+(['VDD3_15','VDD1V2','VDD5_CAN'] if PLYTA=='HMI' else [])
     def raster(net,L):
         im=Image.new('1',(NX*S,NY*S)); d=ImageDraw.Draw(im); T=lambda p:((p[0]/G+.5)*S,(p[1]/G+.5)*S)
         for z in D['wyp']:
@@ -111,5 +114,37 @@ def odsprzeganie():
             if q: W.append((d[kom(q)],net,u['ref']+'.'+u['num'],q['ref'],math.dist((u['x'],u['y']),(q['x'],q['y']))))
     W.sort(reverse=True); print('droga  szyna  pin  kondensator  w linii prostej'); [print(f'{a:5.1f}  {b:10s} {c:10s} {d:7s} {e:5.1f}') for a,b,c,d,e in W[:26]]; print('pinów',len(W),'mediana',round(W[len(W)//2][0],1))
     gv=[v['p'] for v in D['via'] if v['n'] in('GND','GND_IGN','GND_USB')]; q=sorted(((min(math.dist(v,(p['x'],p['y'])) for v in gv),p['ref']+'.'+p['num'],p['net']) for p in D['pady'] if p['net'] in('GND','GND_IGN','GND_USB') and p['drill'][0]==0 and p['ref'][0] in 'UC'),reverse=True); print('masa: najdalsza przelotka',[(round(a,1),b,c) for a,b,c in q[:24]])
+def linie_hmi():
+    """Długości i miejsca na płytce wobec tego, co zakładają obliczenia arkuszy H3, H4 i H5 (tylko HMI)."""
+    import json,sys,math,os,re; from collections import defaultdict; from sciezki import PLYTA
+    if PLYTA!='HMI': return 0
+    D=json.load(open(sys.argv[1],encoding='utf-8')); L=defaultdict(float); N=defaultdict(int); rn=defaultdict(dict); zle=[]
+    for s in D['seg']: L[s['n']]+=math.dist(s['a'],s['b'])
+    for v in D['via']: N[v['n']]+=1
+    for p in D['pady']:
+        if p['ref'].startswith('RN'): rn[p['ref']][int(p['num'])]=p['net']
+    PF=.13   # pF na mm ścieżki 0,15 mm razem z przelotkami (szacunek z pcb/README.md)
+    def ocen(co,ok,tekst): print('  ok  ' if ok else '  ŹLE ',co+':',tekst); ok or zle.append(co)
+    X=sorted((L[r[i]]+L[r[9-i]],r[i]) for r in rn.values() for i in range(1,5) if r.get(i) and r.get(9-i)); pc=next(d for d,n in X if 'PCLK' in n)
+    ocen('linie obrazu U301 – J401',len(X)==28 and X[-1][0]<=40,f'{len(X)} linii, {X[0][0]:.0f}–{X[-1][0]:.0f} mm (najdłuższa {X[-1][1]}), PCLK {pc:.0f} mm; hmi_linie.py liczy 40 mm; różnica czasu wobec PCLK do {max(abs(d-pc) for d,_ in X)*.0065:.2f} ns przy 1,9 ns zapasu na ustawienie danych')
+    f={n:L[n] for n in L if re.match(r'FLASH_(IO\d|SCK|CS_N)$',n)}; m=max(f,key=f.get)
+    ocen('pamięć U302, obciążenie linii',5+PF*f[m]<=15,f'najdłuższa {m} {f[m]:.0f} mm: pin 5 pF + {PF*f[m]:.1f} pF = {5+PF*f[m]:.1f} pF wobec 15 pF z karty'); d=max(f[n] for n in f if 'IO' in n)+f['FLASH_SCK']
+    ocen('pamięć U302, zegar',PF*f['FLASH_SCK']<=2.1,f'FLASH_SCK {f["FLASH_SCK"]:.0f} mm = {PF*f["FLASH_SCK"]:.1f} pF (hmi_grafika.py liczy 2,1 pF); droga zegara tam i danych z powrotem {d*.0065:.2f} ns wobec 7,9 ns albo 0,9 ns (hmi_grafika.py p. 5)')
+    e={n:L[n] for n in L if re.match(r'EVE_(IO\d|SCK|CS_N)$',n)}; m=max(e,key=e.get); ocen('łącze procesor – U301',e[m]<=50,f'najdłuższa {m} {e[m]:.0f} mm; hmi_grafika.py liczy 50 mm')
+    k={n:L[n] for n in ('XTAL_IN','XTAL_OUT','XTAL_DRV','HSE_IN','HSE_OUT')}; m=max(k,key=k.get); ocen('kwarce',PF*k[m]<=2 and not any(N[n] for n in k),f'najdłuższa {m} {k[m]:.1f} mm = {PF*k[m]:.1f} pF wobec 2 pF w obliczeniu, bez przelotek')
+    BL=[z for z in D['wyp'] if z['n'] in('BL_SW','BL_SEC')]; x=min(q[0] for z in BL for q in z['poly']); ocen('miedź BL_SW i BL_SEC od lewego brzegu',x-32.5>=1,f'{x-32.5:.1f} mm (≥ 1 mm)')
+    def w(p,q,r):
+        o=False; m=9
+        for (ax,ay),(bx,by) in zip(q,q[1:]+q[:1]):
+            if (ay>p[1])!=(by>p[1]) and p[0]<(bx-ax)*(p[1]-ay)/(by-ay)+ax: o=not o
+            l=(bx-ax)**2+(by-ay)**2 or 1e-9; t=max(0,min(1,((p[0]-ax)*(bx-ax)+(p[1]-ay)*(by-ay))/l)); m=min(m,math.hypot(p[0]-ax-t*(bx-ax),p[1]-ay-t*(by-ay)))
+        return o or m<r
+    O=[(v['n'],v['p']) for v in D['via'] if v['n']!='GND' and any(w(v['p'],z['poly'],v['d']/2+.2) for z in BL)]; O+=[(s['n'],s['a']) for s in D['seg'] if s['l'] in(1,2,4)]
+    ocen('In1 i In2 całe nad BL_SW i BL_SEC',not O,f'obcych przelotek i ścieżek w płaszczyznach: {len(O)} {O[:4] if O else ""}')
+    print('Bez wad.' if not zle else 'ŹLE: '+'; '.join(zle)); return len(zle)
 if __name__=='__main__':
     for f in (sieci,pola,dlugosci,odsprzeganie): print('\n== '+f.__name__); f()
+    from sciezki import PLYTA
+    if PLYTA=='HMI':
+        print('\n== linie_hmi')
+        if linie_hmi(): raise SystemExit(1)

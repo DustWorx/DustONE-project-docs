@@ -83,7 +83,7 @@ ocen('odczyt z ukladu', T / 2 - 11 - 2 * TL - 1 > 0, f'25 ns - 11 ns (BT818Q) - 
 
 # --- 5. lacze z pamiecia ---
 print('\n5. Lacze BT818Q <-> pamiec, Quad 72 MHz (zegar ukladu)')
-T2, C_PAM, C_SCIEZKI = 1e3 / 72, 8.0, 2.0      # ns, pF: wejscie pamieci <= 8 pF, sciezka 15 mm ok. 2 pF
+T2, C_PAM, C_SCIEZKI = 1e3 / 72, 8.0, 2.1      # ns, pF: wejscie pamieci <= 8 pF; sciezka zegara na plytce 16 mm = 2,1 pF (pcb/narzedzia/trasy_przeglad.py)
 ocen('zegar pamieci', 72 <= 133, '72 MHz wobec 133 MHz (tab. 64, odczyt Quad)')
 print(f'         okres {T2:.1f} ns, pamiec oddaje dane do 6 ns po zboczu przy <= 15 pF; na uklad i sciezki zostaje {T2-6:.1f} ns (odczyt nastepnym takim samym zboczem) albo {T2/2-6:.1f} ns (zboczem przeciwnym)')
 print('         ktorym zboczem czyta BT818Q i ile potrzebuje, karta nie podaje; ta sama pamiec jest w ukladzie producenta (rys. 7-1) -> u nas pamiec do 15 mm od BT818Q')

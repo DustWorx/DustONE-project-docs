@@ -254,7 +254,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 ## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
 
-**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — w toku** (418 połączeń do poprowadzenia). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunek obu stron: `DustONE-HMI/rozmieszczenie.png`. Reguły prowadzenia ścieżek i opisów te same co dla ECU.
+**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — poprowadzony, do przeglądu przez Pawła** (418 połączeń, brakuje 0; DRC bez uwag; reguły prowadzenia: 0 wad). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU.
 
 | Cecha | Wartość |
 |---|---|
@@ -263,16 +263,33 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | F | procesor U201 z kwarcem i kondensatorami (C211 na B, przy pinie 14), J401 (taśma), J201, U701 (czujnik światła), RT701 pod panelem, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
 | Taśma ekranu | pod nią nie ma płytki (decyzja Pawła 1.01.2027). Od brzegu płytki do gniazda J401 zostaje wolne 6,7 mm — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo |
 | B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401, **≥ 3 mm od brzegu płytki** (uwaga Pawła 1.01.2027; pilnuje `sprawdz_hmi.py`) |
-| Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V; na linie obrazu po tej samej stronie płytki, 4,5 mm dalej, 0,3 mV. **Przy ścieżkach: żadnej przerwy w In1 i In2 nad miedzią BL_SW i BL_SEC; ta miedź ≥ 1 mm od lewego brzegu** |
+| Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V; na linie obrazu po tej samej stronie płytki, 4,5 mm dalej, 0,3 mV. Na gotowych ścieżkach In1 i In2 są całe nad miedzią BL_SW i BL_SEC, a ta miedź jest 4,6 mm od lewego brzegu (≥ 1 mm; pilnuje `trasy_przeglad.py`) |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką. Pod nim i **3 mm dookoła nie ma części, po obu stronach** (uwaga Pawła 1.01.2027); do podkładki Ø 7 śruby H801 też 3 mm. Pilnuje `sprawdz_hmi.py` |
-| Połączenie obudowy z masą | C801 i R801 obok siebie pod złączem M12, ≥ 3 mm od brzegu (uwaga Pawła 1.01.2027: odsunąć od narożnika; pilnuje `sprawdz_hmi.py`), 12 mm od podkładki śruby H801. **Przy ścieżkach: CHASSIS od H801 do C801 polem miedzi ≥ 3 mm szerokim, a masa C801 kilkoma przelotkami tuż przy polu.** W pierwszej nanosekundzie wyładowania śruba ma wtedy 222 V (przedtem ok. 190), a przerwa 0,3 mm trzyma 1,8 kV (`scripts/hmi_zlacze.py` p. 3) |
+| Połączenie obudowy z masą | C801 i R801 obok siebie pod złączem M12, ≥ 3 mm od brzegu (uwaga Pawła 1.01.2027: odsunąć od narożnika; pilnuje `sprawdz_hmi.py`), 12 mm od podkładki śruby H801. CHASSIS od H801 do C801 idzie polem miedzi szerszym niż 3 mm, a masa C801 pięcioma przelotkami tuż przy polu (największa bierze 6 z 30 A impulsu). W pierwszej nanosekundzie wyładowania śruba ma wtedy 222 V (przedtem ok. 190), a przerwa 0,3 mm trzyma 1,8 kV (`scripts/hmi_zlacze.py` p. 3) |
 | Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
-| Pamięć U302 | 5,6 mm od U301; najdłuższa linia 27 mm, ok. 8 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm, do powtórzenia na gotowych ścieżkach) |
+| Pamięć U302 | 5,6 mm od U301; najdłuższa linia 27 mm, 8,6 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm razem z przelotkami) |
+
+**Ścieżki HMI (1.01.2027).** Cztery warstwy wystarczają: wszystkie ścieżki są na F i B, a In1 i In2 to dwie całe płaszczyzny masy, bez żadnej ścieżki. Razem ok. 3,0 m ścieżek i 391 przelotek.
+
+| Obwód | Jak | Wynik |
+|---|---|---|
+| Ręcznie (`hmi/miedz_hmi.py`) | 12 V, przetwornica 3,15 V, podświetlenie, 3,15 V i 1,2 V do układów, kwarce, CAN, obudowa z masą, kondensatory przy pinach, wachlarz 28 linii obrazu do gniazda J401 | pola miedzi prostokątne albo o stałej szerokości |
+| Z programu | pozostałe sygnały, w tym pamięć i łącze procesora z układem graficznym | sprawdzone sieć po sieci |
+| Oporność obwodów z prądem (`prady.py`) | 12 V od złącza do diody D101 | 6,5 mΩ (granica 10) |
+| | 12 V do dławika podświetlenia | 12 mΩ (15) |
+| | przetwornica 3,15 V | 1,0–1,4 mΩ (5) |
+| | podświetlenie, prąd do 3 A | ≤ 2,3 mΩ (5) |
+| | 1,2 V układu graficznego | 36 mΩ (80; spadek 5 mV przy 0,15 A) |
+| Linie obrazu U301 – J401 | 9–30 mm, zegar PCLK 23 mm | obliczenie zakłada 40 mm |
+| Kwarce | 5–8 mm, bez przelotek | ≤ 1,0 pF wobec 2 pF w obliczeniu |
+| Pin zasilania – kondensator | najdalej 4,6 mm, połowa ≤ 3,0 mm | 21 pinów |
+| Czułe sygnały obok zakłócających | żadnej pary | CAN, pomiary, reset, kwarce, sterowanie podświetlenia |
 
 **Kolejność (`narzedzia/hmi/`; F = zwykły Python, P = Python z KiCad):**
 
 1. `F biblioteka_hmi.py` — footprinty: 19 kopii sprawdzonych z ECU i 13 własnych, głównie z rysunków producentów.
 2. `uklad_hmi.py` — obrys, elementy ustawione ręcznie, przywiązania do pinów (dane); `F rozmiesc_hmi.py [s] [prób] [--od układ]` — resztę układa `sa.cpp` (płytka w odbiciu lustrzanym), wynik `uklad_hmi.txt`; `F rysuj_hmi.py układ obraz` — rysunek obu stron.
 3. `F schemat_hmi.py` — schemat połączeń KiCad z netlisty; `F buduj_hmi.py` — płytka, klasy sieci, reguły, opisy, logo.
-4. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC; `F zasilacz_tasma.py` — zakłócenia od zasilacza podświetlenia na taśmie ekranu.
+4. Ścieżki — te same programy co dla ECU, uruchamiane ze zmienną `PLYTA=HMI`: miedź ręczna w `hmi/miedz_hmi.py`, wynik programu w `hmi/trasy.txt`. `P trasy.py --wypelnij` → `P trasy_dane.py dane.json` → `F trasy_wejscie.py` → `trasy_runda.sh` → `F srodki.py` → `F trasy_porzadek.py dane.json` (usuwa z `trasy.txt` ścieżki GND leżące w całości na wylewce i ślepe końce) → `F trasy_szycie.py` → znowu `trasy_porzadek.py`; przed każdym krokiem płytka i `dane.json` od nowa. Kontrole: `F trasy_normy.py` (0 wad), `F prady.py`, `F trasy_przeglad.py dane.json hmi/trasy.txt` (długości wobec obliczeń arkuszy H3–H5). Rysunek miedzi: `F rysuj_trasy.py dane.json obraz.png F|B`.
+5. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC; `F zasilacz_tasma.py` — zakłócenia od zasilacza podświetlenia na taśmie ekranu.

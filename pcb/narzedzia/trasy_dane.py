@@ -2,8 +2,8 @@
 """trasy_dane.py wyjście.json — geometria płytki (pola, strefy, ścieżki, przelotki, wypełnienia) z DustONE-ECU.kicad_pcb dla pozostałych narzędzi tras. Python KiCad (moduł pcbnew)."""
 from sciezki import *
 import pcbnew,json,sys
-b=pcbnew.LoadBoard(PROJ+'/DustONE-ECU.kicad_pcb'); X0,Y0=60,40; mm=lambda v:v/1e6
-pro=json.load(open(PROJ+'/DustONE-ECU.kicad_pro',encoding='utf-8'))['net_settings']; kl={p['pattern']:p['netclass'] for p in pro['netclass_patterns']}
+b=pcbnew.LoadBoard(PLIK+'.kicad_pcb'); X0,Y0=60,40; mm=lambda v:v/1e6
+pro=json.load(open(PLIK+'.kicad_pro',encoding='utf-8'))['net_settings']; kl={p['pattern']:p['netclass'] for p in pro['netclass_patterns']}
 L=[pcbnew.F_Cu,pcbnew.In1_Cu,pcbnew.In2_Cu,pcbnew.B_Cu,pcbnew.In3_Cu,pcbnew.In4_Cu]; P=[]
 def pts(o): return [(round(mm(o.CPoint(i).x)-X0,4),round(mm(o.CPoint(i).y)-Y0,4)) for i in range(o.PointCount())]
 for f in b.GetFootprints():
