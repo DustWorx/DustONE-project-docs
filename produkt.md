@@ -525,9 +525,28 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 
 **Warstwy (O-036):** **6 warstw, 1,6 mm, miedź 1 oz** na wszystkich warstwach (35 µm na zewnątrz, ok. 30 µm wewnątrz; producent JLCPCB — decyzja Pawła 27.12.2026, ustawienia zamówienia w `pcb/README.md`) — sygnał / masa / zasilanie i sygnały / sygnały / masa / sygnał (decyzja Pawła 24.12.2026; do 24.12.2026 były 4 warstwy — na 4 warstwach ścieżki nie mieszczą się w 80 × 112 mm: 212 kolizji na 958 połączeń, `pcb/README.md`). Dwie ciągłe płaszczyzny masy pod procesorem i torem VR (podział mas wg 4.4.1). **Pod strefą WN AC-CDI warstwy wewnętrzne wycięte** — odstępy liczone tylko po powierzchni; wyjątek od 31.12.2026: przewód uzwojenia EXC_IN na In2 i In3, ≥ 3,0 mm od obcej miedzi na tych warstwach (dodatek Claude, przyjęty przez Pawła 31.12.2026). Miedź 35 µm zamiast 70 µm, bo grubsza utrudnia raster 0,5 mm LQFP100; prądy kanałów PROFET (do 6 A) i zasilania prowadzone szerokimi polami na warstwach zewnętrznych, In2 i In3 z przelotkami równoległymi — opór, spadki i straty policzone z kształtu miedzi (`pcb/narzedzia/prady.py`, wyniki w `pcb/README.md`).
 
-**Powłoka (O-037):** **lakier akrylowy** po montażu i teście — naprawialny rozpuszczalnikiem, nakładany ręcznie; złącza, pola testowe, footprint SWD, zworka triggera i elementy regulowane maskowane. **Odstępy izolacyjne WN (ECU-IGN-027) liczone jak dla płytki niepokrytej** — IPC-2221B kategoria B2 (przewodniki zewnętrzne bez powłoki, do 3050 m n.p.m.); lakier jest zapasem na kondensację i zabrudzenie, nie warunkiem bezpieczeństwa.
+**Powłoka (O-037):** **lakier akrylowy** po montażu i teście — naprawialny rozpuszczalnikiem, nakładany ręcznie; złącza, footprint SWD, zworka triggera i elementy regulowane maskowane. **Odstępy izolacyjne WN (ECU-IGN-027) liczone jak dla płytki niepokrytej** — IPC-2221B kategoria B2 (przewodniki zewnętrzne bez powłoki, do 3050 m n.p.m.); lakier jest zapasem na kondensację i zabrudzenie, nie warunkiem bezpieczeństwa.
 
-**Pola testowe i znakowanie (O-038):** produkcja małoseryjna — **bez nastawienia na łoże igłowe i programowanie na linii**. Pola testowe ≥ 1 mm na spodzie płytki, opisane na sitodruku: szyny (VBATP, VDD6, VDD5, 3,3 V, VSOUT1, VREF+), sygnały bezpieczeństwa (wyjście MAX9926, wyjście licznika zapłonu, bramka tyrystora, ENDRV, NRES, obie ścieżki kill switcha), CAN H/L, masa przy każdej grupie. SWD jako footprint bez gniazda (ECU-BTL-006). **Numer seryjny, rewizja płytki i wariant zapisywane w obszarze OTP procesora przy pierwszym programowaniu** — firmware i aplikacja odczytują je do diagnostyki i kontroli zgodności (wariant porównywany z rezystorem kodującym, ECU-SAF-033); numer i rewizja także na sitodruku.
+**Pola testowe i znakowanie (O-038):** produkcja małoseryjna — **bez nastawienia na łoże igłowe i programowanie na linii**. **ECU nie ma osobnych pól testowych** (decyzja Pawła 1.01.2027, zamiast pól ≥ 1 mm z 26.11.2026, których przy projektowaniu płytki nie dodano): mierzy się na końcówkach elementów z tabeli niżej; po lakierowaniu ostrą sondą. HMI ma 8 pól (arkusz H8, rozdz. 8.5). SWD jako footprint bez gniazda (ECU-BTL-006). **Numer seryjny, rewizja płytki i wariant zapisywane w obszarze OTP procesora przy pierwszym programowaniu** — firmware i aplikacja odczytują je do diagnostyki i kontroli zgodności (wariant porównywany z rezystorem kodującym, ECU-SAF-033); numer i rewizja także na sitodruku.
+
+**Gdzie mierzyć na płytce ECU** (z netlisty i pliku płytki 1.01.2027). Sondy przyłożyć **do obu końcówek tego samego elementu** — druga końcówka to masa, więc nie trzeba jej szukać. Wyjątki opisane w tabeli.
+
+| Co | Sieć | Element | Strona |
+|---|---|---|---|
+| 12 V za ochroną wejścia | VBAT_PROT | C1102 (duży, 1210) albo C1201 | góra, spód |
+| 6 V | VDD6 | C1206 | spód |
+| 5 V | VDD5 | C1214 | spód |
+| 3,3 V | VDD3_3 | C1215 | spód |
+| zasilanie i odniesienie pomiarów procesora | VDDA | C2107 | spód |
+| zasilanie czujników w wiązce | VSOUT1 | C1213 | góra |
+| reset z PMIC | PMIC_NRES | C2114 | spód |
+| zezwolenie PMIC | ENDRV | R3242 | spód |
+| kill, ścieżka 1 | KILL_EN1 | R5207 | spód |
+| kill, ścieżka 2 | KILL_OK2 | R3241 | spód |
+| polecenie zapłonu z procesora | IGN_GATE_CMD | R3243 | spód |
+| bramka tyrystora | IGN_GATE | R3102; masa to **GND_IGN**. Obok jest ponad 300 V — sondę przypiąć przy rozładowanym kondensatorze | góra |
+| CAN H, CAN L | CANH, CANL | C6105, C6106 | spód |
+| wyjścia MAX9926 | COUT1, CRANK_SIG2 | piny 4 i 5 układu U4101, masa z C1214 | — |
 
 ### 4.5 Kandydat: PMIC TI TPS65381A-Q1 — arkusz kwalifikacji (1.11.2026, O-018 punkty 2–4)
 

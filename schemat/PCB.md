@@ -41,7 +41,7 @@ Jak przenieść schemat na płytkę: zasady ogólne (ta część — pisana ręc
 - **C3101 ‖ C3102** (2 × KEMET F862 1,2 µF 630 V, raster 22,5 mm, 26 × 13 × 22 mm) — stojąco, **klejone** (drgania). Strefa WN wokół obu.
 - Obsadzenie wariantowe (A / B / C) — wyłącznie wg `schemat/wynik/ECU-BOM.csv` (kolumny ilości); kod wariantu R4413 obsadzany razem ze stopniem zapłonu.
 - Kondensatory zależne od DC-bias (C1215, C3244, C6202, C6203, C6205, C6209) — tylko numery z BOM, bez zamienników o niższym napięciu znamionowym albo mniejszej obudowie (`scripts/dc_bias.py`, Z61). Drugi kondensator przy C3244 nie jest potrzebny.
-- Punkty pomiarowe (propozycja do decyzji przy PCB): VBAT_PROT, VDD6, VDD5, VDD3_3, VSOUT1, GND, GND_IGN — pady Ø 1 mm poza strefą WN; CAP_HV tylko przez dzielnik pomiarowy (arkusz 3.3), bez pada.
+- Punkty pomiarowe: płytka nie ma osobnych pól (decyzja Pawła 1.01.2027); na których elementach mierzyć — tabela w `produkt.md` 4.4.2. CAP_HV tylko przez dzielnik pomiarowy (arkusz 3.3).
 
 ## 6. Kontrola po narysowaniu
 
