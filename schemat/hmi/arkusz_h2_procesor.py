@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'B', '2026-12-31'
-STATUS = 'SPRAWDZONY przez Pawła 31.12.2026'
+REW, DATA = 'C', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. C, piny pomiarowe'
 DS = 'ST DS12997 Rev 4'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
@@ -25,10 +25,10 @@ OPIS = {
     'LCD_CS_N': f'{LCD} — wybór układu', 'LCD_SCK': f'{LCD} — zegar', 'LCD_SDO': 'odczyt identyfikatora i stanu panelu', 'LCD_SDI': f'{LCD} — dane',
     'LCD_DCX': f'{LCD} — rozróżnia polecenie i dane', 'LCD_RESET_N': 'reset panelu, niski od włączenia zasilania',
     'CAN_RXD': f'{CAN} — odbiór', 'CAN_TXD': f'{CAN} — nadawanie', 'CAN_STB_N': f'{CAN} — tryb pracy', 'CAN_EN': f'{CAN} — tryb pracy', 'CAN_ERR_N': f'{CAN} — zgłoszenie błędu i źródła wybudzenia',
-    'KEY_NODE': 'napięcie drabinki przycisków', 'KEY_SUPPLY': 'napięcie zasilania drabinki — przycisk rozpoznaje się po stosunku obu napięć',
-    'VBAT_SENSE': 'napięcie 12 V z ECU', 'V5_SENSE': 'napięcie 5 V transceivera', 'TEMP_PANEL': 'termistor NTC przy ekranie',
+    'KEY_NODE': 'napięcie drabinki przycisków — przycisk rozpoznaje się po stosunku do VBAT_SENSE',
+    'VBAT_SENSE': 'napięcie 12 V z ECU, także odniesienie dla przycisków (decyzja Pawła 1.01.2027)', 'V5_SENSE': 'napięcie 5 V transceivera; pin znosi 5 V, gdy pęknie dolny rezystor dzielnika', 'TEMP_PANEL': 'termistor NTC przy ekranie',
     'BL_PWM': 'jasność ekranu: przez filtr RC na wejście SET sterownika TLD5097EP; stan niski gasi ekran', 'BL_FAULT_N': 'sterownik podświetlenia zgłasza przerwę albo przepięcie',
-    'KEY_LED_PWM': 'podświetlenie przycisków', 'I2C_SCL': 'czujnik światła — zegar', 'I2C_SDA': 'czujnik światła — dane',
+    'KEY_LED_PWM': 'podświetlenie przycisków, 200 Hz', 'I2C_SCL': 'czujnik światła — zegar', 'I2C_SDA': 'czujnik światła — dane',
     'LED_STATUS': 'dioda serwisowa', 'DBG_TX': 'pole testowe — komunikaty z programu', 'DBG_RX': 'pole testowe — polecenia do programu',
 }
 
@@ -94,6 +94,7 @@ def rysuj():
     a.dwojnik('FB', 'FB201', (2.5, YT), (2.5, 20), 'VDD3_15', 'VDDA', '600 Ω\n100 MHz', strona='left')
     a.kreska([(2.5, 20), (2.5, ya), (18.5, ya)], 'VDDA'); a.kreska([(18.5, ya), P['37']], 'VDDA'); a.kropka((18.5, ya), 'VDDA')
     a.kreska([P['36'], (18.5, y('36')), (18.5, ya)], 'VDDA')
+    a.kropka((2.5, 20), 'VDDA'); a.kreska([(2.5, 20), (4.0, 20)], 'VDDA'); a.zewnetrzna((4.0, 20), 'VDDA', 'H7 R708', 'right')
     a.pin('U201', '37', 'VDDA', P['37']); a.pin('U201', '36', 'VDDA', P['36'])
     for x, ref, opis in [(6, 'C208', '1 µF'), (10, 'C209', '100 nF'), (14, 'C210', '100 nF')]:
         a.kropka((x, ya), 'VDDA')
@@ -175,7 +176,7 @@ def rysuj():
 def uzasadnienia(a, vdd):
     a.uwagi += [
         f'C201–C205 każdy przy swoim pinie VDD (24, 49, 64, 75, 100), C206 przy pinie 6, C207 przy procesorze; C209 przy pinie 37, C210 przy 36, masa do pinu 35 ({AN} 7.4).',
-        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 46 z 86 pinów (53 %, wymagane ≥ 20 %).',
+        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne jest 47 z 86 pinów (55 %, wymagane ≥ 20 %).',
         'Bez kwarcu zegarkowego i baterii: godzinę podaje ECU po CAN. Nadzór: watchdog w procesorze i odcięcie zasilania przez ECU (produkt.md H.14).',
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
         'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026). Wystaje ok. 5,6 mm, a do tylnej ściany jest 5 mm: w ścianie wgłębienie co najmniej 1,5 mm nad złączem '

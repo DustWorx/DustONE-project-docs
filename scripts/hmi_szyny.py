@@ -25,7 +25,7 @@ ODBIORY = [
     ('czujniki temperatury i swiatla', 'LOG', 0.5, 1, 'PRZYDZIAL'),
     ('TJA1043 VIO, dzielniki, dioda serwisowa', 'LOG', 2, 4, 'NXP TJA1043 IIO <= 0,5 mA + PRZYDZIAL'),
     ('TJA1043 VCC', 'V5', 12, 23, 'NXP: 9 mA recesywnie, 65 mA dominujaco; HMI nadaje <= 10 % / 25 % czasu'),
-    ('LED przyciskow', 'VBAT', 10, 20, 'PRZYDZIAL: 4 diody, przez zabezpieczone wyjscie'),
+    ('LED przyciskow (U702) i dzielniki', 'VBAT', 42, 48, 'TLD1114-1EP: 40 mA typ., 45 mA najwyzej + pobor wlasny 1,5 / 3 mA (hmi_przyciski.py p. 4)'),
 ]
 P_LED = (14.0 * 0.080, 17.0 * 0.080)       # W, karta panelu: VF 14,0 typ., 17,0 najwyzej; prad 80 mA
 
@@ -87,7 +87,7 @@ PUNKTY = [
     ('dlugi postoj, 23 st.C, akumulator prawie pusty', 23, 9.0),
 ]
 SPANIE = [('MCP16331 wylaczony', 10), ('TLS810D1 wylaczony', 1), ('TLD5097EP wylaczony', 10),
-          ('TJA1043 w uspieniu', 30), ('przyciski (WAKE)', 10), ('kondensatory wejsciowe 3 x 10 uF', 1)]      # bez TVS w HMI (decyzja Pawla 31.12.2026); GCJ32EC71H106KA01L: IR >= 50 Mom
+          ('TJA1043 w uspieniu', 30), ('przyciski (WAKE)', 10), ('TLD1114 wylaczony', 2), ('tranzystory dzielnikow', 1), ('kondensatory wejsciowe 3 x 10 uF', 1)]      # bez TVS w HMI (decyzja Pawla 31.12.2026); GCJ32EC71H106KA01L: IR >= 50 Mom
 ECU_SPI = 134              # produkt.md 6.1, suma od 8.12.2026
 HMI_MAX = 100              # przydzial HMI; z granica ECU 150 uA daje dokladnie 250 uA zestawu
 

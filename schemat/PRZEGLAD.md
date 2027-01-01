@@ -21,7 +21,7 @@ Co wykazał przegląd 24 arkuszy jako jednej całości (reguły międzyarkuszowe
 
 **2. Połączenia.** 315 sieci, każda ma co najmniej 2 połączenia w całym schemacie.
 
-**3. Odsprzęganie.** Każdy pin zasilania układu scalonego ma kondensator. Dwa przypadki świadome: VBAT procesora (U2101.6) — kondensatory C1302, C1303 na arkuszu 1.3, C1303 tuż przy pinie 6 (wytyczne PCB); VIO TJA1043 — C6103 do VCC, nie do masy (NXP AH1014 rozdz. 8.9).
+**3. Odsprzęganie.** Każdy pin zasilania układu scalonego ma kondensator. Jeden przypadek świadomy: VBAT procesora (U2101.6) — kondensatory C1302, C1303 na arkuszu 1.3, C1303 tuż przy pinie 6 (wytyczne PCB). **Poprawka 1.01.2027 (pytanie Pawła):** C6103 przy VIO transceivera był podłączony do VCC 5 V zamiast do masy — zalecenie z AH1014 rozdz. 8.9 dotyczy TJA1051/3 i TJA1042/3, nie TJA1043 (rys. 32). Zmienione na masę (arkusz 6.1 rew. J); reguła uznaje teraz tylko kondensatory do masy.
 
 **4. Napięcia znamionowe.** Kondensatory i rezystory na sieciach o znanym napięciu — bez przekroczeń. Uwagi: C3101/C3102 630 V przy napięciu projektowym 600 V (zapas 5 %; praca ≤ 261 V, pojedyncza usterka ≤ 442 V — 31.12.2026, KEMET F862 2 × 1,2 µF do +110 °C); R3103 (CRCW2010-HP, 400 V ciągłe) widzi do 600 V tylko w impulsie 0,22 µs przy załączeniu tyrystora — karta podaje napięcie impulsu rzędu kV, do sprawdzenia na krzywej „Maximum pulse voltage”.
 

@@ -6,7 +6,7 @@ Uzupełnia schemat/kontrola_schematu.py (reguły 0–10 w obrębie arkusza). Spr
    na każdym z nich (poza szynami zasilania i masami).
 2. Każda sieć ma ≥ 2 połączenia w całym schemacie (poza NC).
 3. Odsprzęganie: każdy pin zasilania układu scalonego (nazwa pinu VDD…, VCC…, VBAT…, VIO, VS…, VBB, V3P3…, V1P8…, VBUS…,
-   VDDA, VREF+) ma kondensator na tej samej sieci do masy albo do innej szyny (TJA1043: VIO do VCC — AH1014 8.9);
+   VDDA, VREF+) ma kondensator na tej samej sieci do masy; kondensator do innej szyny się nie liczy (po pęknięciu łączyłby szyny);
    kondensator na innym arkuszu niż układ — uwaga (położenie przy pinie: wytyczne PCB).
 4. Napięcie znamionowe kondensatorów ≥ największa różnica napięć między sieciami, do których jest podłączony
    (tabela NAPIECIA poniżej — sieci spoza tabeli pomijane, wynik wypisuje ich liczbę). Uwaga przy zapasie < 25 %.
@@ -132,12 +132,12 @@ def main():
             bledy.append(f'2. sieć {s} ma jedno połączenie w całym schemacie: {l}')
 
     # 3. odsprzęganie
-    kond = collections.defaultdict(set)              # sieć → kondensatory do masy albo do innej szyny (cały schemat)
+    kond = collections.defaultdict(set)              # sieć → kondensatory do masy (cały schemat)
     for r, pins in sieci_el.items():
         if r.startswith('C') and len(pins) == 2:
             s1, s2 = pins.values()
             for x, y in ((s1, s2), (s2, s1)):
-                if y in MASY or y in SZYNY or y in NAPIECIA:
+                if y in MASY:
                     kond[x].add(r)
     for a in ark:
         for r, nazwy in getattr(a, 'ic_nazwy', {}).items():

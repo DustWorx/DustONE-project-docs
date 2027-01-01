@@ -14,8 +14,8 @@ Lp;Producent;Numer producenta;Opis;Ilość A;Ilość B;Ilość C;Oznaczenia;Arku
 13;KEMET;F862DU125K310ZLH0J;PP 1,2 µF ±10 % 630 V DC (X2 310 V AC), raster 22,5 mm, 26×13×22 mm;2;0;0;C3101 C3102;3.1;AEC-Q200;Active;"TME 352, Mouser 753, Farnell 833 szt.; karta KEMET F3092 (AEC-Q200)";"wariantowe: B: —; C: —";"B32653A4105J (TDK; z warunkiem)"
 14;Murata;GCJ32EC71H106KA01L;MLCC 10 µF 50 V X7S 1210, miękkie wyprowadzenia;9;9;9;C1102 C1103 C1104 C1105 C1209 C1210 C1211 C1212 C1302;1.1, 1.2, 1.3;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;
 15;Murata;GCM1885C1H102JA16D;MLCC 1 nF 50 V C0G 0603;0;1;1;C3501;3.5;AEC-Q200;niesprawdzony;;wariantowe: A: —;
-16;Murata;GCM1885C2A680JA16D;MLCC 68 pF ±5 % 100 V C0G 0603;2;2;2;C6105 C6106;6.1;AEC-Q200;Active;DigiKey 12 966 szt.;;"CGA3E2C0G1H680J080AA (TDK; 1:1)"
-17;Murata;GCM1885C2A8R2DA16D;MLCC 8,2 pF ±0,5 pF 100 V C0G 0603;2;2;2;C2112 C2113;2.1;AEC-Q200;Active;DigiKey 2260 szt.;;"C0603C829D5GACAUTO (KEMET; 1:1)"
+16;Murata;GCM1885C2A680JA16D;MLCC 68 pF ±5 % 100 V C0G 0603;2;2;2;C6105 C6106;6.1;AEC-Q200;Active;TME 400 szt., Mouser 4000 szt. (sprawdził Paweł), DigiKey 12 966 szt.;;"CGA3E2C0G1H680J080AA (TDK; 1:1)"
+17;Murata;GCM1885C2A8R2DA16D;MLCC 8,2 pF ±0,5 pF 100 V C0G 0603;2;2;2;C2112 C2113;2.1;AEC-Q200;Active;Mouser 28 000 szt. (sprawdził Paweł), DigiKey 2260 szt.;;"C0603C829D5GACAUTO (KEMET; 1:1)"
 18;Murata;GCM188R71C105KA64D;MLCC 1 µF 16 V X7R 0603;4;4;4;C2106 C4202 C4204 C4401;2.1, 4.2, 4.4;AEC-Q200;bez oznaczenia wycofania;eksport BOM Mouser;;
 19;Murata;GCM188R71E474KA64D;MLCC 470 nF 25 V X7R 0603;1;1;1;C2107;2.1;AEC-Q200;na stanie, cykl życia niesprawdzony;Mouser / tme.eu / lcsc.com;;
 20;Murata;GCM188R71H473KA55D;MLCC 47 nF 50 V X7R 0603;0;2;2;C5501 C5502;5.5;AEC-Q200;niesprawdzony;;wariantowe: A: —;

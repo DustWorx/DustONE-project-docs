@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HMI, arkusz H6 - transceiver CAN TJA1043, wybudzanie z magistrali i przyciskami.
 
-Zrodla: NXP TJA1043 Rev. 7.0 (tab. 7, 9, 10; rozdz. 7.3, 7.7); NXP AH1014 Rev. 1.4 (rozdz. 6.3, 6.4, 7.1, 8.2, 8.9); TI ESD2CANFD24-Q1 SLVSFW5D
+Zrodla: NXP TJA1043 Rev. 7.0 (tab. 7, 9, 10; rozdz. 7.3, 7.7); NXP AH1014 Rev. 1.4 (rozdz. 6.3, 6.4, 7.1, 8.2, rys. 32); TI ESD2CANFD24-Q1 SLVSFW5D
 (tab. 5.1, 5.3, 5.7); Infineon TLS810D1EJV50 rev. 1.1 (P_5.1.1, P_5.1.3); ST DS12997 Rev 4 (podciagniecie 25-55 kom, progi 0,3 i 0,7 szyny).
 Prad ERR_N w stanie niskim: Rev. 7.0 pisze 0,1-2 uA, Rev. 6 (10.11.2017) 0,1-2 mA - przyjete mA, bo zmiana jednostki wyglada na pomylke w druku.
 Uplyw w zlaczu przyciskow: 50 kom do masy - ta sama granica co w drabinka_hmi.py (zalozenie z O-035). Blad = kod 1 (ok. 1 s).
@@ -9,7 +9,7 @@ Uplyw w zlaczu przyciskow: 50 kom do masy - ta sama granica co w drabinka_hmi.py
 import sys
 
 from dc_bias import P90, V0805, zachowana
-from drabinka_hmi import R as R_PRZYC, TOL, UPLYW_MASA, odstep
+from drabinka_hmi import R as R_PRZYC, R_OBC, TOL, UPLYW_MASA, odstep
 from hmi_szyny import D_OBC, D_REF, D_REZ, D_WE, V_NOM, V_ZAK
 
 STAT = D_REF + D_REZ + D_OBC + D_WE * 6
@@ -62,9 +62,9 @@ for nazwa, (r_sen, rb, rexb) in UKLADY.items():
     if nazwa == WYBRANY:
         ocen('wilgoc 50 kom nie budzi, takze przy ladowaniu 14,4 V', max(gr.values()) <= UPLYW_MASA, f'granica {max(gr.values())/1e3:.0f} kom')
         ocen('kazdy przycisk budzi przy 7 V', dol7 < 6.5 - 0.03 - PROG[1], f'{dol7:.2f} V')
-        ocen('okna odczytu rozlaczne', not zle and od > 0.05, f'odstep {od*100:.1f} %')
-        # uplyw, przy ktorym odczyt "nic nie wcisniete" wychodzi poza okno 0,927
-        r_kod = rb * 0.927 / (1 - 0.927)
+        ocen('okna odczytu rozlaczne', not zle and od > 0.02, f'odstep {od*100:.1f} % przy 6,5 V po odjeciu bledow; tetnienie akumulatora zmienia odczyt o 0,8 % (hmi_przyciski.py)')
+        # uplyw, przy ktorym odczyt "nic nie wcisniete" wychodzi poza okno 0,90; rownolegle dzielnik 120 kom
+        r_kod = 1 / ((1 - 0.90) / 0.90 / rb - 1 / R_OBC)
         ocen('uplyw grozny dla snu widac wczesniej', r_kod > max(gr.values()), f'ponizej {r_kod/1e3:.0f} kom odczyt wychodzi poza okno i HMI zglasza DTC-HMI-01, zanim zasnie; budzenie dopiero ponizej {max(gr.values())/1e3:.0f} kom')
 R_WAKE = 3.3e3
 ocen('rezystor R602 przy pinie WAKE', 40 / R_WAKE <= 15e-3, f'40 V / 3,3 kom = {40/R_WAKE*1e3:.0f} mA wobec 15 mA z karty')

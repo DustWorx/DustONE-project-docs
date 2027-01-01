@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H6', 'CAN i wybudzanie — TJA1043'
-REW, DATA = 'A', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. A'
+REW, DATA = 'B', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. B, C603 do masy'
 SP = 'scripts/hmi_can.py'
 K = 'NXP TJA1043 Rev. 7.0'
 N = 'NXP AH1014 Rev. 1.4'
@@ -29,7 +29,7 @@ def rysuj():
     E('C602', '100 nF 16 V X7R', 'do doboru', '0603', f'{N} rozdz. 7.1.1: 47–100 nF tuż przy pinie VCC')
     E('C607', '10 µF 10 V X7R', 'do doboru', '0805',
       f'Zapas prądu na czas nadawania: pobór skacze z 3 do 65 mA. Z samym C111 2,2 µF (H1) stabilizator miałby 9 µs na reakcję, a jego karta tego czasu nie podaje; z C607 ma 37 µs i VCC nie spada poniżej 4,5 V ({SP} p. 4)')
-    E('C603', '100 nF 16 V X7R', 'do doboru', '0603', f'{N} rozdz. 8.9: VIO odsprzęgane do VCC, nie do masy; przy pinach 5 i 3')
+    E('C603', '100 nF 16 V X7R', 'do doboru', '0603', f'{N} rys. 32 (TJA1043): kondensator z VIO do masy, przy pinie 5. Pęknięty (zwarty) wyłącza tylko 3,15 V; podłączony do VCC podałby 5 V na procesor')
     E('R602', '3,3 kΩ 1 %', 'do doboru', '0603', f'{N} rozdz. 6.4: chroni pin WAKE — przy 40 V płynie 12 mA wobec 15 mA z karty ({K} tab. 7)')
     E('R603', '60,4 Ω 1 % 0,25 W', 'do doboru', '1206', f'Zakończenie magistrali 2 × 60 Ω — HMI jest jej drugim końcem ({N} rozdz. 6.3). W pracy 37 mW. Gdy za HMI dojdzie następny moduł: wylutować R603 i R604')
     E('R604', '60,4 Ω 1 % 0,25 W', 'do doboru', '1206', 'jw.')
@@ -55,11 +55,12 @@ def rysuj():
         x, y = P[pin]
         a.pin('U601', pin, siec, (x, y))
     (xi, yt), (xc, _) = P['5'], P['3']
-    a.kreska([(xi, yt), (xi, 27.5)], 'VDD3_15'); a.kreska([(xi, 27.5), (xi, 31)], 'VDD3_15'); a.zasilanie((xi, 31), 'VDD3_15')
-    a.kreska([(xc, yt), (xc, 25.2)], 'VDD5_CAN'); a.kreska([(xc, 25.2), (xc, 27.5)], 'VDD5_CAN'); a.kreska([(xc, 27.5), (xc, 31)], 'VDD5_CAN')
+    a.kreska([(xi, yt), (xi, 25.2)], 'VDD3_15'); a.kreska([(xi, 25.2), (xi, 31)], 'VDD3_15'); a.zasilanie((xi, 31), 'VDD3_15')
+    a.kreska([(xc, yt), (xc, 25.2)], 'VDD5_CAN'); a.kreska([(xc, 25.2), (xc, 31)], 'VDD5_CAN')
     a.zasilanie((xc, 31), 'VDD5_CAN')
-    a.kropka((xi, 27.5), 'VDD3_15'); a.kropka((xc, 27.5), 'VDD5_CAN'); a.kropka((xc, 25.2), 'VDD5_CAN')
-    a.dwojnik('C', 'C603', (xi, 27.5), (xc, 27.5), 'VDD3_15', 'VDD5_CAN', '100 nF')
+    a.kropka((xi, 25.2), 'VDD3_15'); a.kropka((xc, 25.2), 'VDD5_CAN')
+    a.kreska([(xi, 25.2), (xi - 1.3, 25.2)], 'VDD3_15')
+    a.dwojnik('C', 'C603', (xi - 1.3, 25.2), (xi - 1.3, 23.0), 'VDD3_15', 'GND', '100 nF', strona='right'); a.masa((xi - 1.3, 23.0))
     a.kreska([(xc, 25.2), (xc + 1.3, 25.2)], 'VDD5_CAN')
     a.dwojnik('C', 'C602', (xc + 1.3, 25.2), (xc + 1.3, 23.0), 'VDD5_CAN', 'GND', '100 nF', strona='left'); a.masa((xc + 1.3, 23.0))
     # C607 przy tej samej szynie, obok
@@ -121,7 +122,7 @@ def uzasadnienia(a):
         'Kto steruje: o uśpieniu decyduje procesor pinami STB_N i EN, na polecenie ECU. Bez programu oba piny są niskie (układ sam ściąga je do masy) — HMI wtedy nic nie nadaje.',
         'WAKE reaguje na każde przejście przez próg 2–3 V poniżej napięcia akumulatora, w dół i w górę. Dlatego drabinkę w pracy i w uśpieniu trzyma ten sam rezystor 2,2 kΩ (na H7, decyzja Pawła 1.01.2027): zaśnięcie nie zmienia napięcia, a wilgoć budzi dopiero poniżej 14 kΩ.',
         'ERR_N: podciąganie wewnątrz procesora. Karta Rev. 7.0 podaje prąd stanu niskiego 0,1–2 µA, a Rev. 6 z 2017 r. 0,1–2 mA; przyjęte mA (stan niski 0,45 V, próg 0,91 V). Sprawdzić na gotowej płytce.',
-        'PCB: R603, R604, C604–C606 i D601 przy złączu J801; D601 pierwsza od złącza. CANH i CANL obok siebie, tej samej długości, nad masą. C601 przy pinie 10, C602 i C607 przy pinie 3, C603 między pinami 5 i 3.',
+        'PCB: R603, R604, C604–C606 i D601 przy złączu J801; D601 pierwsza od złącza. CANH i CANL obok siebie, tej samej długości, nad masą. C601 przy pinie 10, C602 i C607 przy pinie 3, C603 przy pinie 5.',
         'Ryzyko przyjęte 28.11.2026, jak w ECU: zwarcie w wiązce CANH do 16 V i jednocześnie CANL do masy daje 1,1 W na R603 i R604 — przerwą się; ECU i silnik pracują dalej bez HMI.',
     ]
     for p, t in [

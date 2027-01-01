@@ -109,7 +109,7 @@ def wejscie(em, ri, czas, dt, vbr_ecu, r_w, tvs_hmi=None, u0=13.5, start0=False,
         i_d = max(0.0, (vh - vc - VF0_25) / RD)
         i_h = max(0.0, vh - tvs_hmi) / 0.263 if tvs_hmi else 0.0
         vh += (i - i_d - i_h) / C1 * dt
-        vc += (i_d - (2.9 / max(vc, 7) if vc > 5 else 0)) / C2 * dt
+        vc += (i_d - (3.27 / max(vc, 7) if vc > 5 else 0)) / C2 * dt
         naj = [max(naj[0], vh), max(naj[1], vc), max(naj[2], i), max(naj[3], i_h), min(naj[4], vh)]
         t += dt
     return naj

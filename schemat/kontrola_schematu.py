@@ -155,6 +155,9 @@ def kontroluj(arkusze, zestaw='ECU'):
             brak = sorted(p for p in piny if (ref, p) not in a.piny)
             if brak:
                 bledy.append(f'{tag}: {ref} — piny bez połączenia i bez NC: {", ".join(brak)}')
+        puste = [w[2] if w[0] == 'sieć' else w[0] for w in a._komorki_listy() if 'brak uzasadnienia' in w[4]]
+        if puste:
+            bledy.append(f'{tag}: brak uzasadnienia na liście połączeń: {", ".join(puste)}')
         for k in a.wiszace():
             bledy.append(f'{tag}: kreska sieci {a.punkty[k]} kończy się w powietrzu w punkcie {k}')
         uzyte = {r for r, _ in a.piny}

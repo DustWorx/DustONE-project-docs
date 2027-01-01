@@ -10,8 +10,8 @@ from arkusz import Arkusz
 NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
-REW, DATA = 'I', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. I, numer D6101'
+REW, DATA = 'J', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. J, C6103 do masy'
 
 
 def rysuj():
@@ -21,7 +21,7 @@ def rysuj():
     a.element('R6101', '1 kΩ', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 6.3, rys. 32: 1 kΩ w linii BAT; I_BAT ≤ 70 µA → spadek ≤ 70 mV')
     a.element('C6101', '10 nF 50 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 6.3: ok. 10 nF przy pinie BAT (filtr z R6101); 50 V ≥ 40 V (produkt.md 13.1)')
     a.element('C6102', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 7.1.1: 47–100 nF przy VCC; zasobnik 5 V po stronie PMIC (arkusz 1.2)')
-    a.element('C6103', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rozdz. 8.9: VIO odsprzęgany do VCC, nie do masy; przy pinie')
+    a.element('C6103', '100 nF 16 V X7R', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 rys. 32 (TJA1043): kondensator z VIO do masy, np. 47 nF; przy pinie 5. Pęknięty (zwarty) wyłącza tylko 3,3 V')
     a.element('R6102', '12 kΩ 1 %', 'do doboru (O-063)', '0603', 'TI TPS65381A-Q1 SLVSDJ1A 5.3.7: ≥ 10 kΩ; tab. 7.1, 7.4: próg IGN 2–3 V, upływ ≤ 50 µA → IGN ≥ 4,9 V przy 7 V akumulatora; NXP AH1014 Rev. 1.4 6.3: obciążenie INH ≥ 10 kΩ')
     a.element('R6103', '3,3 kΩ 1 %', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 6.4: 3 kΩ przy VBAT ≤ 40 V (pin ≤ 15 mA, karta NXP TJA1043 Rev. 7.0 (29.09.2026) tab. 7); 3,3 kΩ → 12 mA')
     a.element('R6104', '20 kΩ 1 %', 'do doboru (O-063)', '0603', 'NXP AH1014 Rev. 1.4 6.4: typowo 20 kΩ (maks. ok. 150 kΩ); prąd styku ok. 0,7 mA; puszczony: spadek ≤ 0,23 V przy I_IH ≤ 10 µA (tab. 9) vs próg VBAT−2 V')
@@ -55,12 +55,14 @@ def rysuj():
         a.kreska([(x, y), (x, 30)], siec)
         a.zasilanie((x, 30), siec)
     (xi, _), (xc, _) = P['5'], P['3']
-    a.kropka((xi, 27.5), 'VDD3_3'); a.kropka((xc, 27.5), 'VDD5')
-    a.dwojnik('C', 'C6103', (xi, 27.5), (xc, 27.5), 'VDD3_3', 'VDD5', '100 nF')
+    a.kropka((xi, 25.5), 'VDD3_3')
+    a.kreska([(xi, 25.5), (xi - 2, 25.5)], 'VDD3_3')
+    a.dwojnik('C', 'C6103', (xi - 2, 25.5), (xi - 2, 23.5), 'VDD3_3', 'GND', '100 nF', strona='right')
+    a.masa((xi - 2, 23.5))
     a.kropka((xc, 25.5), 'VDD5')
-    a.kreska([(xc, 25.5), (xc + 2, 25.5)], 'VDD5')
-    a.dwojnik('C', 'C6102', (xc + 2, 25.5), (xc + 2, 23.5), 'VDD5', 'GND', '100 nF')
-    a.masa((xc + 2, 23.5))
+    a.kreska([(xc, 25.5), (xc + 2.6, 25.5)], 'VDD5')
+    a.dwojnik('C', 'C6102', (xc + 2.6, 25.5), (xc + 2.6, 23.5), 'VDD5', 'GND', '100 nF')
+    a.masa((xc + 2.6, 23.5))
     x, y = P['10']
     a.pin('U6101', '10', 'CAN_VBAT', (x, y))
     a.kreska([(x, y), (x, 26)], 'CAN_VBAT')
@@ -126,7 +128,7 @@ def rysuj():
         'STB_N i EN wprost do portów MCU, bez rezystorów (decyzja Pawła 18.10.2026, założenie Z16). ERR_N — podciąganie wewnętrzne MCU.',
         'INH → IGN PMIC: opadnięcie INH wyłącza PMIC; bit IGN_PWRL nieużywany (produkt.md 6.2).',
         'WAKE_SW w uśpieniu ma napięcie akumulatora (przez R6104). Od 8.12.2026 przycisk START ściąga WAKE_SW przez diodę D5202 (5.2) z osobnego przewodu START_SW. Rew. F (12.12.2026, decyzja Pawła): USB nie budzi ECU — port USB jest izolowany (arkusz 6.2), WAKE_SW ściąga tylko przycisk START.',
-        'PCB: C6101 przy pinie 10, C6102 przy pinie 3, C6103 między pinami 5 i 3 (VIO–VCC); terminacja, C6105, C6106 i D6101 przy złączu; CANH/CANL jako para.',
+        'PCB: C6101 przy pinie 10, C6102 przy pinie 3, C6103 przy pinie 5, z własną przelotką do masy; terminacja, C6105, C6106 i D6101 przy złączu; CANH/CANL jako para.',
     ]
     a.decyzje += [
     ]
@@ -137,7 +139,7 @@ def rysuj():
     U('U6101', '2', 'Masa układu.')
     U('U6101', '3', 'Zasilanie nadajnika 5 V z PMIC (VDD5), odsprzęganie przy pinie — produkt.md 6.2.')
     U('U6101', '4', 'Odbiór CAN do FDCAN1 — produkt.md 3.1 (PD0, pin 82).')
-    U('U6101', '5', 'Poziom logiki 3,3 V procesora (produkt.md 6.2). C6103 odsprzęga VIO do VCC, nie do masy — NXP AH1014 Rev. 1.4 8.9.')
+    U('U6101', '5', 'Poziom logiki 3,3 V procesora (produkt.md 6.2). C6103 z VIO do masy — NXP AH1014 Rev. 1.4 rys. 32 (do rew. I był wpięty do VCC; decyzja Pawła 1.01.2027).')
     U('U6101', '6', 'Wybór trybu, wprost z portu MCU bez rezystora — decyzja Pawła 18.10.2026 (Z16); produkt.md 3.1 (PE2, pin 1).')
     U('U6101', '7', 'Wyjście INH steruje wejściem IGN PMIC: opadnięcie INH wyłącza zasilanie ECU; rezystor ≥ 10 kΩ — produkt.md 6.2.')
     U('U6101', '8', 'Sygnalizacja usterki i przyczyny wybudzenia; podciąganie wewnętrzne MCU — produkt.md 3.1 (PC9, pin 68), 6.2.')

@@ -27,7 +27,7 @@ def ocen(opis, ok, tekst):
 
 
 R_G, VZ = 470e3, (13.8, 15.6)
-P_HMI, P_HMI_MAX = 2.1, 2.93                       # W: typowo i ciągle najwyżej (hmi_szyny.py)
+P_HMI, P_HMI_MAX = 2.47, 3.27                      # W: typowo i ciągle najwyżej (hmi_szyny.py)
 TJ_MAX, V_SZCZYT = 175.0, 33.8                     # °C z kart obu tranzystorów; V — SYS-ENV-009 (ochrona_wejscia.py)
 TAU = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2)         # s — stałe czasowe modelu Zth (dopasowanie do wykresów z kart)
 TRANZYSTOR = {

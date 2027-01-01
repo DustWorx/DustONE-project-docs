@@ -451,9 +451,9 @@ ZAMIENNIKI = {
         ('TNPW06034K70BEEA', 'Vishay', '1:1', '0,1 %, 25 ppm/K, AEC-Q200')]),
     'ERA-3VEB4702V': ('Farnell 9290 szt. (31.12.2026); Mouser 81 szt.', [
         ('TNPW060347K0BEEA', 'Vishay', 'z warunkiem', '0,1 %, 25 ppm/K, AEC-Q200; bez podwyższonej odporności ESD serii ERA-V na wejściach z wiązki; LCSC 2320 szt.')]),
-    'GCM1885C2A680JA16D': ('DigiKey 12 966 szt. (1.01.2027)', [
+    'GCM1885C2A680JA16D': ('TME 400 szt., Mouser 4000 szt. (sprawdził Paweł 1.01.2027), DigiKey 12 966 szt.', [
         ('CGA3E2C0G1H680J080AA', 'TDK', '1:1', '68 pF 50 V C0G ±5 %, AEC-Q200; DigiKey 3900 szt. (1.01.2027)')]),
-    'GCM1885C2A8R2DA16D': ('DigiKey 2260 szt. (1.01.2027)', [
+    'GCM1885C2A8R2DA16D': ('Mouser 28 000 szt. (sprawdził Paweł 1.01.2027), DigiKey 2260 szt.', [
         ('C0603C829D5GACAUTO', 'KEMET', '1:1', '8,2 pF ±0,5 pF 50 V C0G, AEC-Q200; DigiKey 3417 szt. (1.01.2027)')]),
     'CM7V-T1A-32.768kHz-7pF-20PPM-TB-QA': ('Mouser: 0 szt. (5 tyg.), TME nie prowadzi; LCSC 5500 szt.', [
         ('ABS07AIG-32.768KHZ-7-T', 'Abracon', '1:1', '7 pF, 70 kΩ, 20 ppm, −40…+125 °C, AEC-Q200, 3,2 × 1,5 mm; LCSC 2917 szt.'),
@@ -547,8 +547,8 @@ STATUS = {
     'ERJ-6ENF4700V': ('Active', 'TME 1950 (22.12.2026)', '2026-12-22'),
     'USB4720-03-A': ('Active', 'DigiKey (21.12.2026, 1233 szt.)', '2026-12-21'),
     'ESD2CANFD24DBZRQ1': ('Active', 'karta TI SLVSFW5D; Mouser 37 705 szt. (31.12.2026), DigiKey 48 818 szt.; TME nie prowadzi', '2027-01-01'),
-    'GCM1885C2A680JA16D': ('Active', 'DigiKey 12 966 szt.', '2027-01-01'),
-    'GCM1885C2A8R2DA16D': ('Active', 'DigiKey 2260 szt.', '2027-01-01'),
+    'GCM1885C2A680JA16D': ('Active', 'TME 400 szt., Mouser 4000 szt. (sprawdził Paweł), DigiKey 12 966 szt.', '2027-01-01'),
+    'GCM1885C2A8R2DA16D': ('Active', 'Mouser 28 000 szt. (sprawdził Paweł), DigiKey 2260 szt.', '2027-01-01'),
     'CRCW201047R0FKEFHP': ('Active', 'DigiKey (AEC-Q200, 3991 szt.)', '2026-12-21'),
     'CR2032A': ('do potwierdzenia', 'energy.panasonic.com: −40…+125 °C; Mouser 316 szt. (22.12.2026)', '2026-12-21'),
     'STM32G483VET6': ('Active', 'st.com (STM32G483VE: ACTIVE); Farnell 3246928: 1546 szt., Mouser 0', '2026-12-31'),

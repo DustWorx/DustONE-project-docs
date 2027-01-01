@@ -263,7 +263,7 @@ Pola arkusza kwalifikacji (zasada #18) dla elementów istotnych dla bezpieczeńs
 
 Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Gerber i połączenia bez zmian. Obliczenia: `scripts/hmi_zasilanie.py` p. 5.
 
-**Powód.** Bezpiecznik 0,5 A trzymał na gorąco 236 mA, a HMI bierze do 236 mA. Większy bezpiecznik przepuszcza przy zwarciu większy prąd, a dawny tranzystor nie wytrzymywał nawet obecnego: przy najgorszych egzemplarzach kryształ przekraczał 175 °C. Stąd tranzystor o prawie czterokrotnie mniejszym oporze i mniejszy rezystor bramki.
+**Powód.** Bezpiecznik 0,5 A trzymał na gorąco 236 mA, a HMI brał do 236 mA (od 1.01.2027 do 264 mA). Większy bezpiecznik przepuszcza przy zwarciu większy prąd, a dawny tranzystor nie wytrzymywał nawet obecnego: przy najgorszych egzemplarzach kryształ przekraczał 175 °C. Stąd tranzystor o prawie czterokrotnie mniejszym oporze i mniejszy rezystor bramki.
 
 | Zwarcie kabla HMI przy 14,4 V, najgorszy egzemplarz i temperatura | Zwarcie w czasie pracy | Włączenie na zwarty kabel |
 |---|---|---|
@@ -283,7 +283,7 @@ Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Ger
 | 6. Stan bez sterowania | bramka przez R5401 do masy: **załączony** | nie dotyczy |
 | 7. Zanik zasilania | wyłączony, gdy napięcie akumulatora spadnie poniżej progu bramki (1,5–2,5 V) | wraca sam po ostygnięciu |
 | 8. Granice | −40 V, bramka ±20 V, 64 A przez ≤ 300 µs, 2,4 K/W do pola (s. 1); wykres Zth (s. 6) | 30 V, 80 A (s. 1); prąd trzymania w temperaturze (s. 4) |
-| 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 236 mA HMI |
+| 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 264 mA HMI |
 | 10. Czego nie robi | nie ogranicza prądu zwarcia; nie zgłasza zwarcia; **nie nadaje się do lutowania grotem** (s. 1, przypis f) — gorące powietrze albo płyta grzejna | nie działa natychmiast; nie odcina całkiem (zostaje mały prąd, aż zwarcie zniknie); po zadziałaniu nie wytrzyma trwale ponad 30 V |
 | 11. Dostępność 31.12.2026 | Mouser 3300 (sprawdził Paweł), DigiKey 14 854; TME 0 | TME 4335, DigiKey 21 635 |
 
@@ -793,7 +793,7 @@ Z karty TJA1043 (rys. 9) i noty AH1014 (rys. 30, rozdz. 6.3–6.4), sprawdzone n
 | USB | **Nie budzi ECU** (decyzja Pawła 12.12.2026): port USB izolowany galwanicznie (rozdz. 6.5, arkusz 6.2), strona ECU izolatora bez zasilania w uśpieniu. Wcześniej (8.12.2026) tranzystor na WAKE_SW — usunięty |
 | STB_N, EN | Wprost do portów procesora, **bez zewnętrznych rezystorów** — jak w schematach NXP (decyzja Pawła 18.10.2026). Stan przy niesterowanych pinach: założenie Z16 |
 | ERR_N | Do wejścia procesora z włączonym wewnętrznym podciąganiem. Diagnostyka: Pwon, źródło wybudzenia, usterka magistrali, usterka lokalna |
-| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora (HMI 3,15 V). **VCC: 100 nF przy pinie** (AH1014 rozdz. 7.1.1: 47–100 nF), w HMI dodatkowo 10 µF (C607, `scripts/hmi_can.py`); **VIO: kondensator do VCC, nie do masy** (AH1014 rozdz. 8.9) — 28.11.2026 |
+| VCC / VIO | Z szyny 5 V / z szyny 3,3 V procesora (HMI 3,15 V). **VCC: 100 nF przy pinie** (AH1014 rozdz. 7.1.1: 47–100 nF), w HMI dodatkowo 10 µF (C607, `scripts/hmi_can.py`); **VIO: 100 nF do masy przy pinie 5** (AH1014 rys. 32, schemat dla TJA1043) — decyzja Pawła 1.01.2027, w ECU C6103, w HMI C603. Wcześniej (28.11.2026) do VCC: to zalecenie z rozdz. 8.9 dotyczy tylko TJA1051/3 i TJA1042/3, a pęknięty kondensator podałby 5 V na szynę 3,3 V (procesor znosi 4,0 V) |
 | CANH, CANL | Terminacja dzielona (rozdz. 4.3) + **68 pF C0G** z każdej linii do masy — suma pojemności linii z TVS < 100 pF przy 500 kbit/s (AH1014 rozdz. 8.2; zmiana z ok. 100 pF 28.11.2026); TVS ≤ 20 pF — **TI ESD2CANFD24-Q1** (2,5 pF, ±24 V, 36 V przy 16 A, AEC-Q101; w ECU i HMI, decyzja Pawła 1.01.2027 — zamiast ESD2CAN24-Q1, której nie ma na stanie do kwietnia 2027; te same piny i pole; PESD2CAN z AH1014 rozdz. 8.3 ma u Nexperii status „Not for Design In”). Rezystory terminacji **1206, 0,25 W** — podwójne zwarcie w wiązce (CANH do +16 V i CANL do masy, ~1,1 W na rezystor) przerywa je; ryzyko przyjęte (decyzja Pawła 28.11.2026, `otwarte.md` 9) |
 | SPLIT | **Do środka terminacji dzielonej** — wyjście 0,5·VCC stabilizuje poziom recesywny przy wyłączonym HMI (decyzja Pawła 28.11.2026; NXP TR1135). Przy zamienniku bez SPLIT (TCAN1043) pin 11 nieużywany |
 
@@ -926,7 +926,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | # | Decyzja | Wybór | Uzasadnienie |
 |---|---|---|---|
 | H.1 | Własny procesor | Tak | Obsługa CAN, przycisków, wyświetlacza, lokalnej konfiguracji |
-| H.2 | Procesor | **STM32G483VET6** — ten sam numer co w ECU A, LQFP-100 (**decyzja Pawła 31.12.2026**; dawniej STM32G474RET3 w LQFP-64, niedostępny: dostawa 52–54 tyg.): Cortex-M4 z FPU, do 170 MHz, **w HMI 80 MHz** (ekran wzorcowy zajmuje do 9 %, a pobór z ECU spada o ok. 13 mA — `scripts/hmi_szyny.py`), przydział 40 z 86 pinów: `scripts/piny_hmi.py`, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; −40…+85 °C, krzem do +105 °C: przy 70 °C za panelem 78 °C, zapas 27 °C (`scripts/temperatura_procesora.py`); bez AEC-Q — odstępstwo zatwierdzone. Obudowa 16 × 16 mm z nóżkami zamiast 12 × 12 mm. **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. |
+| H.2 | Procesor | **STM32G483VET6** — ten sam numer co w ECU A, LQFP-100 (**decyzja Pawła 31.12.2026**; dawniej STM32G474RET3 w LQFP-64, niedostępny: dostawa 52–54 tyg.): Cortex-M4 z FPU, do 170 MHz, **w HMI 80 MHz** (ekran wzorcowy zajmuje do 9 %, a pobór z ECU spada o ok. 13 mA — `scripts/hmi_szyny.py`), przydział 39 z 86 pinów: `scripts/piny_hmi.py`, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; −40…+85 °C, krzem do +105 °C: przy 70 °C za panelem 78 °C, zapas 27 °C (`scripts/temperatura_procesora.py`); bez AEC-Q — odstępstwo zatwierdzone. Obudowa 16 × 16 mm z nóżkami zamiast 12 × 12 mm. **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. |
 | H.3 | Wyświetlacz | **Goły panel Riverdi RVT35HITNWC00-B** — 3,5", IPS, 480×320 w układzie poziomym (panel ma fizycznie 320×480, obraz obraca EVE), szkło przednie klejone optycznie, 1200 cd/m² przy 100 mA, złącze RGB i SPI (sterownik ILI9488 na szkle), szkło 93,34 × 59,56 mm, grubość 5,66 mm; dotyk nieużywany. **Podświetlenie do 80 mA** (960 cd/m²), żeby zmieścić się w prądzie z ECU. **Decyzja Pawła 31.12.2026** — zamiast gotowego modułu RVT35HHBFWN00 (karta: Rev 1.2) | Własna płytka i tak jest potrzebna; panel ze szkłem jest tańszy od modułu bez szkła, jaśniejszy i ma dwa razy więcej punktów. Kontrast w słońcu 3,4:1 (rozdz. 8.2) |
 | H.3a | Układ graficzny | **Bridgetek BT818Q-R (EVE4) na płytce HMI**, wyjście 24-bit RGB do panelu, Quad-SPI do procesora, kwarc 12 MHz, zasilanie 3,15 V. −40…+85 °C, **bez AEC-Q — odstępstwo zatwierdzone przez Pawła 31.12.2026** (`otwarte.md` rozdz. 9) | Te same możliwości co BT817Q z modułu; animacje i przezroczystości bez obciążania procesora. BT818 różni się od BT817 tylko wejściami dotyku, których nie używamy |
 | H.4 | Przyciski | 4 szt. (góra, dół, wybór, wstecz), IP6K7 + IP6K9K (SYS-ENV-005), automotive-grade, 1 M cykli, złocone styki | — |
@@ -936,7 +936,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | **Amphenol LTW M12A-08PMMP-SF8002** (M12, kod A, 8 styków, lutowane w płytkę, proste przez tylną ścianę obudowy); wtyk w wiązce **M12A-08BFFM-SL8D01** (**decyzje Pawła 31.12.2026**, rozdz. 8.5; dawniej Deutsch DTM04-4P). Jedno złącze na 7 obwodów: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) i 3 przewody przycisków | Jeden otwór w obudowie zamiast dwóch; IP69K z wtykiem; najmniejsze ze sprawdzonych; oba numery w TME |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P — **w odgałęzieniu wiązki, nie w obudowie HMI** (od 31.12.2026 przewody przycisków idą przez złącze główne) | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); dzielnik 47 kΩ / 16 kΩ 0,1 %, przy wszystkich odchyłkach naraz 3,022–3,278 V, zapas 22 mV w obie strony; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór typowo 174 mA, ciągle najwyżej 245 mA przy 12 V. **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
+| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); dzielnik 47 kΩ / 16 kΩ 0,1 %, przy wszystkich odchyłkach naraz 3,022–3,278 V, zapas 22 mV w obie strony; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór całego HMI typowo 206 mA, ciągle najwyżej 273 mA przy 12 V (od 1.01.2027 z podświetleniem przycisków 40 mA). **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; **Infineon S25FL256LAGMFM000**, SO-16 (decyzja Pawła 31.12.2026, rozdz. 8.4; dawniej w module wyświetlacza). Reset z osobnego pinu procesora (PC4, decyzja Pawła 31.12.2026); rezystory do masy na obu liniach resetu sprawiają, że po restarcie procesora pamięć i układ graficzny startują od zera (arkusz H3) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | **Termistor NTC TDK NTCGS163JF103FT8, ten sam co w ECU**, na PCB blisko wyświetlacza, czytany przez ADC procesora (decyzja Pawła 31.12.2026; dawniej cyfrowy) | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
@@ -948,7 +948,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 
 **Zabezpieczenie przed utratą polecenia:** gdyby ramka zaginęła, HMI zostałoby wybudzone na stałe i rozładowało akumulator. Dlatego **HMI ma własny timeout awaryjny** — brak jakiejkolwiek ramki z ECU przez **30 s** skutkuje samodzielnym zaśnięciem.
 
-W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy zasilania z kart 21 (MCP16331 10, TLD5097EP 10, TLS810D1 1), kondensatory wejściowe ≤ 1, dioda polaryzacji 0 (bez TVS w HMI — decyzja Pawła 31.12.2026) — **razem ≤ 62 µA wobec przydziału HMI 100 µA** (podniesiony z 60 µA decyzją Pawła 31.12.2026; ECU ≤ 150 + HMI ≤ 100 = 250 µA). System ECU + HMI **≤ 196,0 µA** (ECU ≤ 134,0 — rozdz. 6.1) wobec SYS-PWR-002 (250 µA). Bez dodatkowego wyłącznika zasilania: transceiver i przyciski muszą zostać pod napięciem, bo budzą HMI i ECU. *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
+W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transceivera**; czuwa tylko TJA1043 zasilany z +12 V stałego. Bilans uśpienia HMI na zaciskach akumulatora: transceiver 30 µA maks., pin WAKE 10, wyłączone układy z kart 23 (MCP16331 10, TLD5097EP 10, TLD1114 2, TLS810D1 1), tranzystory dzielników 1, kondensatory wejściowe ≤ 1, dioda polaryzacji 0 (bez TVS w HMI — decyzja Pawła 31.12.2026) — **razem ≤ 65 µA wobec przydziału HMI 100 µA** (podniesiony z 60 µA decyzją Pawła 31.12.2026; ECU ≤ 150 + HMI ≤ 100 = 250 µA). System ECU + HMI **≤ 199,0 µA** (ECU ≤ 134,0 — rozdz. 6.1) wobec SYS-PWR-002 (250 µA). Bez dodatkowego wyłącznika zasilania: transceiver i przyciski muszą zostać pod napięciem, bo budzą HMI i ECU. *Poprawka 9.11.2026: dawna suma 123 µA nie uwzględniała PMIC i domeny podtrzymywanej.*
 
 **Wybudzenie przyciskiem:** drabinka przycisków jest węzłem WAKE transceivera HMI, podciągniętym do akumulatora przez Rexbias. Naciśnięcie dowolnego przycisku ściąga węzeł w dół, transceiver włącza szyny, procesor startuje, dopiero potem ADC określa, **który** przycisk. Linia do ADC wymaga separacji od napięcia akumulatora — dzielniki odcinane w uśpieniu (rozdz. 8.3). **Warunek budzenia: najwyższa rezystancja drabinki < 1,33 × Rexbias** — przy 7 V węzeł musi zejść poniżej VBAT − 3 V; z Rexbias 2,2 kΩ i drabinką ≤ 2,3 kΩ spełniony: przycisk P1 daje 3,38 V wobec progu 3,47 V (`scripts/hmi_can.py`). Nacisk budzący tylko budzi.
 
@@ -961,22 +961,22 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 **Dawne układy nie przechodziły.** (1) Drabinka na samym Rexbias 150 kΩ — prąd styku < 0,1 mA (styki się nie samooczyszczają), a upływ 50 kΩ z wody lub błota przesuwa poziomy o dziesiątki procent. Ta sama sytuacja co przy kill switchu (reguła drabinki niskoomowej, `firmware.md` B.2.5.1). (2) Układ z 9.11.2026: 2,2 kΩ tylko w pracy i 150 kΩ w uśpieniu — znalezione 1.01.2027: przy tym samym upływie napięcie węzła spada zaraz po zaśnięciu z 12,1 do 3,1 V, TJA1043 bierze to za przycisk, HMI budzi się w kółko razem z ECU. Bez samoczynnego budzenia dopiero przy upływie ≥ 960 kΩ (`scripts/hmi_can.py` p. 2).
 
 **Układ:**
-- **Jeden rezystor Rb 2,2 kΩ na stałe** od VBAT_HMI (akumulator przez diodę), w pracy i w uśpieniu (decyzja Pawła 1.01.2027). Zaśnięcie nie zmienia napięcia węzła, więc wilgoć nie budzi HMI przy upływie ≥ 14 kΩ; upływ poniżej 28 kΩ HMI zgłasza jako DTC-HMI-01, zanim zaśnie. Prąd styku 3–6 mA. Moc Rb przy zwarciu kabla i 16 V: 0,12 W — obudowa ≥ 0,25 W. Bez tranzystorów przełączających.
+- **Jeden rezystor Rb 2,2 kΩ na stałe** od VBAT_HMI (akumulator przez diodę), w pracy i w uśpieniu (decyzja Pawła 1.01.2027). Zaśnięcie nie zmienia napięcia węzła, więc wilgoć nie budzi HMI przy upływie ≥ 14 kΩ; upływ poniżej 24 kΩ HMI zgłasza jako DTC-HMI-01, zanim zaśnie. Prąd styku 3–6 mA. Moc Rb przy zwarciu kabla: 0,15 W przy 18 V, 0,54 W przez 0,4 s przy zrzucie 35 V — Panasonic ERJ-P06F2201V, 0805, 0,5 W, na impulsy (R701). Przy złączu 1 µF 50 V (C701): wyładowanie 8 kV podnosi napięcie najwyżej o 5,3 V.
 - **Przyciski P1–P4 zwierają do masy równolegle 2,26 kΩ / 1,50 kΩ / 499 Ω / 118 Ω** (1 %, E96).
-- **Pomiar stosunkowy:** r = U węzła / U zasilania drabinki (VBAT_HMI), przez **dwa dzielniki odcinane w uśpieniu** (jak dzielnik akumulatora w ECU). Napięcie akumulatora i spadek na diodzie się znoszą; w uśpieniu bez poboru i bez prądu do pinu ADC.
+- **Pomiar stosunkowy:** r = KEY_NODE / VBAT_SENSE, czyli U węzła / U zasilania drabinki (VBAT_HMI), przez **dwa jednakowe dzielniki 100 kΩ / 20 kΩ 0,1 % odcinane w uśpieniu** tranzystorami BVSS138L z bramką na 5 V (arkusz H7). Napięcie akumulatora i spadek na diodzie się znoszą; w uśpieniu 1 µA zamiast 240 µA. Tranzystor nie przepuszcza na pin procesora więcej niż 4,4 V, także przy zrzucie 35 V. Osobnego pomiaru zasilania drabinki nie ma — VBAT_SENSE służy do obu celów (decyzja Pawła 1.01.2027).
 - **Masa drabinki wraca kablem przycisków** (złącze DTM04-3P w wiązce, potem styk 5 złącza głównego) do masy HMI, nie przez ramę.
 
-**Najgorszy przypadek** (program `scripts/drabinka_hmi.py`, kod wyjścia 1 przy nakładaniu): rezystory 1 % + dryf 100 ppm/K, dzielniki 0,5 %, ADC 0,1 % zakresu, styk 0–10 Ω, upływ do masy ≥ 50 kΩ albo do B+ ≥ 100 kΩ. **Minimalny odstęp okien 5,7 % zakresu (237 LSB).** Kryterium: **żadna kombinacja nie może wyglądać jak przycisk nienaciśnięty.**
+**Najgorszy przypadek** (program `scripts/drabinka_hmi.py`, kod wyjścia 1 przy nakładaniu): rezystory 1 % + dryf 100 ppm/K, dzielniki 0,1 % + 25 ppm/K, obciążenie węzła dzielnikiem (120 kΩ), ADC ±8 LSB i upływ pinu 150 nA, styk 0–10 Ω, upływ do masy ≥ 50 kΩ albo do B+ ≥ 100 kΩ. **Po odjęciu wszystkich tych błędów naraz zostaje odstęp okien 3,7 % przy 6,5 V, 4,8 % przy 12 V i 5,2 % przy 18 V** (1.01.2027, z prawdziwymi częściami z arkusza H7; dawne 5,7 % nie liczyło błędu ADC przy niskim napięciu). Tętnienie akumulatora 1 V przy 100 Hz zmienia odczyt o 0,8 % (`scripts/hmi_przyciski.py`). Kryterium: **żadna kombinacja nie może wyglądać jak przycisk nienaciśnięty.** Tabela dla 6,5 V (najgorzej):
 
 | Stan | r (najgorszy przypadek) | Okno dekodowania | Znaczenie |
 |---|---|---|---|
-| Brak naciśnięcia | 0,946–1,011 | ≥ 0,927 | — |
-| P1 | 0,482–0,527 | 0,462–0,547 | wybór / **potwierdzenie** |
-| P2 | 0,386–0,425 | 0,366–0,445 | wstecz |
-| P1+P2 | 0,277–0,307 | — | **nieprawidłowy** |
-| P3 | 0,176–0,199 | 0,172–0,219 | góra |
-| P1+P3, P2+P3, P1+P2+P3 | 0,121–0,169 | — | **nieprawidłowy** |
-| P4 i **każda kombinacja z P4** | 0,035–0,060 | 0,016–0,080 | dół — kombinacja z P4 czyta się jako P4 |
+| Brak naciśnięcia | 0,917–1,007 | ≥ 0,900 | — |
+| P1 | 0,468–0,532 | 0,450–0,560 | wybór / **potwierdzenie** |
+| P2 | 0,374–0,431 | 0,344–0,450 | wstecz |
+| P1+P2 | 0,267–0,314 | — | **nieprawidłowy** |
+| P3 | 0,168–0,206 | 0,165–0,240 | góra |
+| P1+P3, P2+P3, P1+P2+P3 | 0,113–0,176 | — | **nieprawidłowy**; P1+P3 w skrajnym przypadku czyta się jak P3 |
+| P4 i **każda kombinacja z P4** | 0,028–0,067 | 0,016–0,090 | dół — kombinacja z P4 czyta się jako P4 |
 | Zwarcie kabla do masy | ≈ 0 | < 0,016 | usterka |
 | Wartości poza oknami | — | — | **nieprawidłowy** |
 
@@ -1026,13 +1026,13 @@ W uśpieniu (od 18.10.2026): **wszystkie szyny HMI wyłączone przez INH transce
 
 **Kryterium projektowe: suma odbić ≤ 5 %, kontrast w modelu ≥ 3:1**; potwierdzenie testem HMI-UI-005. Kontrast 3:1 wymaga ≥ 810 cd/m² przy 80 mA; karta podaje tylko jasność typową, bez najmniejszej (O-082).
 
-**Przy najwyższym ciągłym poborze HMI** (2,94 W zamiast 2,4 W w modelu) panel ma 67,7 °C.
+**Przy najwyższym ciągłym poborze HMI** (2,94 W zamiast 2,4 W w modelu) panel ma 67,7 °C. Podświetlenie przycisków 40 mA tego nie zmienia: z 3,27 W poboru ok. 0,3 W grzeje obudowę przycisków, nie HMI (1.01.2027).
 
 **Ograniczenia modelu:** pochłanianie słońca w panelu (wrażliwość ±2,5 K), postój bez wiatru jako najgorszy przypadek (pominięte chłodzenie przez zimne niebo), kontakt cieplny jako jedna liczba, odbicia z typowych współczynników — do zweryfikowania na gotowym HMI (Z30).
 
 ### 8.4 Wybrane układy HMI — arkusze kwalifikacji (31.12.2026, decyzje Pawła)
 
-Obliczenia: `scripts/hmi_szyny.py`, elementy wejścia i zasilania: `scripts/hmi_wejscie.py` (arkusz H1), podświetlenie: `scripts/podswietlenie.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 4,7 kΩ 0,1 %; przy 70 °C błąd łączny ok. ±1,1 K.
+Obliczenia: `scripts/hmi_szyny.py`, elementy wejścia i zasilania: `scripts/hmi_wejscie.py` (arkusz H1), podświetlenie: `scripts/podswietlenie.py`. Czujnik temperatury to termistor z ECU (TDK NTCGS163JF103FT8, AEC-Q200, `scripts/pomiary_wewn.py` p. 3) z rezystorem 10 kΩ 1 % (od 1.01.2027, arkusz H7; 4,7 kΩ 0,1 % jest nie do kupienia); przy 70 °C błąd łączny ≤ 1,9 K (`scripts/hmi_przyciski.py` p. 3).
 
 | Pole | Podświetlenie | Szyna 3,15 V | 5 V dla CAN | Pamięć 32 MB | Czujnik światła |
 |---|---|---|---|---|---|
@@ -1049,6 +1049,26 @@ Obliczenia: `scripts/hmi_szyny.py`, elementy wejścia i zasilania: `scripts/hmi_
 | 11. Dostępność 31.12.2026 | Mouser 2700 (sprawdził Paweł), Farnell 2852, TME 0. Klucz: TME 5894 | TME 608, Farnell 104 997, RS | 7000 szt. (sprawdził Paweł), Farnell 1539, RS; TME 0 | Mouser 931, Farnell 263 (na szpuli …003: Mouser 2576) | 6000 szt. (sprawdził Paweł), RS; TME brak |
 
 **Dlaczego tak:** podświetlenie w układzie SEPIC, bo napięcie diod (13,5–17 V) leży w środku zakresu akumulatora (7–18 V) — przetwornica musi umieć podnieść i obniżyć napięcie. Odrzucone: TPS61193 (w SEPIC 53 V na kluczu wobec granicy 50 V, bez AEC-Q100), BD9P105EFV (większy zapas napięcia, 66 mV zamiast 20 mV, ale tylko Farnell), TMP112-Q1 (brak w TME), stabilizatory TPS7B82-Q1 (TME 0).
+
+#### Podświetlenie przycisków — źródło prądowe (1.01.2027, decyzja Pawła; arkusz H7)
+
+Trzyma 40 mA niezależnie od napięcia akumulatora, więc przyciski świecą jednakowo przy 11 i 14,4 V. Obliczenia: `scripts/hmi_przyciski.py` p. 4.
+
+| Pole | TLD1114-1EP (karta Infineon Rev. 1.20) |
+|---|---|
+| 1. Numer | Infineon **TLD11141EPXUMA1** (TSDSO-14 z polem) |
+| 2. Status | „Active” (DigiKey, 1.01.2027) |
+| 3. Kwalifikacja | „Qualified for Automotive Applications. Product Validation according to AEC-Q100/101” (s. 1) |
+| 4. Temperatura | krzem −40…+150 °C (s. 7, 8) |
+| 5. Zasilanie, pobór | 5,5–40 V; w uśpieniu ≤ 2 µA (s. 11), w pracy ≤ 3 mA |
+| 6. Piny sterujące | EN: próg 1,4–1,8 V (s. 11), niski = uśpienie; rezystor 100 kΩ do masy trzyma go nisko bez programu. PWMI do masy — jego próg do 3,0 V (s. 26) jest za blisko szyny 3,02 V. ERRN podciągnięty 10 kΩ, niski wyłącza wyjście (s. 28) |
+| 7. Zanik zasilania | wyjście gaśnie; wraca samo |
+| 8. Ochrony | przegrzanie — wyłącza i wraca sam (s. 16); odwrotny akumulator do −18 V (s. 7, 16) |
+| 9. U nas | 40 mA (36–45 mA) z R711 27,4 kΩ; zwarcie przewodu do masy: 0,86 W przy 18 V, krzem ≤ 138 °C przy 85 °C wokół |
+| 10. Czego nie robi | **nie zgłasza przerwy ani zwarcia przewodu** — widać to tylko po ciemnych przyciskach; nie ogranicza prądu poszczególnych gałęzi diod (przerwa w jednej daje całe 40 mA drugiej); nie znosi na wyjściu napięcia poniżej −1 V — dlatego R714 22 Ω i C708 4,7 µF przy złączu |
+| 11. Dostępność 1.01.2027 | DigiKey 5925; **TME 0 na półce** (tylko szpula 3000); Mousera nie sprawdzono ⚠️ |
+
+Diody w obudowie przycisków (propozycja, przy jej projektowaniu): dwie gałęzie po dwie białe diody z rezystorem 47 Ω, po 20 mA.
 
 #### Dławik podświetlenia i elementy regulacji (31.12.2026)
 
@@ -1114,7 +1134,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 | 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, złocone (≥ 0,03 µm); klapka zatrzasku otwiera się do 116°; wysokość 2,55 ± 0,2 mm, z otwartą klapką do 5,6 mm (rysunek EDC-380099-00-00 rev. 3) | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
 | 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
 | 8. Trwałość | rysunek FH28K nie podaje; siostrzana seria FH28: 20 połączeń, drgania 10–55 Hz (katalog FH28, s. 2) | karta nie podaje | karta nie podaje |
-| 9. U nas | taśma 0,30 mm wobec 0,3 ± 0,05 mm; szerokość 25,50 ± 0,10 mm wobec otworu 25,57 mm; odsłonięte żyły 3,5 mm, tyle co najmniejsze wymagane | HMI bierze ≤ 0,24 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
+| 9. U nas | taśma 0,30 mm wobec 0,3 ± 0,05 mm; szerokość 25,50 ± 0,10 mm wobec otworu 25,57 mm; odsłonięte żyły 3,5 mm, tyle co najmniejsze wymagane | HMI bierze ≤ 0,29 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
 | 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — na płytce HMI: +12 V kondensator C101 (arkusz H1), CAN i przyciski na swoich arkuszach | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
 | 11. Dostępność 31.12.2026 | TME 1989, DigiKey 4345 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
 
@@ -1145,7 +1165,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 
 Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F5401) i z podświetleniem, a nie z CAN ani z drabinką; wolny styk w środku oddala od siebie pozostałe.
 
-**Wiązka (decyzja Pawła 31.12.2026):** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,24 A = 12 mV.
+**Wiązka (decyzja Pawła 31.12.2026):** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,29 A = 15 mV.
 
 **Do sprawdzenia na prototypie:** drgania (luzowanie nakrętki, luty styków) i szczelność z połączonym wtykiem (T-ENV-005).
 
@@ -1162,8 +1182,8 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~174 mA, ciągle ≤ 245 mA | ~2,1 W, ciągle ≤ 2,9 W (`scripts/hmi_szyny.py`, 31.12.2026). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 236 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 262 mA |
-| **System sterujący razem** | **~280 mA** | **~3,2 W** |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~206 mA, ciągle ≤ 273 mA | ~2,5 W, ciągle ≤ 3,3 W (`scripts/hmi_szyny.py`, 1.01.2027 — podświetlenie przycisków 40 mA). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 264 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 290 mA |
+| **System sterujący razem** | **~325 mA** | **~3,8 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
 | Oświetlenie: przód 35 W (halogen fabryczny albo lampa LED — ECU-AUX-005, cel Pawła 26.11.2026), tył ~5 W | ~3,3 A | ~40 W |

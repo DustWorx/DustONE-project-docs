@@ -97,13 +97,14 @@ Ogólne:
 | `kat_vr.py` | Pomiar krok 7: zbocze elektryczne VR i długość wypustu tarczą z wydruku i dwoma czujnikami szczelinowymi — symulacja dokładności; błąd = kod 1 |
 | `termika_hmi.py` | Termika i czytelność HMI w słońcu dla panelu RVT35HITNWC00-B; błąd = kod 1 (panel > 70 °C albo kontrast < 3:1) |
 | `temperatura_procesora.py` | Temperatura krzemu STM32G483VET6 w ECU A i w HMI wobec 105 °C z karty; podstawa odstępstwa (`otwarte.md` rozdz. 9); błąd = kod 1 |
-| `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI, przydział pinów procesora ECU |
+| `drabinka_hmi.py`, `piny_mcu.py` | Drabinka przycisków HMI (okna rozpoznawania z błędami dzielników i ADC od 6,5 V; funkcji `odstep()` używają `hmi_can.py` i `hmi_przyciski.py`), przydział pinów procesora ECU |
 | `piny_hmi.py` | Przydział pinów procesora HMI (STM32G483VET6, LQFP100) wobec tabel `schemat/dane/stm32g474vet_io.csv` (numery) i `stm32g474ret_io.csv` (funkcje portów z karty): funkcje, powtórzenia, piny z ograniczeniami, rezerwa ≥ 20 %; błąd = kod 1 |
 | `ekran_eve.py` | HMI: czasy panelu, najgorsza linia ekranu wzorcowego wobec czasu linii BT818Q, pamięć graficzna, przesyłanie; błąd = kod 1 |
 | `hmi_szyny.py` | HMI: szyna logiki 3,15 V (MCP16331) wobec granic BT818Q i panelu, pobór z ECU wobec bezpiecznika F5401, pobór podświetlenia (wzór z `podswietlenie.py`), uśpienie wobec przydziału 100 µA; błąd = kod 1 |
 | `hmi_grafika.py` | (H3) Układ graficzny HMI: kondensatory i start kwarcu 12 MHz, moc w kwarcu, stabilizator 1,2 V, poziomy logiczne przy najniższej szynie, czasy łącza z procesorem i z pamięcią, rezystory podciągające; błąd = kod 1 |
 | `hmi_linie.py` | (H4) Linie obrazu do panelu: rezystory szeregowe, zakłócenie zegara obrazu w taśmie (z warstwą masy i bez), czasy danych, łącze ustawień ILI9488, reset, prąd styków; błąd = kod 1 (ok. 10 s) |
 | `hmi_can.py` | (H6) CAN i budzenie HMI: pin VBAT, węzeł przycisków przy wilgoci w złączu (porównanie trzech rezystorów), poziomy logiczne, szyna 5 V przy nadawaniu, terminacja i pojemność linii, dioda ESD, uśpienie; błąd = kod 1 |
+| `hmi_przyciski.py` | (H7) Przyciski, pomiary i czujnik światła HMI: czas i pewność odczytu, dzielniki odłączane w uśpieniu, pomiar temperatury panelu, podświetlenie przycisków TLD1114-1EP (prąd, zwarcie, wyładowania 8 kV), łącze I²C; błąd = kod 1 |
 | `hmi_wejscie.py` | (H1) Wejście i zasilanie HMI: dzielnik i dławik szyny 3,15 V, kondensatory, włączanie z INH, ciepło, zakłócenia na przewodzie z ECU, porównanie z drugą diodą TVS; błąd = kod 1 |
 | `podswietlenie.py` | (H5) Podświetlenie HMI: dobór dławika (SEPIC, TLD5097EP) — symulacja takt po takcie: skakanie prądu przy 10/15/22 µH, prądy wobec nasycenia i progu, stabilność pętli, prąd diod przy włączeniu, rozruchu i zrzucie 35 V, sprawność, ochrona przed przepięciem, drgania na kluczu, jasność z procesora, temperatury; funkcji `sepic()` używa `hmi_szyny.py`; błąd = kod 1 (ok. 25 s) |
 | `zlacze_bilans.py` | Bilans obwodów wiązki z etykiet arkuszy i kontrola przydziału pinów J8101 (arkusz 8.1) |

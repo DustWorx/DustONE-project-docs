@@ -1,1 +1,1 @@
-sha256 DustONE-ECU.kicad_pcb (końce wierszy LF): 4ee3bea51de1751be370c00d9a12aba6d7691d3e7c1a3b01658fbf52c9ca2d91
+sha256 DustONE-ECU.kicad_pcb (końce wierszy LF): 05e32e42ca76d8c02a0b9cb26dfd0f8b4077604ec1c4cf4de8d5b1028c83b3c7
