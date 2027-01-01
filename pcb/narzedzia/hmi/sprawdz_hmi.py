@@ -35,10 +35,9 @@ def main():
         O={r:obrys(r,s) for r in el}; O={r:o for r,o in O.items() if o}; n=sorted(O); par=[(a,c) for i,a in enumerate(n) for c in n[i+1:] if {a,c}!={'J801','H801'} and zach(O[a],O[c]) and 'J801' not in (a,c)]
         wynik(not par,f'strona {"ekranu" if s=="F" else "ściany"}: {len(O)} elementów bez nakładania {par[:5]}'); poza=[r for r,o in O.items() if r!='H801' and (o[0]<XL+.3 or o[1]<.3 or o[2]>W-.3 or o[3]>H-.3)]; wynik(not poza,f'  najbliżej brzegu ≥ 0,3 mm {poza}')
         sr=[(r,i+1) for r,o in O.items() if r!='H801' for i,(x,y,rw) in enumerate(OTWORY+[(*P['H801'][:2],4.3)]) if math.hypot(max(o[0]-x,0,x-o[2]),max(o[1]-y,0,y-o[3]))<(rw if i<3 else 4.3) and r!='J801']; wynik(not sr,f'  nic pod łbami i podkładkami śrub {sr}')
-    # kołnierz M12: sześciokąt, pod nim nic; 3,0 mm nad płytką (5,5 − 2,5, rysunek Amphenol rev. J)
-    def w6(x,y): x,y=abs(x-M12[0]),abs(y-M12[1]); return y<9.27 and x<10.7-y*5.35/9.27
-    kol=[r for r in el if r not in('J801','H801') and P[r][3]=='B' and any(w6(a,c) for o in [obrys(r,'B')] for a in (o[0],(o[0]+o[2])/2,o[2]) for c in (o[1],(o[1]+o[3])/2,o[3]))]; wynik(not kol,f'pod kołnierzem złącza M12 nie ma części {kol}')
-    hm=math.dist(M12,P['H801'][:2]); wynik(hm-10.3-PODKLADKA>-.7,f'śruba H801 – środek złącza M12 {hm:.2f} mm; podkładka Ø 7 od kołnierza w kierunku śruby: {min(math.dist(P["H801"][:2],(M12[0]+a,M12[1]+c)) for a in [x/10 for x in range(-107,108)] for c in [y/10 for y in range(-93,94)] if w6(M12[0]+a,M12[1]+c))-PODKLADKA:.2f} mm')
+    # kołnierz M12: sześciokąt, pod nim i 3 mm dookoła nic; 3,0 mm nad płytką (5,5 − 2,5, rysunek Amphenol rev. J)
+    od=sorted((round(od_kolnierza(obrys(r,P[r][3])),2),r) for r in el if r not in('J801','H801')); wynik(od[0][0]>=ODSTEP_M12,f'od kołnierza złącza M12 do części po obu stronach ≥ {ODSTEP_M12} mm: najbliżej {od[:4]}')
+    x,y=P['H801'][:2]; hm=od_kolnierza((x-.001,y-.001,x+.001,y+.001))-PODKLADKA; wynik(hm>=ODSTEP_M12-.02,f'od kołnierza M12 do podkładki Ø 7 śruby H801: {hm:.2f} mm')
     # wysokości
     hF=sorted(((wysokosc(r),r) for r in el if P[r][3]=='F'),reverse=True); hB=sorted(((wysokosc(r),r) for r in el if P[r][3]=='B'),reverse=True); za=[x for x in hF if x[0]>SZCZELINA_F-.8 and x[1]!='J201']; wynik(not za,f'strona ekranu: szczelina {SZCZELINA_F} mm, najwyższe {hF[:3]}'); wynik(hB[0][0]<SZCZELINA_B-.8,f'strona ściany: szczelina {SZCZELINA_B} mm, najwyższe {hB[:3]}')
     x0=P['J201'][0]-1.75; x1=P['J201'][0]+1.75; wynik(x0>TFT[2]+1 and wysokosc('J201')<SZCZELINA_F+4,f'J201 ({wysokosc("J201")} mm) stoi za szkłem obok panelu: {x0-TFT[2]:.2f} mm od obudowy panelu'); wynik(.9<SZCZELINA_F-1,'końcówki M12 wystają po stronie ekranu 2,5 − 1,6 = 0,9 mm')

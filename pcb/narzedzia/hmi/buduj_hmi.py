@@ -14,7 +14,7 @@ def odbij(l):
     return [odbij(x) if isinstance(x,list) or x.strip('"') in DOL else x for x in l]
 def duzy(r): return r[0] in 'JULYQ' or r=='H801'
 LEDY=('3V15','5V','RUN','GFX','CAN','ERR'); POLA=('12V','3V15','5V','PWR_EN','TX','RX','GND','GND'); LOGO=(62.0,53.5)   # środek logo na spodzie
-TEKSTY=[(t,43.5+4.6*i,3.6,.7) for i,t in enumerate(LEDY)]+[(t,43.5+4.6*i,9.7,.7) for i,t in enumerate(POLA)]+[('Dust ONE HMI',48.4,51.5,1.2),('PCB rev. A  2027-01',48.4,53.5,.8),('LIGHT',96.4,27.2,.7),('SWD + UART',89.45,31.6,.7)]
+TEKSTY=[(t,43.5+4.6*i,3.6,.7) for i,t in enumerate(LEDY)]+[(t,43.5+3.4*i,9.7,.7) for i,t in enumerate(POLA)]+[('Dust ONE HMI',48.4,51.5,1.2),('PCB rev. A  2027-01',48.4,53.5,.8),('LIGHT',96.4,27.2,.7),('SWD + UART',89.45,32.3,.7)]
 def ramka(t,x,y,h,k=0): w=len(t)*h*.95; w,h=(w,h*1.25) if k%180==0 else (h*1.25,w); return x-w/2,y-h/2,x+w/2,y+h/2
 def opisy():
     """miejsce opisu każdego dużego elementu: środek obudowy albo tuż obok, nigdy na polu lutowniczym, na innym opisie ani pod innym elementem"""
@@ -27,7 +27,7 @@ def opisy():
         zaj=[ramka(*q[:4]) for q in TEKSTY] if s=='F' else [(LOGO[0]-11,LOGO[1]-4,LOGO[0]+11,LOGO[1]+4)]
         for r in sorted((r for r in el if P[r][3]==s and duzy(r)),key=lambda r:-(ob[r][2]-ob[r][0])*(ob[r][3]-ob[r][1])):
             o=ob[r]; cx,cy=(o[0]+o[2])/2,(o[1]+o[3])/2
-            if r=='J801': cy=3.0
+            if r=='J801': cy=M12[1]-6.6
             def szukaj():
                 for h in (1.0,.8,.7,.6):
                     for k in (0,90):

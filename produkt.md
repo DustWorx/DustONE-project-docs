@@ -1203,16 +1203,16 @@ Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y
 
 | Co | Wartość | Dlaczego |
 |---|---|---|
-| Obrys | **67 × 60** (x od 32,5 do 99,5), naroża R 2 | decyzja Pawła 1.01.2027, było 99,5 × 60. Po przeniesieniu procesora na stronę ekranu wszystko mieści się na prawo od taśmy, a połączenia są krótsze o 12 % (2852 zamiast 3247 mm). Z prawej płytka wystaje 6 mm poza szkło (93,34) — tam jest czujnik światła |
+| Obrys | **67 × 60** (x od 32,5 do 99,5), naroża R 2 | decyzja Pawła 1.01.2027, było 99,5 × 60. Po przeniesieniu procesora na stronę ekranu wszystko mieści się na prawo od taśmy, a połączenia są krótsze o 12 % (2857 zamiast 3247 mm). Z prawej płytka wystaje 6 mm poza szkło (93,34) — tam jest czujnik światła |
 | Warstwy | 4, laminat TG155 | obie wewnętrzne to masa; jeśli ścieżki się nie zmieszczą, wracamy do 6 |
 | Ekran | szkło od x = 0; taśma z lewej, zawinięta pod ekran do gniazda J401 (46,5; 30) | rysunek Riverdi s. 6; kierunek taśmy z rysunku gniazda Hirose |
 | Pod taśmą ekranu | nie ma płytki; między jej brzegiem a gniazdem J401 wolne 6,7 mm | usztywniony koniec taśmy (ok. 6,0 mm) wchodzi w gniazdo poziomo; układy na taśmie wypadają poza płytką |
 | Procesor U201 | (68; 47,3), strona od ekranu | za nim, od strony ściany, układ graficzny U301 |
 | Zasilacz podświetlenia | za gniazdem J401, strona od ściany (x 33–46) | krótka droga do pinu 49 taśmy. Dwie warstwy masy oddzielają go od taśmy: zakłócenie linii obrazu ≤ 15 mV wobec 545 mV zapasu, bez nich 1,45 V (`pcb/narzedzia/hmi/zasilacz_tasma.py`) |
 | Śruby | 4 × M3: (36,3; 3,8), (36,3; 56,2), (95,7; 56,2) i metalizowana H801 (95,7; 3,8) | rogi płytki, przykręcone do tylnej ściany; lewe dwie wypadają za ekranem, 36 mm od jego lewej krawędzi |
-| Złącze M12 (J801) | środek (84,0; 9,8), prawy górny róg | wybór Pawła; w środku płytki przecinałoby linie obrazu. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
+| Złącze M12 (J801) | środek (82,0; 11,6), prawy górny róg; **3 mm wolnego od kołnierza dookoła, po obu stronach płytki**, także do podkładki śruby H801 | wybór Pawła; w środku płytki przecinałoby linie obrazu. Odstęp 3 mm: uwaga Pawła 1.01.2027, tyle co przy złączach ECU — miejsce na lutownicę, wymianę części i słupek obudowy. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
 | Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |
-| J201 | (89,5; 27), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
+| J201 | (89,5; 27,7), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
 | Diody serwisowe, pola testowe | rzędy y = 5 i y = 11,3, x od 43,5 | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
 
 Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 3,6 mm od strony ściany (L501).
