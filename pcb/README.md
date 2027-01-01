@@ -266,6 +266,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V; na linie obrazu po tej samej stronie płytki, 4,5 mm dalej, 0,3 mV. **Przy ścieżkach: żadnej przerwy w In1 i In2 nad miedzią BL_SW i BL_SEC; ta miedź ≥ 1 mm od lewego brzegu** |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką. Pod nim i **3 mm dookoła nie ma części, po obu stronach** (uwaga Pawła 1.01.2027); do podkładki Ø 7 śruby H801 też 3 mm. Pilnuje `sprawdz_hmi.py` |
+| Połączenie obudowy z masą | C801 i R801 obok siebie pod złączem M12, ≥ 3 mm od brzegu (uwaga Pawła 1.01.2027: odsunąć od narożnika; pilnuje `sprawdz_hmi.py`), 12 mm od podkładki śruby H801. **Przy ścieżkach: CHASSIS od H801 do C801 polem miedzi ≥ 3 mm szerokim, a masa C801 kilkoma przelotkami tuż przy polu.** W pierwszej nanosekundzie wyładowania śruba ma wtedy 222 V (przedtem ok. 190), a przerwa 0,3 mm trzyma 1,8 kV (`scripts/hmi_zlacze.py` p. 3) |
 | Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
 | Pamięć U302 | 5,6 mm od U301; najdłuższa linia 27 mm, ok. 8 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm, do powtórzenia na gotowych ścieżkach) |
 

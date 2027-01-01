@@ -83,8 +83,11 @@ u8, u15 = esd(C, 8), esd(C, 15)
 print('         c) kondensator i opornik:')
 ocen('wyladowanie 8 kV', u8 < U_C / 2, f'obudowa {u8:.1f} V wobec {U_C:g} V kondensatora; 100 nF daloby {esd(0.1, 8):.0f} V, a przy 15 kV {esd(0.1, 15):.0f} V')
 ocen('wyladowanie 15 kV', u15 < U_C / 2, f'{u15:.1f} V')
-u_l = L_DR * 30 / 0.8e-9
-ocen('pierwsza nanosekunda', u_l / 1000 < przeskok(0.3), f'30 A w 0,8 ns na 5 nH: {u_l:.0f} V; przerwa 0,3 mm trzyma do {przeskok(0.3):.1f} kV')
+uk = {w[0]: (float(w[1]), float(w[2])) for w in (l.split() for l in open(os.path.join(TU, '..', 'pcb', 'narzedzia', 'hmi', 'uklad_hmi.txt'), encoding='utf-8')) if w}
+dl_m = math.dist(uk['H801'], uk['C801']) - 3.5                                  # mm miedzi od podkladki O7 do srodka C801
+l_m = lambda szer: 0.4e-9 * math.pi / (szer / 0.2 + 1.393 + 0.667 * math.log(szer / 0.2 + 1.444)) * dl_m   # H: pasek nad masa In2, laminat 0,2 mm (Hammerstad)
+u_l = (L_DR + l_m(3.0)) * 30 / 0.8e-9
+ocen('pierwsza nanosekunda', u_l / 1000 < przeskok(0.3), f'30 A w 0,8 ns na 5 nH i {dl_m:.1f} mm miedzi szerokiej na 3 mm ({l_m(3.0)*1e9:.1f} nH): {u_l:.0f} V, przy sciezce 0,5 mm {(L_DR + l_m(0.5)) * 30 / 0.8e-9:.0f} V; przerwa 0,3 mm trzyma do {przeskok(0.3):.1f} kV')
 tau = R * C * 1e-6
 u = 0.0
 for _ in range(10):
