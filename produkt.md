@@ -1199,19 +1199,21 @@ Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F540
 
 ### 8.6 Płytka HMI — obrys i położenie (1.01.2027, decyzje Pawła)
 
-Wymiary w mm od lewego górnego rogu płytki, patrząc od strony kierowcy. Projekt i kontrole: `pcb/README.md`, rozdz. „Płytka HMI”.
+Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y od górnej krawędzi płytki. Projekt i kontrole: `pcb/README.md`, rozdz. „Płytka HMI”.
 
 | Co | Wartość | Dlaczego |
 |---|---|---|
-| Obrys | 99,5 × 60, naroża R 2 | 6 mm szersza od szkła (93,34) po stronie czujnika światła; do 100 mm taniej w JLCPCB (5 szt.: 8 $ wobec 29 $ przy 106 mm, kalkulator 1.01.2027) |
+| Obrys | **67 × 60** (x od 32,5 do 99,5), naroża R 2 | decyzja Pawła 1.01.2027, było 99,5 × 60. Po przeniesieniu procesora na stronę ekranu wszystko mieści się na prawo od taśmy, a połączenia są krótsze o 12 % (2852 zamiast 3247 mm). Z prawej płytka wystaje 6 mm poza szkło (93,34) — tam jest czujnik światła |
 | Warstwy | 4, laminat TG155 | obie wewnętrzne to masa; jeśli ścieżki się nie zmieszczą, wracamy do 6 |
 | Ekran | szkło od x = 0; taśma z lewej, zawinięta pod ekran do gniazda J401 (46,5; 30) | rysunek Riverdi s. 6; kierunek taśmy z rysunku gniazda Hirose |
-| Pod taśmą ekranu | części do 1,2 mm; wolne 7 mm przed gniazdem J401 | uwaga Pawła 1.01.2027. Zostaje ≥ 1 mm do układów na taśmie, które po zawinięciu patrzą na płytkę (z taśmą do 1,5 mm, rysunek Riverdi s. 6) |
-| Śruby | 4 × M3: (3,8; 3,8), (3,8; 56,2), (95,7; 56,2) i metalizowana H801 (95,7; 3,8) | rogi, pod ekranem; przykręcone do tylnej ściany |
+| Pod taśmą ekranu | nie ma płytki; między jej brzegiem a gniazdem J401 wolne 6,7 mm | usztywniony koniec taśmy (ok. 6,0 mm) wchodzi w gniazdo poziomo; układy na taśmie wypadają poza płytką |
+| Procesor U201 | (68; 47,3), strona od ekranu | za nim, od strony ściany, układ graficzny U301 |
+| Zasilacz podświetlenia | za gniazdem J401, strona od ściany (x 33–46) | krótka droga do pinu 49 taśmy. Dwie warstwy masy oddzielają go od taśmy: zakłócenie linii obrazu ≤ 15 mV wobec 545 mV zapasu, bez nich 1,45 V (`pcb/narzedzia/hmi/zasilacz_tasma.py`) |
+| Śruby | 4 × M3: (36,3; 3,8), (36,3; 56,2), (95,7; 56,2) i metalizowana H801 (95,7; 3,8) | rogi płytki, przykręcone do tylnej ściany; lewe dwie wypadają za ekranem, 36 mm od jego lewej krawędzi |
 | Złącze M12 (J801) | środek (84,0; 9,8), prawy górny róg | wybór Pawła; w środku płytki przecinałoby linie obrazu. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
 | Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |
 | J201 | (89,5; 27), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
-| Diody serwisowe, pola testowe | rzędy y = 55 i y = 50, x od 57 | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
+| Diody serwisowe, pola testowe | rzędy y = 5 i y = 11,3, x od 43,5 | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
 
 Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 3,6 mm od strony ściany (L501).
 
@@ -1345,8 +1347,8 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
 | Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
 | Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
-| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda — w pasie 7 mm przed gniazdem; dalej taśma przyklejona cienką taśmą dwustronną do tyłu panelu, żeby nie opadła na części pod nią |
-| Miejsce na płytkę | Płytka 99,5 × 60 mm przykręcona 4 × M3 **do tylnej ściany**, zanim założy się ekran; słupek przy złączu M12 z gołym metalem (śruba H801 łączy obudowę z masą). Od ściany: 5 mm, płytka 1,6 mm, 4 mm, panel 5,7 mm. Nad czujnikiem światła okienko z przezroczystym pręcikiem sięgającym tuż nad czujnik. Położenie otworów: rozdz. 8.6 |
+| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda — w pasie 6,7 mm przed gniazdem; dalej taśma przyklejona cienką taśmą dwustronną do tyłu panelu, żeby nie drgała |
+| Miejsce na płytkę | Płytka 67 × 60 mm przykręcona 4 × M3 **do tylnej ściany**, zanim założy się ekran; słupek przy złączu M12 z gołym metalem (śruba H801 łączy obudowę z masą). Od ściany: 5 mm, płytka 1,6 mm, 4 mm, panel 5,7 mm. Nad czujnikiem światła okienko z przezroczystym pręcikiem sięgającym tuż nad czujnik. Położenie otworów: rozdz. 8.6 |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
 | Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
 | Widoczność nocna | Regulowana jasność podświetlenia |

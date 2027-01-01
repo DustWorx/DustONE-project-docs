@@ -258,11 +258,12 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 | Cecha | Wartość |
 |---|---|
-| Wymiary | 99,5 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 i In2 — masa |
-| Elementy | 158: 41 na F (strona od ekranu), 117 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
-| F | J401 (taśma), J201, U701 (czujnik światła), RT701, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
-| Pod taśmą ekranu | części do 1,2 mm wysokości (uwaga Pawła 1.01.2027: taśma jest giętka i idzie nad nimi). Wolny tylko pas 7 mm przed gniazdem J401 — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo. Zapas do układów na taśmie 1,08 mm: szczelina 4 − tolerancja panelu 0,3 − taśma z układami 1,5 − najwyższa część 1,12 (SOT-23) |
-| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401 |
+| Wymiary | 67 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 i In2 — masa. W programach x = 0 to lewa krawędź szkła ekranu, a płytka zaczyna się przy XL = 32,5 |
+| Elementy | 158: 59 na F (strona od ekranu), 99 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
+| F | procesor U201 z kwarcem i kondensatorami (C211 na B, przy pinie 14), J401 (taśma), J201, U701 (czujnik światła), RT701 pod panelem, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
+| Taśma ekranu | pod nią nie ma płytki (decyzja Pawła 1.01.2027). Od brzegu płytki do gniazda J401 zostaje wolne 6,7 mm — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo |
+| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401 |
+| Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V. **Przy ścieżkach: żadnej przerwy w In1 i In2 nad miedzią BL_SW i BL_SEC; ta miedź ≥ 1 mm od lewego brzegu** |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką; nic pod nim nie stoi, więc każdą część da się wylutować |
 | Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
@@ -273,4 +274,4 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 1. `F biblioteka_hmi.py` — footprinty: 19 kopii sprawdzonych z ECU i 13 własnych, głównie z rysunków producentów.
 2. `uklad_hmi.py` — obrys, elementy ustawione ręcznie, przywiązania do pinów (dane); `F rozmiesc_hmi.py [s] [prób] [--od układ]` — resztę układa `sa.cpp` (płytka w odbiciu lustrzanym), wynik `uklad_hmi.txt`; `F rysuj_hmi.py układ obraz` — rysunek obu stron.
 3. `F schemat_hmi.py` — schemat połączeń KiCad z netlisty; `F buduj_hmi.py` — płytka, klasy sieci, reguły, opisy, logo.
-4. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC.
+4. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC; `F zasilacz_tasma.py` — zakłócenia od zasilacza podświetlenia na taśmie ekranu.
