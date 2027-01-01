@@ -1471,6 +1471,8 @@ Zakres: wymiarowość map, interpolacja, parametry konfiguracyjne, profile per m
 
 ### E.1 Diody serwisowe sterowane przez procesor (ECU-DIA-006, 2.12.2026)
 
+**HMI** ma jedną diodę „RUN” (PD2, arkusz H8): 5 Hz w bootloaderze, 1 Hz przy pracy, zgaszona — program nie działa albo HMI śpi.
+
 Diody sprzętowe i rozmieszczenie — `produkt.md` 3.5. **Każdy wzór zmienia stan co ≤ 1 s** — dioda RUN zamrożona (ciągle świecąca albo ciągle zgaszona przy świecącej 3V3) dłużej niż 2 s oznacza zawieszony program; watchdog PMIC w tym czasie gasi ENDRV i resetuje procesor.
 
 | Dioda | Wzór | Znaczenie |

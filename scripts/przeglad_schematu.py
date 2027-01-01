@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Przegląd całego schematu ECU — reguły międzyarkuszowe, których nie sprawdza kontrola pojedynczego arkusza.
+"""Przegląd całego schematu ECU (24 arkusze) i HMI (H1–H8) — reguły międzyarkuszowe, których nie sprawdza kontrola pojedynczego arkusza.
 
-Uzupełnia schemat/kontrola_schematu.py (reguły 0–10 w obrębie arkusza). Sprawdza na połączonej netliście 24 arkuszy:
+Uzupełnia schemat/kontrola_schematu.py (reguły 0–10 w obrębie arkusza). Sprawdza na połączonej netliście każdego zestawu osobno:
 1. Etykiety międzyarkuszowe: arkusz docelowy z etykiety zawiera tę sieć; sieć obecna na kilku arkuszach ma etykietę
    na każdym z nich (poza szynami zasilania i masami).
 2. Każda sieć ma ≥ 2 połączenia w całym schemacie (poza NC).
@@ -21,7 +21,7 @@ Uzupełnia schemat/kontrola_schematu.py (reguły 0–10 w obrębie arkusza). Spr
 
 Napięcia sieci (V, wartość bezwzględna najgorszego przypadku) — źródła w komentarzach tabeli.
 Wyniki i decyzje: schemat/PRZEGLAD.md.
-Uruchomienie: python3 scripts/przeglad_schematu.py   (kod wyjścia 1 przy błędzie z p. 1–5)
+Uruchomienie: python3 scripts/przeglad_schematu.py [ecu|hmi]   (bez argumentu oba; kod wyjścia 1 przy błędzie z p. 1–5)
 """
 import os, sys, re, collections
 TU = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +31,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import generuj
 import bom as D
+import bom_hmi as DH
 
 MASY = {'GND', 'GND_IGN', 'GND_USB', 'GND_FW'}
 SZYNY = MASY | {'VDD3_3', 'VDD5', 'VSOUT1', 'VBAT_PROT', 'VDD6', 'VDDA', 'NC'}
@@ -73,12 +74,46 @@ ZRODLO_PRACA = {'CLT_IN': 5.0, 'IAT_IN': 5.0, 'GEAR_IN': 5.0, 'TPS_W': 5.0, 'PRE
                 'LAMP_OUT': 5.0, 'VBAT_SW': 16.0, 'VSOUT1': 5.0, 'VDD5': 5.45, 'VDDA': 3.6,
                 'CAP_V_SENSE_D4': 0.8, 'EXC_V_SENSE_D4': 0.8}
 
-PIN_ZASILANIA = re.compile(r'^(VDD|VCC|VBAT|VIO|VS|VBB|V3P3|V1P8|VBUS|VREF\+|VDDA|VDD_IO|VDDIO)')
+PROCESOR, WZOR_ARKUSZA = 'U2101', r'(?<![\d.])\d\.\d(?![\d.])'
 
 
-def zbierz():
+def numer_czesci(r, e):
+    return D.WG_OZNACZENIA.get(r) or D.WG_WARTOSCI.get((e['wartosc'], e['obudowa'])) or ''
+
+
+# ---- HMI (od 1.01.2027) — zastępuje powyższe wartości przy zestawie HMI ----
+# Źródła: 12 V najwyżej 34,5 V za diodą przy zrzucie (hmi_wejscie.py p. 6), szyna 3,15 V ≤ 3,278 V, 5 V ≤ 5,1 V, CAN — zwarcie do akumulatora,
+# podświetlenie: odcięcie przepięcia ≤ 23 V, węzeł klucza ≤ wejście + wyjście (podswietlenie.py p. 5, 6), za tranzystorami Q701 i Q702 ≤ 4,4 V
+# (hmi_przyciski.py p. 2), obudowa — dotknięcie przewodu +12 V (hmi_zlacze.py p. 3).
+HMI = {
+    'MASY': {'GND'}, 'SZYNY': {'GND', 'VBAT_HMI', 'VDD3_15', 'VDD5_CAN', 'VDD1V2', 'NC'},
+    'NAPIECIA': {'GND': 0, 'HMI_PWR': 36, 'VBAT_HMI': 36, 'PWR_EN': 36, 'CAN_VBAT': 36, 'CAN_WAKE': 36, 'KEY_LADDER': 36, 'KEY_DIV': 36, 'VBAT_DIV': 36,
+                 'CANH': 36, 'CANL': 36, 'CAN_TERM': 36, 'KEY_LED_DRV': 36, 'KEY_LED_OUT': 36, 'CHASSIS': 36, 'VDD3_15': 3.3, 'VDDA': 3.3, 'VDD5_CAN': 5.1, 'VDD1V2': 1.3,
+                 'KEY_NODE': 4.4, 'VBAT_SENSE': 4.4, 'V5_SENSE': 2.6, 'TEMP_PANEL': 3.3, 'BUCK_SW': 36, 'BUCK_BOOST': 40, 'BUCK_FB': 0.9,
+                 'BL_VOUT': 23, 'BL_ANODE': 23, 'BL_SEC': 59, 'BL_SW': 59, 'BL_IVCC': 5.5, 'BL_POL': 23, 'BL_OVFB': 1.3, 'BL_ST': 5.5, 'BL_FAULT_N': 3.3, 'BL_CS': 0.3,
+                 'BL_COMP': 3, 'BL_COMP_RC': 3, 'BL_SET': 3.3, 'BL_PWM': 3.3, 'BL_FREQ': 2, 'BL_GATE': 5.5, 'BL_DRV': 5.5},
+    # różnica mniejsza niż suma wartości względem masy: napięcie klucza nad węzłem, kondensator między uzwojeniami, spadki na małych opornikach
+    'PARY': {frozenset(('BUCK_BOOST', 'BUCK_SW')): 3.3, frozenset(('BL_SEC', 'BL_SW')): 36, frozenset(('BL_ANODE', 'BL_VOUT')): 0.5, frozenset(('KEY_LED_DRV', 'KEY_LED_OUT')): 1,
+             frozenset(('CANH', 'CAN_TERM')): 36, frozenset(('CANL', 'CAN_TERM')): 36, frozenset(('CAN_VBAT', 'VBAT_HMI')): 36, frozenset(('CAN_WAKE', 'KEY_LADDER')): 36,
+             frozenset(('KEY_DIV', 'KEY_LADDER')): 36, frozenset(('KEY_LADDER', 'VBAT_HMI')): 36, frozenset(('VBAT_DIV', 'VBAT_HMI')): 36, frozenset(('BL_DRV', 'BL_GATE')): 5.5,
+             frozenset(('BL_OVFB', 'BL_VOUT')): 23, frozenset(('BL_POL', 'BL_VOUT')): 23, frozenset(('BL_FAULT_N', 'BL_ST')): 5.5, frozenset(('V5_SENSE', 'VDD5_CAN')): 5.1,
+             frozenset(('TEMP_PANEL', 'VDDA')): 3.3, frozenset(('BL_COMP', 'BL_COMP_RC')): 3, frozenset(('BL_PWM', 'BL_SET')): 3.3, frozenset(('BUCK_FB', 'VDD3_15')): 3.3},
+    'IMPULS': {},
+    # Typy pinów: DS12997 Rev 4 tab. 12 (G483, te same co w G474)
+    'PIN_TYP': {'PC0': 'FT_a', 'PC2': 'FT_a', 'PA8': 'FT_a', 'PA0': 'TT_a', 'PB5': 'FT_f'},
+    'ZRODLO_PRACA': {'VDD5_CAN': 5.1, 'BL_ST': 5.5},
+    'PIN_ZASILANIA': re.compile(r'^(VDD|VCC|VBAT|VIO|VS(?!Y)|VREF\+|VIN|VOUT1V2|IN$|I$|Q$)'),      # także wejścia i wyjścia stabilizatorów
+    'PROCESOR': 'U201', 'WZOR_ARKUSZA': r'(?<!\w)H\d(?!\w)',
+    'numer_czesci': lambda r, e: DH.numer(r, e) or '',
+}
+R_NAPIECIE += [('ERJ-P06', 400), ('ERJ-3EKF', 75), ('ERJ-8BW', 200), ('CRCW0603', 75)]      # Panasonic ERJ-P, ERJ-3E; Vishay CRCW0603
+
+PIN_ZASILANIA = re.compile(r'^(VDD|VCC|VBAT|VIO|VS(?!Y)|VBB|V3P3|V1P8|VBUS|VREF\+|VDDA|VDD_IO|VDDIO)')
+
+
+def zbierz(moduly):
     ark = []
-    for m in generuj.ARKUSZE:
+    for m in moduly:
         ark.append(m.rysuj())
         plt.close('all')
     return ark
@@ -100,9 +135,9 @@ def napiecie_znamionowe_c(wartosc):
     return v * 1000 if m.group(2) == 'k' else v
 
 
-def main():
+def przeglad(moduly):
     bledy, uwagi = [], []
-    ark = zbierz()
+    ark = zbierz(moduly)
     siec_ark = collections.defaultdict(set)
     piny_sieci = collections.defaultdict(list)      # sieć → [(arkusz, ref, pin)]
     sieci_el = collections.defaultdict(dict)         # ref → {pin: sieć}
@@ -117,7 +152,7 @@ def main():
         for s, cele in getattr(a, 'zewn', {}).items():
             etykiety[s].add(a.nr)
             for c in cele:
-                for t in re.findall(r'(?<![\d.])\d\.\d(?![\d.])', c):
+                for t in re.findall(WZOR_ARKUSZA, c):
                     if t not in siec_ark.get(s, set()):
                         bledy.append(f'1. {a.nr}: etykieta {s} → {c} — sieci {s} nie ma na arkuszu {t}')
 
@@ -154,7 +189,7 @@ def main():
 
     # 4. napięcie znamionowe kondensatorów, 5. rezystorów
     pominiete = 0
-    numer = lambda r: D.WG_OZNACZENIA.get(r) or D.WG_WARTOSCI.get((el[r]['wartosc'], el[r]['obudowa'])) or ''
+    numer = lambda r: numer_czesci(r, el[r])
     for r, piny in sieci_el.items():
         if r not in el or len(piny) != 2:
             continue
@@ -184,18 +219,18 @@ def main():
     # 6. piny procesora z podciągnięciem do szyny > 3,6 V
     wysokie = {s for s, v in NAPIECIA.items() if v > 3.6}
     for (r, p), s in ((k, v) for a in ark for k, v in a.piny.items()):
-        if r != 'U2101' or s in SZYNY:
+        if r != PROCESOR or s in SZYNY:
             continue
         for (_, r2, p2) in piny_sieci[s]:
             if r2.startswith('R') and r2 in sieci_el:
                 inne = set(sieci_el[r2].values()) - {s}
                 if inne & wysokie:
-                    uwagi.append(f'6. U2101 pin {p} ({s}) — {r2} do {", ".join(sorted(inne & wysokie))}: pin musi być FT (karta STM32G474)')
+                    uwagi.append(f'6. {PROCESOR} pin {p} ({s}) — {r2} do {", ".join(sorted(inne & wysokie))}: pin musi być FT (karta procesora)')
 
     # 8. dzielniki do ADC — rozwarty dolny rezystor (pojedyncza usterka), źródło w normalnej pracy
     nr_pin = {l.split(';')[1].strip(): l.split(';')[0] for l in open(os.path.join(S, 'dane', 'stm32g474vet_io.csv'), encoding='utf-8').read().splitlines()[1:]}
     for s, l in sorted(piny_sieci.items()):
-        mcu = [p for (_, r, p) in l if r == 'U2101']
+        mcu = [p for (_, r, p) in l if r == PROCESOR]
         if not mcu or nr_pin.get(mcu[0]) not in PIN_TYP:
             continue
         port = nr_pin[mcu[0]]
@@ -249,6 +284,19 @@ def main():
         print('  ✗ ' + b)
     print('Przegląd schematu: OK' if not bledy else f'Przegląd schematu: {len(bledy)} błędów')
     return 1 if bledy else 0
+
+
+def main():
+    ktore = [x.lower() for x in sys.argv[1:]] or ['ecu', 'hmi']
+    kod = 0
+    for nazwa, moduly in (('ECU', generuj.ARKUSZE), ('HMI', generuj.ARKUSZE_HMI)):
+        if nazwa.lower() not in ktore:
+            continue
+        if nazwa == 'HMI':
+            globals().update(HMI)
+        print(f'=== {nazwa} ===')
+        kod |= przeglad(moduly)
+    return kod
 
 
 if __name__ == '__main__':

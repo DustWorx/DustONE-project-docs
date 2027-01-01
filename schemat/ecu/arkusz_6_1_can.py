@@ -11,7 +11,7 @@ NR, TYTUL = '6.1', 'Komunikacja — CAN, wybudzanie, INH'
 
 
 REW, DATA = 'J', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. J, C6103 do masy'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 
 
 def rysuj():

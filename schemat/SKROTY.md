@@ -493,11 +493,11 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **145** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5, H6, H7 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5, H6, H7, H8 |
 | `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4, H5 |
 | `BL_COMP` | BackLight COMPensation | Regulacja prądu diod. | H5 |
 | `BL_COMP_RC` | BackLight COMPensation, RC node | Między R505 i C505. | H5 |
@@ -519,8 +519,8 @@ Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `BUCK_BOOST` | BUCK converter BOOST capacitor | Podwyższone zasilanie klucza przetwornicy (C104). | H1 |
 | `BUCK_FB` | BUCK converter FeedBack | Dzielnik napięcia 3,15 V do pinu VFB (0,8 V). | H1 |
 | `BUCK_SW` | BUCK converter SWitch node | Węzeł przełączany przetwornicy 3,15 V. | H1 |
-| `CANH` | CAN High | Przewód CAN, styk 3 złącza HMI. | H6 |
-| `CANL` | CAN Low | Przewód CAN, styk 4 złącza HMI. | H6 |
+| `CANH` | CAN High | Przewód CAN, styk 3 złącza HMI. | H6, H8 |
+| `CANL` | CAN Low | Przewód CAN, styk 4 złącza HMI. | H6, H8 |
 | `CAN_EN` | CAN ENable | Tryb pracy transceivera. | H2, H6 |
 | `CAN_ERR_N` | CAN ERRor, Negated | Transceiver zgłasza błąd i źródło wybudzenia. | H2, H6 |
 | `CAN_RXD` | CAN Receive Data | Odbiór z transceivera TJA1043. | H2, H6 |
@@ -529,8 +529,9 @@ Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `CAN_TXD` | CAN Transmit Data | Nadawanie do transceivera TJA1043. | H2, H6 |
 | `CAN_VBAT` | CAN VBAT | Zasilanie czuwania transceivera, za R601. | H6 |
 | `CAN_WAKE` | CAN WAKE | Wejście budzenia transceivera, za R602. | H6 |
-| `DBG_RX` | DeBuG Receive | Pole testowe — polecenia do programu. | H2 |
-| `DBG_TX` | DeBuG Transmit | Pole testowe — komunikaty z programu. | H2 |
+| `CHASSIS` | CHASSIS | Metalowa obudowa HMI: przez 1 µF i 1 MΩ do masy. | H8 |
+| `DBG_RX` | DeBuG Receive | Pole testowe — polecenia do programu. | H2, H8 |
+| `DBG_TX` | DeBuG Transmit | Pole testowe — komunikaty z programu. | H2, H8 |
 | `EVE_CS_N` | EVE Chip Select, Negated | Wybór układu graficznego BT818Q (EVE = Embedded Video Engine). | H2, H3 |
 | `EVE_INT_N` | EVE INTerrupt, Negated | BT818Q zgłasza zdarzenie. | H2, H3 |
 | `EVE_IO0` | EVE Input/Output 0 | Dane łącza Quad-SPI. | H2, H3 |
@@ -546,16 +547,16 @@ Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `FLASH_IO3` | FLASH Input/Output 3 | Dane między BT818Q a pamięcią obrazów. | H3 |
 | `FLASH_RST_N` | FLASH ReSeT, Negated | Reset pamięci obrazów, osobno od układu graficznego. | H2, H3 |
 | `FLASH_SCK` | FLASH Serial ClocK | Zegar pamięci obrazów, 72 MHz. | H3 |
-| `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1 |
+| `HMI_PWR` | HMI PoWeR | Plus 12 V z ECU (arkusz ECU 5.4), styk 1 złącza HMI — przed diodą D101. | H1, H8 |
 | `HSE_IN` | High Speed External oscillator INput | Kwarc 8 MHz. | H2 |
 | `HSE_OUT` | High Speed External oscillator OUTput | Kwarc 8 MHz. | H2 |
 | `I2C_SCL` | Inter-Integrated Circuit, Serial CLock | Czujnik światła — zegar. | H2, H7 |
 | `I2C_SDA` | Inter-Integrated Circuit, Serial DAta | Czujnik światła — dane. | H2, H7 |
 | `KEY_DIV` | KEY ladder DIVider | Środek dzielnika drabinki, przed tranzystorem Q701. | H7 |
-| `KEY_LADDER` | KEY LADDER | Węzeł drabinki przycisków na poziomie akumulatora; budzi transceiver. | H6, H7 |
+| `KEY_LADDER` | KEY LADDER | Węzeł drabinki przycisków na poziomie akumulatora; budzi transceiver. | H6, H7, H8 |
 | `KEY_LED_DRV` | KEY LED DRiVer | Wyjście źródła prądowego U702. | H7 |
 | `KEY_LED_ERR_N` | KEY LED ERRor, Negated | U702 zgłasza przegrzanie; niski wyłącza wyjście. | H7 |
-| `KEY_LED_OUT` | KEY LED OUTput | Podświetlenie przycisków, styk 7 złącza HMI. | H7 |
+| `KEY_LED_OUT` | KEY LED OUTput | Podświetlenie przycisków, styk 7 złącza HMI. | H7, H8 |
 | `KEY_LED_PWM` | KEY LED Pulse Width Modulation | Jasność podświetlenia przycisków. | H2, H7 |
 | `KEY_LED_SET` | KEY LED current SET | Opornik R711 ustalający prąd podświetlenia przycisków. | H7 |
 | `KEY_NODE` | KEY ladder NODE | Napięcie drabinki przycisków po dzielniku, do procesora. | H2, H7 |
@@ -593,8 +594,9 @@ Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `LCD_SDI` | LCD Serial Data Input | Dane z procesora do panelu. | H2, H4 |
 | `LCD_SDO` | LCD Serial Data Output | Dane z panelu do procesora. | H2, H4 |
 | `LCD_VSYNC` | LCD Vertical SYNChronisation | Początek obrazu. | H3, H4 |
-| `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2 |
-| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4, H7 |
+| `LED_RUN_A` | LED RUN, Anode | Między opornikiem R802 a diodą serwisową. | H8 |
+| `LED_STATUS` | LED STATUS | Dioda serwisowa HMI. | H2, H8 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4, H7, H8 |
 | `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
 | `PNL_DB0` | PaNeL Data Bit 0 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 0. | H4 |
 | `PNL_DB1` | PaNeL Data Bit 1 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 1. | H4 |
@@ -624,18 +626,18 @@ Sieci w schemacie: **143** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `PNL_HSYNC` | PaNeL Horizontal SYNChronisation | Początek linii za rezystorem 47 Ω. | H4 |
 | `PNL_PCLK` | PaNeL Pixel CLocK | Zegar punktów obrazu za rezystorem 47 Ω, przy panelu. | H4 |
 | `PNL_VSYNC` | PaNeL Vertical SYNChronisation | Początek obrazu za rezystorem 47 Ω. | H4 |
-| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5, H6 |
+| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5, H6, H8 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
 | `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
 | `SWO` | Serial Wire Output | Podgląd pracy programu. | H2 |
 | `TEMP_PANEL` | TEMPerature of PANEL | Termistor NTC przy ekranie. | H2, H7 |
 | `V5_SENSE` | Voltage 5 V SENSE | Pomiar napięcia 5 V transceivera. | H2, H7 |
 | `VBAT_DIV` | VBAT DIVider | Środek dzielnika 12 V, przed tranzystorem Q702. | H7 |
-| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5, H6, H7 |
+| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5, H6, H7, H8 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU, także odniesienie dla przycisków. | H2, H7 |
 | `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4, H6, H7 |
-| `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1, H6, H7 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4, H6, H7, H8 |
+| `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1, H6, H7, H8 |
 | `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2, H7 |
 | `XTAL_DRV` | crysTAL DRiVe | Kwarc 12 MHz za rezystorem R304. | H3 |
 | `XTAL_IN` | crysTAL INput | Kwarc 12 MHz układu graficznego. | H3 |

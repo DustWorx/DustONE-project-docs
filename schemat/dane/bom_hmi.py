@@ -33,6 +33,7 @@ CZESCI = {
     'ERJ-P06F2201V': ('Panasonic', 'R 2,2 kΩ 1 % 0,5 W 0805, na impulsy', 'AEC-Q200'),
     'ERJ-3EKF2742V': ('Panasonic', 'R 27,4 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
     'ERJ-3EKF22R0V': ('Panasonic', 'R 22 Ω 1 % 0,1 W 0603', 'AEC-Q200'),
+    'M12A-08PMMP-SF8002': ('Amphenol LTW', 'złącze M12 kod A, 8 styków męskich, do lutowania w płytkę, nakrętka od zewnątrz', 'bez AEC-Q — złącze'),
 }
 
 WG_OZNACZENIA = {
@@ -55,7 +56,12 @@ WG_OZNACZENIA = {
     # H7 przyciski, pomiary, czujnik światła
     'U701': 'VEML6031X00', 'U702': 'TLD11141EPXUMA1', 'Q701': 'BVSS138LT1G', 'Q702': 'BVSS138LT1G', 'RT701': 'NTCGS163JF103FT8',
     'R701': 'ERJ-P06F2201V', 'R703': 'ERA-3AEB203V', 'R705': 'ERA-3AEB203V', 'R711': 'ERJ-3EKF2742V', 'R714': 'ERJ-3EKF22R0V',
+    # H8 złącze główne, obudowa, dioda serwisowa
+    'J801': 'M12A-08PMMP-SF8002', 'D801': 'SML-D15DWT86C',
 }
+
+# Miedź na płytce, bez zakupu: pola testowe i otwór śruby łączący obudowę (arkusz H8)
+BEZ_ZAKUPU = ('TP', 'H8')
 
 STATUS = {
     'MCP16331T-E/CH': ('niesprawdzony u producenta', 'TME 608, Farnell 104 997, RS', '2026-12-31'),
@@ -82,6 +88,7 @@ STATUS = {
     'ERJ-P06F2201V': ('Active', 'TME 5343 szt., DigiKey 18 506 szt.', '2027-01-01'),
     'ERJ-3EKF2742V': ('Active', 'TME 7070 szt., DigiKey 72 878 szt.', '2027-01-01'),
     'ERJ-3EKF22R0V': ('Active', 'TME 62 040 szt.; DigiKey 0', '2027-01-01'),
+    'M12A-08PMMP-SF8002': ('Active', 'TME 20 szt. (DigiKey: Active)', '2026-12-31'),
 }
 
 
@@ -104,6 +111,10 @@ def braki(arkusze):
         refy.update(a.elementy)
     for ref, e in sorted(refy.items()):
         n = numer(ref, e)
+        if ref.startswith(BEZ_ZAKUPU):
+            if n or 'bez zakupu' not in e['numer']:
+                bledy.append(f'bom_hmi: {ref} — pole na płytce, a ma numer albo brak dopisku „bez zakupu”')
+            continue
         if n is None:
             bledy.append(f'bom_hmi: {ref} — brak numeru dla „{e["wartosc"]}”, {e["obudowa"]}')
         elif n not in CZESCI and n not in bom.CZESCI:

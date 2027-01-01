@@ -9,7 +9,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H6', 'CAN i wybudzanie — TJA1043'
 REW, DATA = 'B', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. B, C603 do masy'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 SP = 'scripts/hmi_can.py'
 K = 'NXP TJA1043 Rev. 7.0'
 N = 'NXP AH1014 Rev. 1.4'

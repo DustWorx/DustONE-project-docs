@@ -510,7 +510,7 @@ Magistrala wymaga dokładnie **dwóch** rezystorów 120 Ω — na fizycznych ko�
 - **Strefa analogowa i VR — po przeciwnej stronie płytki niż strefa WN**, przy złączu głównym: MAX9926 z filtrem i TVS tuż przy pinach, wejścia ADC.
 - Filtry i TVS każdej linii **przy złączu**, zanim sygnał wejdzie głębiej w płytkę (warstwa 2).
 
-**Obudowa aluminiowa** połączona z masą płytki **przez R‖C w punkcie połączenia mas** (kondensator WN rzędu nF, rezystor rzędu MΩ): ekranowanie i odprowadzenie ESD bez pętli prądu stałego przez ramę, gdy obudowa dotknie ramy mimo tulei. **Pady termiczne izolujące** — PROFET ma na padzie zasilanie, tyrystor anodę z setkami woltów.
+**Metalowa obudowa HMI** połączona z masą płytki **przez kondensator 1 µF i rezystor 1 MΩ** przy śrubie H801 (arkusz H8, rozdz. 8.5): wyładowanie ma drogę do masy, a prąd stały z ramy nie. **ECU nie ma takiego połączenia:** od 8.12.2026 obudowa jest z tworzywa, a płyta Al pod spodem dotyka płytki tylko przez izolujące podkładki. Połączenie płyty Al z ramą ustalić przy obudowie (O-026). **Pady termiczne izolujące** — PROFET ma na padzie zasilanie, tyrystor anodę z setkami woltów.
 
 **Wiązka sygnałowa (własna — fabryczna jest usuwana, rozdz. 11; decyzja Pawła 11.11.2026):**
 - **pary skręcone:** VR (oba końce do ECU, wejście różnicowe; **pick-up Bety pływający, 90,5 Ω przy 2 °C — pomiar 30.11.2026**), wyjście na cewkę + masa zapłonu, uzwojenie wzbudzające (**pływające, 13,7 Ω — pomiar 30.11.2026**);
@@ -1164,6 +1164,11 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 | 8 | czerwony | wolny, zaizolowany | — |
 
 Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F5401) i z podświetleniem, a nie z CAN ani z drabinką; wolny styk w środku oddala od siebie pozostałe.
+
+**Obudowa, dioda serwisowa i pola testowe (arkusz H8, 1.01.2027, `scripts/hmi_zlacze.py`; do przeglądu Pawła):**
+- **Obudowa:** otwór H801 z polem miedzi łączy śrubą metalową obudowę z siecią CHASSIS, a ta idzie do masy przez C801 1 µF 50 V i R801 1 MΩ. Wyładowanie 8 kV podnosi obudowę o 4 V, a 15 kV o 7 V. Bez połączenia obudowa miałaby 6,9 kV i iskra skoczyłaby na płytkę (1 mm powietrza trzyma najwyżej 4,3 kV). Połączenie wprost zrobiłoby z ramy drugi przewód masy: już 0,1 V różnicy przepycha 2 A, czyli granicę styku złącza. **Pod śrubą i słupkiem goły metal** — anodowanie i farba izolują. Pozostałe otwory bez metalizacji.
+- **Dioda serwisowa „RUN”** (D801, pomarańczowa, PD2, 0,6–1,0 mA): wzory jak RUN w ECU (`firmware.md` E.1), widać ją tylko przy otwartej obudowie. Ta sama część co D9111 w ECU, bo żółtozielonej SML-D15MWT86C nie ma w sklepach.
+- **Pola testowe Ø 1,5 mm** od strony tylnej ściany: 12V, 3V15, 5V, PWR_EN, TX, RX i dwa GND. Żadnych pól na liniach ekranu i kwarcach. TX i RX: port szeregowy do uruchamiania programu, przejściówka 3,3 V.
 
 **Wiązka (decyzja Pawła 31.12.2026):** J8101 przyjmuje przewód 0,5–1,25 mm², a wtyk M12 ma żyły 24 AWG (ok. 0,2 mm²). Przewód wtyku uciąć do ok. 30 cm i połączyć ze zwykłą wiązką w uszczelnionym miejscu; tam też odchodzą trzy przewody do złącza przycisków DTM04-3P. Żyły CAN na tych 30 cm nie są skręcone — przy 500 kbit/s bez znaczenia. Spadek napięcia: 0,3 m × 2 × 84 mΩ/m × 0,29 A = 15 mV.
 

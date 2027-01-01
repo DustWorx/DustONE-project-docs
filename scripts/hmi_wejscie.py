@@ -48,6 +48,9 @@ ocen('nasycenie dlawika', 1.9 > 1.3 * I_START, f'1,9 A wobec ograniczenia pradu 
 N_CO = 4
 c_typ, c_min = N_CO * 10 * zachowana(V_NOM, 10, V0805), N_CO * 10 * 0.9 * 0.85 * zachowana(V_NOM, 10, V0805, 0.10)
 ocen('pojemnosc na wyjsciu', c_min >= 20, f'{N_CO} x 10 uF 10 V 0805: typowo {c_typ:.0f} uF, najmniej {c_min:.0f} uF; karta: >= 20 uF')
+C_SZYNA = 53.6                                  # uF nominalnie na calej szynie 3,15 V (schemat/generuj.py hmi)
+i_lad = C_SZYNA * 1.1e-6 * 0.9 * V_NOM / 600e-6
+ocen('rozruch calej szyny', i_lad + I_MAX < I_START / 1.5, f'{C_SZYNA:g} uF +10 % laduje sie w 600 us (karta, tSS) pradem {i_lad*1e3:.0f} mA; z poborem {1e3*(i_lad+I_MAX):.0f} mA wobec ograniczenia {I_START} A typ.; gornej granicy pojemnosci karta nie podaje (tab. 5-2)')
 skok, tet = 0.065 * 0.1 / 0.4 * 20 / c_min, naj / (8 * 425e3 * c_min * 1e-6)
 ocen('skok pradu 0,1 A i tetnienia', skok + tet <= 0.030, f'{skok*1e3:.0f} mV (karta rys. 2-28: 65 mV przy skoku 0,4 A i 20 uF) + {tet*1e3:.0f} mV wobec 30 mV z hmi_szyny.py')
 

@@ -1,4 +1,4 @@
-# Przegląd całego schematu ECU — 21.12.2026
+# Przegląd całego schematu — ECU 21.12.2026, HMI 1.01.2027
 
 Co wykazał przegląd 24 arkuszy jako jednej całości (reguły międzyarkuszowe, napięcia, odsprzęganie, pojedyncze usterki, bilans szyn, obsadzenie wariantowe). Uzupełnia przegląd arkuszy przez Pawła (połączenia i logika każdego arkusza, 24/24) i **nie zastępuje** niezależnego przeglądu ludzkiego (O-057 — wykonany 27.12.2026 przez Pawła i kolegę po fachu, bez uwag).
 
@@ -61,6 +61,17 @@ Limity szyn mają zapas. **23.12.2026 — maksima z kart zamiast przydziałów (
 **9. Lista materiałowa.** Każdy element ma numer producenta (`wynik/ECU-BOM.csv`); numer na arkuszu zgodny z BOM, oznaczenia zgodne z netlistą (23.12.2026). Etap BOM zamknięty 23.12.2026 (O-063).
 
 **10. NOWE — numery katalogowe, które nie istnieją (sprawdzone 21.12.2026 u DigiKey/RS/Mouser, przed importem).** Seria Panasonic ERA-V (ERA-3V, ERA-6V) koduje wartość zawsze czterema cyframi: ERA-3VEB473V, -103V, -562V i ERA-6VEB222V nie istnieją → **ERA-3VEB4702V, -1002V, -5601V, ERA-6VEB2201V** (arkusze 4.2, 4.4, 5.3). 31,2 kΩ (R3206, R3226 — próg H okien kill, arkusz 3.2) to wartość E192, której ERA-3A nie produkuje (ERA-3AEB3122V nie występuje) → **Vishay TNPW060331K2BEEA** — ta sama wartość, 0,1 %, 25 ppm/K, AEC-Q200; progi bez zmian.
+
+## HMI — przegląd 1.01.2027
+
+Arkusze H1–H8 sprawdzone razem tym samym skryptem (`scripts/przeglad_schematu.py hmi`): 148 elementów, 145 sieci, **bez błędów**. Skrypt przeszedł próby celowym błędem: zła etykieta, brak etykiety i za wysokie napięcie na kondensatorze są wykrywane.
+
+- **Etykiety i sieci:** każda sieć wychodząca z arkusza ma drugą stronę; żadna nie ma jednego połączenia.
+- **Zasilanie układów:** każdy pin zasilania ma kondensator do masy.
+- **Napięcia:** kondensatory na 12 V mają 50 V wobec najwyżej 36 V; rezystory w granicach swoich serii.
+- **Piny procesora z napięciem z szyny 5 V:** BL_FAULT_N (PB5) i V5_SENSE (PA8) — oba znoszą 5 V, także przy pękniętym dolnym rezystorze dzielnika.
+- **Szyna 3,15 V:** razem 53,6 µF. Ładuje się przy starcie prądem 0,28 A, z poborem 0,45 A wobec ograniczenia 1,3 A (`scripts/hmi_wejscie.py` p. 2). Karta MCP16331 wymaga co najmniej 20 µF i nie podaje górnej granicy — zachowanie przy skoku prądu zmierzyć na prototypie.
+- **Złącze:** styki J801 zgodne z J8101 w ECU (`scripts/hmi_zlacze.py` p. 1).
 
 ## Co zostaje otwarte
 
