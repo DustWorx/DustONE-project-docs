@@ -493,15 +493,28 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **119** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **132** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4 |
-| `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4 |
-| `BL_CATHODE` | BackLight CATHODE | Podświetlenie panelu, minus diod (80 mA). | H4 |
-| `BL_FAULT_N` | BackLight FAULT, Negated | Sterownik podświetlenia zgłasza przerwę albo przepięcie. | H2 |
-| `BL_PWM` | BackLight Pulse Width Modulation | Jasność ekranu. | H2 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5 |
+| `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4, H5 |
+| `BL_COMP` | BackLight COMPensation | Regulacja prądu diod. | H5 |
+| `BL_COMP_RC` | BackLight COMPensation, RC node | Między R505 i C505. | H5 |
+| `BL_CS` | BackLight Current Sense | Pomiar prądu klucza na R501. | H5 |
+| `BL_DRV` | BackLight gate DRiVe | Wyjście sterownika bramki, przed R506. | H5 |
+| `BL_FAULT_N` | BackLight FAULT, Negated | Sterownik podświetlenia zgłasza przerwę albo przepięcie. | H2, H5 |
+| `BL_FREQ` | BackLight FREQuency | Rezystor taktu 400 kHz. | H5 |
+| `BL_GATE` | BackLight GATE | Bramka klucza Q501. | H5 |
+| `BL_IVCC` | BackLight Internal VCC | Wewnętrzne 5 V sterownika podświetlenia. | H5 |
+| `BL_OVFB` | BackLight OverVoltage FeedBack | Dzielnik ochrony przed przepięciem, próg 1,25 V. | H5 |
+| `BL_POL` | BackLight POLarisation | Między D502 i R509: napięcie na start dla wejść pomiarowych. | H5 |
+| `BL_PWM` | BackLight Pulse Width Modulation | Jasność ekranu. | H2, H5 |
+| `BL_SEC` | BackLight SECondary | Drugie uzwojenie L501, C502 i dioda D501. | H5 |
+| `BL_SET` | BackLight SET | Napięcie jasności po filtrze, 0–2,6 V. | H5 |
+| `BL_ST` | BackLight STatus | Wyjście usterki sterownika, 0–5 V, przed dzielnikiem. | H5 |
+| `BL_SW` | BackLight SWitch node | Węzeł klucza Q501: pierwsze uzwojenie L501 i C502. | H5 |
+| `BL_VOUT` | BackLight Voltage OUTput | Wyjście przetwornicy, przed rezystorami pomiaru prądu diod. | H5 |
 | `BOOT0` | BOOT mode 0 | Wybór startu; w masie przez R201 = start z pamięci programu. | H2 |
 | `BUCK_BOOST` | BUCK converter BOOST capacitor | Podwyższone zasilanie klucza przetwornicy (C104). | H1 |
 | `BUCK_FB` | BUCK converter FeedBack | Dzielnik napięcia 3,15 V do pinu VFB (0,8 V). | H1 |
@@ -601,13 +614,13 @@ Sieci w schemacie: **119** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `PNL_HSYNC` | PaNeL Horizontal SYNChronisation | Początek linii za rezystorem 47 Ω. | H4 |
 | `PNL_PCLK` | PaNeL Pixel CLocK | Zegar punktów obrazu za rezystorem 47 Ω, przy panelu. | H4 |
 | `PNL_VSYNC` | PaNeL Vertical SYNChronisation | Początek obrazu za rezystorem 47 Ω. | H4 |
-| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1 |
+| `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
 | `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
 | `SWO` | Serial Wire Output | Podgląd pracy programu. | H2 |
 | `TEMP_PANEL` | TEMPerature of PANEL | Termistor NTC przy ekranie. | H2 |
 | `V5_SENSE` | Voltage 5 V SENSE | Pomiar napięcia 5 V transceivera. | H2 |
-| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1 |
+| `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU. | H2 |
 | `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
 | `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4 |

@@ -18,6 +18,15 @@ CZESCI = {
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Abracon', 'kwarc 12 MHz 12 pF, 3,2 × 2,5 mm', 'AEC-Q200'),
     'FH28K-50S-0.5SH': ('Hirose', 'gniazdo taśmy 50 × 0,5 mm, styki od spodu, zatrzask', 'bez AEC-Q — złącze'),
     'EXB38V470JV': ('Panasonic', 'drabinka 4 × 47 Ω ±5 %, 1206 (4 × 0603)', 'AEC-Q200'),
+    'TLD5097EPXUMA1': ('Infineon', 'sterownik przetwornicy LED, TSDSO-14 z polem', 'AEC-Q100'),
+    'DMN10H220LQ-7': ('Diodes Inc.', 'MOSFET N 100 V 250 mΩ przy 4,5 V, SOT-23', 'AEC-Q101'),
+    'SRF0703HA-100M': ('Bourns', 'dławik sprzężony 2 × 10 µH, 7,6 × 7,6 × 3,4 mm', 'AEC-Q200'),
+    'ERJ-8BWFR082V': ('Panasonic', 'R 82 mΩ 1 % 1 W 1206, pomiar prądu', 'AEC-Q200'),
+    'ERJ-3BQF7R5V': ('Panasonic', 'R 7,5 Ω 1 % 0,25 W 0603', 'AEC-Q200'),
+    'ERJ-3EKF1432V': ('Panasonic', 'R 14,3 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
+    'AC0603FR-076K2L': ('Yageo', 'R 6,2 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
+    'AC0603FR-0710RL': ('Yageo', 'R 10 Ω 1 % 0,1 W 0603', 'AEC-Q200'),
+    'C0603C224K4RACAUTO': ('KEMET', 'MLCC 220 nF 16 V X7R 0603', 'AEC-Q200'),
     'AC0603JRNPO9BN150': ('Yageo', 'MLCC 15 pF ±5 % 50 V C0G 0603', 'AEC-Q200'),
 }
 
@@ -32,6 +41,10 @@ WG_OZNACZENIA = {
     'U301': 'BT818Q-R', 'U302': 'S25FL256LAGMFM000', 'Y301': 'ABM8AIG-12.000MHZ-12-2Z-T3', 'C311': 'AC0603JRNPO9BN150', 'C312': 'AC0603JRNPO9BN150',
     # H4 ekran
     'J401': 'FH28K-50S-0.5SH', **{f'RN40{i}': 'EXB38V470JV' for i in range(1, 8)},
+    # H5 podświetlenie
+    'U501': 'TLD5097EPXUMA1', 'Q501': 'DMN10H220LQ-7', 'L501': 'SRF0703HA-100M', 'D501': 'PMEG100T20ELP-QX', 'D502': 'BAT46WQ-7-F',
+    'R501': 'ERJ-8BWFR082V', 'R502': 'ERJ-3BQF7R5V', 'R503': 'ERJ-3BQF7R5V', 'R504': 'ERJ-3EKF1432V', 'R506': 'AC0603FR-0710RL', 'R508': 'AC0603FR-076K2L',
+    'C505': 'C0603C224K4RACAUTO',
 }
 
 STATUS = {
@@ -44,6 +57,15 @@ STATUS = {
     'ABM8AIG-12.000MHZ-12-2Z-T3': ('Active', 'DigiKey ok. 71 000 szt., Farnell ok. 5000 szt.; TME nie prowadzi', '2026-12-31'),
     'FH28K-50S-0.5SH': ('na stanie, cykl życia niesprawdzony', 'Mouser 2700 szt. (sprawdził Paweł)', '2026-12-31'),
     'EXB38V470JV': ('Active', 'TME 15 000 szt., DigiKey ok. 36 900 szt. (EXB-38V470JV)', '2027-01-01'),
+    'TLD5097EPXUMA1': ('niesprawdzony u producenta', 'Mouser 2700 szt. (sprawdził Paweł), Farnell 2852', '2026-12-31'),
+    'DMN10H220LQ-7': ('na stanie, cykl życia niesprawdzony', 'TME 5894 szt.', '2026-12-31'),
+    'SRF0703HA-100M': ('Active', 'Mouser 1200 szt. (sprawdził Paweł), DigiKey 1336 szt.', '2026-12-31'),
+    'ERJ-8BWFR082V': ('Active', 'TME 244 szt., DigiKey ok. 31 000 szt.', '2027-01-01'),
+    'ERJ-3BQF7R5V': ('Active', 'DigiKey ok. 40 800 szt.; TME 0', '2027-01-01'),
+    'ERJ-3EKF1432V': ('Active', 'TME 177 szt., DigiKey 3935 szt.', '2027-01-01'),
+    'AC0603FR-076K2L': ('na stanie, cykl życia niesprawdzony', 'TME 21 260 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
+    'AC0603FR-0710RL': ('na stanie, cykl życia niesprawdzony', 'TME 17 340 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
+    'C0603C224K4RACAUTO': ('na stanie, cykl życia niesprawdzony', 'TME 3970 szt. (oznaczony: trudno dostępny)', '2027-01-01'),
     'AC0603JRNPO9BN150': ('na stanie, cykl życia niesprawdzony', 'TME 3030 szt. (oznaczony: trudno dostępny)', '2026-12-31'),
 }
 

@@ -4,25 +4,43 @@ Zrodla: TLD5097EP rev. 1.00 (P_5.2.6 prog pradu, P_5.2.7 wypelnienie, P_5.2.9 la
 nota Infineon "TLD5095/TLD5098 Dimensioning and Stability Guideline" V1.3: wzor 57 (gm 600 uA/V), 56 (0,2 z COMP na czujnik
 pradu), 70 (kompensacja nachylenia 50 mV na takt); Bourns SRF0703HA REV. 10/26 (s. 1: indukcyjnosc +-20 %, Isat, opor
 uzwojen; s. 3: wykres L przy 125 st.C); Riverdi RVT35HITNWC00-B Rev 1.2 (diody 13,5-17 V, 100 mA typowo).
+Karta TLD5097EP do p. 6: P_5.2.10-11 prady wejsc pomiarowych, P_8.1 zasilanie bramki, P_9.2 progi ochrony i ST, rozdz. 10 SET, rys. 21 uklad SEPIC.
+Pojemnosci pod napieciem: dc_bias.py. Poziomy wejsc procesora: ST DS12997 Rev 4 (0,3 i 0,7 napiecia szyny; pin 5 V bez zasilania <= 4,0 V).
 Zalozenia: sprzezenie uzwojen 0,98; opor dynamiczny diod 8-40 om; wzmocnienie gm +-50 % (nota podaje tylko wartosc typowa);
 liczby z noty dotycza ukladow TLD5095/TLD5098, karta TLD5097EP ich nie podaje (Z72).
 Sprawdzenie 31.12.2026: petla zmierzona w symulacji (krok 10 ns, 2-10 kHz) i model sredni z p. 3 roznia sie o <= 8 % i 5 st.;
 krok 20 ns zamiast 60 ns zmienia prad diod w p. 4 o <= 6 mA, w dol.
-Kod wyjscia 1, gdy ktorys warunek nie jest spelniony. Ok. 30 s.
+Kod wyjscia 1, gdy ktorys warunek nie jest spelniony. Ok. 40 s.
 """
 import itertools
 import sys
 
 import numpy as np
 
+from dc_bias import P90, V1210, zachowana
+
 GM, K_COMP, V_SL = 600e-6, 0.2, 0.050
-I_LED, R_FB, VD = 0.080, 3.74, 0.5
+I_LED, R_FB, VD = 0.080, 3.75, 0.5                  # R_FB = dwa rezystory 7,5 om rownolegle
 F_TYP, F_MIN, F_MAX = 400e3, 333e3, 467e3
 R_DS = 0.25 * 1.7                                  # DMN10H220LQ przy 4,5 V i 125 st.C
 DLAWIKI = {10: (10e-6, 2.10, 0.165), 15: (15e-6, 2.05, 0.238), 22: (22e-6, 1.67, 0.300)}  # H, A, om na uzwojenie
 # Isat = suma pradow uzwojen przy spadku L o 30 %: 10 uH z wykresu dla 125 st.C (25 st.C: 2,47 A), 15 i 22 uH z tabeli dla 25 st.C
-L_UH, R_CS, C_S, C_O, R_COMP, C_COMP = 10, 0.082, 1.5e-6, 5e-6, 4.7e3, 220e-9             # wybrane; C_S i C_O pod napieciem
+L_UH, R_CS, R_COMP, C_COMP = 10, 0.082, 4.7e3, 220e-9                                       # wybrane
+
+
+def c47(u):
+    """Pojemnosc 4,7 uF 50 V X7R 1210 (GCM32ER71H475KA55K) pod napieciem u: najmniej i najwiecej [F]."""
+    return 4.7e-6 * 0.9 * 0.85 * zachowana(u, 4.7, V1210, P90), 4.7e-6 * 1.1 * min(1, zachowana(u, 4.7, V1210) + P90)
+
+
+C_S = c47(35)[0]                                    # miedzy uzwojeniami 1 szt.: najgorzej przy zrzucie 35 V
+C_OD, C_OG = 2 * c47(17.8)[0], 2 * c47(13.8)[1]     # na wyjsciu 2 szt.: najmniej i najwiecej
 L_LED, _, R_L = DLAWIKI[L_UH]
+
+OV, R_POL, R_G = (100e3, 6.2e3), 10e3, 10.0         # dzielnik OVFB, rezystor z IVCC do FBH, rezystor bramki
+SET, ST = (2.2e3, 10e3, 1e-6), (10e3, 15e3)         # filtr wejscia SET (szeregowy, do masy, kondensator), dzielnik wyjscia ST
+V_SZ, F_PWM = (3.022, 3.15, 3.278), 20e3            # szyna logiki (hmi_szyny.py), PWM jasnosci
+L_PETLI, C_WEZLA = 10e-9, 60e-12                    # petla klucz - C - dioda - C: PRZYDZIAL 10 nH; wezel jak w sepic()
 
 
 def takt(lx, f, vin, vf, i, spr=0.88):
@@ -45,7 +63,7 @@ def sepic(vin, vf, i=I_LED):
         i2sw, i2d = ipk ** 2 * d1 / 3, ipk ** 2 * d2 / 3
         strata = (i2sw * (R_DS + R_CS) + VD * i + (i2sw + i2d) / 2 * R_L + 0.5 * vin * ipk * 24e-9 * F_TYP
                   + 0.5 * 60e-12 * (vin + vo) ** 2 * F_TYP + 0.03                     # rdzen: PRZYDZIAL 30 mW
-                  + vin * (0.007 + 4.1e-9 * F_TYP))                                    # sterownik <= 7 mA i ladunek bramki
+                  + vin * (0.007 + 4.1e-9 * F_TYP) + 0.005)                            # sterownik <= 7 mA i ladunek bramki; dzielnik i wejscia FB 5 mW
         p = (vf + i * R_FB) * i + strata
     return d1, ipk, vin + vo, p
 
@@ -88,12 +106,12 @@ def symulacja(p, czas, vin_f, i_f, dt, zapis):
     return np.array([w[0] for w in wyj]), np.array([w[1] for w in wyj]), np.array(szczyty), najw
 
 
-def przypadki(l_uh, rcs, rcomp, ccomp, kl=(0.8, 1.2), f=(F_MIN, F_MAX), vf=(14.0, 17.0), rd=(8.0, 40.0), gm=(1.0,)):
+def przypadki(l_uh, rcs, rcomp, ccomp, co=5e-6, kl=(0.8, 1.2), f=(F_MIN, F_MAX), vf=(14.0, 17.0), rd=(8.0, 40.0), gm=(1.0,)):
     l0, isat, r = DLAWIKI[l_uh]
     a = np.array(list(itertools.product(kl, f, vf, rd, gm))).T
     j = np.ones(a.shape[1])
     return dict(L=l0 * a[0], f=a[1], Vth=a[2] - I_LED * a[3], rd=a[3], gm=GM * a[4], Isat=isat * j, R=r * j, Rcs=rcs * j,
-                Co=C_O * j, Cs=C_S * j, Rc=rcomp * j, Cc=ccomp * j)
+                Co=co * j, Cs=C_S * j, Rc=rcomp * j, Cc=ccomp * j)
 
 
 def zloz(lista):
@@ -151,18 +169,18 @@ def main():
     skut = max(np.sqrt(takt(0.8 * L_LED, F_MIN, v, 17, 0.084)[0] ** 2 * sum(takt(0.8 * L_LED, F_MIN, v, 17, 0.084)[1:]) / 3) for v in (6.6, 12, 18))
     print(f'  prad skuteczny (suma uzwojen) {skut:.2f} A wobec 2,08 A z karty; straty w miedzi {(skut**2)/2*R_L*1e3:.0f} mW')
 
-    print(f'\n3. Stabilnosc: R_COMP {R_COMP/1e3:.1f} kohm, C_COMP {C_COMP*1e9:.0f} nF, 8-35 V, jasnosc 2,5-100 %, gm +-50 %, C_O 4-8 uF')
+    print(f'\n3. Stabilnosc: R_COMP {R_COMP/1e3:.1f} kohm, C_COMP {C_COMP*1e9:.0f} nF, 8-35 V, jasnosc 2,5-100 %, gm +-50 %, C_O {C_OD*1e6:.1f}-{C_OG*1e6:.1f} uF')
     z = np.array([zapas_petli(L_LED * a, f, vin, vf, i, rd, GM * g, co) for a, f, vin, vf, (i, rd), g, co in itertools.product(
-        (0.8, 1.2), (F_MIN, F_MAX), (8, 14, 35), (14, 17), ((0.080, 8), (0.080, 40), (0.008, 60), (0.002, 200)), (0.5, 1.5), (4e-6, 8e-6))])
+        (0.8, 1.2), (F_MIN, F_MAX), (8, 14, 35), (14, 17), ((0.080, 8), (0.080, 40), (0.008, 60), (0.002, 200)), (0.5, 1.5), (C_OD, C_OG))])
     print(f'  {len(z)} przypadkow: zapas fazy >= {z[:,0].min():.0f} st. (Infineon: > 60), zapas wzmocnienia >= {z[:,1].min():.0f} dB  '
           f'{ocen(z[:,0].min() > 60 and z[:,1].min() > 10, "stabilnosc")}')
 
-    print('\n4. Prad diod w stanach przejsciowych (granica przyjeta 100 mA = prad typowy z karty panelu)')
+    print(f'\n4. Prad diod w stanach przejsciowych (granica przyjeta 100 mA = prad typowy z karty panelu); C_S {C_S*1e6:.2f} uF, C_O {C_OD*1e6:.1f} i {C_OG*1e6:.1f} uF')
     zdarzenia = [
         ('wlaczenie i skok jasnosci 10 -> 100 %', lambda t: 13.6, lambda t: 0.008 if 6e-3 < t < 9e-3 else I_LED),
         ('rozruch silnika 12 -> 7 -> 12 V w 1 ms', lambda t: np.interp(t, (6e-3, 7e-3, 9e-3, 10e-3), (11.6, 6.6, 6.6, 11.6)), lambda t: I_LED),
         ('zrzut obciazenia 14 -> 35 V w 5 ms', lambda t: np.interp(t, (6e-3, 11e-3), (13.6, 34.6)), lambda t: I_LED)]
-    baza = przypadki(L_UH, R_CS, R_COMP, C_COMP, gm=(0.5, 1.5))
+    baza = zloz([przypadki(L_UH, R_CS, R_COMP, C_COMP, co, gm=(0.5, 1.5)) for co in (C_OD, C_OG)])
     nb = len(baza['L'])
     j = np.ones(nb)
     t, il, _, najw = symulacja(zloz([baza] * 3), 12e-3, lambda t: np.concatenate([z_[1](t) * j for z_ in zdarzenia]),
@@ -179,6 +197,50 @@ def main():
         d, ip, vds, p = sepic(vin, 17.0)
         print(f'  wejscie {vin:4.1f} V: wypelnienie {d*100:2.0f} %, szczyt {ip:.2f} A, na kluczu {vds:4.1f} V wobec 100 V, '
               f'sprawnosc {14*I_LED/sepic(vin, 14.0)[3]*100:.0f} % (14 V) / {17*I_LED/p*100:.0f} % (17 V)  {ocen(vds < 80, "napiecie klucza")}')
+
+    print('\n6. Elementy arkusza H5')
+    szczyt = il.max()
+    r = lambda a, b: (1 + a / b * 0.99 / 1.01, 1 + a / b * 1.01 / 0.99)
+    ov_min, ov_max = 1.21 * r(*OV)[0] - 1e-6 * OV[0], 1.29 * r(*OV)[1] + 1e-6 * OV[0]
+    led_max = 17.0 + 0.003 * 5 * 65 + 0.31                                                    # 5 diod x 3 mV/K x 65 K (od 25 do -40 st.C)
+    print(f'  napiecie wyjscia odciete przy {ov_min:.1f}-{ov_max:.1f} V; diody z rezystorem w -40 st.C najwyzej {led_max:.1f} V  {ocen(ov_min > led_max + 1, "prog przepiecia")}')
+    e = 10e-6 * F_MAX * 0.5 * 0.8 * L_LED * lim_max ** 2                                      # reakcja <= 10 us, prad na granicy klucza
+    v_po = np.sqrt(ov_max ** 2 + 2 * e / (2 * c47(ov_max)[0]))
+    print(f'  przerwa w tasmie: napiecie dojdzie do {v_po:.1f} V wobec 50 V kondensatorow; klucz i dioda {v_po + 35:.0f} V wobec 100 V  '
+          f'{ocen(v_po < 40 and v_po + 35 < 80, "przepiecie wyjscia")}')
+    dzwon = lim_max * np.sqrt(L_PETLI / C_WEZLA)
+    print(f'  drgania po wylaczeniu klucza (petla {L_PETLI*1e9:.0f} nH, wezel {C_WEZLA*1e12:.0f} pF, prad {lim_max:.2f} A): +{dzwon:.0f} V, razem {35 + v_po + dzwon:.0f} V  '
+          f'{ocen(35 + v_po + dzwon < 100, "drgania na kluczu")}')
+    f_on, f_off = 2e-9 / ((4.85 - 3.0) / (2.1 + R_G + 13)), 2e-9 / (3.0 / (2.1 + R_G + 9))
+    print(f'  bramka {R_G:.0f} om: zbocza {f_on*1e9:.0f} ns (wlaczanie) i {f_off*1e9:.0f} ns (wylaczanie) wobec 24 ns w p. 5  {ocen(f_off < 24e-9, "zbocza klucza")}')
+    c_iv = 0.9 * 0.85 * zachowana(5.15, 1.0, 1.6 * 0.8 * 0.8, P90)
+    print(f'  kondensator IVCC 1 uF: zostaje >= {c_iv:.2f} uF wobec 0,47 uF z karty (P_8.1.4)  {ocen(c_iv > 0.47, "kondensator IVCC")}')
+    u, rz, rp = 4.85 - 0.35, sum(OV), R_POL
+    for _ in range(5):                                                                         # spadek na diodzie 0,35 V przy < 0,5 mA
+        fb = (u / rp - (54e-6 + 27e-6)) / (1 / rp + 1 / rz)
+    print(f'  wejscia pomiarowe przed startem {fb:.1f} V wobec 3 V z karty; na diodach {fb/5:.2f} V na sztuke - nie swieca  {ocen(3 < fb < 7.5, "napiecie wejsc FBH i FBL")}')
+    k = SET[1] / sum(SET)
+    v_set, tau = V_SZ[0] * k * 0.99, SET[0] * SET[1] / sum(SET) * SET[2]
+    tet = V_SZ[2] * k * 0.25 / F_PWM / tau
+    print(f'  SET: przy pelnym wypelnieniu {v_set:.2f}-{V_SZ[2]*k*1.01:.2f} V wobec 1,6 V; tetnienie {tet*1e3:.0f} mV przy {F_PWM/1e3:.0f} kHz; '
+          f'gasnie po {tau*np.log(V_SZ[2]*k/0.05)*1e3:.0f} ms; bez sterowania {SET[1]*1e-6*1e3:.0f} mV przy uplywie 1 uA wobec 50 mV  '
+          f'{ocen(v_set > 1.7 and SET[1] * 1e-6 < 0.05 and tet < 0.03, "wejscie SET")}')
+    for jasn in (1.0, 0.5, 0.05):
+        vs = 0.1 + 1.5 * jasn
+        blad = np.hypot(5e-3 / (0.3 * jasn), vs * 0.04 / (1.5 * jasn)) if jasn < 1 else 0.01 / 0.3
+        print(f'    jasnosc {jasn*100:3.0f} %: wypelnienie {"100" if jasn == 1 else f"{vs / (V_SZ[1] * k) * 100:.1f}"} %, prad {I_LED*jasn*1e3:.0f} mA +-{blad*100:.0f} %')
+    st = ST[1] / sum(ST)
+    st_h, st_l, st_max = (4.85 - 0.4) * st * 0.99, 0.4 * st * 1.01, 5.15 * st * 1.01
+    print(f'  ST do procesora: wysoki {st_h:.2f}-{st_max:.2f} V (>= {0.7*V_SZ[2]:.2f} V), niski <= {st_l:.2f} V (<= {0.3*V_SZ[0]:.2f} V), bez zasilania procesora {st_max:.2f} V (<= 4,0 V)  '
+          f'{ocen(st_h > 0.7 * V_SZ[2] and st_l < 0.3 * V_SZ[0] and st_max < 4.0, "poziomy ST")}')
+    p_cs, p_fb = skut ** 2 * R_CS, szczyt ** 2 * 7.5 / 4
+    print(f'  straty: R_CS <= {p_cs*1e3:.0f} mW wobec 1 W, kazdy rezystor pradu diod {p_fb*1e3:.0f} mW wobec 250 mW, dioda {I_LED*0.6*1e3:.0f} mW, '
+          f'dzielnik przepiecia {17.3**2/sum(OV)*1e3:.0f} mW')
+    d, ip, _, _ = sepic(6.6, 17.0)
+    p_q = [sepic(v, 17.0)[1] ** 2 * sepic(v, 17.0)[0] / 3 * R_DS + 0.5 * v * sepic(v, 17.0)[1] * 24e-9 * F_TYP + 30e-12 * (v + 17.8) ** 2 * F_TYP for v in (6.6, 14.0, 18.0)]
+    t_q, t_u = 75 + max(p_q) * 177, 75 + 18 * (0.007 + 4.1e-9 * F_MAX) * 53
+    print(f'  klucz {max(p_q)*1e3:.0f} mW: krysztal <= {t_q:.0f} st.C wobec 150 (177 K/W z karty); sterownik <= {t_u:.0f} st.C wobec 150 - przy 75 st.C powietrza w obudowie  '
+          f'{ocen(t_q < 125 and t_u < 125, "temperatura")}')
 
     print('\nBLAD: ' + '; '.join(dict.fromkeys(bledy)) if bledy else f'\nOK - dlawik {L_UH} uH spelnia wszystkie warunki')
     return 1 if bledy else 0

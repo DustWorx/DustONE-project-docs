@@ -82,9 +82,9 @@ Osobny zestaw: numery H1–H8, oznaczenia elementów z trzema cyframi (arkusz H1
 |---|---|---|
 | H1 | Zasilanie: wejście 12 V z diodą, przetwornica 3,15 V (MCP16331), stabilizator 5 V dla CAN (TLS810D1EJV50), włączanie z INH (`scripts/hmi_wejscie.py`, `scripts/hmi_szyny.py`) | rew. A 31.12.2026 — sprawdzony przez Pawła 31.12.2026 |
 | H2 | Procesor STM32G483VET6: zasilanie, zegar, programowanie, przydział pinów (`scripts/piny_hmi.py`) | rew. B 31.12.2026 (pin PC4 = reset pamięci obrazów) — sprawdzony przez Pawła 31.12.2026 |
-| H3 | Układ graficzny BT818Q-R, pamięć S25FL256L, kwarc 12 MHz (`scripts/hmi_grafika.py`) | rew. B 1.01.2027 (tylko opisy kolorów, połączenia jak w rew. A) — do przeglądu |
-| H4 | Ekran: gniazdo taśmy FH28K-50S-0.5SH, linie obrazu z rezystorami, start panelu (`scripts/hmi_linie.py`) | rew. A 1.01.2027 — do przeglądu |
-| H5 | Podświetlenie ekranu: TLD5097EP, SEPIC (`scripts/podswietlenie.py`) | — |
+| H3 | Układ graficzny BT818Q-R, pamięć S25FL256L, kwarc 12 MHz (`scripts/hmi_grafika.py`) | rew. B 1.01.2027 (opisy kolorów) — sprawdzony przez Pawła 1.01.2027 |
+| H4 | Ekran: gniazdo taśmy FH28K-50S-0.5SH, linie obrazu z rezystorami, start panelu (`scripts/hmi_linie.py`) | rew. B 1.01.2027 (zmieniony tylko pin 50: wprost do masy) — do przeglądu |
+| H5 | Podświetlenie ekranu: TLD5097EP, SEPIC (`scripts/podswietlenie.py`) | rew. A 1.01.2027 — do przeglądu |
 | H6 | CAN TJA1043 i wybudzanie | — |
 | H7 | Przyciski z podświetleniem, pomiary, czujnik światła (`scripts/drabinka_hmi.py`) | — |
 | H8 | Złącze główne M12, dioda serwisowa, pola testowe | — |

@@ -1,6 +1,6 @@
 """Arkusz H4 (HMI) — Ekran: gniazdo taśmy panelu RVT35HITNWC00-B, rezystory linii obrazu, łącze ustawień sterownika ILI9488.
 
-Decyzje Pawła 31.12.2026: panel (produkt.md H.3), gniazdo FH28K-50S-0.5SH (8.5); 1.01.2027: drabinki EXB38V470JV, zamiana grup R i B. Wartości: scripts/hmi_linie.py.
+Decyzje Pawła 31.12.2026: panel (produkt.md H.3), gniazdo FH28K-50S-0.5SH (8.5); 1.01.2027: drabinki EXB38V470JV, zamiana grup R i B, pin 50 wprost do masy (rew. B). Wartości: scripts/hmi_linie.py.
 Źródła: Riverdi RVT35HITNWC00-B V1.0A (rysunek s. 6, rozdz. 5, 6, 9, 10); ILI9488 V090 (rozdz. 3.3, 4.8.3, 13.4, 17.4.3, 17.4.4);
 Bridgetek BRT_000302 v1.2 (rozdz. 4.5, tab. 4-13, 6-4, 6-11) i BRT_000325 v1.0 (płytka producenta ME817EV); Hirose FH28 (s. 2, 3, 6); Panasonic EXB (AOC0000C14).
 """
@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H4', 'Ekran — gniazdo taśmy, linie obrazu, ustawianie panelu'
-REW, DATA = 'A', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — rew. A'
+REW, DATA = 'B', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. B, tylko pin 50'
 RV, IL, BT = 'RVT35HITNWC00-B', 'ILI9488', 'BRT_000302'
 PL = {'R': 'czerwony', 'G': 'zielony', 'B': 'niebieski'}
 
@@ -33,7 +33,7 @@ def rysuj():
     a = Arkusz(NR, TYTUL, REW, DATA, STATUS)
     E = a.element
     E('J401', 'gniazdo taśmy 50 × 0,5 mm', 'FH28K-50S-0.5SH — decyzja Pawła 31.12.2026', 'SMD, styki od spodu',
-      'produkt.md 8.5. Karta FH28: 0,5 A na styk, −40…+105 °C, taśma 0,30 ± 0,05 mm; taśma panelu ma 0,30 mm. U nas najwyżej 80 mA')
+      'produkt.md 8.5. Dane FH28K (DigiKey): 0,5 A na styk, 50 V, −40…+125 °C, taśma 0,30 mm — taśma panelu ma 0,30 mm. U nas najwyżej 80 mA')
     for i in range(1, 8):
         E(f'RN40{i}', '4 × 47 Ω 5 %', 'EXB38V470JV — decyzja Pawła 1.01.2027', '1206, 8 pól',
           'jw.' if i > 1 else 'Bez nich zegar obrazu cofa się o 0,31 V, z nimi o najwyżej 0,11 V; ustawienie danych 16,9 ns wobec 15 ns (hmi_linie.py p. 2 i 3). Producent daje w tym miejscu 33 Ω (ME817EV). AEC-Q200, −55…+125 °C')
@@ -66,7 +66,7 @@ def rysuj():
     X1 = 57.0
     def gnd(p):
         a.pin('J401', p, 'GND', J[p]); a.kreska([J[p], (J[p][0] + 1.2, J[p][1])], 'GND'); a.masa((J[p][0] + 1.2, J[p][1]))
-    for p in ('42', '48'):
+    for p in ('42', '48', '50'):
         gnd(p)
     # pin 1: masa u góry, obok niej pin 2 z zasilaniem i pinami trybu
     a.pin('J401', '1', 'GND', J['1']); a.kreska([J['1'], (J['1'][0] + 1.2, J['1'][1])], 'GND'); a.masa((J['1'][0] + 1.2, J['1'][1]), gora=True)
@@ -91,7 +91,7 @@ def rysuj():
     a.pin('J401', '38', 'VDD3_15', J['38']); a.kreska([J['38'], (68.0, y38)], 'VDD3_15'); a.zewnetrzna((68.0, y38), 'VDD3_15', 'H1', 'right')
     for p in ('43', '44', '45', '46', '47'):
         a.nc('J401', p, J[p], '')
-    for p, s in (('49', 'BL_ANODE'), ('50', 'BL_CATHODE')):
+    for p, s in (('49', 'BL_ANODE'),):
         a.pin('J401', p, s, J[p]); a.kreska([J[p], (68.0, J[p][1])], s); a.zewnetrzna((68.0, J[p][1]), s, 'H5', 'right')
     xm = 53.6
     for p in ('MP1', 'MP2'):
@@ -117,7 +117,7 @@ def uzasadnienia(a):
         ('6', 'Reset z procesora (PB10), aktywny niskim; R401 trzyma go do startu programu.'), ('35', f'Wyjście nieużywane — zostaje wolne ({IL} rozdz. 3.3).'),
         ('36', 'Odczyt identyfikatora i stanu panelu (PB14).'), ('37', 'Dane ustawień z procesora (PB15).'), ('38', f'Nieużywany w SPI — na stałe wysoki ({IL} rozdz. 3.3).'),
         ('39', 'Zegar SPI, 5 MHz (PB13).'), ('40', 'Polecenie / dana (PB11).'), ('41', 'Wybór panelu na SPI (PB12).'), ('42', 'Masa.'), ('48', 'Masa.'),
-        ('49', 'Podświetlenie, plus (arkusz H5); 80 mA.'), ('50', 'Podświetlenie, minus (arkusz H5); 80 mA.'), ('MP1', 'Blaszka mocująca gniazda — masa.'), ('MP2', 'Blaszka mocująca gniazda — masa.')]:
+        ('49', 'Podświetlenie, plus (arkusz H5); 80 mA.'), ('50', 'Podświetlenie, minus — wprost do masy, bo prąd diod mierzony jest po stronie plusa (H5). Decyzja Pawła 1.01.2027.'), ('MP1', 'Blaszka mocująca gniazda — masa.'), ('MP2', 'Blaszka mocująca gniazda — masa.')]:
         U('J401', p, t)
     for p in ('43', '44', '45', '46', '47'):
         U('J401', p, 'Dotyk nieużywany (obsługa przyciskami) — bez zasilania i bez połączenia.')
