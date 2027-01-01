@@ -13,7 +13,7 @@ def main(plik,wy,dpi=130,siatka=False):
         if side=='F':
             a.add_patch(Rectangle(SZKLO[:2],SZKLO[2]-SZKLO[0],SZKLO[3]-SZKLO[1],fill=False,ec='#2266cc',lw=1.4,ls='--')); a.add_patch(Rectangle(TFT[:2],TFT[2]-TFT[0],TFT[3]-TFT[1],fill=False,ec='#2266cc',lw=.9,ls=':'))
             for q in TASMA: a.add_patch(Rectangle(q[:2],q[2]-q[0],q[3]-q[1],fc='#e8c07a',ec='#a06a10',lw=.8,alpha=.35))
-            a.text(11,29,'taśma ekranu\nzawinięta pod spód',fontsize=12,ha='center',color='#7a4b14'); a.text(1,59.2,'szkło ekranu',fontsize=10,color='#2266cc')
+            a.add_patch(Rectangle(PAS[:2],PAS[2]-PAS[0],PAS[3]-PAS[1],fc='none',ec='#b03030',lw=1.2,hatch='//',alpha=.55)); a.text((PAS[0]+PAS[2])/2,30,'wolne 7 mm',rotation=90,fontsize=11,ha='center',va='center',color='#b03030',bbox=dict(fc='white',ec='none',pad=2)); a.text(11,29,'taśma ekranu\nidzie nad częściami',fontsize=12,ha='center',color='#7a4b14'); a.text(1,59.2,'szkło ekranu',fontsize=10,color='#2266cc')
         a.add_patch(Polygon([(M12[0]+x/1.04,M12[1]+y/1.04) for x,y in SZESC],fill=side=='B',fc='#dddddd',ec='#555',lw=1.2,ls='-' if side=='B' else ':'))
         for i,(x,y,rw) in enumerate(OTWORY): a.add_patch(Circle((x,y),rw,fill=False,ec='#c0f',lw=.7,ls=':')); a.add_patch(Circle((x,y),PODKLADKA,fill=False,ec='#888',lw=.7)); a.add_patch(Circle((x,y),1.6,fc='white',ec='k',lw=1)); a.text(x,y+.1,f'H{i+1}',ha='center',va='center',fontsize=7)
         for r,(x,y,rot,s) in U.items():

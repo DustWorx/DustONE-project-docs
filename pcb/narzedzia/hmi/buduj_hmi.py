@@ -88,7 +88,7 @@ def main():
     o.append(plaszczyzna('GND_plaszczyzna','GND',['In1.Cu','In2.Cu'],pr(.4,.4,W-.4,H-.4)))
     for i,(x,y,_) in enumerate(OTWORY): o.append(zakaz(f'OTWOR_H{i+1}_bez_miedzi',['F.Cu','B.Cu'],kolo(x,y,4),False,False,True))
     hx,hy=P['H801'][:2]; o.append(zakaz('OTWOR_H801_tylko_CHASSIS',['In1.Cu','In2.Cu'],kolo(hx,hy,4),False,False,True))
-    o.append(zakaz('TASMA_EKRANU_bez_elementow',['F.Cu'],[(0,9),(9,9),(9,5.27),(23,5.27),(23,17.25),(39,17.25),(39,42.75),(23,42.75),(23,51.9),(9,51.9),(9,51),(0,51)]))
+    o.append(zakaz('PAS_PRZED_GNIAZDEM_TASMY_bez_elementow',['F.Cu'],pr(*PAS)))
     open(f'{PROJ}/{NAZWA}.kicad_pcb','w',encoding='utf-8',newline='\n').write('\n'.join(o)+'\n)\n')
     zas=[s for s in sieci if s in('VDD3_15','VDD5_CAN','VDD1_2','GND','CHASSIS','VDDA')]; moc=[s for s in sieci if s in('HMI_PWR','VBAT_HMI','VBAT_BUCK','BUCK_SW','BL_SW','BL_SEC','BL_ANODE','BL_CS_P') or s.startswith('BL_VOUT')]
     kl=lambda n,c,t,vd,vh,kol: dict(bus_width=12,clearance=c,diff_pair_gap=.2,diff_pair_via_gap=.25,diff_pair_width=.2,line_style=0,microvia_diameter=.3,microvia_drill=.1,name=n,pcb_color=kol,schematic_color='rgba(0, 0, 0, 0.000)',track_width=t,via_diameter=vd,via_drill=vh,wire_width=6)

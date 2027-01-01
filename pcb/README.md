@@ -259,8 +259,9 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | Cecha | Wartość |
 |---|---|
 | Wymiary | 99,5 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 i In2 — masa |
-| Elementy | 158: 22 na F (strona od ekranu), 136 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
-| F | J401 (taśma), J201, U701 (czujnik światła), RT701, diody, pola testowe i cztery kondensatory U301, dla których nie ma miejsca na B. Pod taśmą ekranu żadnych elementów — obszar zakazany w pliku |
+| Elementy | 158: 41 na F (strona od ekranu), 117 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
+| F | J401 (taśma), J201, U701 (czujnik światła), RT701, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
+| Pod taśmą ekranu | części do 1,2 mm wysokości (uwaga Pawła 1.01.2027: taśma jest giętka i idzie nad nimi). Wolny tylko pas 7 mm przed gniazdem J401 — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo. Zapas do układów na taśmie 1,08 mm: szczelina 4 − tolerancja panelu 0,3 − taśma z układami 1,5 − najwyższa część 1,12 (SOT-23) |
 | B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401 |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką; nic pod nim nie stoi, więc każdą część da się wylutować |

@@ -4,6 +4,9 @@ F = strona od ekranu (szczelina 4 mm do tyłu panelu), B = strona od tylnej ści
 from dane_hmi import *
 W,H=99.5,60.0; SZKLO=(0,.22,93.34,59.78); TFT=(2.65,2.77,85.59,57.23); TASMA=[(0,5.27,23,51.9),(23,17.25,44.9,42.75)]   # szeroka część taśmy i końcówka po zawinięciu
 SZCZELINA_F,SZCZELINA_B=4.0,5.0
+# Pod taśmą stoją niskie części (uwaga Pawła 1.01.2027); wolny tylko pas przed gniazdem: usztywniony koniec taśmy ma ok. 6,0 mm (rysunek Riverdi s. 6, odczyt ze skali) i wchodzi w gniazdo poziomo, 0,7 mm nad płytką
+PAS=(32.2,15.0,39.2,45.0)
+USZTYWNIENIE,TASMA_GRUBA,PANEL_TOL,POD_TASMA=6.0,1.5,0.3,1.2   # taśma z układami po stronie płytki (MAX 1,50), tolerancja grubości panelu, najwyższa część pod taśmą
 PODKLADKA=3.5; OTWORY=[(3.8,3.8,5.0),(3.8,H-3.8,5.0),(W-3.8,H-3.8,5.0)]   # czwarta śruba to H801 (metalizowana) przy złączu M12
 M12=(84.0,9.8)
 STALE={
@@ -11,6 +14,11 @@ STALE={
  'J401':(46.5,30.0,270,'F'),'U701':(96.4,30.0,0,'F'),'J201':(89.45,27.0,0,'F'),'C305':(58.5,28.25,0,'F'),'RT701':(50.0,52.0,0,'F'),
  # pojemności przy pinach 24, 25, 27 i 28 układu U301: po drugiej stronie płytki, bo z prawej stoi kwarc
  'C308':(68.8,27.5,0,'F'),'C302':(68.8,29.5,0,'F'),'C309':(68.8,31.5,0,'F'),
+ # pod taśmą ekranu (uwaga Pawła 1.01.2027): pomiar przycisków i 12 V w dwóch kolumnach, sygnał z góry na dół do pinów 15 i 17 procesora; pomiar 5 V przy pinie 69
+ 'R702':(29.5,12.0,270,'F'),'Q701':(29.5,15.5,90,'F'),'C702':(30.45,19.3,270,'F'),'R703':(28.45,19.3,270,'F'),
+ 'R704':(25.0,12.0,270,'F'),'Q702':(25.0,15.5,90,'F'),'C703':(25.95,19.3,270,'F'),'R705':(23.95,19.3,270,'F'),
+ 'R706':(26.0,43.0,90,'F'),'R707':(28.0,43.0,270,'F'),'C704':(30.0,43.0,270,'F'),
+ 'R301':(62.6,21.0,90,'F'),'R302':(60.6,21.0,90,'F'),'C705':(36.3,15.8,270,'B'),'R708':(38.3,15.8,90,'B'),
  # złącze główne, śruba z masą obudowy, układ graficzny z drabinkami
  'J801':(*M12,270,'B'),'H801':(W-3.8,3.8,0,'B'),'U301':(60.8,28.5,90,'B'),'U302':(77.5,24.5,0,'B'),'U201':(33.0,31.0,90,'B'),'D601':(87.7,21.5,270,'B'),'U601':(88.0,34.0,270,'B'),
  # przetwornica podświetlenia (H5): pętla Q501 – C502 – D501 – C503 – R501
@@ -28,7 +36,7 @@ STALE={
  'C601':(86.7,28.0,270,'B'),'R504':(18.3,3.3,0,'B'),'C507':(18.3,5.3,0,'B'),'R508':(18.3,7.3,0,'B'),'R505':(18.3,9.3,0,'B'),'R510':(14.8,3.3,180,'B'),'R511':(14.8,5.3,0,'B'),'R507':(14.8,7.3,180,'B'),'C505':(14.8,9.3,0,'B'),
 }
 for i,y in enumerate((43.6,39.9,36.2,32.5,28.8,25.1,21.4)): STALE[f'RN40{i+1}']=(51.5,y,180,'B')
-for i in range(6): STALE[f'D80{i+1}']=(57.0+4.6*i,55.0,0,'F')
+for i in range(6): STALE[f'D80{i+1}']=(57.0+4.6*i,55.0,0,'F'); STALE[f'R80{i+2}']=(57.0+4.6*i,52.6,0,'F')   # rezystor nad swoją diodą
 for i in range(8): STALE[f'TP80{i+1}']=(57.0+4.6*i,50.0,0,'F')
 SZESC=[(-10.7,0),(-5.35,-9.27),(5.35,-9.27),(10.7,0),(5.35,9.27),(-5.35,9.27)]   # kołnierz M12 po obrocie, 0,4 mm zapasu
 # przywiązania: element → (element.pole, waga)
@@ -54,6 +62,7 @@ WAGA_SIECI={'FLASH_SCK':4,'FLASH_IO0':3,'FLASH_IO1':3,'FLASH_IO2':3,'FLASH_IO3':
 START={}
 # miejsca zakazane: x0, y0, x1, y1, strona. Kołnierz M12 (nic pod nim: każdą część da się wylutować), pas linii od U301 do drabinek, pole wokół śrub, góra pod taśmą
 ZAKAZ=[(M12[0]-10.7,M12[1]-2.6,M12[0]+10.7,M12[1]+2.6,'B'),(M12[0]-9.2,M12[1]-5.2,M12[0]+9.2,M12[1]+5.2,'B'),(M12[0]-7.7,M12[1]-9.27,M12[0]+7.7,M12[1]+9.27,'B'),(47.3,19.5,49.95,45.4,'B'),(53.05,19.5,55.65,45.4,'B'),(55.65,33.6,61.5,45.4,'B')]
+ZAKAZ+=[(*PAS,'F'),(47.45,15.5,53,44.5,'F'),(42.5,12.5,53.5,19.3,'B')]   # pas przed gniazdem; wyjście linii obrazu z gniazda; przejście linii procesor – układ graficzny
 OBSZAR={'U702':(62,30,98.7,59.2),'U102':(66,30,98.7,59.2)}   # element → prostokąt, w którym ma stać
 # luz na ścieżki dookoła części, którą program sam ustawia [mm]; części ustawione ręcznie mają swój obrys
 def luz(r):
