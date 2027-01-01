@@ -254,7 +254,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 ## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
 
-**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — do przeglądu Pawła.** Ścieżek jeszcze nie ma (418 połączeń do poprowadzenia). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunek obu stron: `DustONE-HMI/rozmieszczenie.png`. Reguły prowadzenia ścieżek i opisów te same co dla ECU.
+**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — w toku** (418 połączeń do poprowadzenia). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunek obu stron: `DustONE-HMI/rozmieszczenie.png`. Reguły prowadzenia ścieżek i opisów te same co dla ECU.
 
 | Cecha | Wartość |
 |---|---|
