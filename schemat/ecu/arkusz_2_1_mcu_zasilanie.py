@@ -15,7 +15,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '2.1', 'Procesor — zasilanie, zegary, reset, SWD'
 REW, DATA = 'F', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — tylko opis procesora'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 DS = 'ST DS12712 Rev 1'
 AN = 'ST AN5093 Rev 2'
 TI = 'TPS65381A-Q1 SLVSDJ1A'

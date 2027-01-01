@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = '2.2', 'Procesor — przydział pinów I/O'
 REW, DATA = 'O', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — tylko opis procesora'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 
 # pin -> (port, sieć, arkusz docelowy, opis z produkt.md 3.1). Sieć None = wolny (NC).
 PINY = {

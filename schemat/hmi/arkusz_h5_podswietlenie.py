@@ -11,7 +11,7 @@ import schemdraw.elements as elm
 
 NR, TYTUL = 'H5', 'Podświetlenie ekranu — przetwornica 80 mA'
 REW, DATA = 'B', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — tylko uwaga PCB'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 SP = 'podswietlenie.py'
 TL = 'Infineon TLD5097EP Rev. 1.00'
 PIN_U = [('14', 'IN', 'L'), ('13', 'EN/PWMI', 'L'), ('5', 'ST', 'L'), ('10', 'SET', 'L'), ('8', 'COMP', 'L'), ('11', 'FREQ/SYNC', 'L'),

@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
 REW, DATA = 'F', '2027-01-01'
-STATUS = 'DO PRZEGLĄDU — procesor'
+STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
 DS = 'ST DS12288 Rev 6'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
