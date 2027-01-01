@@ -1168,7 +1168,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 
 **Rezystory linii obrazu (arkusz H4, decyzja Pawła 1.01.2027):** 7 drabinek Panasonic EXB38V470JV (4 × 47 Ω ±5 %, 1206, AEC-Q200, −55…+125 °C) przy układzie graficznym — tłumią odbicia i przesłuchy w taśmie (`scripts/hmi_linie.py`, Z73). Dostępność 1.01.2027: TME 15 000, DigiKey ok. 36 900 szt.
 
-**Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Wyjątek: złącze programowania J201 (Samtec FTSH-105-01-L-DV-007-K, jak w ECU, ok. 5,6 mm) — nad nim wgłębienie w ścianie co najmniej 1,5 mm, ok. 14 × 8 mm (decyzja Pawła 31.12.2026, arkusz H2). Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
+**Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Złącze programowania J201 (Samtec FTSH-105-01-L-DV-007-K, jak w ECU, ok. 5,6 mm), diody serwisowe i pola testowe są na stronie od ekranu (decyzja Pawła 1.01.2027), więc wgłębienie w ścianie nie jest potrzebne. Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
 
 **Przydział styków — decyzja Pawła 31.12.2026.** Kolory żył z karty wtyku (s. 3). Styki 1–7 leżą na okręgu, 8 w środku.
 
@@ -1196,6 +1196,23 @@ Powód kolejności: +12 V sąsiaduje z masą (zwarcie wyłącza bezpiecznik F540
 **Do sprawdzenia na prototypie:** drgania (luzowanie nakrętki, luty styków) i szczelność z połączonym wtykiem (T-ENV-005).
 
 **Odrzucone 31.12.2026:** Deutsch DTM04-4P (cztery obwody, osobny przepust na przyciski), Molex Mini50 34792-8080 (nieszczelny, wtyk 34791-0080 NRND), Binder 99 0486 12 08 (−40 °C, ale tylko IP67 i zaciski śrubowe).
+
+### 8.6 Płytka HMI — obrys i położenie (1.01.2027, decyzje Pawła)
+
+Wymiary w mm od lewego górnego rogu płytki, patrząc od strony kierowcy. Projekt i kontrole: `pcb/README.md`, rozdz. „Płytka HMI”.
+
+| Co | Wartość | Dlaczego |
+|---|---|---|
+| Obrys | 99,5 × 60, naroża R 2 | 6 mm szersza od szkła (93,34) po stronie czujnika światła; do 100 mm taniej w JLCPCB (5 szt.: 8 $ wobec 29 $ przy 106 mm, kalkulator 1.01.2027) |
+| Warstwy | 4, laminat TG155 | obie wewnętrzne to masa; jeśli ścieżki się nie zmieszczą, wracamy do 6 |
+| Ekran | szkło od x = 0; taśma z lewej, zawinięta pod ekran do gniazda J401 (46,5; 30) | rysunek Riverdi s. 6; kierunek taśmy z rysunku gniazda Hirose |
+| Śruby | 4 × M3: (3,8; 3,8), (3,8; 56,2), (95,7; 56,2) i metalizowana H801 (95,7; 3,8) | rogi, pod ekranem; przykręcone do tylnej ściany |
+| Złącze M12 (J801) | środek (84,0; 9,8), prawy górny róg | wybór Pawła; w środku płytki przecinałoby linie obrazu. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
+| Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |
+| J201 | (89,5; 27), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
+| Diody serwisowe, pola testowe | rzędy y = 55 i y = 50, x od 57 | widać je po odchyleniu ekranu na taśmie; HMI przy tym działa |
+
+Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 3,6 mm od strony ściany (L501).
 
 ---
 
@@ -1327,7 +1344,8 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
 | Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
 | Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
-| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda. Nad złączem programowania J201 wgłębienie w ścianie ≥ 1,5 mm, ok. 14 × 8 mm |
+| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda |
+| Miejsce na płytkę | Płytka 99,5 × 60 mm przykręcona 4 × M3 **do tylnej ściany**, zanim założy się ekran; słupek przy złączu M12 z gołym metalem (śruba H801 łączy obudowę z masą). Od ściany: 5 mm, płytka 1,6 mm, 4 mm, panel 5,7 mm. Nad czujnikiem światła okienko z przezroczystym pręcikiem sięgającym tuż nad czujnik. Położenie otworów: rozdz. 8.6 |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
 | Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |
 | Widoczność nocna | Regulowana jasność podświetlenia |

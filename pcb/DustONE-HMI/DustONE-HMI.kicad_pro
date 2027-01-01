@@ -1,0 +1,209 @@
+{
+ "board": {
+  "design_settings": {
+   "defaults": {
+    "board_outline_line_width": 0.1,
+    "copper_line_width": 0.2,
+    "silk_line_width": 0.12,
+    "silk_text_size_h": 0.8,
+    "silk_text_size_v": 0.8,
+    "silk_text_thickness": 0.12
+   },
+   "rules": {
+    "min_clearance": 0.15,
+    "min_track_width": 0.15,
+    "min_via_diameter": 0.5,
+    "min_through_hole_diameter": 0.25,
+    "min_via_annular_width": 0.1,
+    "min_copper_edge_clearance": 0.3,
+    "min_hole_clearance": 0.25,
+    "min_hole_to_hole": 0.25,
+    "min_silk_clearance": 0.0,
+    "min_text_height": 0.7,
+    "min_text_thickness": 0.1,
+    "solder_mask_clearance": 0.0,
+    "solder_mask_min_width": 0.0,
+    "solder_mask_to_copper_clearance": 0.0,
+    "use_height_for_length_calcs": true
+   },
+   "rule_severities": {
+    "courtyards_overlap": "error",
+    "silk_overlap": "ignore",
+    "silk_over_copper": "ignore",
+    "silk_edge_clearance": "ignore",
+    "lib_footprint_issues": "ignore",
+    "lib_footprint_mismatch": "ignore",
+    "text_thickness": "ignore",
+    "text_height": "ignore",
+    "unconnected_items": "warning",
+    "extra_footprint": "ignore",
+    "missing_footprint": "error",
+    "net_conflict": "error",
+    "footprint_type_mismatch": "ignore",
+    "npth_inside_courtyard": "ignore",
+    "pth_inside_courtyard": "ignore",
+    "starved_thermal": "warning"
+   },
+   "track_widths": [
+    0.0,
+    0.15,
+    0.2,
+    0.3,
+    0.5,
+    1.0,
+    2.0,
+    3.0
+   ],
+   "via_dimensions": [
+    {
+     "diameter": 0.0,
+     "drill": 0.0
+    },
+    {
+     "diameter": 0.5,
+     "drill": 0.25
+    },
+    {
+     "diameter": 0.6,
+     "drill": 0.3
+    },
+    {
+     "diameter": 0.8,
+     "drill": 0.4
+    }
+   ]
+  }
+ },
+ "meta": {
+  "filename": "DustONE-HMI.kicad_pro",
+  "version": 1
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "bus_width": 12,
+    "clearance": 0.15,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "Default",
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.15,
+    "via_diameter": 0.5,
+    "via_drill": 0.2,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 0.2,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "MOC",
+    "pcb_color": "rgb(194, 90, 0)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.8,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   },
+   {
+    "bus_width": 12,
+    "clearance": 0.15,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "ZASILANIE",
+    "pcb_color": "rgb(0, 120, 60)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "track_width": 0.3,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   }
+  ],
+  "meta": {
+   "version": 3
+  },
+  "net_colors": null,
+  "netclass_assignments": null,
+  "netclass_patterns": [
+   {
+    "netclass": "MOC",
+    "pattern": "BL_ANODE"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "BL_SEC"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "BL_SW"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "BL_VOUT"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "BUCK_SW"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "HMI_PWR"
+   },
+   {
+    "netclass": "MOC",
+    "pattern": "VBAT_HMI"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "CHASSIS"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "GND"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD3_15"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDD5_CAN"
+   },
+   {
+    "netclass": "ZASILANIE",
+    "pattern": "VDDA"
+   }
+  ]
+ },
+ "libraries": {
+  "pinned_footprint_libs": [
+   "DustONE"
+  ],
+  "pinned_symbol_libs": [
+   "DustONE"
+  ]
+ },
+ "pcbnew": {
+  "last_paths": {},
+  "page_layout_descr_file": ""
+ },
+ "schematic": {
+  "legacy_lib_dir": "",
+  "legacy_lib_list": []
+ },
+ "sheets": [],
+ "text_variables": {}
+}

@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H8', 'Złącze główne, obudowa, diody serwisowe, pola testowe'
-REW, DATA = 'B', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'C', '2027-01-01'
+STATUS = 'DO PRZEGLĄDU — rew. C'
 SP = 'hmi_zlacze.py'
 # styk, kolor żyły wtyku, nazwa pinu, sieć w HMI, arkusz, pin J8101 w ECU (None: przewód idzie do przycisków)
 STYKI = [('1', 'biały', '+12V', 'HMI_PWR', 'H1 D101', '10'), ('2', 'brązowy', 'GND', 'GND', None, '21'), ('3', 'zielony', 'CANH', 'CANH', 'H6 D601', '9'),
@@ -52,7 +52,7 @@ def rysuj():
         E(d, f'LED {kol}', f'dowolna, np. {nr} — wybiera Paweł', '0603', f'„{napis}”: {opis}. Zwykła dioda 0603 w tym kolorze, ok. 2 V (decyzja Pawła 1.01.2027)')
         E(r, '2,2 kΩ 1 %' if v5 else '1,0 kΩ 1 %', 'do doboru', '0603', f'Ogranicza prąd diody {napis} do {"1,2–1,6" if v5 else "0,7–1,6"} mA ({SP} p. 5)')
     for ref, siec, napis, opis in POLA:
-        E(ref, 'pole testowe Ø 1,5 mm', 'bez zakupu — miedź na płytce', 'pole na spodzie', f'Opis na płytce „{napis}”: {opis}')
+        E(ref, 'pole testowe Ø 1,5 mm', 'bez zakupu — miedź na płytce', 'pole od strony ekranu', f'Opis na płytce „{napis}”: {opis}')
 
     # ================= złącze =================
     PIN = [(n, naz, 'R') for n, _, naz, *_ in STYKI]
@@ -97,7 +97,7 @@ def rysuj():
         a.kropka((58.5, 22.6 - 2.0 * i), 'GND')
 
     # ================= pola testowe =================
-    a.ax.text(10, 10.6, 'Pola testowe (na spodzie, od strony tylnej ściany)', fontsize=9, fontweight='bold')
+    a.ax.text(10, 10.6, 'Pola testowe (od strony ekranu)', fontsize=9, fontweight='bold')
     x = 12.0
     for ref, siec, napis, _ in POLA:
         pole(a, ref, (x, 7.0), siec, napis)
@@ -121,7 +121,7 @@ def uzasadnienia(a):
         'Diody: widać je tylko przy otwartej obudowie. 3V15 i 5V świecą wprost z szyn, więc działają także bez programu; pozostałe zapala procesor. W uśpieniu obie szyny są wyłączone i wszystkie diody gasną. '
         'Diody na 12 V nie ma, bo świeciłaby też w uśpieniu: ok. 1 mA wobec 0,065 mA całego HMI. Można wlutować dowolną LED 0603 ok. 2 V; niebieska i biała potrzebują ok. 3 V i na 3,15 V mogą nie zaświecić.',
         'PA9 i PA10 w stanie wysokim włączają wewnątrz procesora oporniki 5,1 kΩ na PB6 i PB4, dopóki program tego nie wyłączy. W HMI oba te piny są wolne, więc nic się nie dzieje.',
-        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm. C801 i R801 tuż przy H801, krótko do masy. Diody w jednym rzędzie na spodzie, od strony tylnej ściany, z opisem i zaznaczoną katodą; czujnik światła jest na górze, więc płytka go zasłania. Pola testowe z opisem na płytce; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
+        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm, pod kołnierzem nic. C801 i R801 tuż przy H801, krótko do masy. Diody w jednym rzędzie na stronie od ekranu (decyzja Pawła 1.01.2027: tył zasłania ściana), z opisem i zaznaczoną katodą; na czujnik światła dają najwyżej 0,3 lx wobec progu 10 lx. Pola testowe obok diod, z opisem na płytce; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
         'Żadnych pól na szybkich liniach ekranu i kwarcach — ich przebieg zmieniłby się od samego pola.',
     ]
     for n, kol, naz, siec, cel, ecu in STYKI:

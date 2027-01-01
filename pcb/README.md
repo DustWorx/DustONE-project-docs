@@ -1,4 +1,6 @@
-# Płytka ECU „Dust ONE” — projekt KiCad
+# Płytki „Dust ONE” — projekty KiCad
+
+Najpierw płytka ECU; **płytka HMI ma osobny rozdział na końcu pliku**.
 
 `DustONE-ECU/DustONE-ECU.kicad_pro` otwiera się w KiCad 7 i nowszych (u Pawła KiCad 10). Fusion: import `.kicad_pro` / `.kicad_sch` / `.kicad_pcb`. **Projekt powstaje z netlisty i BOM repozytorium** — zmiana na arkuszu schematu wymaga ponownego uruchomienia narzędzi, nie ręcznej poprawki sieci.
 
@@ -249,3 +251,25 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 **Czego dokumenty nie potwierdzą:** czy dostarczona część odpowiada swojemu rysunkowi. Dlatego przed zamówieniem płytek warto wydrukować płytkę 1 : 1 i przyłożyć złącza J8101, J3101, J6201, kondensatory C3101 i C3102 oraz gniazdo BT1301. Producent płytki potwierdza mostki maski między polami U2101 i U7102 (0,15–0,2 mm).
 
 Źródła wymiarów: GCT USB4720 rev. B; TE 776163 rev. K1; Molex SD-19427-020 i katalog 987650-2181 (str. 17); Renata SMTU (E = 5,4 mm); Bourns MF-SM (B ≤ 3,18 mm); Vishay WSR3 (karta 30197); Infineon PG-TSDSO-14-22 (≤ 1,15 mm), PG-DSO-20-88 (≤ 2,6 mm), PG-DFN-8-1 (1,75 ± 0,1 mm); TI SLLSFW6B (DP0028A, ≤ 2,65 mm); Infineon PG-DFN-8-1, PG-DSO-20-88, PG-TO263-7-11 (rysunki footprintów, infineon.com); TI DP0028A (opcja HV); TDK SPM7054VC-D; reszta — biblioteki KiCad 7. Kondensatory przy śrubach: [Murata](https://article.murata.com/article/strain-crack-mechanism-and-preventive-measures-for-mlcc), [TDK](https://product.tdk.com/en/contact/faq/capacitors-0089.html).
+
+## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
+
+**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — do przeglądu Pawła.** Ścieżek jeszcze nie ma (418 połączeń do poprowadzenia). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunek obu stron: `DustONE-HMI/rozmieszczenie.png`. Reguły prowadzenia ścieżek i opisów te same co dla ECU.
+
+| Cecha | Wartość |
+|---|---|
+| Wymiary | 99,5 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 i In2 — masa |
+| Elementy | 158: 22 na F (strona od ekranu), 136 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
+| F | J401 (taśma), J201, U701 (czujnik światła), RT701, diody, pola testowe i cztery kondensatory U301, dla których nie ma miejsca na B. Pod taśmą ekranu żadnych elementów — obszar zakazany w pliku |
+| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401 |
+| Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
+| Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką; nic pod nim nie stoi, więc każdą część da się wylutować |
+| Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
+| Pamięć U302 | 5,6 mm od U301; najdłuższa linia 23 mm, ok. 8 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm, do powtórzenia na gotowych ścieżkach) |
+
+**Kolejność (`narzedzia/hmi/`; F = zwykły Python, P = Python z KiCad):**
+
+1. `F biblioteka_hmi.py` — footprinty: 19 kopii sprawdzonych z ECU i 13 własnych, głównie z rysunków producentów.
+2. `uklad_hmi.py` — obrys, elementy ustawione ręcznie, przywiązania do pinów (dane); `F rozmiesc_hmi.py [s] [prób] [--od układ]` — resztę układa `sa.cpp` (płytka w odbiciu lustrzanym), wynik `uklad_hmi.txt`; `F rysuj_hmi.py układ obraz` — rysunek obu stron.
+3. `F schemat_hmi.py` — schemat połączeń KiCad z netlisty; `F buduj_hmi.py` — płytka, klasy sieci, reguły, opisy, logo.
+4. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC.
