@@ -112,8 +112,8 @@ ZAMIENNIKI = {
 
 # --- poza płytką: (grupa, numer, producent, opis, ilość, uwaga) ---
 POZA_PLYTKA = [
-    ('Ekran', 'RVT35HITNWC00-B', 'Riverdi', 'goły panel 3,5 cala 480 × 320, szkło klejone, taśma 50 żył', 1,
-     'sklep producenta riverdi.com; stanu i terminu strona nie podaje — zapytać przed zamówieniem płytek. Nie mylić z RVT35HHB… (moduł 320 × 240) ani RVT35HITNWN00 (bez klejonego szkła)'),
+    ('Ekran', 'SM-RVT35HITNWC00-B', 'Riverdi', 'goły panel 3,5 cala 480 × 320, szkło klejone, taśma 50 żył', 1,
+     'TME 10 szt., Mouser 17 szt. (odczyt 31.12.2026); w karcie producenta numer bez „SM-”. Nie mylić z RVT35HHB… (moduł 320 × 240) ani RVT35HITNWN00 (bez klejonego szkła)'),
     ('Wtyk główny (J801)', 'M12A-08BFFM-SL8D01', 'Amphenol LTW', 'wtyk M12 kod A, 8 styków żeńskich, z przewodem 1 m', 1, 'TME 16 szt. (symbol 12-08AFFM-SL7A01), 50 szt. 5.03.2027 (odczyt 31.12.2026)'),
     ('Przyciski P1–P4', '', '', 'R 2,26 kΩ, 1,50 kΩ, 499 Ω i 118 Ω, 1 %, 100 ppm/K, ≥ 0,25 W — po jednym', 4, 'przy przyciskach na kierownicy, zalane; numery dowolne (produkt.md 8.3)'),
     ('Złącze przycisków', 'DTM04-3P', 'TE Deutsch', 'złącze 3-stykowe w odgałęzieniu wiązki, z drugą połową i stykami', 1, 'produkt.md 8.1 H.9; pełne numery kompletu dobierze się przy wiązce'),
