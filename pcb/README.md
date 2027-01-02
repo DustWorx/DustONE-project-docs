@@ -254,7 +254,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 ## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
 
-**Stan 2.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — pierwsza wersja odrzucona przez Pawła 2.01.2027 (nieporządek, dziwne załamania); poprowadzone od nowa 2.01.2027, do przeglądu** (418 połączeń, brakuje 0; DRC bez uwag; reguły prowadzenia i porządku: 0 wad). Za zgodą Pawła drobne elementy i 20 sygnałów procesora przestawione pod proste ścieżki; obrys, śruby, złącze M12, gniazdo taśmy, czujnik światła i odstępy 3 mm bez zmian. Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU, a do tego zasady porządku (niżej).
+**Stan 2.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — pierwsza wersja odrzucona przez Pawła 2.01.2027 (nieporządek, dziwne załamania); poprowadzone od nowa i przyjęte przez Pawła 2.01.2027** (418 połączeń, brakuje 0; DRC bez uwag; reguły prowadzenia i porządku: 0 wad). Za zgodą Pawła drobne elementy i 20 sygnałów procesora przestawione pod proste ścieżki; obrys, śruby, złącze M12, gniazdo taśmy, czujnik światła i odstępy 3 mm bez zmian. Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU, a do tego zasady porządku (niżej).
 
 | Cecha | Wartość |
 |---|---|

@@ -10,7 +10,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H4', 'Ekran — gniazdo taśmy, linie obrazu, ustawianie panelu'
 REW, DATA = 'C', '2027-01-02'
-STATUS = 'DO PRZEGLĄDU — kolejność w 4 drabinkach, piny'
+STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
 RV, IL, BT = 'RVT35HITNWC00-B', 'ILI9488', 'BRT_000302'
 PL = {'R': 'czerwony', 'G': 'zielony', 'B': 'niebieski'}
 

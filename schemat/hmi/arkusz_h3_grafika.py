@@ -10,7 +10,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H3', 'Układ graficzny BT818Q, pamięć obrazów, kwarc 12 MHz'
 REW, DATA = 'C', '2027-01-02'
-STATUS = 'DO PRZEGLĄDU — pin resetu pamięci'
+STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
 BT, EV, FL = 'BRT_000302', 'ME817EV', '002-00124'
 # wyjścia obrazu: numer pinu -> sieć (karta rozdz. 3.3)
 OBRAZ = [('1', 'R0')] + [(str(65 - i), f'R{i}') for i in range(1, 8)] + [(str(56 - i), f'G{i}') for i in range(8)] + \

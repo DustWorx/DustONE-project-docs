@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H7', 'Przyciski, pomiary, czujnik światła'
 REW, DATA = 'B', '2027-01-02'
-STATUS = 'DO PRZEGLĄDU — piny procesora'
+STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
 SP = 'hmi_przyciski.py'
 TL = 'Infineon TLD1114-1EP Rev. 1.20'
 VE = 'Vishay VEML6031X00 80007 Rev. 1.4'

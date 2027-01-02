@@ -11,7 +11,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H8', 'Złącze główne, obudowa, diody serwisowe, pola testowe'
 REW, DATA = 'E', '2027-01-02'
-STATUS = 'DO PRZEGLĄDU — piny procesora, położenie diod i pól'
+STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
 SP = 'hmi_zlacze.py'
 # styk, kolor żyły wtyku, nazwa pinu, sieć w HMI, arkusz, pin J8101 w ECU (None: przewód idzie do przycisków)
 STYKI = [('1', 'biały', '+12V', 'HMI_PWR', 'H1 D101', '10'), ('2', 'brązowy', 'GND', 'GND', None, '21'), ('3', 'zielony', 'CANH', 'CANH', 'H6 D601', '9'),
