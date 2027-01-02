@@ -1,6 +1,6 @@
 # Firmware — specyfikacja funkcjonalna
 
-Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 dla wariantu A i diagnostyka (E) gotowe 27.12.2026; otwarte C.2 dla B/C, G, I i J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
+Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 dla wariantu A i diagnostyka (E) gotowe 27.12.2026, podział pracy procesora (I) 30.12.2026, kalibracja (G) 2.01.2027; otwarte C.2 dla B/C i reszta J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
 
 Wymagania w `wymagania.md`, sprzęt w `produkt.md`, pozycje nierozstrzygnięte w `otwarte.md`.
 
@@ -271,9 +271,9 @@ Rozrusznik = **(polecenie procesora × komparator ścieżki 2 RUN)** po stronie 
 | DTC-SEN-04 **[B/C]** | Położenie przepustnicy — **kod nie został usunięty, obowiązuje wyłącznie w wariantach B/C**, w których czujnik przepustnicy istnieje; w MVP-A nie ma go czym wywołać. Pierwotnie opisany jako usunięty — to była nieścisłość zapisu *(MVP-A nie ma TPS — założenie Z1 obalone 11.10.2026)* | napięcie < 3% lub > 97% | **100 ms** | **K3** | **Mapa awaryjna liczona na pełne obciążenie** (bogata w całym zakresie) + ograniczenie do **3500 obr/min**. Szczegóły i uzasadnienie: B.3.2 | Poziom P2 — komunikat musi wyjaśniać, że silnik pracuje na bogato celowo |
 | DTC-SEN-05 | Napięcie akumulatora — odczyt niemożliwy | poza 5–20 V (uszkodzenie dzielnika lub ADC) | 1000 ms | **K1** | Korekty napięciowe na wartościach nominalnych | Kreski + komunikat |
 | DTC-SEN-06 | Prędkość koła — brak sygnału | brak impulsów przy obrotach silnika > 2000 obr/min **i biegu innym niż N** (od 25.11.2026); przy usterce czujnika biegu (DTC-SEN-07) i przy czujniku wyłączonym w aplikacji (ECU-SEN-019) kod nieaktywny | **15 s** (od 25.11.2026 — wleczenie się na sprzęgle ~1 km/h daje jeden impuls na ~8 s) | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie wygaszone + komunikat |
-| DTC-SEN-07 | Pozycja biegu — odczyt poza zakresem; **tylko gdy czujnik włączony w aplikacji (ECU-SEN-019)** | napięcie < 3 % lub > 97 % zakresu albo kąt poza zakresem kalibracji | 200 ms | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie biegu wygaszone |
+| DTC-SEN-07 | Pozycja biegu — odczyt poza zakresem; **tylko gdy czujnik włączony w aplikacji (ECU-SEN-019)** | napięcie < 3 % lub > 97 % zakresu albo kąt poza okienkami skrajnych biegów (G.4) | 200 ms | **K1** | Bez wpływu na sterowanie silnikiem | Wskazanie biegu wygaszone |
 | DTC-SEN-08 | Ciśnienie barometryczne — brak komunikacji lub błąd diagnostyki KP464 | 3 kolejne nieudane odczyty SPI albo kod diagnostyczny czujnika (tor sygnału, komórka, EEPROM) | 3 próby | **K1 w MVP-A, K2 w B/C** | **MVP-A:** tylko kod usterki i brak wartości w logu — ciśnienie nie wpływa na sterowanie. **B/C:** wartość zastępcza 1013 hPa (poziom morza — mieszanka bogatsza, kierunek bezpieczny) | Komunikat |
-| DTC-SEN-09 | Akcelerometr — brak komunikacji | 3 kolejne nieudane odczyty SPI | 3 próby | **K1** | Wykrywanie wywrotki nieczynne | Komunikat „WYKRYWANIE WYWROTKI NIECZYNNE" |
+| DTC-SEN-09 | Akcelerometr — brak komunikacji **albo brak zapisu „prosto”** (od 2.01.2027, ECU-SAF-036) | 3 kolejne nieudane odczyty SPI; w profilu granic nie ma zera czujnika albo położenia „prosto” tej sztuki ECU | 3 próby; brak zapisu — przy starcie i po każdym zapisie | **K1** | Wykrywanie wywrotki nieczynne | Komunikat „WYKRYWANIE WYWROTKI NIECZYNNE" |
 | **DTC-ENG-01** | **Przegrzanie silnika** (od 16.11.2026, O-055) | temperatura cieczy > 100 °C; ustąpienie < 95 °C | 5 s | **K1** | Ostrzeżenie „PRZEGRZANIE SILNIKA”, **bez ograniczania obrotów** (ECU-DIA-005); log z maksymalną temperaturą |
 
 
@@ -684,6 +684,8 @@ Zużycie Flash jest z definicji ograniczone: zapis następuje wyłącznie po res
 Odrzucono wariant z dodatkowym warunkiem prędkości koła poniżej 5 km/h. Powód jest konkretny: po wywrotce koło często kręci się dalej napędzane silnikiem, więc warunek prędkości potrafi **zablokować** wykrycie dokładnie w sytuacji, do której został pomyślany. Odrzucono też próg 80° przy 1 s — wywrotka zatrzymana na drzewie, skale lub w koleinie zatrzymuje się pod mniejszym kątem, a to w terenie przypadek częsty.
 
 **Wartości są wstępne.** Do skorygowania pomiarem w Fazie 8: rejestracja kąta przechyłu podczas normalnej jazdy w terenie i sprawdzenie, jak blisko 65° dochodzi jazda, która wywrotką nie jest. Kryterium korekty: **zero fałszywych zadziałań podczas sesji testowej**, przy zachowaniu wykrycia rzeczywistego przewrócenia.
+
+**Od czego liczony jest przechył:** od zapisanego położenia „motocykl prosto”, po odjęciu błędu czujnika — G.3 (ECU-SAF-036, decyzja Pawła 2.01.2027). Bez tego zapisu wykrywanie jest nieczynne, a ekran o tym mówi.
 
 **Warunek uzupełniający:** wykrywanie działa wyłącznie w stanie PRACA. W stanie GOTOWOŚĆ motocykl stojący na podpórce bocznej ma przechył rzędu 25–30° i nie ma czego odcinać.
 
@@ -1156,7 +1158,7 @@ Za wczesna iskra jest groźniejsza od spóźnionej: spalanie stukowe w pracy, **
 
 **Ograniczenie samokontroli:** rzeczywisty kąt liczony jest od końca wypustu z tego samego czujnika, więc wspólnego przesunięcia obu zboczy ECU nie zauważy. Chroni przed tym kalibracja (krok 7) i próba każdej sztuki (ECU-SEN-020).
 
-#### C.1.10 Wymagania kalibracyjne — do punktu G
+#### C.1.10 Wymagania kalibracyjne (kroki i sprawdzenie: G.2)
 
 | Parametr | Pochodzenie | Uwaga |
 |---|---|---|
@@ -1430,9 +1432,9 @@ Pobór postojowych po zgaśnięciu (do 30 min czuwania): LED ~0,2–0,4 A → �
 | Warstwa | Zawartość | Zmiana | Błąd sumy kontrolnej |
 |---|---|---|---|
 | **Firmware** | Twarde ograniczenie 28°, δ_min 2°, progi rozrusznika (ECU-SAF-008, -010) | tylko aktualizacja firmware | blokada startu (DTC-SYS-02) |
-| **Profil granic** (ECU-SAF-032) | **kalibracja koła: θ_el, długość wypustu, t_op** (z nich α_max, ECU-IGN-015); **najwyższe obroty ogranicznika**; **konfiguracja sprzętowa**: typ czujnika wału, wariant A/B/C | **tylko w trybie kalibracji** (D.2) | **blokada startu** (DTC-SYS-03c) |
+| **Profil granic** (ECU-SAF-032) | **kalibracja koła: θ_el, długość wypustu, t_op** (z nich α_max, ECU-IGN-015); **najwyższe obroty ogranicznika**; **konfiguracja sprzętowa**: typ czujnika wału, wariant A/B/C; **od 2.01.2027 część „ta sztuka ECU”**: numer seryjny, zero i czułość czujnika przechyłu, położenie „prosto” (G.3) | **tylko w trybie kalibracji** (D.2) | **blokada startu** (DTC-SYS-03c); brak samego zapisu „prosto” — tylko ostrzeżenie (DTC-SEN-09) |
 | **Mapy** — 3 profile (ECU-IGN-039) | zapłon, korekty, ogranicznik (nie wyżej niż granica), progi wentylatora | aplikacja — strojenie; aktywacja wg ECU-SAF-011 | blokada startu (DTC-SYS-03a) |
-| **Konfiguracja użytkownika** | koło, jednostki, akumulator, wybrany profil, czujnik biegu | aplikacja, HMI | wartości domyślne (DTC-SYS-03b) |
+| **Konfiguracja użytkownika** | koło, jednostki, akumulator, wybrany profil, czujnik biegu i położenia biegów (G.4) | aplikacja, HMI | wartości domyślne (DTC-SYS-03b) |
 
 **Mapy sprawdzane względem granic dwa razy:** przy zapisie (odrzucenie z przyczyną) i przy użyciu (obcięcie + zdarzenie). **Obwiednia wyprzedzenia od obrotów — odrzucona** (decyzja Pawła 25.11.2026): pomyłka w mapie mieszcząca się poniżej α_max nie jest wykrywana — ryzyko zaakceptowane (`otwarte.md` rozdz. 9).
 
@@ -1442,7 +1444,7 @@ Pobór postojowych po zgaśnięciu (do 30 min czuwania): LED ~0,2–0,4 A → �
 
 **Wejście:** wał nieruchomy, **kill switch i START wciśnięte jednocześnie przez 3 s**, potem **potwierdzenie w aplikacji w ciągu 30 s** (decyzja Pawła 27.11.2026, K.3); później gest jest nieważny. Rozrusznik przy wciśniętym kill switchu i tak jest zablokowany (ECU-SAF-019), więc gest jest bezpieczny i wymaga obecności przy motocyklu. Tryb trwa do uśpienia ECU albo wyjścia z aplikacji; **na HMI stały napis „TRYB KALIBRACJI”**.
 
-W trybie dozwolone: zmiana profilu granic (tylko przy nieruchomym wale) oraz **aktywacja map przy pracującym silniku na hamowni** — „tryb stanowiskowy” z ECU-SAF-011, z limitami szybkości zmian z B.5.3. **Testy negatywne:** sam kill switch 3 s — brak wejścia; gest przy obracającym się wale — brak wejścia; zmiana θ_el zwykłą drogą strojenia — odrzucona.
+W trybie dozwolone: zmiana profilu granic, w tym nauka położenia „prosto” (G.3) — tylko przy nieruchomym wale — oraz **aktywacja map przy pracującym silniku na hamowni** — „tryb stanowiskowy” z ECU-SAF-011, z limitami szybkości zmian z B.5.3. **Testy negatywne:** sam kill switch 3 s — brak wejścia; gest przy obracającym się wale — brak wejścia; zmiana θ_el zwykłą drogą strojenia — odrzucona.
 
 ### D.3 Atomowa aktywacja zestawu map (ECU-SAF-034)
 
@@ -1542,6 +1544,7 @@ Kod historyczny nie znika sam — zostaje do skasowania w aplikacji. **Praca sil
 | DTC-SYS-13, DTC-SYS-14 temperatura ECU | < 80 °C, < 90 °C przez 5 s | światła i aux mają wrócić po ostygnięciu |
 | DTC-SEN-06 prędkość koła | impulsy przez 2 s | koło stoi także przy buksowaniu w miejscu — prędkość ma wrócić po ruszeniu |
 | DTC-SAF-07 kill przy rozruchu | puszczenie przycisku | zwykła pomyłka kierowcy |
+| DTC-SEN-09, gdy brakuje zapisu „prosto” | zapisanie kroków 1 i 2 z G.3 | to brak danych, nie złe połączenie |
 | DTC-OUT-01…03, -06 zwarcie wyjścia | wg C.3, przy następnym włączeniu kanału | kanał i tak jest wyłączony |
 | Sprawdzane przy zdarzeniu: DTC-IGN-10, DTC-SAF-06, DTC-SYS-03b, -10, -12, DTC-HMI-04, DTC-COM-04 | następne poprawne sprawdzenie | — |
 | DTC-SYS-19 ogniwo podtrzymania | po 3 wybudzeniach z napięciem ≥ 90 % odniesienia (B.4, ECU-PWR-014) | jedno dobre sprawdzenie nie dowodzi sprawnego ogniwa |
@@ -1574,7 +1577,7 @@ Iskra na końcu wypustu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B
 
 #### E.2.6 Zapis (ECU-DIA-001, ECU-LOG-013)
 
-**Tabela kodów** — 16 B na kod UDS: kod (3 B), bajt stanu, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). 112 kodów, miejsce na 128. W RAM ok. 2 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
+**Tabela kodów** — 16 B na kod UDS: kod (3 B), bajt stanu, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). 113 kodów, miejsce na 128. W RAM ok. 2 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
 
 **Ochrona dziennika przed zalaniem:** pełny rekord dla **pierwszych 3 wystąpień** kodu w jednej pracy silnika i dla jego ustąpień, dalej tylko licznik; przy zatrzymaniu silnika jeden rekord z sumą. Najwyżej 7 rekordów na kod, więc migający błąd wypełniłby dziennik dopiero po ok. 580 jazdach (`scripts/bilans_logu.py`). Zdarzenia, które nie są usterkami (kill switch, wywrotka, wybudzenie) — zawsze pełny rekord.
 
@@ -1673,6 +1676,7 @@ Zwykły użytkownik włącza z aplikacji **wentylator, światła i aux** i spraw
 | DTC-SEN-08 | **P2226-31** | Czujnik ciśnienia powietrza: brak sygnału | Barometric Pressure Circuit |
 | DTC-SEN-08 | **P2226-96** | Czujnik ciśnienia powietrza: uszkodzony element | Barometric Pressure Circuit |
 | DTC-SEN-09 | **C1001-31** | Czujnik przechyłu: brak sygnału | numer producenta |
+| DTC-SEN-09 | **C1001-55** | Czujnik przechyłu: brak konfiguracji | numer producenta |
 | DTC-ENG-01 | **P0217-98** | Ciecz chłodząca: temperatura za wysoka | Engine Coolant Over Temperature Condition |
 | **Zapłon** | | | |
 | DTC-IGN-01 | **P0335-31** | Czujnik wału: brak sygnału | Crankshaft Position Sensor "A" Circuit |
@@ -1849,9 +1853,99 @@ Strumień zapisywany na bieżąco do pierścienia w S25FL128L — **ostatnie 8 m
 
 ## G. Kalibracja
 
-*Do opracowania*
+*Opracowane 2.01.2027. Cztery decyzje Pawła z tego dnia: dwa kroki nauki położenia „prosto”, praca silnika bez tego zapisu, sprawdzenie danych koła przy kalibracji, kreska między biegami. Wszystkie liczby: `scripts/kalibracja.py`.*
 
-Zakres: czujnik biegu, gdy włączony w aplikacji (pozycje, z uwzględnieniem układu 1-N-2-3-4-5-6 i filtra czasowego), koło impulsowe (początek i koniec wypustu względem GMP, jakie widzi ECU — C.1.10), a w wariantach z TPS także TPS (min/max).
+Kalibracja to dane, których ECU nie może znać z góry, bo zależą od motocykla, od montażu albo od danej sztuki części. Aplikacja prowadzi przez każdy krok (APP-UI-007). Każdy zapis trafia do dziennika ECU: data, wartość przed i po.
+
+### G.1 Co się kalibruje
+
+| Co | Skąd wartość | Gdzie zapisana | Kiedy powtórzyć |
+|---|---|---|---|
+| **Dane koła:** początek i koniec wypustu (tabela po obrotach), t_op, liczba i położenie impulsów uzwojenia (C.1.10) | pomiar tarczą (krok 7) i zapisy z 30.12.2026 | profil granic, część „motocykl” | po wymianie koła magnesowego, stojana albo czujnika wału |
+| **Zero i czułość czujnika przechyłu** | sześć położeń ECU na stole (G.3, krok 1) | profil granic, część „ta sztuka ECU” | po wymianie albo ponownym lutowaniu AIS2IH; gdy aplikacja o to poprosi (G.3) |
+| **Położenie „motocykl prosto”** | motocykl trzymany prosto (G.3, krok 2) | profil granic, część „ta sztuka ECU” | po każdym innym przykręceniu ECU |
+| **Obwód koła** | pięć obrotów i miarka (G.5) | konfiguracja użytkownika | po zmianie opony |
+| **Położenia biegów** — opcja (ECU-SEN-019) | kolejne biegi przy zgaszonym silniku (G.4) | konfiguracja użytkownika | po każdym ruszeniu czujnika albo magnesu |
+| **Przepustnica** [B/C] | gaz zamknięty i otwarty (G.6) | razem z C.2 dla B/C | po wymianie czujnika |
+
+**Kolejność dla nowego ECU:** sześć położeń na stole → próba na stole (`proces.md` 3.1) → montaż → wgranie danych koła → „prosto” → pierwsze uruchomienie → sprawdzenie danych koła → obwód koła → biegi, gdy jest czujnik.
+
+### G.2 Dane koła
+
+- **Plik, nie przepisywanie.** Wynik kroku 7 jest plikiem z sumą kontrolną. Aplikacja wgrywa go w trybie kalibracji (D.2) i pokazuje wartości przed zapisem.
+- **ECU odrzuca plik**, w którym koniec wypustu wypada wcześniej niż **3° przed GMP**. W tym miejscu pada iskra przy rozruchu: do 3° model wału nie cofnął się ani razu, przy 4° cofnął się w 0,9 % kopnięć. Za wczesną iskrę z mapy odcina α_max (ECU-IGN-015).
+- **Sprawdzenie na pracującym silniku** (decyzja Pawła 2.01.2027) — po wgraniu pliku i na żądanie. Aplikacja prosi o 3000–6000 obr/min, zbiera 100 obrotów i liczy długość wypustu z odstępu impulsów uzwojenia (90°), które są tuż przed wypustem i tuż za nim. **Różnica ponad 2° wobec pliku → komunikat „DANE KOŁA NIE PASUJĄ”.** To komunikat w aplikacji; ECU niczego samo nie wyłącza i nie zapisuje kodu.
+
+| Dobry plik | Różnica |
+|---|---|
+| model, 3000–6000 obr/min, wał zwalnia i przyspiesza w obrocie | +0,28…+1,26° |
+| jw., najgorsza sztuka MAX9926 i sygnał czujnika ±20 % | −0,19…+1,73° |
+| **granica** | **±2°** |
+
+- **Co to wykrywa:** wypust w pliku za krótki o 1,7° albo za długi o 3,3° i więcej, czyli iskrę przesuniętą o 0,8–1,6°. **Czego nie wykrywa:** całego koła przekręconego względem wału (ścięty klin) i pliku z innego motocykla z takim samym wypustem — wtedy długość się zgadza, a kąt nie. To pokaże tylko krok 7.
+- **Wymiana samego ECU:** inna sztuka MAX9926 przesuwa iskrę najwyżej o 0,21° (Z75). Razem z dokładnością kroku 7 (0,15°) daje to w najgorszym przypadku 0,36° wobec 0,3° z ECU-IGN-037. Kroku 7 nie trzeba powtarzać; przekroczenie dotyczy tylko drugiego ECU i jednego skrajnego zestawu tolerancji przy 10 000 obr/min.
+- **Drugi motocykl tego samego modelu** ma dostać własny plik, dopóki nie wiadomo, jak bardzo motocykle różnią się między sobą (Z77).
+
+### G.3 Położenie „prosto” dla wykrywania wywrotki (ECU-SAF-036)
+
+Czujnik przechyłu mierzy, z której strony działa grawitacja. Musi więc wiedzieć dwie rzeczy: jaki ma własny błąd i jak ECU jest przykręcone.
+
+**Krok 1, stół, raz dla sztuki ECU.** ECU leży kolejno na każdym z sześciu boków, po 2 s. Nie musi leżeć równo: do 30° krzywo wynik jest ten sam. Aplikacja sama rozpoznaje położenie i pokazuje, których brakuje. Z sześciu pomiarów wychodzi zero i czułość każdej z trzech osi, z dokładnością 3,2 mg i 0,35 %. Zero ponad 0,3 g albo czułość poza 0,85–1,15 to wartości spoza karty (DS12421 rev. 4, tab. 3): aplikacja pokazuje „CZUJNIK PRZECHYŁU USZKODZONY” i nie zapisuje.
+
+**Krok 2, motocykl, po zamontowaniu.** Kliknięcie „Zapisz”, 5 s na ustawienie motocykla prosto, potem średnia z 2 s. Ruch ponad 0,05 g w tym czasie — pomiar od nowa. Przyspieszenie musi wynosić 1 g ± 0,05 g; inaczej zero czujnika się przesunęło i aplikacja prosi o krok 1. Po zapisie aplikacja pokazuje przechył na żywo: motocykl na podpórce bocznej ma dać wyraźnie więcej niż 0°.
+
+**Liczenie:** pomiar minus zero, podzielony przez czułość; przechył = kąt między tym kierunkiem a zapisanym „prosto”, w każdą stronę, więc także przez kierownicę i do góry kołami. Próg, czas i warunek 0,8–1,2 g bez zmian (ECU-SAF-005).
+
+| Sposób | ECU gasi od (próg 65°) |
+|---|---|
+| bez kalibracji, ECU równo, zero z karty 0,3 g | 38–92° |
+| bez kalibracji, ECU przykręcone krzywo o 15° | 48–82° |
+| tylko krok 2, zero 0,3 g / 20 mg | 42–101° / 59–71° |
+| **krok 1 i 2, trzymane prosto ±3°** | **61–70°** |
+| jw., zero przesunięte później o 50 mg (Z76) | 58–72° |
+
+**Strome zbocze nie jest wywrotką:** przy najniższym progu 61° ECU zaczyna liczyć 3 s na zboczu od 61° przy stałej prędkości i od 55° przy przyspieszaniu 0,2 g. Przy 0,3 g pomiar jest nieważny i licznik się zeruje.
+
+**Wgranie danych koła innego motocykla kasuje „prosto”** (zero czujnika zostaje). Samego poluzowania albo innego przykręcenia ECU na tym samym motocyklu program nie wykryje — wtedy krok 2 trzeba powtórzyć samemu.
+
+**Bez zapisu** (nowe ECU, ECU przełożone do innego motocykla, brak kroku 1 albo 2) **silnik pracuje**, wykrywanie wywrotki jest nieczynne, a na ekranie stoi „WYKRYWANIE WYWROTKI NIECZYNNE” (DTC-SEN-09, C1001-55) — tak samo jak przy uszkodzonym czujniku. Decyzja Pawła 2.01.2027.
+
+**Kopia na inne ECU** (APP-UI-006) nie przenosi tych dwóch zapisów: zero należy do tej sztuki czujnika, a „prosto” do tego montażu. Rozpoznanie po numerze seryjnym.
+
+### G.4 Czujnik biegu (opcja, ECU-SEN-021)
+
+- **Czujnik musi być w wersji MLX90316…-200:** fabrycznie ustawione wyjście 0,5–4,5 V na 360° (karta rev. 011). Wersja -000 bez programatora Melexis nie reaguje na obrót.
+- **Kroki:** silnik zgaszony, aplikacja prosi kolejno o N, 1, 2 … 6; przy każdym położeniu średnia z 2 s i zapis.
+- **Sprawdzenie:** sąsiednie położenia nie bliżej niż **20°**, żeby okienka na siebie nie zachodziły. Przeskok czujnika 360° → 0° musi leżeć poza zakresem od pierwszego do ostatniego biegu z zapasem 14°; inaczej aplikacja mówi, o ile obrócić magnes. Biegi 1…6 co 60° zajmują z zapasem 328° z 360° (kąty bębna Bety do sprawdzenia, O-031).
+- **Okienko ±10° wokół każdego położenia.** Suma błędów czujnika i ECU to 3,9°, więc na luz bębna zostaje ok. 6°.
+
+| Kąt | Ekran |
+|---|---|
+| w okienku biegu | numer biegu od razu |
+| w okienku N | „N” po 80 ms (ECU-SEN-009) |
+| między okienkami | **„–” po 80 ms** — bieg nie wszedł albo fałszywy luz (decyzja Pawła 2.01.2027) |
+| poza okienkami skrajnych biegów przez 200 ms | pole puste, DTC-SEN-07 (P0914-78) |
+
+Zwykła zmiana biegu trwa 30–60 ms, więc kreska wtedy nie mignie. Kreska nie jest usterką i nie zostawia kodu. Praca silnika od biegu nie zależy.
+
+### G.5 Obwód koła (ECU-SEN-010)
+
+Kreda na oponie i na ziemi, pięć obrotów koła, z kierowcą na motocyklu. Do aplikacji wpisuje się zmierzoną drogę, a ona dzieli przez pięć. Błąd miarki i znaków 15 mm to 0,14 %; z jednego obrotu byłoby 0,7 %. Granica wymagania: 2 %. Bez pomiaru obowiązuje 2180 mm.
+
+### G.6 Przepustnica [B/C]
+
+Dwa zapisy przy zgaszonym silniku: gaz zamknięty i gaz w pełni otwarty. Najmniejsza różnica, dokładność i miejsce zapisu — razem z ECU-SEN-003 i C.2 dla B/C.
+
+### G.7 Czego się nie kalibruje
+
+| Co | Dlaczego |
+|---|---|
+| napięcia, temperatury | rezystory 0,1 % i wzorzec napięcia w procesorze (`produkt.md` 5.1) |
+| zero pomiaru uzwojenia wzbudzającego | ECU odczytuje je samo przy stojącym wale (C.1.2) |
+| rodzaj czujnika temperatury | wybór z listy, nie pomiar (ECU-SEN-004) |
+| progi wejścia czujnika wału | wynikają z elementów; każda sztuka jest sprawdzana, nie nastawiana (ECU-SEN-020) |
+| progi kill switcha | rezystory i układy progowe (arkusz 4.3) |
+| temperatura ekranu HMI | jedna poprawka dla wszystkich sztuk, z próby T-UI-004, w programie HMI |
 
 ---
 
@@ -2157,6 +2251,8 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 | Aktywacja zestawu map | `USER_CMD` „aktywuj” albo `SET_CAL_PAGE` w trybie ECU | U (stanowiskowo: K) | ECU-SAF-011, D.3: komplet, suma, zgodność z granicami; MVP-A — rozbrojony silnik | Numer żądania |
 | Zapis trwały map, konfiguracji użytkownika | Transakcja K.5 | U | Zapis atomowy (H.3) | Transakcja |
 | Profil granic, konfiguracja sprzętowa | Transakcja K.5 | K | Wał nieruchomy, tryb kalibracji (D.2) | Transakcja |
+| **Nauka położenia: czujnik przechyłu** (G.3) | `USER_CMD` — krok i położenie, ECU uśrednia 2 s; zapis transakcją K.5 | K | Wał nieruchomy; ruch ≤ 0,05 g; wynik w granicach z G.3 | Ponowny pomiar nadpisuje poprzedni |
+| **Nauka położeń biegów** (G.4) | `USER_CMD` — bieg, ECU uśrednia 2 s; zapis transakcją K.5 | U | Wał nieruchomy; czujnik włączony; odstępy i przeskok wg G.4 | jw. |
 | Potwierdzenie trybu kalibracji | `USER_CMD` | U | Gest w ostatnich 30 s, wał nieruchomy | Numer żądania |
 | **Kasowanie kodów usterek** | `USER_CMD` | U | **Wał zatrzymany: ≥ 2 s bez zbocza z czujnika wału** (jak ECU-SAF-029). Jeden krok (decyzja Pawła 27.11.2026) | Powtórzenie nieszkodliwe. Przyczyna trwająca — kod wraca |
 | **Kasowanie stanu AWARIA** (DTC-SAF-03) | `USER_CMD` | U | Jw. Kasowanie **zeruje licznik resetów watchdoga** (ECU-SAF-006) i jest **zapisywane w dzienniku**; migawki zostają | Powtórzenie nieszkodliwe |
