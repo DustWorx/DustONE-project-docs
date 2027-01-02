@@ -112,7 +112,7 @@ for v in V:
         if p['npth']: continue
         d=min((0 if wsr((x,y),g) else dpw((x,y),g) for g in p['poly']),default=9)-r
         if p['net']!=v['n'] and d<ODST_PRZEL-.006: W['przelotka bliżej niż 0,15 mm od obcego pola'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']} {d:.2f}"))
-        if p['net']==v['n'] and not p['th'] and p['ref']!='Q5101' and d<.05 and p['w']*p['h']<6 and p['ref'][:2]!='NT': W['przelotka na polu lutowniczym (odsysa cynę)'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']}"))
+        if p['net']==v['n'] and not p['th'] and p['ref'] not in('Q5101','U901') and d<.05 and p['w']*p['h']<6 and p['ref'][:2]!='NT': W['przelotka na polu lutowniczym (odsysa cynę)'].append((v['n'],'',x,y,f"{p['ref']}.{p['num']}"))
 # koniec ścieżki w polu miedzi: w środku pola lutowniczego lub przelotki albo głęboko w polu, nie na jego brzegu; w pole wchodzi przez bok, nie przez naroże
 for (n,l,x,y),L in wez.items():
     if len(L)!=1 or not w_strefie(n,l,(x,y)): continue

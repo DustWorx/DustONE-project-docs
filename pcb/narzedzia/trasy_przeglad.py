@@ -156,6 +156,11 @@ def linie_hmi():
             w_=min(L_,max(c[0][0],c[1][0]))-max(0,min(c[0][0],c[1][0]))
             if w_>1: ro.append((c[0][1]-(s['w']+t['w'])/2,s['n'],t['n'],w_))
     ro.sort(); ocen('odstęp między równoległymi szybkimi liniami',ro[0][0]>=.3-.004,f'{len(ro)} par, najmniej {ro[0][0]:.2f} mm ({ro[0][1]} – {ro[0][2]}) wobec 2 × szerokość = 0,30 mm')
+    def so(a,b):   # odległość osi dwóch odcinków (próbkowanie co 0,25 mm)
+        pt=lambda s: [tuple(s['a'][i]+(s['b'][i]-s['a'][i])*t/n for i in (0,1)) for n in (max(1,int(math.dist(s['a'],s['b'])/.25)),) for t in range(n+1)]
+        return min(math.dist(p,q) for p in pt(a) for q in pt(b))
+    WE=[s for s in D['seg'] if re.match(r'AUDIO_F|AMP_IN|AMP_REF',s['n'])]; WY=[s for s in D['seg'] if re.match(r'AMP_OUT|SPK_|BL_SW|BL_GATE|BUCK_SW',s['n'])]
+    if WE: m,a,b=min(((so(a,b)-(a['w']+b['w'])/2,a['n'],b['n']) for a in WE for b in WY if a['l']==b['l']),default=(99,'','')); ocen('wejście wzmacniacza z dala od jego wyjść i kluczy przetwornic',m>=3,f'najbliżej {m:.1f} mm ({a} – {b}), granica 3 mm; AUDIO_L {L["AUDIO_L"]:.0f} mm = {PF*L["AUDIO_L"]:.0f} pF za 1 kΩ nie ma znaczenia')
     print('Bez wad.' if not zle else 'ŹLE: '+'; '.join(zle)); return len(zle)
 if __name__=='__main__':
     for f in (sieci,pola,dlugosci,odsprzeganie): print('\n== '+f.__name__); f()

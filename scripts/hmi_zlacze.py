@@ -19,7 +19,7 @@ import matplotlib; matplotlib.use('Agg')
 from arkusz_h8_zlacze import DIODY, POLA, STYKI
 from dc_bias import P90, V1206, zachowana
 
-I_HMI, I_STYK, U_STYK = 0.29, 2.0, 30.0          # A ciagle przy 12 V (produkt.md 8.4); karta zlacza
+I_HMI, I_STYK, U_STYK = 0.31, 2.0, 30.0          # A ciagle przy 12 V (produkt.md 8.4); karta zlacza
 V_DOL, V_GORA = 3.022, 3.278                     # szyna logiki (hmi_szyny.py)
 VB_CIAGLE, VB_ZRZUT = 18.0, 36.0
 bledy = []

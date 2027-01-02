@@ -5,7 +5,7 @@ from dane_hmi import *
 W,H=99.5,60.0; XL=32.5; SZKLO=(0,.22,93.34,59.78); TFT=(2.65,2.77,85.59,57.23); TASMA=[(0,5.27,23,51.9),(23,17.25,44.9,42.75)]   # szeroka część taśmy i końcówka po zawinięciu
 SZCZELINA_F,SZCZELINA_B=4.0,5.0
 PAS=(XL,15.0,39.2,45.0)   # od brzegu płytki do gniazda taśmy: nic nie stoi; usztywniony koniec taśmy ma ok. 6,0 mm i wchodzi w gniazdo poziomo, 0,7 mm nad płytką
-V3_IN2=[(47.2,17.6),(80.2,17.6),(86.9,24.3),(86.9,27),(85.4,28.5),(85.4,36.6),(94.6,36.6),(94.6,24.2),(W-.4,24.2),(W-.4,51.9),(91.4,51.9),(91.4,H-.4),(47.2,H-.4),(47.2,39.9),(64.3,39.9),(64.3,32.3),(56.9,32.3),(56.9,24.4),(62.95,24.4),(62.95,19.2),(55.5,19.2),(55.5,24.4),(47.2,24.4)]
+V3_IN2=[(47.2,17.6),(80.2,17.6),(86.9,24.3),(86.9,27),(85.4,28.5),(85.4,36.6),(94.6,36.6),(94.6,24.2),(W-.4,24.2),(W-.4,51.9),(91.4,51.9),(91.4,H-.4),(47.2,H-.4),(47.2,49.6),(41.7,49.6),(41.7,48.2),(47.2,48.2),(47.2,39.9),(64.3,39.9),(64.3,32.3),(56.9,32.3),(56.9,24.4),(62.95,24.4),(62.95,19.2),(55.5,19.2),(55.5,24.4),(47.2,24.4)]
 # zasilanie 3,15 V na warstwie In2; masą In2 jest pod przetwornicami, pod liniami obrazu i łącza EVE na B (x 47–64 mm) oraz pod parą CAN na B (x 85–94 mm), żeby żadna szybka linia nie przechodziła nad granicą obu pól
 PODKLADKA=3.5; OTWORY=[(XL+3.8,3.8,5.0),(XL+3.8,H-3.8,5.0),(W-3.8,H-3.8,5.0)]   # czwarta śruba to H801 (metalizowana) przy złączu M12
 M12=(82.0,11.6); ODSTEP_M12=3.0; ODSTEP_BRZEG=3.0   # M12: od kołnierza złącza do części i do podkładki śruby H801, po obu stronach (uwaga Pawła 1.01.2027)

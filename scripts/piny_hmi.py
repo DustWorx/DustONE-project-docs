@@ -60,6 +60,7 @@ PRZYDZIAL = [
     ('BL_PWM', 'PC6', 'TIM3_CH1', 'jasnosc: przez filtr RC na SET sterownika TLD5097EP; niski = zgaszone (EN wlacza INH, prog 3,0 V za wysoki dla 3,15 V)'),
     ('BL_FAULT_N', 'PD10', 'GPIO', 'ST sterownika: przerwa albo przepiecie; wyjscie 5 V - przez dzielnik'),
     ('KEY_LED_PWM', 'PC7', 'TIM8_CH2', 'podswietlenie przyciskow 200 Hz (TIM3 pracuje 20 kHz dla ekranu)'),
+    ('AUDIO_EN', 'PE11', 'GPIO', 'wlaczanie wzmacniacza glosniczka (arkusz H9)'),
     ('I2C_SCL', 'PA15', 'I2C1_SCL', 'czujnik swiatla'),
     ('I2C_SDA', 'PB7', 'I2C1_SDA', 'jw.'),
     ('LED_RUN', 'PC11', 'GPIO', 'dioda serwisowa RUN: program dziala'),

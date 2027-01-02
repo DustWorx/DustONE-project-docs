@@ -29,4 +29,9 @@
   (pad "" smd rect (at -0.65 0.72) (size 1 1.15) (layers "F.Paste"))
   (pad "" smd rect (at 0.65 -0.72) (size 1 1.15) (layers "F.Paste"))
   (pad "" smd rect (at 0.65 0.72) (size 1 1.15) (layers "F.Paste"))
+  (model "${KICAD7_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )

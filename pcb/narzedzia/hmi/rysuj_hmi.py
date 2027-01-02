@@ -3,7 +3,7 @@
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from matplotlib.patches import Rectangle, Circle, Patch, Polygon
 from uklad_hmi import *
 from buduj_hmi import TEKSTY
-BLOKI=[('Zasilanie 12 V i 3,15 V','H1','#f6b26b'),('Procesor i złącze programowania','H2','#9fc5e8'),('Układ graficzny i jego pamięć','H3','#93c47d'),('Gniazdo taśmy i drabinki','H4','#76a5af'),('Podświetlenie ekranu','H5','#e06666'),('CAN','H6','#b4a7d6'),('Przyciski, pomiary, czujnik światła','H7','#ffd966'),('Złącze M12, diody, pola testowe','H8','#cccccc')]
+BLOKI=[('Zasilanie 12 V i 3,15 V','H1','#f6b26b'),('Procesor i złącze programowania','H2','#9fc5e8'),('Układ graficzny i jego pamięć','H3','#93c47d'),('Gniazdo taśmy i drabinki','H4','#76a5af'),('Podświetlenie ekranu','H5','#e06666'),('CAN','H6','#b4a7d6'),('Przyciski, pomiary, czujnik światła','H7','#ffd966'),('Złącze M12, diody, pola testowe','H8','#cccccc'),('Głośniczek','H9','#f4a6c8')]
 KOL={a:k for _,a,k in BLOKI}
 def wczytaj(p): return {l.split()[0]:(float(l.split()[1]),float(l.split()[2]),float(l.split()[3]),l.split()[4]) for l in open(p) if l.strip()}
 def main(plik,wy,dpi=130,siatka=False):

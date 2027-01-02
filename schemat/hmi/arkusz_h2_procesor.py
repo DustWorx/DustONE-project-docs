@@ -10,14 +10,14 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'G', '2027-01-02'
-STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
+REW, DATA = 'H', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU: nowy sygnał AUDIO_EN na PE11'
 DS = 'ST DS12288 Rev 6'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
 # arkusz docelowy według początku nazwy sieci
 CEL = [('EVE_', 'H3'), ('FLASH_', 'H3'), ('LCD_', 'H4'), ('BL_', 'H5'), ('CAN_', 'H6'), ('KEY_', 'H7'), ('VBAT_', 'H7'), ('V5_', 'H7'), ('TEMP_', 'H7'), ('I2C_', 'H7'),
-       ('LED_', 'H8'), ('DBG_', 'H8')]
+       ('LED_', 'H8'), ('DBG_', 'H8'), ('AUDIO_', 'H9')]
 EVE, LCD, CAN = 'szybkie łącze (Quad-SPI, 20 MHz) do układu graficznego BT818Q', 'ustawianie sterownika panelu ILI9488 przy starcie', 'transceiver CAN TJA1043'
 OPIS = {
     'EVE_CS_N': f'{EVE} — wybór układu', 'EVE_SCK': f'{EVE} — zegar', 'EVE_IO0': f'{EVE} — dane', 'EVE_IO1': f'{EVE} — dane', 'EVE_IO2': f'{EVE} — dane',
@@ -28,6 +28,7 @@ OPIS = {
     'KEY_NODE': 'napięcie drabinki przycisków — przycisk rozpoznaje się po stosunku do VBAT_SENSE',
     'VBAT_SENSE': 'napięcie 12 V z ECU, także odniesienie dla przycisków (decyzja Pawła 1.01.2027)', 'V5_SENSE': 'napięcie 5 V transceivera; pin znosi 5 V, gdy pęknie dolny rezystor dzielnika', 'TEMP_PANEL': 'termistor NTC przy ekranie',
     'BL_PWM': 'jasność ekranu: przez filtr RC na wejście SET sterownika TLD5097EP; stan niski gasi ekran', 'BL_FAULT_N': 'sterownik podświetlenia zgłasza przerwę albo przepięcie',
+    'AUDIO_EN': 'włączanie wzmacniacza głośniczka; R906 trzyma niski do startu programu',
     'KEY_LED_PWM': 'podświetlenie przycisków, 200 Hz', 'I2C_SCL': 'czujnik światła — zegar', 'I2C_SDA': 'czujnik światła — dane',
     'LED_RUN': 'dioda serwisowa: program działa', 'LED_GFX': 'dioda serwisowa: układ graficzny i panel odpowiedziały', 'LED_CAN': 'dioda serwisowa: przychodzą dane z ECU',
     'LED_ERR': 'dioda serwisowa: aktywna usterka HMI', 'DBG_TX': 'pole testowe — komunikaty z programu', 'DBG_RX': 'pole testowe — polecenia do programu',
@@ -177,7 +178,7 @@ def rysuj():
 def uzasadnienia(a, vdd):
     a.uwagi += [
         f'C201–C205 każdy przy swoim pinie VDD (24, 49, 64, 75, 100), C206 przy pinie 6, C207 przy procesorze; C209 przy pinie 37, C210 przy 36, masa do pinu 35 ({AN} 7.4).',
-        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 44 z 86 pinów (51 %, wymagane ≥ 20 %).',
+        'Sieci sygnałów powstają z listy w scripts/piny_hmi.py; kontrola sprawdza zgodność pin po pinie. Wolne są 43 z 86 pinów (50 %, wymagane ≥ 20 %).',
         'Bez kwarcu zegarkowego i baterii: godzinę podaje ECU po CAN. Nadzór: watchdog w procesorze i odcięcie zasilania przez ECU (produkt.md H.14).',
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
         'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026), na stronie płytki od ekranu (decyzja Pawła 1.01.2027). Wystaje ok. 5,6 mm i stoi obok panelu, gdzie do szkła jest 8,4 mm; '

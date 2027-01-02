@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Modele 3D obudów, których nie ma w bibliotece KiCad: proste bryły STEP według wymiarów z rysunków producentów (do wysokości i obudowy, nie do detali).
   modele3d.py             tworzy pliki DustONE-ECU/3d/*.step
-  modele3d.py --wysokosci tabela wysokości elementów płytki (czyta modele wpisane w DustONE-ECU.kicad_pcb)
+  modele3d.py --wysokosci tabela wysokości elementów płytki (czyta modele wpisane w plik płytki; PLYTA=HMI = płytka HMI)
 Uruchamiać w Pythonie FreeCAD (moduł Part). Układ modelu jak w KiCad: x w prawo, y w górę (przeciwnie niż y footprintu), z = 0 na powierzchni płytki."""
 from sciezki import *
 import FreeCAD, Part, re, sys, glob, math
@@ -93,7 +93,7 @@ def zapisz_step(plik,czesci):
     o.append(f"#{n} = MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({','.join(st)}),#{kon});"); i=t.rindex('ENDSEC;'); open(plik,'w',encoding='latin-1',newline='\n').write(t[:i]+'\n'.join(o)+'\n'+t[i:])
 
 def wysokosci():
-    t=open(PROJ+'/DustONE-ECU.kicad_pcb',encoding='utf-8').read(); kat=[d for d in (os.environ.get('KICAD_3D',''),*sorted(glob.glob('C:/Program Files/KiCad/*/share/kicad/3dmodels'),reverse=True),'/usr/share/kicad/3dmodels') if os.path.isdir(d)][0]; W={}; Z={}
+    t=open(PLIK+'.kicad_pcb',encoding='utf-8').read(); kat=[d for d in (os.environ.get('KICAD_3D',''),*sorted(glob.glob('C:/Program Files/KiCad/*/share/kicad/3dmodels'),reverse=True),'/usr/share/kicad/3dmodels') if os.path.isdir(d)][0]; W={}; Z={}
     for b in re.split(r'^  \(footprint ',t,flags=re.M)[1:]:
         r=re.search(r'fp_text reference "([^"]+)"',b)[1]; s='spód' if '(layer "B.Cu")' in b.split('\n')[0] else 'góra'
         for m in re.finditer(r'\(model "([^"]+)"( hide)?\s*\(offset \(xyz (\S+) (\S+) (\S+?)\)\)\s*\(scale \(xyz (\S+) (\S+) (\S+?)\)\)',b):

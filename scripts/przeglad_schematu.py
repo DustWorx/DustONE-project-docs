@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Przegląd całego schematu ECU (24 arkusze) i HMI (H1–H8) — reguły międzyarkuszowe, których nie sprawdza kontrola pojedynczego arkusza.
+"""Przegląd całego schematu ECU (24 arkusze) i HMI (H1–H9) — reguły międzyarkuszowe, których nie sprawdza kontrola pojedynczego arkusza.
 
 Uzupełnia schemat/kontrola_schematu.py (reguły 0–10 w obrębie arkusza). Sprawdza na połączonej netliście każdego zestawu osobno:
 1. Etykiety międzyarkuszowe: arkusz docelowy z etykiety zawiera tę sieć; sieć obecna na kilku arkuszach ma etykietę

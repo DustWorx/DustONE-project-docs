@@ -35,4 +35,9 @@
   (pad "" smd rect (at -0.65 0.72) (size 1 1.15) (layers "F.Paste"))
   (pad "" smd rect (at 0.65 -0.72) (size 1 1.15) (layers "F.Paste"))
   (pad "" smd rect (at 0.65 0.72) (size 1 1.15) (layers "F.Paste"))
+  (model "${KIPRJMOD}/3d/Infineon_PG-TSDSO-14-22.step"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )

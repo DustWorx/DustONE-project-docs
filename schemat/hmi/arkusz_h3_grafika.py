@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H3', 'Układ graficzny BT818Q, pamięć obrazów, kwarc 12 MHz'
-REW, DATA = 'C', '2027-01-02'
-STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
+REW, DATA = 'D', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU: pin 26 AUDIO_L → H9'
 BT, EV, FL = 'BRT_000302', 'ME817EV', '002-00124'
 # wyjścia obrazu: numer pinu -> sieć (karta rozdz. 3.3)
 OBRAZ = [('1', 'R0')] + [(str(65 - i), f'R{i}') for i in range(1, 8)] + [(str(56 - i), f'G{i}') for i in range(8)] + \
@@ -132,14 +132,15 @@ def rysuj():
     a.pin('Y301', '2', 'GND', (gx, gy)); a.pin('Y301', '4', 'GND'); a.masa((gx, gy)); a.tekst((gx + 0.7, gy - 0.4), 'Y301 pady 2, 4', fontsize=6.5)
 
     # ---------------- wyjścia obrazu ----------------
-    wolne = [('38', 'DISP'), ('34', 'BACKLIGHT'), ('26', 'AUDIO_L'), ('29', 'XP'), ('30', 'YP'), ('31', 'XM'), ('32', 'YM')]
-    Q = a.ic('U301', 'BT818Q-R\nobraz', (61.5, 0.8), (6.5, 36.4), [(n, t, 'R') for n, t in OBRAZ] + [(n, t, 'L') for n, t in wolne], odstep={'L': 2.0, 'R': 1.26, 'T': 2, 'B': 2})
+    wolne = [('38', 'DISP'), ('34', 'BACKLIGHT'), ('29', 'XP'), ('30', 'YP'), ('31', 'XM'), ('32', 'YM')]
+    Q = a.ic('U301', 'BT818Q-R\nobraz', (64.2, 0.8), (6.5, 36.4), [(n, t, 'R') for n, t in OBRAZ] + [('26', 'AUDIO_L', 'L')] + [(n, t, 'L') for n, t in wolne], odstep={'L': 2.0, 'R': 1.26, 'T': 2, 'B': 2})
     a.ic_piny['U301'] = pn | set(Q)
-    a.ic_nazwy['U301'] = {**nn, **dict(OBRAZ), **dict(wolne)}
+    a.ic_nazwy['U301'] = {**nn, **dict(OBRAZ), **dict(wolne), '26': 'AUDIO_L'}
     for n, t in OBRAZ:
         a.pin('U301', n, f'LCD_{t}', Q[n]); a.zewnetrzna(Q[n], f'LCD_{t}', 'H4', 'right')
     for n, _ in wolne:
         a.nc('U301', n, Q[n], '', strona='left')
+    a.pin('U301', '26', 'AUDIO_L', Q['26']); a.zewnetrzna(Q['26'], 'AUDIO_L', 'H9', 'left')
     return uzasadnienia(a)
 
 
@@ -167,7 +168,7 @@ def uzasadnienia(a):
         ('10', 'Nieużywany; program ustawia go jako wyjście.'), ('13', 'Nieużywany; program ustawia go jako wyjście.'),
         ('15', 'Wybór pamięci; podciąga R303.'), ('14', 'Zegar pamięci, 72 MHz.'), ('16', 'Pamięć, dane 0.'), ('18', 'Pamięć, dane 1.'), ('19', 'Pamięć, dane 2.'), ('20', 'Pamięć, dane 3.'),
         ('21', 'Kwarc 12 MHz: Y301 i C311.'), ('22', 'Kwarc 12 MHz przez R304: Y301 i C312.'),
-        ('38', 'Nieużywany: włączaniem panelu steruje procesor (LCD_RESET_N).'), ('34', 'Nieużywany: jasnością steruje procesor (BL_PWM, arkusz H5).'), ('26', 'Nieużywany: HMI nie ma dźwięku.'),
+        ('38', 'Nieużywany: włączaniem panelu steruje procesor (LCD_RESET_N).'), ('34', 'Nieużywany: jasnością steruje procesor (BL_PWM, arkusz H5).'), ('26', 'Dźwięk: szybkie impulsy 0 / 3,15 V, z których filtr na arkuszu H9 robi sygnał dla wzmacniacza głośniczka (decyzja Pawła 2.01.2027).'),
         ('29', 'Dotyk nieużywany (panel bez dotyku, obsługa przyciskami).'), ('30', 'Dotyk nieużywany.'), ('31', 'Dotyk nieużywany.'), ('32', 'Dotyk nieużywany.')]:
         U('U301', p, t)
     ROLA = {'PCLK': 'Zegar obrazu, 12 MHz.', 'DE': 'Znacznik ważnych punktów obrazu.', 'HSYNC': 'Początek linii obrazu.', 'VSYNC': 'Początek obrazu.'}

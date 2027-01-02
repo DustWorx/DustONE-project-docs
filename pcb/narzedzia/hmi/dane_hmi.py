@@ -1,4 +1,4 @@
-"""Płytka HMI — wspólne dane: ścieżki, elementy z arkuszy H1–H8, netlista, przypisanie elementu do footprintu i pinu do pola, wysokości."""
+"""Płytka HMI — wspólne dane: ścieżki, elementy z arkuszy H1–H9, netlista, przypisanie elementu do footprintu i pinu do pola, wysokości."""
 import os, sys, csv, re, pickle, collections
 TU=os.path.dirname(os.path.abspath(__file__)); NARZ=os.path.dirname(TU); REPO=os.path.dirname(os.path.dirname(NARZ))
 NAZWA='DustONE-HMI'; PROJ=os.path.join(REPO,'pcb',NAZWA); LIB=PROJ+'/DustONE.pretty'; LIB_ECU=os.path.join(REPO,'pcb','DustONE-ECU','DustONE.pretty')
@@ -22,7 +22,8 @@ el,siec,bom=pickle.load(open(_p,'rb')); pins=collections.defaultdict(dict)
 for (r,p),s in siec.items(): pins[r][p]=s
 _M={'U101':'SOT-23-6','U102':'Infineon_PG-DSO-8_EP2.65x3.0','L101':'L_Bourns_SRP4020TA','U201':'LQFP-100_14x14mm_P0.5mm','Y201':'Crystal_SMD_3225-4Pin_3.2x2.5mm','Y301':'Crystal_SMD_3225-4Pin_3.2x2.5mm',
     'J201':'PinHeader_2x05_P1.27mm_Vertical_SMD','U301':'BRT_VQFN-64_9x9mm_P0.5mm_EP6x6mm','U302':'SOIC-16W_7.5x10.3mm_P1.27mm','J401':'Hirose_FH28K-50S-0.5SH','U501':'Infineon_PG-TSDSO-14_EP2.65x3.0','L501':'L_Bourns_SRF0703HA',
-    'U601':'SOIC-14_3.9x8.7mm_P1.27mm','U701':'Vishay_VEML6031X00','U702':'Infineon_PG-TSDSO-14-22','J801':'Amphenol_M12A-08PMMP-SF8002','H801':'MountingHole_M3_metalizowany_7mm'}
+    'U601':'SOIC-14_3.9x8.7mm_P1.27mm','U701':'Vishay_VEML6031X00','U702':'Infineon_PG-TSDSO-14-22','J801':'Amphenol_M12A-08PMMP-SF8002','H801':'MountingHole_M3_metalizowany_7mm',
+    'U901':'TI_DGN0008G_HVSSOP-8_EP1.85x2.15','J901':'JST_SM02B-GHS-TB'}
 def fp(r):
     o=el[r]['obudowa']
     if r in _M: return _M[r]
@@ -41,7 +42,7 @@ def pole(r,p):
     if r[0]=='D': return {'K':'1','A':'2'}[p]
     return p
 # największa wysokość nad płytką [mm], z kart (1210: grubość 2,5 + 0,2)
-_H={'U101':1.45,'U102':1.7,'L101':2.0,'U201':1.6,'Y201':.8,'Y301':.8,'J201':5.6,'U301':.9,'U302':2.65,'J401':2.75,'U501':1.15,'L501':3.6,'U601':1.75,'U701':.7,'U702':1.15}
+_H={'U101':1.45,'U102':1.7,'L101':2.0,'U201':1.6,'Y201':.8,'Y301':.8,'J201':5.6,'U301':.9,'U302':2.65,'J401':2.75,'U501':1.15,'L501':3.6,'U601':1.75,'U701':.7,'U702':1.15,'U901':1.1,'J901':4.35}
 def wysokosc(r):
     if r in _H: return _H[r]
     f=fp(r)

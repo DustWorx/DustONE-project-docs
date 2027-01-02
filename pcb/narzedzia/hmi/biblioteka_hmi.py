@@ -68,9 +68,26 @@ def wlasne():
     # RN401–RN407 Panasonic EXB38V (AOC0000C14): 3,2 x 1,6, raster 0,8, końcówki 0,45/0,65 x 0,35
     P=[pad(1+i,-.85,-1.2+.8*i,.9,.45 if i in (1,2) else .5,'smd rect') for i in range(4)]+[pad(5+i,.85,1.2-.8*i,.9,.45 if i in (1,2) else .5,'smd rect') for i in range(4)]
     zapisz('R_Array_Panasonic_EXB38V','Panasonic EXB38V, 4 rezystory 3,2 x 1,6, raster 0,8; pola z wymiarow obudowy, 0,5 mm na lut przy krawedzi',P,pr(-.8,-1.6,.8,1.6),pr(-1.55,-1.8,1.55,1.8),silk=[[(-.7,-1.75),(.7,-1.75)],[(-.7,1.75),(.7,1.75)]],extra=[kropka(-1.55,-1.75)])
+    # U901 TPA2005D1DGN, rys. TI DGN0008G (4225480/C): nóżki 1,40 x 0,45 co 0,65, rozstaw 4,40; miedź pola 2,0 x 2,94, odsłonięte 1,85 x 2,15, pasta 80 %
+    P=[pad(1+i,-2.2,-.975+.65*i,1.4,.45,'smd rect') for i in range(4)]+[pad(5+i,2.2,.975-.65*i,1.4,.45,'smd rect') for i in range(4)]+[pad(9,0,0,2.0,2.94,'smd rect','"F.Cu"'),pad('',0,0,1.85,2.15,'smd rect','"F.Mask"')]+[pad('',x,y,.75,.95,'smd rect','"F.Paste"') for x in (-.43,.43) for y in (-.53,.53)]
+    zapisz('TI_DGN0008G_HVSSOP-8_EP1.85x2.15','Texas Instruments DGN0008G HVSSOP-8 z polem (TPA2005D1DGN), rys. 4225480/C',P,pr(-1.5,-1.5,1.5,1.5),pr(-3.15,-1.75,3.15,1.75),silk=[[(-1.4,-1.62),(1.4,-1.62)],[(-1.4,1.62),(1.4,1.62)]],extra=[kropka(-2.2,-1.5)])
+    # J901 JST SM02B-GHS-TB, eGH.pdf str. 2 i 3: pola 0,60 x 1,70 co 1,25, mocujące 1,00 x 2,70; obudowa 5,75 x 4,05 x 4,25, wtyk wchodzi od +y
+    P=[pad(1,-.625,-1.85,.6,1.7),pad(2,.625,-1.85,.6,1.7),pad('MP1',-2.475,1.35,1.0,2.7),pad('MP2',2.475,1.35,1.0,2.7)]
+    zapisz('JST_SM02B-GHS-TB','JST GH SM02B-GHS-TB, 2 styki, boczne (eGH.pdf): pola 0,60 x 1,70, mocujace 1,00 x 2,70; wtyk od dolu rysunku',P,pr(-2.875,-1.6,2.875,2.45),
+        [(-3.125,-1.85),(-1.2,-1.85),(-1.2,-2.95),(1.2,-2.95),(1.2,-1.85),(3.125,-1.85),(3.125,-.25),(3.225,-.25),(3.225,2.95),(-3.225,2.95),(-3.225,-.25),(-3.125,-.25)],silk=[[(-1.1,-1.72),(-2.99,-1.72),(-2.99,-.3)],[(1.1,-1.72),(2.99,-1.72),(2.99,-.3)],[(-1.8,2.57),(1.8,2.57)]],extra=[kropka(-1.3,-2.3)])
     zapisz('TestPad_1.5mm','Pole testowe 1,5 mm',['  (pad "1" smd circle (at 0 0) (size 1.5 1.5) (layers "F.Cu" "F.Mask"))'],pr(-.75,-.75,.75,.75),pr(-1,-1,1,1),'exclude_from_pos_files exclude_from_bom')
+# modele 3D: plik KiCad (K3) albo własny z modele3d_hmi.py (P3)
+K3='${KICAD7_3DMODEL_DIR}/'; P3='${KIPRJMOD}/3d/'
+MODELE={'BRT_VQFN-64_9x9mm_P0.5mm_EP6x6mm':K3+'Package_DFN_QFN.3dshapes/QFN-64-1EP_9x9mm_P0.5mm_EP6x6mm','SOIC-16W_7.5x10.3mm_P1.27mm':K3+'Package_SO.3dshapes/SOIC-16W_7.5x10.3mm_P1.27mm',
+ 'Infineon_PG-DSO-8_EP2.65x3.0':K3+'Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm','Diodes_SOD123':K3+'Diode_SMD.3dshapes/D_SOD-123','R_Array_Panasonic_EXB38V':K3+'Resistor_SMD.3dshapes/R_Array_Convex_4x0603',
+ 'JST_SM02B-GHS-TB':K3+'Connector_JST.3dshapes/JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal','Infineon_PG-TSDSO-14_EP2.65x3.0':P3+'Infineon_PG-TSDSO-14-22','TI_DGN0008G_HVSSOP-8_EP1.85x2.15':P3+'TI_DGN0008G_HVSSOP-8',
+ **{n:P3+n for n in ('Amphenol_M12A-08PMMP-SF8002','Hirose_FH28K-50S-0.5SH','L_Bourns_SRF0703HA','L_Bourns_SRP4020TA','Vishay_VEML6031X00')}}
+def modele():
+    for n,m in MODELE.items():
+        p=f'{LIB}/{n}.kicad_mod'; t=open(p,encoding='utf-8').read().rstrip(); assert t.endswith(')') and '(model' not in t,n
+        open(p,'w',encoding='utf-8',newline='\n').write(t[:-1].rstrip()+f'\n  (model "{m}.step"\n    (offset (xyz 0 0 0))\n    (scale (xyz 1 1 1))\n    (rotate (xyz 0 0 0))\n  )\n)\n')
 if __name__=='__main__':
     os.makedirs(LIB,exist_ok=True)
     for f in Z_ECU: shutil.copyfile(f'{LIB_ECU}/{f}.kicad_mod',f'{LIB}/{f}.kicad_mod')
-    wlasne(); uz={fp(r) for r in el}; ma={f[:-10] for f in os.listdir(LIB)}
+    wlasne(); modele(); uz={fp(r) for r in el}; ma={f[:-10] for f in os.listdir(LIB)}
     print('footprintów',len(ma),'| brak:',sorted(uz-ma),'| nieużyte:',sorted(ma-uz))

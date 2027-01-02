@@ -1,6 +1,6 @@
 """Numery katalogowe HMI (od 31.12.2026) — uzupełnienie bom.py; wartości wspólne z ECU biorą numer z bom.WG_WARTOSCI.
 
-CZESCI: numer → (producent, opis, kwalifikacja). WG_OZNACZENIA: oznaczenie na arkuszach H1…H8 → numer.
+CZESCI: numer → (producent, opis, kwalifikacja). WG_OZNACZENIA: oznaczenie na arkuszach H1…H9 → numer.
 STATUS: numer → (status, źródło, data) — tak jak w bom.py. ZAMIENNIKI jak w bom.py; POZA_PLYTKA: ekran, wtyk, przyciski.
 Generator: scripts/bom.py → schemat/wynik/HMI-BOM.xlsx (do zakupu) i HMI-BOM.csv.
 """
@@ -38,6 +38,10 @@ CZESCI = {
     'LTST-C191KFKT': ('Lite-On', 'LED pomarańczowa 0603 — albo dowolna pomarańczowa lub żółta 0603 ok. 2 V', 'bez AEC-Q — dioda serwisowa'),
     'SML-D15UWT86C': ('ROHM', 'LED czerwona 620 nm 0603 — albo dowolna czerwona 0603 ok. 2 V', 'AEC-Q102'),
     'M12A-08PMMP-SF8002': ('Amphenol LTW', 'złącze M12 kod A, 8 styków męskich, do lutowania w płytkę, nakrętka od zewnątrz', 'bez AEC-Q — złącze'),
+    'TPA2005D1DGN': ('Texas Instruments', 'wzmacniacz głośniczka klasy D, HVSSOP-8 z polem', 'bez AEC-Q — odstępstwo 2.01.2027'),
+    'SM02B-GHS-TB(LF)(SN)': ('JST', 'złącze GH 1,25 mm, 2 styki, boczne, z zatrzaskiem', 'bez AEC-Q — złącze'),
+    'ERJ-3EKF3903V': ('Panasonic', 'R 390 kΩ 1 % 0,1 W 0603', 'AEC-Q200'),
+    'AC0603FR-073R3L': ('Yageo', 'R 3,3 Ω 1 % 0,1 W 0603', 'AEC-Q200'),
 }
 
 WG_OZNACZENIA = {
@@ -62,6 +66,8 @@ WG_OZNACZENIA = {
     'R701': 'ERJ-P06F2201V', 'R703': 'ERA-3AEB203V', 'R705': 'ERA-3AEB203V', 'R711': 'ERJ-3EKF2742V', 'R714': 'ERJ-3EKF22R0V',
     # H8 złącze główne, obudowa, diody serwisowe (numery przykładowe — diody wybiera Paweł, decyzja 1.01.2027)
     'J801': 'M12A-08PMMP-SF8002', **{f'D80{i}': 'LTST-C191KGKT' for i in (1, 2, 3, 4)}, 'D805': 'LTST-C191KFKT', 'D806': 'SML-D15UWT86C',
+    # H9 głośniczek
+    'U901': 'TPA2005D1DGN', 'J901': 'SM02B-GHS-TB(LF)(SN)', 'FB901': 'BLM18KG601SH1D', 'FB902': 'BLM18KG601SH1D', 'R904': 'ERJ-3EKF3903V', 'R905': 'ERJ-3EKF3903V', 'R907': 'AC0603FR-073R3L', 'C906': 'GCM32ER71C226KE19L',
 }
 
 # Miedź na płytce, bez zakupu: pola testowe i otwór śruby łączący obudowę (arkusz H8)
@@ -101,6 +107,10 @@ STATUS = {
     'LTST-C191KFKT': ('na stanie, cykl życia niesprawdzony', 'TME 8345 szt.', '2027-01-01'),
     'SML-D15UWT86C': ('Active', 'TME 834 szt.', '2027-01-01'),
     'M12A-08PMMP-SF8002': ('Active', 'TME 20 szt. (DigiKey: Active)', '2026-12-31'),
+    'TPA2005D1DGN': ('Active', 'TME 578 szt.; sklep TI: brak', '2027-01-02'),
+    'SM02B-GHS-TB(LF)(SN)': ('Active', 'TME 6443 szt., DigiKey 21 718 szt.', '2027-01-02'),
+    'ERJ-3EKF3903V': ('Active', 'DigiKey 32 888 szt., TME 1097 szt. i 95 000 szt. w magazynie zewnętrznym od 18.01.2027', '2027-01-02'),
+    'AC0603FR-073R3L': ('na stanie, cykl życia niesprawdzony', 'TME 24 990 szt. (oznaczony: trudno dostępny); DigiKey 0', '2027-01-02'),
 }
 
 
@@ -108,6 +118,9 @@ STATUS = {
 ZAMIENNIKI = {
     'BT818Q-R': ('DigiKey 1657 szt.; TME: tylko szpula 2600 szt. (1.01.2027)', [
         ('BT818Q-T', 'Bridgetek', '1:1', 'ten sam układ na tacce; TME 45 szt., tylko do wyczerpania (1.01.2027)')]),
+    'TPA2005D1DGN': ('TME 578 szt.; w sklepie TI brak (2.01.2027)', [
+        ('TPA2005D1TDGNRQ1', 'Texas Instruments', '1:1', 'AEC-Q100 grade 2, −40…+105 °C; DigiKey 268 szt., TME 0 (2.01.2027)'),
+        ('TPA2005D1DGNRQ1', 'Texas Instruments', '1:1', 'AEC-Q100 grade 3, −40…+85 °C; DigiKey 2054 szt., TME 0 (2.01.2027)')]),
 }
 
 # --- poza płytką: (grupa, numer, producent, opis, ilość, uwaga) ---
@@ -116,6 +129,9 @@ POZA_PLYTKA = [
      'TME 10 szt., Mouser 17 szt. (odczyt 31.12.2026); w karcie producenta numer bez „SM-”. Nie mylić z RVT35HHB… (moduł 320 × 240) ani RVT35HITNWN00 (bez klejonego szkła)'),
     ('Wtyk główny (J801)', 'M12A-08BFFM-SL8D01', 'Amphenol LTW', 'wtyk M12 kod A, 8 styków żeńskich, z przewodem 1 m', 1, 'TME 16 szt. (symbol 12-08AFFM-SL7A01), 50 szt. 5.03.2027 (odczyt 31.12.2026)'),
     ('Przyciski P1–P4', '', '', 'R 2,26 kΩ, 1,50 kΩ, 499 Ω i 118 Ω, 1 %, 100 ppm/K, ≥ 0,25 W — po jednym', 4, 'przy przyciskach na kierownicy, zalane; numery dowolne (produkt.md 8.3)'),
+    ('Głośniczek (J901)', 'GHR-02V-S', 'JST', 'obudowa wtyku GH, 2 styki', 1, 'TME 132 937 szt. (2.01.2027)'),
+    ('Głośniczek (J901)', 'SSHL-002T-P0.2', 'JST', 'styk do wtyku GH, przewód AWG 26–30', 2, 'TME 88 638 szt. (2.01.2027); można też kupić gotowy przewód z wtykiem GH 2-stykowym'),
+    ('Głośniczek (J901)', '', '', 'głośniczek 8 Ω, ≥ 1 W, np. Visaton K 28 WP 8 Ω (Ø 28 × 5,4 mm, −40…+70 °C)', 1, 'TME VS-K28WP-8: 10 szt. (2.01.2027). Nie 4 Ω. Otwór w obudowie wymaga membrany — produkt.md 8.5'),
     ('Złącze przycisków', 'DTM04-3P', 'TE Deutsch', 'złącze 3-stykowe w odgałęzieniu wiązki, z drugą połową i stykami', 1, 'produkt.md 8.1 H.9; pełne numery kompletu dobierze się przy wiązce'),
 ]
 

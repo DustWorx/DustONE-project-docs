@@ -13,9 +13,10 @@ def odbij(l):
     if l[0] in('at','start','end','center','mid','xy','offset'): return [l[0],l[1],f_(-float(l[2]))]+([f_((-float(l[3]))%360)] if len(l)>3 else [])
     return [odbij(x) if isinstance(x,list) or x.strip('"') in DOL else x for x in l]
 def duzy(r): return r[0] in 'JULYQ' or r=='H801'
-LEDY=(('3V15',41.3),('5V',43.35),('ERR',45.3),('CAN',47.3),('GFX',49.3),('RUN',51.3)); LOGO=(55.5,45.5)   # środek logo na spodzie
-POLA=(('12V',36.5,47.1),('PWR_EN',55,49),('5V',58.5,49),('RX',63.7,50.4),('GND',51.5,55.3),('3V15',55,55.3),('GND',58.5,55.3),('TX',63.7,53.9))   # nad górnym rzędem pól, pod dolnym
+LEDY=(('3V15',41.3),('5V',43.35),('ERR',45.3),('CAN',47.3),('GFX',49.3),('RUN',51.3)); LOGO=(61.5,13.2)   # środek logo, strona od ekranu (od 2.01.2027: miejsce na spodzie zajął głośniczek)
+POLA=(('12V',36.5,50.7),('PWR_EN',55,49),('5V',58.5,49),('RX',63.7,50.4),('GND',51.5,55.3),('3V15',55,55.3),('GND',58.5,55.3),('TX',63.7,53.9))   # nad górnym rzędem pól, pod dolnym
 TEKSTY=[(t,93.4,y,.7) for t,y in LEDY]+[(t,x,y,.7) for t,x,y in POLA]+[('Dust ONE HMI',54.5,1.9,1.2),('PCB rev. A  2027-01',54.5,3.6,.8),('LIGHT',96.4,26.2,.7),('SWD',89.45,22.6,.7)]
+TEKSTY_B=[('SPEAKER 8R 1W',45.5,54.9,.8)]   # strona od tylnej ściany
 def ramka(t,x,y,h,k=0): w=len(t)*h*.95; w,h=(w,h*1.25) if k%180==0 else (h*1.25,w); return x-w/2,y-h/2,x+w/2,y+h/2
 def opisy():
     """miejsce opisu każdego dużego elementu: środek obudowy albo tuż obok, nigdy na polu lutowniczym, na innym opisie ani pod innym elementem"""
@@ -25,7 +26,7 @@ def opisy():
         for r in el:
             F_,B_,pd=geom(fp(r)); q=F_ if P[r][3]==s else B_; ob.update({r:prost(q[0],*P[r])}) if q else None
             pola+=[prost((a[1]-a[3]/2,a[2]-a[4]/2,a[1]+a[3]/2,a[2]+a[4]/2),*P[r]) for a in pd if P[r][3]==s or a[5]]
-        zaj=[ramka(*q[:4]) for q in TEKSTY] if s=='F' else [(LOGO[0]-11,LOGO[1]-4,LOGO[0]+11,LOGO[1]+4)]
+        zaj=[ramka(*q[:4]) for q in TEKSTY]+[(LOGO[0]-7.6,LOGO[1]-4.9,LOGO[0]+7.6,LOGO[1]+4.9)] if s=='F' else [ramka(*q[:4]) for q in TEKSTY_B]
         for r in sorted((r for r in el if P[r][3]==s and duzy(r)),key=lambda r:-(ob[r][2]-ob[r][0])*(ob[r][3]-ob[r][1])):
             o=ob[r]; cx,cy=(o[0]+o[2])/2,(o[1]+o[3])/2
             if r=='J801': cy=M12[1]-6.6
@@ -73,8 +74,8 @@ def tekst(t,x,y,h,lay='F.SilkS',kat=0): return f'  (gr_text "{t}" (at {f_(X0+x)}
 def linie(p,lay,w=.1,zamk=True): return [f'  (gr_line (start {f_(X0+a[0])} {f_(Y0+a[1])}) (end {f_(X0+b[0])} {f_(Y0+b[1])}) (stroke (width {w}) (type solid)) (layer "{lay}") (tstamp {U("l",lay,a,b)}))' for a,b in zip(p,p[1:]+(p[:1] if zamk else []))]
 def luk(a,m,c): return f'  (gr_arc (start {f_(X0+a[0])} {f_(Y0+a[1])}) (mid {f_(X0+m[0])} {f_(Y0+m[1])}) (end {f_(X0+c[0])} {f_(Y0+c[1])}) (stroke (width 0.1) (type solid)) (layer "Edge.Cuts") (tstamp {U("arc",a,c)}))'
 def logo():
-    o=['  (footprint "DustONE:Logo_DustWorx" (layer "B.Cu")',f'    (tstamp {U("fp","LOGO")})',f'    (at {f_(X0+LOGO[0])} {f_(Y0+LOGO[1])} 180)','    (attr board_only exclude_from_pos_files exclude_from_bom)',f'    (fp_text reference "LOGO1" (at 0 0) (layer "B.SilkS") hide (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)) (tstamp {U("ref","LOGO")}))']
-    return '\n'.join(o+['    '+pisz([t for t in odbij(q) if not(isinstance(t,list) and t[0]=='tstamp')]+[['tstamp',U('g','LOGO',k)]]) for k,q in enumerate(footprint('Logo_DustWorx')) if isinstance(q,list) and q[0]=='fp_poly']+['  )'])
+    o=['  (footprint "DustONE:Logo_DustWorx" (layer "F.Cu")',f'    (tstamp {U("fp","LOGO")})',f'    (at {f_(X0+LOGO[0])} {f_(Y0+LOGO[1])})','    (attr board_only exclude_from_pos_files exclude_from_bom)',f'    (fp_text reference "LOGO1" (at 0 0) (layer "F.SilkS") hide (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U("ref","LOGO")}))']
+    return '\n'.join(o+['    '+pisz([t for t in q if not(isinstance(t,list) and t[0]=='tstamp')]+[['tstamp',U('g','LOGO',k)]]) for k,q in enumerate(footprint('Logo_DustWorx')) if isinstance(q,list) and q[0]=='fp_poly']+['  )'])
 def main():
     wz=open(NARZ+'/../DustONE-ECU/DustONE-ECU.kicad_pcb',encoding='utf-8').read(); g=wz[:wz.index('  (net 0 "")')]
     for a in ('    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.PWR")\n    (3 "In3.Cu" signal "In3.SIG")\n    (4 "In4.Cu" signal "In4.GND")\n','(aux_axis_origin 60 152)','(grid_origin 60 152)'): assert a in g,a
@@ -85,7 +86,7 @@ def main():
     o+=[luk((W-R,0),(W-k,k),(W,R)),luk((W,H-R),(W-k,H-k),(W-R,H)),luk((XL+R,H),(XL+k,H-k),(XL,H-R)),luk((XL,R),(XL+k,k),(XL+R,0))]
     # rysunek pomocniczy: szkło, obudowa panelu, taśma (strona ekranu), kołnierz M12 (tylna ściana)
     o+=linie(pr(*SZKLO),'Dwgs.User')+linie(pr(*TFT),'Dwgs.User')+linie([(0,5.27),(23,5.27),(23,17.25),(44.9,17.25),(44.9,42.75),(23,42.75),(23,51.9),(0,51.9)],'Cmts.User')
-    o+=[tekst(*q) for q in TEKSTY]+[logo()]
+    o+=[tekst(*q) for q in TEKSTY]+[tekst(*q,'B.SilkS') for q in TEKSTY_B]+[logo()]
     o.append(plaszczyzna('GND_plaszczyzna','GND',['In1.Cu','In2.Cu'],pr(XL+.4,.4,W-.4,H-.4)))
     o.append(plaszczyzna('V3_plaszczyzna','VDD3_15',['In2.Cu'],V3_IN2).replace('(hatch edge 0.5)','(hatch edge 0.5)\n    (priority 1)',1))   # reszta In2 to masa
     for i,(x,y,_) in enumerate(OTWORY): o.append(zakaz(f'OTWOR_H{i+1}_bez_miedzi',['F.Cu','B.Cu'],kolo(x,y,4),False,False,True))

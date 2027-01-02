@@ -263,7 +263,7 @@ Pola arkusza kwalifikacji (zasada #18) dla elementów istotnych dla bezpieczeńs
 
 Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Gerber i połączenia bez zmian. Obliczenia: `scripts/hmi_zasilanie.py` p. 5.
 
-**Powód.** Bezpiecznik 0,5 A trzymał na gorąco 236 mA, a HMI brał do 236 mA (od 1.01.2027 do 264 mA). Większy bezpiecznik przepuszcza przy zwarciu większy prąd, a dawny tranzystor nie wytrzymywał nawet obecnego: przy najgorszych egzemplarzach kryształ przekraczał 175 °C. Stąd tranzystor o prawie czterokrotnie mniejszym oporze i mniejszy rezystor bramki.
+**Powód.** Bezpiecznik 0,5 A trzymał na gorąco 236 mA, a HMI brał do 236 mA (od 2.01.2027 do 291 mA przy 12,6 V). Większy bezpiecznik przepuszcza przy zwarciu większy prąd, a dawny tranzystor nie wytrzymywał nawet obecnego: przy najgorszych egzemplarzach kryształ przekraczał 175 °C. Stąd tranzystor o prawie czterokrotnie mniejszym oporze i mniejszy rezystor bramki.
 
 | Zwarcie kabla HMI przy 14,4 V, najgorszy egzemplarz i temperatura | Zwarcie w czasie pracy | Włączenie na zwarty kabel |
 |---|---|---|
@@ -283,7 +283,7 @@ Trzy wartości zmienione razem, na tych samych polach lutowniczych: płytka, Ger
 | 6. Stan bez sterowania | bramka przez R5401 do masy: **załączony** | nie dotyczy |
 | 7. Zanik zasilania | wyłączony, gdy napięcie akumulatora spadnie poniżej progu bramki (1,5–2,5 V) | wraca sam po ostygnięciu |
 | 8. Granice | −40 V, bramka ±20 V, 64 A przez ≤ 300 µs, 2,4 K/W do pola (s. 1); wykres Zth (s. 6) | 30 V, 80 A (s. 1); prąd trzymania w temperaturze (s. 4) |
-| 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 264 mA HMI |
+| 9. U nas | ≤ 33,8 V w szczycie; zwarcie ≤ 49 A przez kilka ms | 372 mA przy 83 °C wobec ≤ 291 mA HMI (od 2.01.2027 z głośniczkiem) |
 | 10. Czego nie robi | nie ogranicza prądu zwarcia; nie zgłasza zwarcia; **nie nadaje się do lutowania grotem** (s. 1, przypis f) — gorące powietrze albo płyta grzejna | nie działa natychmiast; nie odcina całkiem (zostaje mały prąd, aż zwarcie zniknie); po zadziałaniu nie wytrzyma trwale ponad 30 V |
 | 11. Dostępność 31.12.2026 | Mouser 3300 (sprawdził Paweł), DigiKey 14 854; TME 0 | TME 4335, DigiKey 21 635 |
 
@@ -946,7 +946,7 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | # | Decyzja | Wybór | Uzasadnienie |
 |---|---|---|---|
 | H.1 | Własny procesor | Tak | Obsługa CAN, przycisków, wyświetlacza, lokalnej konfiguracji |
-| H.2 | Procesor | **STM32G474VET3** — ten sam numer co w ECU, LQFP-100 (**decyzja Pawła 1.01.2027**; dawniej STM32G474RET3 w LQFP-64, niedostępny: dostawa 52–54 tyg.): Cortex-M4 z FPU, do 170 MHz, **w HMI 80 MHz** (ekran wzorcowy zajmuje do 9 %, a pobór z ECU spada o ok. 13 mA — `scripts/hmi_szyny.py`), przydział 42 z 86 pinów: `scripts/piny_hmi.py`, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; do +125 °C, krzem do +130 °C: przy 70 °C za panelem 78 °C, zapas 52 °C (`scripts/temperatura_procesora.py`); bez AEC-Q — odstępstwo zatwierdzone. Obudowa 16 × 16 mm z nóżkami zamiast 12 × 12 mm. **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. |
+| H.2 | Procesor | **STM32G474VET3** — ten sam numer co w ECU, LQFP-100 (**decyzja Pawła 1.01.2027**; dawniej STM32G474RET3 w LQFP-64, niedostępny: dostawa 52–54 tyg.): Cortex-M4 z FPU, do 170 MHz, **w HMI 80 MHz** (ekran wzorcowy zajmuje do 9 %, a pobór z ECU spada o ok. 13 mA — `scripts/hmi_szyny.py`), przydział 43 z 86 pinów: `scripts/piny_hmi.py`, CORDIC, Quad-SPI do EVE4, FDCAN, 512 KB Flash w dwóch bankach, 128 KB RAM; do +125 °C, krzem do +130 °C: przy 70 °C za panelem 78 °C, zapas 52 °C (`scripts/temperatura_procesora.py`); bez AEC-Q — odstępstwo zatwierdzone. Obudowa 16 × 16 mm z nóżkami zamiast 12 × 12 mm. **Zmiana 26.11.2026 (decyzja Pawła 26.11.2026)** — wcześniej STM32G0B1 (64 MHz, bez FPU) | Wymaganie wysokiej jakości wyglądu (HMI-UI-015): animacje, przezroczystości, poświaty — zapas mocy na obliczenia co klatkę; wspólny kompilator, biblioteki, płytka deweloperska i część kodu z ECU. |
 | H.3 | Wyświetlacz | **Goły panel Riverdi RVT35HITNWC00-B** — 3,5", IPS, 480×320 w układzie poziomym (panel ma fizycznie 320×480, obraz obraca EVE), szkło przednie klejone optycznie, 1200 cd/m² przy 100 mA, złącze RGB i SPI (sterownik ILI9488 na szkle), szkło 93,34 × 59,56 mm, grubość 5,66 mm; dotyk nieużywany. **Podświetlenie do 80 mA** (960 cd/m²), żeby zmieścić się w prądzie z ECU. **Decyzja Pawła 31.12.2026** — zamiast gotowego modułu RVT35HHBFWN00 (karta: Rev 1.2) | Własna płytka i tak jest potrzebna; panel ze szkłem jest tańszy od modułu bez szkła, jaśniejszy i ma dwa razy więcej punktów. Kontrast w słońcu 3,4:1 (rozdz. 8.2) |
 | H.3a | Układ graficzny | **Bridgetek BT818Q-R (EVE4) na płytce HMI**, wyjście 24-bit RGB do panelu, Quad-SPI do procesora, kwarc 12 MHz, zasilanie 3,15 V. −40…+85 °C, **bez AEC-Q — odstępstwo zatwierdzone przez Pawła 31.12.2026** (`otwarte.md` rozdz. 9) | Te same możliwości co BT817Q z modułu; animacje i przezroczystości bez obciążania procesora. BT818 różni się od BT817 tylko wejściami dotyku, których nie używamy |
 | H.4 | Przyciski | 4 szt. (góra, dół, wybór, wstecz), IP6K7 + IP6K9K (SYS-ENV-005), automotive-grade, 1 M cykli, złocone styki | — |
@@ -956,11 +956,12 @@ Kopnięcie i popych przy uśpionym ECU wymagają przycisku — **do zapisania w 
 | H.8 | Złącze główne | **Amphenol LTW M12A-08PMMP-SF8002** (M12, kod A, 8 styków, lutowane w płytkę, proste przez tylną ścianę obudowy); wtyk w wiązce **M12A-08BFFM-SL8D01** (**decyzje Pawła 31.12.2026**, rozdz. 8.5; dawniej Deutsch DTM04-4P). Jedno złącze na 7 obwodów: CAN H, CAN L, +12 V **z ECU** (przełącznik domyślnie załączony — 3.11.2026, ECU-PWR-011), GND **do pinu masy HMI w ECU** (wspólny z powrotem przycisków — 20.12.2026) i 3 przewody przycisków | Jeden otwór w obudowie zamiast dwóch; IP69K z wtykiem; najmniejsze ze sprawdzonych; oba numery w TME |
 | H.9 | Złącze przycisków | Osobne, Deutsch DTM04-3P — **w odgałęzieniu wiązki, nie w obudowie HMI** (od 31.12.2026 przewody przycisków idą przez złącze główne) | Serwisowalność — kierownice wymieniane po upadkach bez ruszania wiązki głównej |
 | H.10 | Transceiver | TJA1043, ten sam co w ECU | Jeden numer katalogowy na oba urządzenia; wybudzanie przez magistralę potrzebne także w HMI |
-| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); dzielnik 47 kΩ / 16 kΩ 0,1 %, przy wszystkich odchyłkach naraz 3,022–3,278 V, zapas 22 mV w obie strony; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór całego HMI typowo 208 mA, ciągle najwyżej 277 mA przy 12 V (od 1.01.2027 z podświetleniem przycisków 40 mA i 6 diodami serwisowymi). **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
+| H.11 | Zasilanie | **Decyzje Pawła 31.12.2026 (`scripts/hmi_szyny.py`, arkusze w rozdz. 8.4):** (1) przetwornica **MCP16331** z 12 V na **jedną szynę logiki 3,15 V** dla procesora, BT818Q, pamięci, panelu i czujników — w środku między dolną granicą BT818Q (3,0 V) a górną panelu (3,3 V); dzielnik 47 kΩ / 16 kΩ 0,1 %, przy wszystkich odchyłkach naraz 3,022–3,278 V, zapas 22 mV w obie strony; (2) stabilizator liniowy **TLS810D1EJV50 5 V** tylko dla TJA1043; (3) **podświetlenie wprost z 12 V: TLD5097EP z kluczem DMN10H220LQ w układzie SEPIC**, dławik 2 × 10 µH SRF0703HA-100M, stały prąd 80 mA przy 13,5–17 V, praca przy napięciu akumulatora niższym i wyższym od napięcia diod, jasność z procesora przez filtr RC na wejście SET. Pobór całego HMI typowo 208 mA, ciągle najwyżej 302 mA przy 12 V (od 2.01.2027 z głośniczkiem grającym bez przerwy). **Wszystkie trzy włączane wyjściem INH transceivera HMI; w uśpieniu wyłączone** (zmiana 18.10.2026) | Wspólna szyna usuwa różnicę poziomów między BT818Q a panelem (wejście panelu nie może być wyżej niż jego zasilanie + 0,3 V) i zbędne czwarte napięcie. Podświetlenie z 5 V dawałoby 260 mA. TJA1043 HMI zasilany z +12 V stałego ze złącza głównego |
 | H.12 | Pamięć zasobów | **Pamięć NOR flash 256 Mbit (32 MB) na płytce HMI**, podłączona do BT818Q osobnym Quad-SPI — dostęp przez polecenia koprocesora; **Infineon S25FL256LAGMFM000**, SO-16 (decyzja Pawła 31.12.2026, rozdz. 8.4; dawniej w module wyświetlacza). Reset z osobnego pinu procesora (PE2, decyzja Pawła 31.12.2026); rezystory do masy na obu liniach resetu sprawiają, że po restarcie procesora pamięć i układ graficzny startują od zera (arkusz H3) | Obrazy, czcionki, animacje, układy ekranu i obrazy użytkownika — podział i przebieg w `firmware.md` J.1; przydziały ≤ 50 % (SYS-RES-002). |
 | H.13 | Czujnik temperatury | **Termistor NTC TDK NTCGS163JF103FT8, ten sam co w ECU**, na PCB blisko wyświetlacza, czytany przez ADC procesora (decyzja Pawła 31.12.2026; dawniej cyfrowy) | Ograniczenie jasności dopiero powyżej 70 °C i zapis przekroczeń (HMI-UI-004, 11.11.2026); przesunięcie czujnik–panel wyznaczane w T-UI-004 |
 | H.14 | Nadzór | **Watchdog wewnętrzny procesora HMI** (HMI-SYS-001) + **restart zasilania przez ECU** po 5 s ciszy, 3 próby, potem co 60 s (SYS-COM-010) — decyzja Pawła 4.11.2026 | Zawieszone HMI wraca bez udziału kierowcy; ECU pracuje dalej bez HMI (SYS-COM-008) |
 | H.15 | Czujnik światła (od 25.11.2026, O-055) | **Vishay VEML6031X00**, cyfrowy, I²C, AEC-Q100 (wybór Pawła 31.12.2026, rozdz. 8.4); wymagane: rozdzielczość ≤ 1 lx w dolnym zakresie, nasycenie powyżej ~1000 lx dopuszczalne. Zasilany z szyn HMI — w uśpieniu wyłączony | Automatyczna jasność (HMI-UI-014). **Za okienkiem w ramce obudowy** (decyzja Pawła 31.12.2026) — szkło panelu ma czarny brzeg bez okienka |
+| H.16 | Głośniczek (2.01.2027) | **Wyjście na głośniczek 8 Ω: wzmacniacz TPA2005D1DGN i złącze JST GH SM02B-GHS-TB** (decyzje Pawła 2.01.2027, rozdz. 8.4 i 8.5, arkusz H9). Dźwięk robi BT818Q (pin 26): gotowe sygnały albo krótkie nagrania z pamięci | Pomysł Pawła: ostrzeżenia i inne funkcje. Ok. 67 dB z 0,7 m — **słychać na postoju i przy bardzo wolnej jeździe; w jeździe pod kaskiem jest 78–109 dB(A)**, więc dźwięk jest tylko dodatkiem do znaku na ekranie. Głośny alarm w jeździe: brzęczyk 12 V na wyjściu dodatkowym ECU, bez zmiany płytek. Części arkusza H9 można nie lutować |
 
 ### 8.1 Uśpienie HMI
 
@@ -1090,6 +1091,32 @@ Trzyma 40 mA niezależnie od napięcia akumulatora, więc przyciski świecą jed
 
 Diody w obudowie przycisków (propozycja, przy jej projektowaniu): dwie gałęzie po dwie białe diody z rezystorem 47 Ω, po 20 mA.
 
+#### Wzmacniacz głośniczka (2.01.2027, decyzja Pawła; arkusz H9)
+
+Wyjście dźwięku BT818Q daje tylko 5 mA i szybkie impulsy 0 / 3,15 V. Filtr robi z nich dźwięk, a wzmacniacz daje prąd dla głośniczka. Obliczenia: `scripts/hmi_dzwiek.py`.
+
+| Pole | TPA2005D1 (karta TI SLOS369G) |
+|---|---|
+| 1. Numer | Texas Instruments **TPA2005D1DGN** (HVSSOP-8 z polem) |
+| 2. Status | „Active” (ti.com, 2.01.2027) |
+| 3. Kwalifikacja | **bez AEC-Q — odstępstwo** (`otwarte.md` rozdz. 9); wersja samochodowa na to samo miejsce: TPA2005D1TDGNRQ1, AEC-Q100 grade 2 |
+| 4. Temperatura | otoczenie −40…+85 °C; u nas ≤ 65 °C za panelem, krzem 88 °C nawet przy 85 °C wokół |
+| 5. Zasilanie, pobór | 2,5–5,5 V, u nas 2,77–3,28 V; wyłączony ≤ 2 µA; ton 2 kHz 36 mA, najgorszy przypadek 76 mA |
+| 6. Piny sterujące | SHUTDOWN: ≥ 2 V gra, ≤ 0,8 V wyłączony; **bez własnego rezystora w środku** — trzyma go R906 100 kΩ do masy, więc bez programu głośniczek milczy |
+| 7. Zanik zasilania | milknie; po powrocie milczy, dopóki program nie włączy AUDIO_EN |
+| 8. Ochrony | zwarcie wyjść (przy zasilaniu do 5 V) i przegrzanie powyżej 150 °C — wyłącza wyjścia. Karta nie podaje, czy wraca sam; program i tak wyłącza go po każdym dźwięku |
+| 9. U nas | wzmocnienie 0,77; 83 mW na 8 Ω przy 2 kHz, głośniczek ma 1 W; głośniczek co najmniej 6,8 Ω (Z74), **4 Ω nie podłączać** |
+| 10. Czego nie robi | nie wykrywa odłączonego głośniczka; nie zgłasza procesorowi zwarcia ani przegrzania; nie chroni wyjść przed wyładowaniem powyżej 3 kV — głośniczek i przewód zostają w obudowie |
+| 11. Dostępność 2.01.2027 | TME 578; zamienniki samochodowe: DigiKey 268 (…TDGNRQ1) i 2054 (TPA2005D1DGNRQ1, grade 3), TME 0 |
+
+| Element | Wartość | Skąd |
+|---|---|---|
+| Filtr R901–R903, C901–C903 | 3 × (1 kΩ + 4,7 nF) | gasi szybkie impulsy o 53 dB, dźwięk do 4 kHz osłabia o najwyżej 1,4 dB |
+| R904, R905 | 390 kΩ 1 % | ustalają głośność; mniejsze = głośniej, ale większy prąd z szyny |
+| C904, C905 | 4,7 nF | przepuszczają dźwięk, zatrzymują stałe napięcie |
+| R907 + C906 | 3,3 Ω + 22 µF | osobny zapas ładunku: głośny dźwięk rusza szyną 3,15 V o 5,5 mV zamiast 13 mV (wolno 7 mV) |
+| FB901, FB902, C908, C909 | koraliki 600 Ω i 1 nF | nie wypuszczają zakłóceń na przewód głośniczka |
+
 #### Dławik podświetlenia i elementy regulacji (31.12.2026)
 
 Obliczenia i symulacja takt po takcie: `scripts/podswietlenie.py`. Dławik magazynuje energię: przez część każdego taktu (2,5 µs) prąd w nim rośnie, potem oddaje ją diodom.
@@ -1154,7 +1181,7 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 | 6. Budowa | 50 styków co 0,5 mm, **styki od spodu**, złocone (≥ 0,03 µm); klapka zatrzasku otwiera się do 116°; wysokość 2,55 ± 0,2 mm, z otwartą klapką do 5,6 mm (rysunek EDC-380099-00-00 rev. 3) | 8 styków męskich lutowanych w płytkę, proste, nakrętka od zewnątrz | 8 styków żeńskich, złocone, zalane razem z przewodem 24 AWG Ø 5,5 mm (s. 1 i 2) |
 | 7. Szczelność | — (wewnątrz obudowy) | IP68 bez wtyku (1 m, 24 h), IP69K z wtykiem (rysunek rev. J, s. 1) | IP68, IP69K (s. 1) |
 | 8. Trwałość | rysunek FH28K nie podaje; siostrzana seria FH28: 20 połączeń, drgania 10–55 Hz (katalog FH28, s. 2) | karta nie podaje | karta nie podaje |
-| 9. U nas | taśma 0,30 mm wobec 0,3 ± 0,05 mm; szerokość 25,50 ± 0,10 mm wobec otworu 25,57 mm; odsłonięte żyły 3,5 mm, tyle co najmniejsze wymagane | HMI bierze ≤ 0,29 A; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
+| 9. U nas | taśma 0,30 mm wobec 0,3 ± 0,05 mm; szerokość 25,50 ± 0,10 mm wobec otworu 25,57 mm; odsłonięte żyły 3,5 mm, tyle co najmniejsze wymagane | HMI bierze ≤ 0,31 A przy 12 V; po zwarciu bezpiecznik F5401 (zadziałanie 1,5 A przy 23 °C, poniżej 2 A styku) | jw. |
 | 10. Czego nie robi | nie trzyma mocno taśmy bez wycięć — **taśmę dociska pianka w obudowie**; nie przyjmie taśmy stykami do góry; nie jest do częstego rozłączania | nie chroni lutów, gdy nakrętkę dokręci się dopiero po lutowaniu; nie ma potwierdzonej odporności na wibracje; nie chroni przed wyładowaniem — na płytce HMI: +12 V kondensator C101 (arkusz H1), CAN i przyciski na swoich arkuszach | nie da się go naprawić, wymienia się cały z przewodem; nie ma pary skręconej dla CAN; nie nadaje się do ruchu poniżej −25 °C |
 | 11. Dostępność 31.12.2026 | TME 1989, DigiKey 4345 | TME 20 | TME 16 (symbol TME `12-08AFFM-SL7A01`), 50 szt. 5.03.2027 |
 
@@ -1167,6 +1194,8 @@ Zakłócenia policzone w `scripts/hmi_wejscie.py` p. 6: włożenie wtyku przy 14
 **Położenie gniazda taśmy:** styki taśmy są po stronie szkła, a po zagięciu taśmy za panel patrzą na płytkę; lewa i prawa strona się przy tym nie zamieniają. Gniazdo ma styki od spodu, więc stoi **na stronie płytki zwróconej do ekranu**. Numer pinu = numer żyły taśmy: patrząc na gniazdo z góry, z taśmą od dołu, pin 1 jest po prawej, a znak △ na gnieździe wypada przy pinie 50 (arkusz H4). Usztywnienie i drobne elementy na taśmie (do 1,3 mm) po zagięciu patrzą na płytkę — pod zagięciem zostawić wolne miejsce. Przed zamówieniem płytki sprawdzić na wydruku 1:1 z panelem w ręku.
 
 **Rezystory linii obrazu (arkusz H4, decyzja Pawła 1.01.2027):** 7 drabinek Panasonic EXB38V470JV (4 × 47 Ω ±5 %, 1206, AEC-Q200, −55…+125 °C) przy układzie graficznym — tłumią odbicia i przesłuchy w taśmie (`scripts/hmi_linie.py`, Z73). Dostępność 1.01.2027: TME 15 000, DigiKey ok. 36 900 szt.
+
+**Złącze głośniczka J901 (arkusz H9, decyzja Pawła 2.01.2027):** JST **SM02B-GHS-TB** — 2 styki co 1,25 mm, wtyk z zatrzaskiem wchodzi z boku. Karta JST eGH: 1 A (u nas ≤ 0,4 A), 50 V, **−40…+105 °C**; bez AEC-Q, jak pozostałe złącza HMI. Wysokość z wtykiem 4,35 mm, do tylnej ściany zostaje 0,65 mm. Wtyk GHR-02V-S ze stykami SSHL-002T-P0.2 albo gotowy przewód. TME 6443, DigiKey 21 718 szt. (2.01.2027). **Głośniczek:** 8 Ω, ≥ 1 W, np. Visaton K 28 WP 8 Ω (Ø 28 × 5,4 mm, −40…+70 °C; TME 10 szt.), przewód skręcony do 100 mm. Sam głośniczek jest szczelny tylko od przodu (IP65), a HMI ma wytrzymać myjkę ciśnieniową: otwór w obudowie wymaga membrany — albo bez otworu, wtedy ciszej.
 
 **Miejsce na złącze główne (rysunek rev. J):** otwór w tylnej ścianie 16,1 × 13,6 mm, ściana ≤ 4,5 mm, kołnierz sześciokątny 18 mm od środka z uszczelką. **Od płytki do ściany 5 mm — elementy po tej stronie płytki niższe niż 5 mm.** Złącze programowania J201 (Samtec FTSH-105-01-L-DV-007-K, jak w ECU, ok. 5,6 mm), diody serwisowe i pola testowe są na stronie od ekranu (decyzja Pawła 1.01.2027), więc wgłębienie w ścianie nie jest potrzebne. Montaż: przykręcić płytkę, dokręcić nakrętkę, dopiero potem przylutować styki. Napięcie 30 V dotyczy pracy ciągłej; krótkie przepięcia w instalacji (do 35 V) są daleko od przebicia: takie same złącza innego producenta mają w karcie 800 V udarowo (Binder 99 0486 12 08).
 
@@ -1213,9 +1242,10 @@ Wymiary w mm, patrząc od strony kierowcy: x od lewej krawędzi szkła ekranu, y
 | Złącze M12 (J801) | środek (82,0; 11,6), prawy górny róg; **3 mm wolnego od kołnierza dookoła, po obu stronach płytki**, także do podkładki śruby H801 | wybór Pawła; w środku płytki przecinałoby linie obrazu. Odstęp 3 mm: uwaga Pawła 1.01.2027, tyle co przy złączach ECU — miejsce na lutownicę, wymianę części i słupek obudowy. Kołnierz wisi 3 mm nad płytką; końcówki wystają po stronie ekranu 0,9 mm |
 | Czujnik światła | (96,4; 30), obok ekranu | pod szkłem by nie działał |
 | J201 | (89,5; 27,7), za szkłem obok panelu | tam do szkła jest 8,4 mm, nad resztą płytki 4 mm |
-| Diody serwisowe, pola testowe | diody: x = 86–92, y = 41–51, obok procesora; pola testowe: dwa rzędy y = 50,4 i 53,9, x = 51–62, a 12 V osobno (36,5; 48,5); między polami co najmniej 2 mm | przy swoich pinach ścieżki są krótkie i się nie krzyżują (2.01.2027); widać je po odchyleniu ekranu na taśmie, HMI przy tym działa |
+| Złącze głośniczka J901 | (35,7; 48,0), lewy brzeg, strona od ściany; wtyk wchodzi z lewej i wystaje 3,1 mm poza płytkę | przy pustym miejscu pod szkłem na lewo od płytki, gdzie zmieści się głośniczek |
+| Diody serwisowe, pola testowe | diody: x = 86–92, y = 41–51, obok procesora; pola testowe: dwa rzędy y = 50,4 i 53,9, x = 51–62, a 12 V osobno (36,5; 49,1); między polami co najmniej 2 mm | przy swoich pinach ścieżki są krótkie i się nie krzyżują (2.01.2027); widać je po odchyleniu ekranu na taśmie, HMI przy tym działa |
 
-Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 3,6 mm od strony ściany (L501).
+Odstęp płytka – tył panelu 4 mm i płytka – ściana 5 mm to założenia do projektu obudowy. Najwyższe części: 2,75 mm od strony ekranu (J401), 4,35 mm od strony ściany (J901 z wtykiem, zostaje 0,65 mm), dalej L501 3,6 mm.
 
 ---
 
@@ -1228,7 +1258,7 @@ Szacunki z wartości typowych z kart katalogowych. **Do weryfikacji pomiarem.**
 | Pozycja | Prąd | Moc |
 |---|---|---|
 | ECU — logika i czujniki (w tym diody serwisowe ≤ 6,3 mA, rozdz. 3.5; od 12.12.2026 strona ECU izolatora USB ≤ 9,5 mA z 3,3 V bez kabla, ≤ 15,9 mA w transmisji — `scripts/usb.py` p. 4) | ~120 mA | ~1,3 W |
-| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~208 mA, ciągle ≤ 277 mA | ~2,5 W, ciągle ≤ 3,3 W (`scripts/hmi_szyny.py`, 1.01.2027 — podświetlenie przycisków 40 mA, 6 diod serwisowych). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 267 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 294 mA |
+| HMI — procesor, układ graficzny, panel, podświetlenie 80 mA, LED przycisków | ~208 mA, ciągle ≤ 302 mA | ~2,5 W, ciągle ≤ 3,6 W (`scripts/hmi_szyny.py`, 2.01.2027 — podświetlenie przycisków 40 mA, 6 diod serwisowych, głośniczek). Bezpiecznik F5401 (0,75 A od 31.12.2026): przy 83 °C w ECU trzyma 372 mA, HMI bierze wtedy ≤ 291 mA (akumulator ≥ 12,6 V; wszystkie skrajności naraz); na postoju (63 °C) 478 mA wobec ≤ 322 mA |
 | **System sterujący razem** | **~325 mA** | **~3,8 W** |
 | Wentylator chłodnicy | ~6 A | 72 W |
 | Pompa paliwa (B/C) | ~4 A | 48 W |
@@ -1347,7 +1377,7 @@ Granice SYS-RES-001…003 (decyzje Pawła). Sterowniki HAL + USB **zmierzone** k
 | Próby środowiskowe | 30 cykli −30…+80 °C (próba od −18 °C), zanurzenie w wodzie lodowej po nagrzaniu do +70 °C (10 cykli), wilgotne gorąco (SYS-ENV-014…016) |
 | Szkło | Panel ma własne szkło klejone optycznie — **bez osobnej szyby**; obudowa uszczelnia się na szkle, jasna ramka zasłania jego czarny brzeg (rozdz. 8.2) |
 | Odblaski | **Suma odbić lustrzanych osłony ≤ 5 %** (kontrast w słońcu ≥ 3:1) — spełnia je szkło klejone optycznie do panelu: 3,4:1; dodatkowa szyba ze szczeliną daje 1,8:1 (rozdz. 8.2, decyzje Pawła 11.11 i 31.12.2026) |
-| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda — w pasie 6,7 mm przed gniazdem; dalej taśma przyklejona cienką taśmą dwustronną do tyłu panelu, żeby nie drgała |
+| Przepusty | **Jeden: złącze główne M12** w tylnej ścianie — otwór 16,1 × 13,6 mm, ściana ≤ 4,5 mm, 5 mm od płytki do ściany, nakrętka od zewnątrz (rozdz. 8.5). Głośniczek (opcja): otwór tylko z membraną, która trzyma wodę z myjki, albo bez otworu (rozdz. 8.5). Pianka dociskająca taśmę ekranu do gniazda — w pasie 6,7 mm przed gniazdem; dalej taśma przyklejona cienką taśmą dwustronną do tyłu panelu, żeby nie drgała |
 | Miejsce na płytkę | Płytka 67 × 60 mm przykręcona 4 × M3 **do tylnej ściany**, zanim założy się ekran; słupek przy złączu M12 z gołym metalem (śruba H801 łączy obudowę z masą). Od ściany: 5 mm, płytka 1,6 mm, 4 mm, panel 5,7 mm. Nad czujnikiem światła okienko z przezroczystym pręcikiem sięgającym tuż nad czujnik. Położenie otworów: rozdz. 8.6 |
 | Wibracje | Mocowanie do kierownicy przez elementy tłumiące — panel LCD jest wrażliwy na wibracje |
 | Temperatura | **Powietrze −20…+45 °C, przy +45 °C słońce 1000 W/m² na postoju — panel ≤ 70 °C, bez daszka** (SYS-ENV-003a, decyzja Pawła 31.12.2026). Warunki: **jasne aluminium, kontakt cieplny ≥ 0,5 W/K, ramka na czarnym brzegu szkła**; czarna obudowa nie przechodzi, tworzywo bez kontaktu wykluczone — rozdz. 8.2. Przechowywanie −30…+80 °C (SYS-ENV-004) |

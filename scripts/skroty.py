@@ -173,7 +173,7 @@ ROZW = {
     'WAKE_SW': ('WAKE SWitch', ''), 'WHEEL_PU': ('WHEEL Pull-Up', ''), 'WHEEL_SPD': ('WHEEL SPeeD', ''),
     'WHEEL_SPD_G': ('WHEEL SPeeD level shifter Gate', ''), 'WHEEL_SW': ('WHEEL (reed) SWitch wire', ''),
 }
-# Sieci HMI (arkusze H1…H8, od 31.12.2026)
+# Sieci HMI (arkusze H1…H9, od 31.12.2026)
 ROZW_HMI = {
     'GND': ('GrouND', 'Masa płytki HMI.'),
     'NC': ('Not Connected', 'Pin celowo niepodłączony.'),
@@ -226,6 +226,13 @@ ROZW_HMI = {
     'LED_ERR': ('LED ERRor', 'Dioda serwisowa: aktywna usterka HMI.'), 'LED_ERR_A': ('LED ERRor, Anode', 'Między opornikiem R807 a diodą ERR.'),
     'LED_3V15_A': ('LED 3V15, Anode', 'Między opornikiem R802 a diodą 3V15.'), 'LED_5V_A': ('LED 5V, Anode', 'Między opornikiem R803 a diodą 5V.'),
     'CHASSIS': ('CHASSIS', 'Metalowa obudowa HMI: przez 1 µF i 1 MΩ do masy.'),
+    'AUDIO_L': ('AUDIO Left', 'Dźwięk z układu graficznego: szybkie impulsy 0 / 3,15 V, jeden kanał.'), 'AUDIO_EN': ('AUDIO ENable', 'Włączanie wzmacniacza głośniczka.'),
+    **{f'AUDIO_F{i}': (f'AUDIO after Filter stage {i}', f'Dźwięk za {i}. stopniem filtra.') for i in (1, 2, 3)},
+    'AMP_IN_AC': ('AMPlifier INput, AC coupled', 'Między C904 a R904: dźwięk bez stałego napięcia.'), 'AMP_IN_N': ('AMPlifier INput, Negative', 'Wejście IN− wzmacniacza.'),
+    'AMP_REF': ('AMPlifier REFerence', 'Między C905 a R905: drugie wejście odniesione do masy.'), 'AMP_IN_P': ('AMPlifier INput, Positive', 'Wejście IN+ wzmacniacza.'),
+    'VDD_AMP': ('Voltage Drain Drain, AMPlifier', 'Zasilanie wzmacniacza za R907, z zapasem ładunku C906.'),
+    'AMP_OUT_P': ('AMPlifier OUTput, Positive', 'Wyjście VO+ przed koralikiem FB901.'), 'AMP_OUT_N': ('AMPlifier OUTput, Negative', 'Wyjście VO− przed koralikiem FB902.'),
+    'SPK_P': ('SPeaKer, Positive', 'Głośniczek, styk 1 złącza J901.'), 'SPK_N': ('SPeaKer, Negative', 'Głośniczek, styk 2 złącza J901; nie jest masą.'),
     'DBG_TX': ('DeBuG Transmit', 'Pole testowe — komunikaty z programu.'), 'DBG_RX': ('DeBuG Receive', 'Pole testowe — polecenia do programu.'),
     'VDD1V2': ('Voltage Drain Drain 1.2 V', 'Zasilanie rdzenia BT818Q z jego własnego stabilizatora.'),
     'FLASH_RST_N': ('FLASH ReSeT, Negated', 'Reset pamięci obrazów, osobno od układu graficznego.'),

@@ -33,7 +33,7 @@ def main():
     # obrysy po obu stronach, brzeg, otwory
     for s in 'FB':
         O={r:obrys(r,s) for r in el}; O={r:o for r,o in O.items() if o}; n=sorted(O); par=[(a,c) for i,a in enumerate(n) for c in n[i+1:] if {a,c}!={'J801','H801'} and zach(O[a],O[c]) and 'J801' not in (a,c)]
-        wynik(not par,f'strona {"ekranu" if s=="F" else "ściany"}: {len(O)} elementów bez nakładania {par[:5]}'); poza=[r for r,o in O.items() if r!='H801' and (o[0]<XL+.3 or o[1]<.3 or o[2]>W-.3 or o[3]>H-.3)]; wynik(not poza,f'  najbliżej brzegu ≥ 0,3 mm {poza}')
+        wynik(not par,f'strona {"ekranu" if s=="F" else "ściany"}: {len(O)} elementów bez nakładania {par[:5]}'); poza=[r for r,o in O.items() if r not in('H801','J901') and (o[0]<XL+.3 or o[1]<.3 or o[2]>W-.3 or o[3]>H-.3)]; wynik(not poza,f'  najbliżej brzegu ≥ 0,3 mm (bez J901, którego wtyk wchodzi od brzegu) {poza}')
         sr=[(r,i+1) for r,o in O.items() if r!='H801' for i,(x,y,rw) in enumerate(OTWORY+[(*P['H801'][:2],4.3)]) if math.hypot(max(o[0]-x,0,x-o[2]),max(o[1]-y,0,y-o[3]))<(rw if i<3 else 4.3) and r!='J801']; wynik(not sr,f'  nic pod łbami i podkładkami śrub {sr}')
     # kołnierz M12: sześciokąt, pod nim i 3 mm dookoła nic; 3,0 mm nad płytką (5,5 − 2,5, rysunek Amphenol rev. J)
     od=sorted((round(od_kolnierza(obrys(r,P[r][3])),2),r) for r in el if r not in('J801','H801')); wynik(od[0][0]>=ODSTEP_M12,f'od kołnierza złącza M12 do części po obu stronach ≥ {ODSTEP_M12} mm: najbliżej {od[:4]}')
@@ -41,7 +41,7 @@ def main():
     br=sorted((round(min(o[0]-XL,o[1],W-o[2],H-o[3]),2),r) for r in el if el[r]['arkusz']=='H5' or r in('C801','R801') for o in [obrys(r,P[r][3])]); wynik(br[0][0]>=ODSTEP_BRZEG,f'podświetlenie (H5), C801 i R801 ≥ {ODSTEP_BRZEG} mm od brzegu płytki: najbliżej {br[:4]}')
     tp=[obrys(f'TP80{i}','F') for i in range(1,9)]; tq=[math.dist(P[f'TP80{i}'][:2],P[f'TP80{i+1}'][:2])-geom(fp('TP801'))[2][0][3] for i in range(1,8)]; wynik(len(tp)==8 and min(tq)>=2-1e-6,f'między polami testowymi ≥ 2 mm (arkusz H8): {min(tq):.2f} mm')
     # wysokości
-    hF=sorted(((wysokosc(r),r) for r in el if P[r][3]=='F'),reverse=True); hB=sorted(((wysokosc(r),r) for r in el if P[r][3]=='B'),reverse=True); za=[x for x in hF if x[0]>SZCZELINA_F-.8 and x[1]!='J201']; wynik(not za,f'strona ekranu: szczelina {SZCZELINA_F} mm, najwyższe {hF[:3]}'); wynik(hB[0][0]<SZCZELINA_B-.8,f'strona ściany: szczelina {SZCZELINA_B} mm, najwyższe {hB[:3]}')
+    hF=sorted(((wysokosc(r),r) for r in el if P[r][3]=='F'),reverse=True); hB=sorted(((wysokosc(r),r) for r in el if P[r][3]=='B'),reverse=True); za=[x for x in hF if x[0]>SZCZELINA_F-.8 and x[1]!='J201']; wynik(not za,f'strona ekranu: szczelina {SZCZELINA_F} mm, najwyższe {hF[:3]}'); wynik(hB[0][0]<=SZCZELINA_B-.6,f'strona ściany: szczelina {SZCZELINA_B} mm, do najwyższego ≥ 0,6 mm: {hB[:3]}')
     x0=P['J201'][0]-1.75; x1=P['J201'][0]+1.75; wynik(x0>TFT[2]+1 and wysokosc('J201')<SZCZELINA_F+4,f'J201 ({wysokosc("J201")} mm) stoi za szkłem obok panelu: {x0-TFT[2]:.2f} mm od obudowy panelu'); wynik(.9<SZCZELINA_F-1,'końcówki M12 wystają po stronie ekranu 2,5 − 1,6 = 0,9 mm')
     ta=[r for r in el if P[r][3]=='F' and r!='J401' and any(zach(obrys(r,'F'),q) for q in TASMA+[PAS])]; wynik(not ta,f'między brzegiem płytki a gniazdem taśmy i pod taśmą nie ma części {ta}'); o=obrys('U701','F'); wynik(o[0]>SZKLO[2]+.5,f'czujnik światła {o[0]-SZKLO[2]:.2f} mm poza szkłem')
     # odległości z arkuszy

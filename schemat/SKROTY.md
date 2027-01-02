@@ -493,11 +493,22 @@ Sieci w schemacie: **322** (tabela generowana przez `scripts/skroty.py` z arkusz
 ## 7. Sieci HMI
 
 <!-- SIECI-HMI-START -->
-Sieci w schemacie: **153** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
+Sieci w schemacie: **167** (tabela generowana przez `scripts/skroty.py` z arkuszy; kolumna „Znaczenie” — opis z listy połączeń arkusza albo z rozwinięć w skrypcie).
 
 | Sieć | Rozwinięcie | Znaczenie | Arkusze |
 |---|---|---|---|
-| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5, H6, H7, H8 |
+| `GND` | GrouND | Masa płytki HMI. | H1, H2, H3, H4, H5, H6, H7, H8, H9 |
+| `AMP_IN_AC` | AMPlifier INput, AC coupled | Między C904 a R904: dźwięk bez stałego napięcia. | H9 |
+| `AMP_IN_N` | AMPlifier INput, Negative | Wejście IN− wzmacniacza. | H9 |
+| `AMP_IN_P` | AMPlifier INput, Positive | Wejście IN+ wzmacniacza. | H9 |
+| `AMP_OUT_N` | AMPlifier OUTput, Negative | Wyjście VO− przed koralikiem FB902. | H9 |
+| `AMP_OUT_P` | AMPlifier OUTput, Positive | Wyjście VO+ przed koralikiem FB901. | H9 |
+| `AMP_REF` | AMPlifier REFerence | Między C905 a R905: drugie wejście odniesione do masy. | H9 |
+| `AUDIO_EN` | AUDIO ENable | Włączanie wzmacniacza głośniczka. | H2, H9 |
+| `AUDIO_F1` | AUDIO after Filter stage 1 | Dźwięk za 1. stopniem filtra. | H9 |
+| `AUDIO_F2` | AUDIO after Filter stage 2 | Dźwięk za 2. stopniem filtra. | H9 |
+| `AUDIO_F3` | AUDIO after Filter stage 3 | Dźwięk za 3. stopniem filtra. | H9 |
+| `AUDIO_L` | AUDIO Left | Dźwięk z układu graficznego: szybkie impulsy 0 / 3,15 V, jeden kanał. | H3, H9 |
 | `BL_ANODE` | BackLight ANODE | Podświetlenie panelu, plus diod (80 mA). | H4, H5 |
 | `BL_COMP` | BackLight COMPensation | Regulacja prądu diod. | H5 |
 | `BL_COMP_RC` | BackLight COMPensation, RC node | Między R505 i C505. | H5 |
@@ -604,7 +615,7 @@ Sieci w schemacie: **153** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `LED_GFX_A` | LED GraFiX, Anode | Między opornikiem R805 a diodą GFX. | H8 |
 | `LED_RUN` | LED RUN | Dioda serwisowa: program HMI działa. | H2, H8 |
 | `LED_RUN_A` | LED RUN, Anode | Między opornikiem R804 a diodą RUN. | H8 |
-| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4, H7, H8 |
+| `NC` | Not Connected | Pin celowo niepodłączony. | H1, H2, H3, H4, H7, H8, H9 |
 | `NRST` | Not ReSeT | Reset procesora HMI, aktywny niskim. | H2 |
 | `PNL_DB0` | PaNeL Data Bit 0 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 0. | H4 |
 | `PNL_DB1` | PaNeL Data Bit 1 | Obraz za rezystorem 47 Ω, przy panelu: kolor niebieski, bit 1. | H4 |
@@ -635,6 +646,8 @@ Sieci w schemacie: **153** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `PNL_PCLK` | PaNeL Pixel CLocK | Zegar punktów obrazu za rezystorem 47 Ω, przy panelu. | H4 |
 | `PNL_VSYNC` | PaNeL Vertical SYNChronisation | Początek obrazu za rezystorem 47 Ω. | H4 |
 | `PWR_EN` | PoWeR ENable | Włączanie trzech układów zasilania — wyjście INH transceivera. | H1, H5, H6, H8 |
+| `SPK_N` | SPeaKer, Negative | Głośniczek, styk 2 złącza J901; nie jest masą. | H9 |
+| `SPK_P` | SPeaKer, Positive | Głośniczek, styk 1 złącza J901. | H9 |
 | `SWCLK` | Serial Wire debug CLocK | Programowanie procesora HMI — zegar. | H2 |
 | `SWDIO` | Serial Wire Debug, data Input/Output | Programowanie procesora HMI — dane. | H2 |
 | `SWO` | Serial Wire Output | Podgląd pracy programu. | H2 |
@@ -644,9 +657,10 @@ Sieci w schemacie: **153** (tabela generowana przez `scripts/skroty.py` z arkusz
 | `VBAT_HMI` | Voltage BATtery, HMI | 12 V za diodą D101: przetwornica 3,15 V, stabilizator 5 V, podświetlenie, transceiver CAN. | H1, H5, H6, H7, H8 |
 | `VBAT_SENSE` | Voltage BATtery SENSE | Pomiar napięcia 12 V z ECU, także odniesienie dla przycisków. | H2, H7 |
 | `VDD1V2` | Voltage Drain Drain 1.2 V | Zasilanie rdzenia BT818Q z jego własnego stabilizatora. | H3 |
-| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4, H6, H7, H8 |
+| `VDD3_15` | Voltage Drain Drain 3.15 V | Wspólna szyna logiki 3,15 V: procesor, BT818Q, pamięć, panel, czujniki. | H1, H2, H3, H4, H6, H7, H8, H9 |
 | `VDD5_CAN` | Voltage Drain Drain 5 V, CAN | Zasilanie 5 V transceivera TJA1043. | H1, H6, H7, H8 |
 | `VDDA` | Voltage Drain Drain, Analog | Zasilanie i odniesienie przetworników ADC procesora, za koralikiem FB201. | H2, H7 |
+| `VDD_AMP` | Voltage Drain Drain, AMPlifier | Zasilanie wzmacniacza za R907, z zapasem ładunku C906. | H9 |
 | `XTAL_DRV` | crysTAL DRiVe | Kwarc 12 MHz za rezystorem R304. | H3 |
 | `XTAL_IN` | crysTAL INput | Kwarc 12 MHz układu graficznego. | H3 |
 | `XTAL_OUT` | crysTAL OUTput | Kwarc 12 MHz układu graficznego. | H3 |

@@ -95,7 +95,8 @@ else:   # HMI: prądy z arkuszy H1 i H5 (wejście i dioda 1 A = prąd trzymania 
     ('BL_VOUT','D501','C503.1/C504.1',3,5,'podświetlenie: dioda - kondensatory'),('BL_VOUT','D501','R502.1/R503.1',.1,20,'podświetlenie: dioda - R502, R503'),('BL_ANODE','R502.2/R503.2','J401',.1,40,'podświetlenie: diody ekranu'),
     ('BL_DRV','U501','R506',.5,60,'podświetlenie: sterowanie bramki'),('BL_GATE','R506','Q501',.5,20,'podświetlenie: bramka'),('BL_IVCC','U501','C506',.5,20,'podświetlenie: zasilanie bramki'),('VBAT_HMI','D101','U501',.05,300,'12 V: układ podświetlenia'),
     ('VBAT_HMI','D101','U102',.1,300,'12 V: stabilizator 5 V CAN'),('VDD5_CAN','U102','U601',.1,40,'5 V: nadajnik CAN'),('VBAT_HMI','D101','U702',.1,300,'12 V: podświetlenie przycisków'),('KEY_LED_OUT','R714','J801',.05,300,'podświetlenie przycisków'),
-    ('VDD1V2','U301.2/25/57','C301.1/C302.1/C303.1/C304.1/C305.1',.15,80,'1,2 V układu graficznego (1 % napięcia przy 0,15 A)')]
+    ('VDD1V2','U301.2/25/57','C301.1/C302.1/C303.1/C304.1/C305.1',.15,80,'1,2 V układu graficznego (1 % napięcia przy 0,15 A)'),
+    ('VDD3_15','L101','R907',.08,200,'3,15 V: wzmacniacz głośniczka'),('VDD_AMP','C906','U901',.4,10,'wzmacniacz: C906 - U901 (szczyt 3,15 V / 8 Ω)'),('AMP_OUT_P','U901','FB901',.4,10,'wzmacniacz: wyjście +'),('AMP_OUT_N','U901','FB902',.4,10,'wzmacniacz: wyjście −'),('SPK_P','FB901','J901',.4,30,'głośniczek +'),('SPK_N','FB902','J901',.4,30,'głośniczek −')]
 wyb=lambda s,n:[p for p in D['pady'] if p['ref']==s.split('.')[0] and ('.' not in s or p['num'] in s.split('.')[1].split('/')) and p['net']==n]
 print('\npozostałe obwody: sieć, prąd, opór / granica, spadek, największa gęstość'); zly=0
 for n,z,m,I,gr,o in OB:
