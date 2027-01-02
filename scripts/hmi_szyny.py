@@ -123,6 +123,10 @@ def main():
         t, m = pobor(u, 12, 0), pobor(u, 12, 1)
         print(f'  {u}: {opis:72s} typowo {t:4.2f} W = {t/12*1e3:3.0f} mA, ciagle najwyzej {m:4.2f} W = {m/12*1e3:3.0f} mA')
 
+    swieci, led = pobor(WYBRANY, 12, 0) / 12, sepic(12, 14.0)[3] / 12
+    print(f'  po wygaszeniu ekranu (3 min): {(swieci-led)*1e3:.0f} zamiast {swieci*1e3:.0f} mA; 30 min czuwania po zgaszeniu silnika: '
+          f'{(swieci*3+(swieci-led)*27)/60*1e3:.0f} zamiast {swieci*30/60*1e3:.0f} mAh')
+
     print(f'\n4. Bezpiecznik F5401 w ECU, uklad {WYBRANY}, pobor ciagly najwyzszy')
     for opis, t, vb in PUNKTY:
         i, tr = pobor(WYBRANY, vb, 1) / vb, trzyma(t)

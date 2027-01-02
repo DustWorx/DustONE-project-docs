@@ -3,9 +3,9 @@
 
 Liczy: kondensatory kwarcu i zapas startu wobec ukladu producenta, moc w kwarcu, pojemnosc stabilizatora 1,2 V, poziomy logiczne
 procesor <-> BT818Q <-> pamiec przy najnizszej szynie, czasy lacza z procesorem (20 MHz) i z pamiecia (72 MHz), rezystory
-podciagajace i sciagajace, zapady szyny przy przelaczaniu linii obrazu.
+podciagajace i sciagajace, zapady szyny przy przelaczaniu linii obrazu, nadzor programu i ukladu graficznego (najdluzszy zamrozony obraz).
 Zrodla: Bridgetek BRT_000302 v1.2 (BT817/8: rozdz. 4.1.1, 4.9, tab. 4-23, 6-3...6-5, 6-9, 6-10, rys. 7-1) i BRT_000325 v1.0 (plytka ME817EV,
-rys. 4-1, 4-3); Infineon 002-00124 Rev. *L (S25FL256L: rozdz. 3.10, tab. 62-64); ST DS12288 Rev 6 (tab. 54, 55, 108); Abracon ABM8AIG (06-13-19).
+rys. 4-1, 4-3); Infineon 002-00124 Rev. *L (S25FL256L: rozdz. 3.10, tab. 62-64); ST DS12288 Rev 6 (tab. 45, 54, 55, 108); Abracon ABM8AIG (06-13-19).
 Szyna 3,15 V: hmi_szyny.py; pojemnosc pod napieciem: dc_bias.py. Blad = kod 1 (ponizej 1 s).
 """
 import math
@@ -109,6 +109,16 @@ ocen('R303 10 kom w gore na CS# pamieci', V_DOL - 12e-6 * 10100 > 0.7 * V_DOL, f
 print('\n7. Kondensatory 100 nF przy pinach zasilania')
 q = 24 * 20e-12 * V_GORA
 ocen('24 linie obrazu naraz', q / (100e-9 * 0.7) < 0.1, f'{q*1e9:.1f} nC z jednego 100 nF (70 % pod napieciem i w temperaturze): {q/(100e-9*0.7)*1e3:.0f} mV')
+
+# --- 8. nadzor: ile najdluzej moze swiecic zamrozony obraz (HMI-SYS-001, HMI-SYS-003, firmware.md J.3) ---
+print('\n8. Zamrozony obraz po zawieszeniu programu albo ukladu graficznego')
+LSI = (29.5e3, 34e3)                            # DS12288 tab. 45, caly zakres napiecia i temperatury
+WDG, GASNIE = 250 * 32, 7e-3                    # licznik 250 przy podziale przez 32; podswietlenie gasnie w 7 ms (arkusz H5)
+t_min, t_max = WDG / LSI[1], WDG / LSI[0]
+ocen('straznik procesora 250 ms', t_max + GASNIE <= 0.300, f'zadziala po {t_min*1e3:.0f}-{t_max*1e3:.0f} ms, ekran ciemny najpozniej po {(t_max+GASNIE)*1e3:.0f} ms wobec 300 ms (HMI-UI-003)')
+ocen('dobry program nie zostanie zresetowany', t_min > 5 * 1 / 60.1, f'najkrotszy czas straznika to {t_min*60.1:.0f} klatek obrazu')
+T_LICZ = 50e-3                                  # najgorzej obraz staje tuz po odczycie, w ktorym licznik jeszcze sie zmienil: trzy okresy
+ocen('uklad graficzny: dwa kolejne odczyty licznika klatek co 50 ms bez zmiany', 3 * T_LICZ + GASNIE <= 0.300, f'ekran ciemny najpozniej po {(3*T_LICZ+GASNIE)*1e3:.0f} ms; miedzy odczytami przybywa normalnie {T_LICZ*60.1:.0f} klatki')
 
 print()
 print('BLAD: ' + '; '.join(bledy) if bledy else 'OK - wartosci arkusza H3 policzone')

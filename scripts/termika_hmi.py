@@ -161,6 +161,10 @@ def main():
         if 'wybrane' in opis and k < 3.0:
             wynik = 1
         print(f'  {opis:56s} {k:4.1f} : 1')
+    print('\nJasnosc reczna (HMI-UI-020) i ograniczenie przy goracym panelu - kontrast w tym samym sloncu:')
+    for p in (5, 20, 50, 84, 100):
+        print(f'  {p:3d} % = {9.6*p:4.0f} cd/m2   {kontrast(0.04, 0.92, L_pan=9.6*p):4.1f} : 1')
+    print('  ponizej 84 % obraz w pelnym sloncu nie spelnia 3 : 1; przy 5 % ekran wyglada na wylaczony')
     return wynik
 
 

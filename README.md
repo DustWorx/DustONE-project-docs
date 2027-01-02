@@ -10,7 +10,7 @@ Samodzielna, programowalna jednostka sterująca silnika do motocykli enduro i ad
 
 | | |
 |---|---|
-| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu); zamówienie płytek wstrzymane 30.12.2026 — zmiana zapłonu (O-081): arkusze 3.1, 3.3 i 4.1 sprawdzone przez Pawła, płytka zmieniona, sprawdzona programami i przyjęta przez Pawła 31.12.2026; przegląd zmiany przez drugiego inżyniera wykonany 31.12.2026 bez uwag (bramka G2, O-057), płytki można zamawiać; w toku specyfikacja firmware (2-FW): C.2 dla wariantu A (27.12.2026), diagnostyka E.2 (29.12.2026), zasada zapłonu napisana od nowa i opisy kodów usterek według UDS (30.12.2026) i podział pracy procesora I (30.12.2026) gotowe; **od 31.12.2026 najpierw projekt płytki HMI** (własna płytka z BT818Q-R i panelem RVT35HITNWC00-B, O-082) — przyjęta przez Pawła i pliki produkcyjne gotowe 2.01.2027, płytki ECU i HMI w jednym zamówieniu; kalibracja (G) gotowa 2.01.2027, teraz J (program HMI)** |
+| Faza | **2 i 4 — schemat ECU i lista materiałowa zamknięte 23.12.2026; projekt płytki ECU zamknięty i pliki produkcyjne dla JLCPCB gotowe 27.12.2026; przegląd O-057 wykonany bez uwag 27.12.2026 (Paweł i kolega po fachu); zamówienie płytek wstrzymane 30.12.2026 — zmiana zapłonu (O-081): arkusze 3.1, 3.3 i 4.1 sprawdzone przez Pawła, płytka zmieniona, sprawdzona programami i przyjęta przez Pawła 31.12.2026; przegląd zmiany przez drugiego inżyniera wykonany 31.12.2026 bez uwag (bramka G2, O-057), płytki można zamawiać; w toku specyfikacja firmware (2-FW): C.2 dla wariantu A (27.12.2026), diagnostyka E.2 (29.12.2026), zasada zapłonu napisana od nowa i opisy kodów usterek według UDS (30.12.2026) i podział pracy procesora I (30.12.2026) gotowe; **od 31.12.2026 najpierw projekt płytki HMI** (własna płytka z BT818Q-R i panelem RVT35HITNWC00-B, O-082) — przyjęta przez Pawła i pliki produkcyjne gotowe 2.01.2027, płytki ECU i HMI w jednym zamówieniu; kalibracja (G) i wymagania ekranu (J) gotowe 2.01.2027; wygląd ekranu i menu później, w etapie HMI (O-083); następne: program na płytkach Nucleo, najpierw zapłon** |
 | Bramka | **G0 zablokowana** |
 | Ostatni audyt | AUD-ECU-002, 11.10.2026 — werdykt **NO-GO** |
 | Wykonane testy | **zero** |
@@ -24,15 +24,15 @@ Wpisywane z wyniku `scripts/kontrola.py`; od 25.11.2026 skrypt sprawdza, że ta 
 
 | Pozycja | Stan |
 |---|---|
-| Wymagania z identyfikatorem | 240 |
-| Pokrycie w tabeli traceability | 240 / 240 |
+| Wymagania z identyfikatorem | 246 |
+| Pokrycie w tabeli traceability | 246 / 246 |
 | Wymagania bez ustalonej wartości — **blokują G0** | **0** |
 | Wymagania bez ustalonej wartości — wariant B/C, poza G0 | 6 |
 | Wymagania bez ustalonej wartości — MVP-A, poza G0 (decyzja) | 1 |
-| Kody usterek w macierzy | 80 |
-| Kody UDS pokazywane użytkownikowi | 113 |
-| Identyfikatory testów | 242 |
-| Pozycje otwarte | 81 |
+| Kody usterek w macierzy | 84 |
+| Kody UDS pokazywane użytkownikowi | 117 |
+| Identyfikatory testów | 248 |
+| Pozycje otwarte | 82 |
 | Założenia (6 obalone, 2 wycofane, 11 potwierdzonych, 58 niepotwierdzonych) | 77 |
 
 ---
@@ -55,7 +55,7 @@ Każdy plik odpowiada na jedno pytanie.
 |---|---|
 | [`produkt.md`](produkt.md) | **Co budujemy i jak to jest zbudowane?** Zakres, warianty, decyzje sprzętowe z uzasadnieniami i odrzuconymi alternatywami, komponenty, zasilanie, złącze, uśpienie, HMI, budżety, obudowy, obwiednia środowiskowa |
 | [`wymagania.md`](wymagania.md) | **Co musi być spełnione i czym to udowodnimy?** Wymagania (liczba w tabeli stanu wyżej) z wartościami i metodą weryfikacji + tabela pokrycia od wymagania do dowodu |
-| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; kalibracja; otwarte C.2 dla B/C i reszta J (stan w `proces.md`, wiersz 2-FW) |
+| [`firmware.md`](firmware.md) | **Jak firmware ma się zachowywać?** Maszyna stanów, bezpieczeństwo i macierz usterek, trigger i synchronizacja, czarna skrzynka, bootloader, protokoły; kalibracja; otwarte C.2 dla B/C (stan w `proces.md`, wiersz 2-FW) |
 | [`otwarte.md`](otwarte.md) | **Czego jeszcze nie wiemy i co może być fałszywe?** Jedyny rejestr pozycji otwartych, założenia, ryzyka zaakceptowane świadomie |
 | [`proces.md`](proces.md) | **W jakiej kolejności i kiedy można przejść dalej?** Fazy, bramki, kryteria odbioru wyrobu, plan prac |
 | [`HISTORIA.md`](HISTORIA.md) | **Co się zmieniło i dlaczego?** Jedna linia na zmianę merytoryczną, najnowsze u góry |

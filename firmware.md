@@ -1,6 +1,6 @@
 # Firmware — specyfikacja funkcjonalna
 
-Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 dla wariantu A i diagnostyka (E) gotowe 27.12.2026, podział pracy procesora (I) 30.12.2026, kalibracja (G) 2.01.2027; otwarte C.2 dla B/C i reszta J; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
+Specyfikacja zachowania firmware ECU. Punkt A (maszyna stanów) i B (bezpieczeństwo, macierz usterek) zamknięte; C.1 (trigger) zamknięty i **wymaga ponownego przeglądu** po rozstrzygnięciu pozycji O-001 i O-005. C.2 dla wariantu A i diagnostyka (E) gotowe 27.12.2026, podział pracy procesora (I) 30.12.2026, kalibracja (G) i HMI (J) 2.01.2027; otwarte C.2 dla B/C, a wygląd i menu ekranu jako O-083; K (znaczenie komend USB i CAN) rozpisany 27.11.2026.
 
 Wymagania w `wymagania.md`, sprzęt w `produkt.md`, pozycje nierozstrzygnięte w `otwarte.md`.
 
@@ -27,7 +27,7 @@ Firmware w każdej chwili znajduje się w dokładnie jednym zdefiniowanym stanie
 | # | Decyzja | Ustalenie |
 |---|---|---|
 | A.1 | **Timeout uśpienia ECU** | 30 minut bez pracy silnika i bez interakcji użytkownika |
-| A.2 | **Timeout wyświetlacza HMI** | 3 minuty bez interakcji i bez pracy silnika — podświetlenie gaszone, HMI w trybie niskiego poboru. Wciśnięcie przycisku natychmiast przywraca ekran bez restartu systemu. Powód: podświetlenie to ~250 z 430 mA poboru HMI; dwustopniowy timeout obniża zużycie w czuwaniu z ~160 mAh do ~75 mAh na cykl (akumulator enduro ma 2-4 Ah) |
+| A.2 | **Timeout wyświetlacza HMI** | 3 minuty bez interakcji i bez pracy silnika — podświetlenie gaszone, HMI w trybie niskiego poboru. Wciśnięcie przycisku natychmiast przywraca ekran bez restartu systemu. Powód: bez podświetlenia HMI bierze 90 zamiast 208 mA, więc na 30 min czuwania zużywa 51 zamiast 104 mAh (`scripts/hmi_szyny.py`; akumulator enduro ma 2-4 Ah) |
 | A.3 | **Prime pompy paliwa** | 2 s przy przejściu w stan GOTOWOŚĆ (po wybudzeniu). Bezwarunkowy — zgodnie z praktyką fabryczną. Dotyczy wyłącznie konfiguracji TPI/TBI |
 | A.4 | **Czujnik ciśnienia paliwa** | **Odrzucony.** Fabryczne systemy TPI/TBI go nie mają (regulator mechaniczny, założenie stałego ciśnienia). Dawałby przewagę diagnostyczną (zużyta pompa, zapchany filtr, wykrycie zubożenia mieszanki), ale kosztem ostatniego wolnego pinu złącza i ~150-350 PLN. Do ewentualnego powrotu w przyszłej wersji |
 | A.5 | **Wejście w stan AWARIA** | Tylko usterki krytyczne. Pozostałe → praca kontynuowana z ostrzeżeniem na HMI i wpisem do logu diagnostycznego. Klasyfikacja usterek — B.1 i B.2 |
@@ -425,6 +425,10 @@ Sprzęt (`produkt.md` 3.4): ładowanie cewki = IGN_GATE_CMD (PC8, HRTIM) × EN_I
 | **DTC-HMI-03** | **Panel HMI powyżej granicy pracy** (od 11.11.2026, O-034) | zgłoszenie z HMI: temperatura panelu > 70 °C | — | **K0** | Log z maksymalną temperaturą i czasem trwania; HMI ogranicza podświetlenie do 50 % (HMI-UI-004) |
 | **DTC-HMI-04** | **Błędny układ ekranu HMI** (od 25.11.2026, O-055) | zgłoszenie z HMI: suma kontrolna albo wersja układu niezgodna przy starcie | — | **K1** | HMI pokazuje układ domyślny z firmware; ostrzeżenie „UKŁAD EKRANU USZKODZONY — WGRAJ PONOWNIE”; silnik bez zmian (HMI-UI-013) |
 | **DTC-HMI-05** | **Czujnik światła HMI — usterka** (od 25.11.2026, O-055) | zgłoszenie z HMI: brak odpowiedzi albo wartość poza zakresem | 2 s | **K0** | Jasność 100 % (z ograniczeniem HMI-UI-004); log (HMI-UI-014) |
+| **DTC-HMI-06** | **Termistor przy ekranie — przerwa albo zwarcie** (od 2.01.2027) | zgłoszenie z HMI: odczyt < 5 % albo > 97 % napięcia odniesienia (−40…+100 °C to 8,3–96,6 %) | 2 s | **K0** | Jasność bez ograniczenia temperaturowego (decyzja Pawła 2.01.2027); log |
+| **DTC-HMI-07** | **Pamięć obrazów HMI nie działa** (od 2.01.2027) | zgłoszenie z HMI: 3 próby bez odpowiedzi albo obie kopie zasobów systemowych z błędną sumą, przy starcie | — | **K1** | Ekran awaryjny z czcionek wbudowanych (HMI-SYS-003); silnik bez zmian |
+| **DTC-HMI-08** | **Układ graficzny HMI nie działa** (od 2.01.2027) | zgłoszenie z HMI: 3 nieudane uruchomienia układu po zatrzymaniu licznika klatek | — | **K1** | Ekran ciemny, próba co 60 s; silnik bez zmian |
+| **DTC-HMI-09** | **Podświetlenie ekranu nie działa** (od 2.01.2027) | zgłoszenie z HMI: BL_FAULT_N niski w ponad połowie odczytów (warunki: J.3) | 2 s | **K1** | Log; sterownik sam ponawia; silnik bez zmian |
 | DTC-PWR-05 | Napięcie akumulatora niskie przy pracującym silniku | < 11,0 V **przy obrotach > 2000 obr/min**; ustąpienie ≥ 11,5 V | 5 s | **K1** | Ostrzeżenie „ŁADOWANIE — AWARIA" |
 | DTC-PWR-06 | Napięcie krytycznie niskie | < 9,0 V, **nie przy pracującym rozruszniku i 2 s po nim** (E.2.4); ustąpienie ≥ 9,5 V | 2 s | **K1** | Ostrzeżenie krytyczne; poniżej 9,0 V wychodzimy poza SYS-ENV-001 |
 | DTC-PWR-07 | Przepięcie | > 16,5 V | 200 ms | **K1** | Ostrzeżenie + **załączenie wentylatora jako obciążenia**; wyłączenie po spadku poniżej 15,5 V |
@@ -769,7 +773,7 @@ Cztery poziomy prezentacji, przypisane wprost do klas usterek:
 
 **Zachowanie przy zaniku komunikacji z HMI** (DTC-COM-01): ograniczenia obowiązują dalej — są po stronie ECU. Kierowca traci informację o przyczynie, nie ochronę. Jest to argument za tym, żeby ograniczenie było wyczuwalne także bez wyświetlacza, co limit obrotów z definicji jest.
 
-Realizacja graficzna — punkt J. Reguły pierwszeństwa i trwałości należą do punktu B, bo wynikają z klasyfikacji usterek, nie z wyglądu ekranu.
+Realizacja graficzna — punkt J i O-083. Reguły pierwszeństwa i trwałości należą do punktu B, bo wynikają z klasyfikacji usterek, nie z wyglądu ekranu.
 
 ---
 
@@ -824,7 +828,7 @@ Uszkodzenie domeny po spadku napięcia bez resetu (errata 2.2.5, I.1) wykrywa su
 
 **Zachowanie licznika resetów — doprecyzowane 2026-09-22:** licznik i migawka stanu w pamięci nieulotnej S25FL128L, mechanizm dwustopniowy opisany w B.2.5.3. Licznik zerowany po 60 s bezawaryjnej pracy silnika (ECU-SAF-006); po trzecim resecie stan AWARIA trwały, kasowany wyłącznie aplikacją desktop.
 
-*Do doprecyzowania: treść komunikatów (punkt J).*
+*Do doprecyzowania: treść komunikatów (O-083).*
 
 ---
 
@@ -1369,8 +1373,9 @@ Każdy profil map ma dwie tabele korekty kąta: od temperatury cieczy i od tempe
 | OUT7 | światła mijania | **PB9** | U5104 IN1 | wysoki | PA10 | PB12 |
 | OUT8 | światła drogowe | **PA1** | U5104 IN0 | niski | PA10 | PB12 |
 
-- **Przypisanie funkcji (ECU-AUX-006):** funkcja każdego kanału OUT1–OUT8 z konfiguracji użytkownika; OUT3 (rozrusznik) i OUT5 (pompa [B/C]) stałe — firmware odrzuca rekord przypisujący do nich inną funkcję albo przenoszący rozrusznik / pompę na inny kanał. Lista funkcji, reguły zmiany i zachowanie przy niespójnym rekordzie — **do ustalenia**. Kody DTC-OUT-02/03/06 odnoszą się do funkcji, komunikat podaje funkcję i numer kanału.
+- **Przypisanie funkcji (ECU-AUX-006):** funkcja każdego kanału OUT1–OUT8 z konfiguracji użytkownika; OUT3 (rozrusznik) i OUT5 (pompa [B/C]) stałe — firmware odrzuca rekord przypisujący do nich inną funkcję albo przenoszący rozrusznik / pompę na inny kanał. **Funkcje:** nieużywany, postojowe, mijania, drogowe, wentylator, aux 1–3. Reguły zmiany i zachowanie przy niespójnym rekordzie — **do ustalenia**. Kody DTC-OUT-02/03/06 odnoszą się do funkcji, komunikat podaje funkcję i numer kanału.
 - **Sterowanie wyłącznie WŁ./WYŁ.** (ECU-AUX-007) — bez PWM na kanałach PROFET.
+- **Aux 1–3 z ekranu (ECU-AUX-008, decyzje Pawła 2.01.2027):** tylko kanały udostępnione w aplikacji. Wyjście = stan wybrany przez kierowcę × silnik w stanie PRACA × brak T2 (DTC-SYS-14) × kanał bez usterki. Stan wybrany trzymany w RAM: wraca po ponownym uruchomieniu silnika, a znika z uśpieniem. Żądanie przy zatrzymanym silniku — odmowa „uruchom silnik”. Test wyjścia z aplikacji (E.2.8) działa niezależnie.
 - **Pomiar IS:** DSEL wspólny dla 4 układów (PB0): niski = kanał 0 (OUT2, OUT4, OUT6, OUT8), wysoki = kanał 1 (OUT1, OUT3, OUT5, OUT7) — arkusz 5.1 rew. G; DEN osobno; odczyt ADC **≥ 1,5 ms po każdej zmianie DEN albo DSEL** (filtr RF × CF, `scripts/profet.py` p. 1); DEN niski poza pomiarem. Prąd obciążenia = U_ADC / 180 Ω × kILIS (5400–5450, rozrzut ±35 % przy 20 mA … ±4 % przy ≥ 5,5 A).
 - **Diagnostyka stanu WYŁ. (wykonalność DTC-OUT-04):** przy wyłączonym kanale i DEN wysokim napięcie wyjścia bliskie VS (zwarcie do plusa, sklejony klucz) daje IIS(OLOFF) 1,9–3,5 mA → 0,34–0,64 V; odłączone wyjście = 0 V dzięki RPD 47 kΩ. **Progi i czasy diagnostyki IS — decyzja Pawła 8.12.2026** (każdy z 8 kanałów; wyjścia uniwersalne, więc bez założeń o konkretnym odbiorniku; cykl pomiaru 8 kanałów ≈ 12 ms):
 
@@ -1546,7 +1551,7 @@ Kod historyczny nie znika sam — zostaje do skasowania w aplikacji. **Praca sil
 | DTC-SAF-07 kill przy rozruchu | puszczenie przycisku | zwykła pomyłka kierowcy |
 | DTC-SEN-09, gdy brakuje zapisu „prosto” | zapisanie kroków 1 i 2 z G.3 | to brak danych, nie złe połączenie |
 | DTC-OUT-01…03, -06 zwarcie wyjścia | wg C.3, przy następnym włączeniu kanału | kanał i tak jest wyłączony |
-| Sprawdzane przy zdarzeniu: DTC-IGN-10, DTC-SAF-06, DTC-SYS-03b, -10, -12, DTC-HMI-04, DTC-COM-04 | następne poprawne sprawdzenie | — |
+| Sprawdzane przy zdarzeniu: DTC-IGN-10, DTC-SAF-06, DTC-SYS-03b, -10, -12, DTC-HMI-04, -07, DTC-COM-04 | następne poprawne sprawdzenie | — |
 | DTC-SYS-19 ogniwo podtrzymania | po 3 wybudzeniach z napięciem ≥ 90 % odniesienia (B.4, ECU-PWR-014) | jedno dobre sprawdzenie nie dowodzi sprawnego ogniwa |
 
 #### E.2.3 Tryb zastępczy zapłonu (DTC-IGN-06, DTC-IGN-07, ECU-IGN-024)
@@ -1564,7 +1569,7 @@ Iskra na końcu wypustu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B
 
 **Wyjątek — pomiar bez wartości:** przy DTC-SYS-17 (niezgodność odniesień ADC) DTC-IGN-09, -10 i DTC-SAF-08 są wstrzymane, bo wynik pomiaru nic nie znaczy (decyzja z 9.11.2026, bez zmian).
 
-**Diagnostyka wstrzymana:** czujniki — do wejścia w GOTOWOŚĆ (A.4); **DTC-PWR-06 — przy pracującym rozruszniku i 2 s po nim**, bo zapad poniżej 9 V przy zimnym rozruchu jest normalny, a rozrusznik może kręcić 5 s; DTC-COM-01 i -05 — podczas aktualizacji HMI (I.2); DTC-IGN-01, -02, -08 i -09 — gdy kill jest w STOP albo ENDRV zdjęty (C.1.6): iskra jest wtedy i tak zablokowana, a kondensator pusty; DTC-OUT-07 — wg B.2.2.
+**Diagnostyka wstrzymana:** czujniki — do wejścia w GOTOWOŚĆ (A.4); **DTC-PWR-06 — przy pracującym rozruszniku i 2 s po nim**, bo zapad poniżej 9 V przy zimnym rozruchu jest normalny, a rozrusznik może kręcić 5 s; DTC-COM-01 i -05 — podczas aktualizacji HMI (I.2); DTC-IGN-01, -02, -08 i -09 — gdy kill jest w STOP albo ENDRV zdjęty (C.1.6): iskra jest wtedy i tak zablokowana, a kondensator pusty; DTC-OUT-07 — wg B.2.2; DTC-HMI-09 — przy pracującym rozruszniku i 2 s po nim oraz poniżej 7,0 V na HMI (J.3).
 
 #### E.2.5 Co widzi kierowca (HMI-UI-017)
 
@@ -1577,7 +1582,7 @@ Iskra na końcu wypustu (GMP) od razu, limit **5000 obr/min** osiągany w 3 s (B
 
 #### E.2.6 Zapis (ECU-DIA-001, ECU-LOG-013)
 
-**Tabela kodów** — 16 B na kod UDS: kod (3 B), bajt stanu, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). 113 kodów, miejsce na 128. W RAM ok. 2 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
+**Tabela kodów** — 16 B na kod UDS: kod (3 B), bajt stanu, znacznik „obejrzany”, licznik wystąpień, czas pierwszego i ostatniego, numer ostatniego rekordu dziennika (dane zamrożone). 117 kodów, miejsce na 128. W RAM ok. 2 KB; w S25FL128L dwie kopie (H.3), zapis przy zatrzymaniu silnika i po skasowaniu. Po nagłej utracie zasilania odtwarzana przy starcie z rekordów dziennika.
 
 **Ochrona dziennika przed zalaniem:** pełny rekord dla **pierwszych 3 wystąpień** kodu w jednej pracy silnika i dla jego ustąpień, dalej tylko licznik; przy zatrzymaniu silnika jeden rekord z sumą. Najwyżej 7 rekordów na kod, więc migający błąd wypełniłby dziennik dopiero po ok. 580 jazdach (`scripts/bilans_logu.py`). Zdarzenia, które nie są usterkami (kill switch, wywrotka, wybudzenie) — zawsze pełny rekord.
 
@@ -1743,6 +1748,10 @@ Zwykły użytkownik włącza z aplikacji **wentylator, światła i aux** i spraw
 | DTC-HMI-03 | **B1002-98** | Panel ekranu: temperatura za wysoka | numer producenta |
 | DTC-HMI-04 | **B1003-56** | Układ ekranu: konfiguracja niezgodna | numer producenta |
 | DTC-HMI-05 | **B1004-29** | Czujnik światła ekranu: sygnał nieprawidłowy | numer producenta |
+| DTC-HMI-06 | **B1005-29** | Czujnik temperatury ekranu: sygnał nieprawidłowy | numer producenta |
+| DTC-HMI-07 | **B1006-42** | Pamięć obrazów ekranu: błąd pamięci | numer producenta |
+| DTC-HMI-08 | **B1007-93** | Układ graficzny ekranu: nie działa | numer producenta |
+| DTC-HMI-09 | **B1008-93** | Podświetlenie ekranu: nie działa | numer producenta |
 | **Zasilanie** | | | |
 | DTC-PWR-05 | **P2503-16** | Ładowanie akumulatora: napięcie za niskie | Charging System Voltage Low ² |
 | DTC-PWR-06 | **P0562-16** | Akumulator: napięcie za niskie | System Voltage Low |
@@ -2139,11 +2148,11 @@ Silnik pracuje przez cały czas odzyskiwania.
 
 **Wymaganie jakości (HMI-UI-015):** wygląd na wysokim poziomie — przezroczystości, gradienty, cienie i poświaty, obracane wskazówki, animowane symbole i przejścia, wygładzane czcionki. Realizacja: układ graficzny BT818Q (EVE4, na płytce HMI) rysuje i miesza warstwy sam; **cienie i poświaty jako gotowe obrazy z kanałem przezroczystości** (EVE nie liczy rozmycia na żywo); animowane symbole jako sekwencje klatek z pamięci zasobów, odtwarzane przez koprocesor; procesor HMI (STM32G474VE, FPU) liczy co klatkę pozycje, krzywe animacji i formatowanie, buduje listę poleceń i wysyła ją przez Quad-SPI z DMA. **Ekran wzorcowy** przed projektem płytki HMI obliczony i odtworzony w emulatorze, sprawdzany na gotowej płytce (T-UI-015, decyzja Pawła 31.12.2026). **Obrazy w kierunku panelu (31.12.2026, `scripts/ekran_eve.py`):** panel ma fizycznie 320×480, a ekran jest poziomy, więc obrazy, czcionki i film startowy są obrócone o 90° już w plikach (robi to aplikacja), a BT818Q rysuje bez obracania. Wtedy obowiązują szybkości z karty: najgorsza linia ekranu wzorcowego zajmuje 2156 z 2358 taktów, przy przejściu między ekranami 2180 (lista do 1178 poleceń). Dla obracania przez sam układ karta nie podaje szybkości — tylko jako opcja, po pomiarze licznika niezdążonych linii (REG_UNDERRUN) na gotowej płytce. Teksty procesor układa znak po znaku.
 
-**Start panelu RVT35HITNWC00-B (sterownik ILI9488, karta V090):** reset niski od włączenia zasilania i jeszcze ≥ 10 µs po ustaleniu szyny → ustawienia przez 4-przewodowe SPI (piny IM = 111): 3Ah = 24 bity na punkt, B0h = polaryzacje, B6h = tryb RGB z sygnałem DE (RM = 1, DM = 1, RCM = 0) → 11h (wyjście z uśpienia), 120 ms → sygnały RGB z BT818Q (12 MHz, 393 × 508, 60,1 Hz) → 29h → podświetlenie. Przed odcięciem zasilania: podświetlenie wyłączone, 10h, 120 ms; nagły zanik zasilania nie uszkadza panelu (karta rozdz. 11.3). **Jasność (arkusz H5):** wyjście BL_PWM 20 kHz, wypełnienie = (0,1 V + 1,5 V × jasność) / 2,58 V, czyli 5 % jasności = 6,8 %, 50 % = 32,9 %; pełna jasność = stale wysoki. Stan niski gasi ekran w ok. 7 ms. BL_FAULT_N niski = usterka podświetlenia (odpięta taśma, przegrzanie, za niskie 12 V); tuż po włączeniu zasilania jest niski także bez usterki. Sterownik sam przerywa i wznawia pracę; co robi wtedy program — do ustalenia z resztą części J. **Znana wada BT818Q (BRT_TN_005):** polecenie zaraz za końcem listy może się częściowo wykonać — każda lista kończy się dwoma poleceniami DISPLAY, jak podaje producent.
+**Start panelu RVT35HITNWC00-B (sterownik ILI9488, karta V090):** reset niski od włączenia zasilania i jeszcze ≥ 10 µs po ustaleniu szyny → ustawienia przez 4-przewodowe SPI (piny IM = 111): 3Ah = 24 bity na punkt, B0h = polaryzacje, B6h = tryb RGB z sygnałem DE (RM = 1, DM = 1, RCM = 0) → 11h (wyjście z uśpienia), 120 ms → sygnały RGB z BT818Q (12 MHz, 393 × 508, 60,1 Hz) → 29h → podświetlenie. Przed odcięciem zasilania: podświetlenie wyłączone, 10h, 120 ms; nagły zanik zasilania nie uszkadza panelu (karta rozdz. 11.3). **Jasność (arkusz H5):** wyjście BL_PWM 20 kHz, wypełnienie = (0,1 V + 1,5 V × jasność) / 2,58 V, czyli 5 % jasności = 6,8 %, 50 % = 32,9 %; pełna jasność = stale wysoki. Stan niski gasi ekran w ok. 7 ms. BL_FAULT_N niski = usterka podświetlenia (odpięta taśma, przegrzanie, za niskie 12 V); tuż po włączeniu zasilania jest niski także bez usterki. Sterownik sam przerywa i wznawia pracę; program tylko zgłasza usterkę (J.3). **Znana wada BT818Q (BRT_TN_005):** polecenie zaraz za końcem listy może się częściowo wykonać — każda lista kończy się dwoma poleceniami DISPLAY, jak podaje producent.
 
 **Start układu graficznego (arkusz H3, `scripts/hmi_grafika.py`, karta BRT_000302):** EVE_PD_N i FLASH_RST_N niskie co najmniej 5 ms (po restarcie procesora ściągają je do masy rezystory, więc oba układy startują od zera) → zwolnić najpierw pamięć, potem BT818Q → polecenia pojedynczą linią: PINDRIVE 14h = 10 mA (zegar pamięci; przy domyślnych 5 mA zbocze 0,95 V/ns wobec wymaganych 1,5 V/ns), CLKSEL = 72 MHz, ACTIVE → do 300 ms czytać tylko REG_ID i REG_CPURESET → łącze na cztery linie, 20 MHz → pamięć na pełną prędkość (CMD_FLASHFAST). Na liniach EVE_IO0…3 podciąganie wewnętrzne procesora: przy zmianie kierunku nikt nimi nie steruje. GPIO2 i GPIO3 układu jako wyjścia, dotyk wyłączony.
 
-**Głośniczek (arkusz H9, `scripts/hmi_dzwiek.py`, nota BRT_AN_033 rozdz. 2.10; 2.01.2027):** AUDIO_EN (PE11) niski po starcie. Przed pierwszym dźwiękiem: polecenie „unmute”, 10 ms przerwy na ustalenie napięć w filtrze, dopiero wtedy AUDIO_EN wysoki; wzmacniacz rusza w 9 ms. Po dźwięku AUDIO_EN niski. Przed uśpieniem i przed resetem BT818Q najpierw AUDIO_EN niski, potem „mute” — bez trzasków. Dźwięk jest dodatkiem: każde ostrzeżenie ma też znak na ekranie, bo w jeździe głośniczka nie słychać. **Do decyzji Pawła:** które ostrzeżenia mają dźwięk i czy można go wyłączyć w menu.
+**Głośniczek (arkusz H9, `scripts/hmi_dzwiek.py`, nota BRT_AN_033 rozdz. 2.10; 2.01.2027):** AUDIO_EN (PE11) niski po starcie. Przed pierwszym dźwiękiem: polecenie „unmute”, 10 ms przerwy na ustalenie napięć w filtrze, dopiero wtedy AUDIO_EN wysoki; wzmacniacz rusza w 9 ms. Po dźwięku AUDIO_EN niski. Przed uśpieniem i przed resetem BT818Q najpierw AUDIO_EN niski, potem „mute” — bez trzasków. Dźwięk jest dodatkiem: każde ostrzeżenie ma też znak na ekranie, bo w jeździe głośniczka nie słychać. Kiedy gra i jak się go wyłącza: J.5.
 
 **Linie obrazu (arkusz H4, `scripts/hmi_linie.py`):** REG_PCLK_POL = 0 — dane zmieniają się na opadającym zboczu zegara, a panel czyta je na narastającym (B0h: DPL = 0). REG_CSPREAD = 1 — kolory przełączają się jeden po drugim, nie wszystkie naraz (mniejsze zakłócenie zegara). REG_SWIZZLE = 2 — grupy czerwona i niebieska są zamienione na płytce, żeby ścieżki się nie krzyżowały (decyzja Pawła 1.01.2027). Wyjścia obrazu zostają na 2,5 mA. Łącze ustawień panelu: SPI 5 MHz, najwolniejsze zbocza pinów procesora, na LCD_SDO ściąganie do masy w procesorze. **Pierwszy obraz na gotowej płytce:** plansza z polem czerwonym, zielonym i niebieskim — sprawdza zamianę grup.
 
@@ -2158,20 +2167,101 @@ Silnik pracuje przez cały czas odzyskiwania.
 | Sterownik pamięci flash koprocesora (wymagany przez BT818Q) | 4 KB |
 | Zasoby systemowe: czcionki, ikony, animacje, przejścia, układy domyślne — **2 kopie × 4 MB** (para z wersją firmware HMI) | 8 MB |
 | Zestaw wyglądu użytkownika: 3 układy + biblioteka obrazów — **2 kopie × 3 MB** | 6 MB |
-| Ustawienia HMI (krzywa jasności itp.) — rekordy H.3 | 64 KB |
+| Ustawienia HMI (krzywa jasności, jasność ręczna, motyw, dźwięk — J.5) — rekordy H.3 | 64 KB |
 | **Razem** | **~14,1 MB (44 %)** |
 
 **Przebieg zmiany wyglądu:** aplikacja (edytor) zamienia obrazy na format EVE (ASTC z przezroczystością, obrócone o 90° do kierunku panelu) i sprawdza limity HMI-UI-013 → pakiet USB → ECU → CAN do HMI (~20 kB/s, 3 MB ≈ 2,5 min) → zapis do nieaktywnej kopii przez koprocesor, sprawdzenie CRC → przełączenie rekordu. Przerwane wgrywanie zostawia poprzedni zestaw. Zmiana samych układów bez obrazów — HMI przepisuje bibliotekę z aktywnej kopii lokalnie, bez przesyłania po CAN. Zasoby systemowe zmieniają się tylko z firmware HMI (transakcja H.2) — powrót do starszego firmware wraca do pary zasobów.
 
 **W pracy:** przy starcie i zmianie profilu HMI czyta do RAM tylko opis układu (kilka KB); **wszystko rysowane z pamięci graficznej** 1 MB (ekran wzorcowy z następnym ekranem: 648 KB, granica 768 KB — 75 %, decyzja Pawła); obrazy nowego ekranu i kolejne klatki ikon są wcześniej kopiowane z pamięci zasobów. Nie rysować wprost z pamięci zasobów: w czasie jednej linii oddaje ona 1,2 KB, a karta nie podaje, ile z tego układ zapamiętuje.
 
+### J.2 Stany ekranu (HMI-SYS-002, 2.01.2027)
 
-*Do opracowania*
+HMI niczego nie rozstrzyga o silniku: pokazuje stan z ramek ECU. Naraz obowiązuje jeden stan — pierwszy od góry, którego warunek jest spełniony:
 
-**Ustalone:**
+| Stan | Warunek | Co na ekranie | Koniec |
+|---|---|---|---|
+| **USYPIANIE** | polecenie ECU albo 30 s bez żadnej ramki z ECU | nic; podświetlenie gaśnie, panel 10h i 120 ms, potem Go-to-Sleep (`produkt.md` 6.4) | odcięcie szyn; przycisk w trakcie przerywa |
+| **AKTUALIZACJA** | ECU zapowiedziało aktualizację HMI albo zasobów (H.2, J.1) | postęp i „NIE ODŁĄCZAJ ZASILANIA”; w samym bootloaderze ekran jest ciemny | koniec albo wycofanie transakcji |
+| **NIEZGODNA WERSJA** | inna wersja protokołu w ramce ECU (DTC-COM-04) | tylko komunikat i obie wersje (SYS-COM-005a) | zgodna wersja |
+| **BRAK ŁĄCZNOŚCI** | 300 ms bez poprawnej ramki (HMI-UI-003); zaraz po starcie 500 ms, bo ECU wstaje do 200 ms (ECU-PWR-003) | tylko „BRAK ŁĄCZNOŚCI Z ECU”, żadnych danych | 3 kolejne poprawne ramki stanu — pojedyncze ramki przy złym styku nie przełączają ekranu tam i z powrotem |
+| **AWARIA** | ECU zgłasza zatrzask K4 | komunikat P3 na całym ekranie (B.3.4) i odblokowanie (niżej, J.7) | stan ECU bez zatrzasku |
+| **NORMALNY** | poprawne ramki, żaden z powyższych | ekran główny profilu albo menu; elementy stałe zawsze na wierzchu | — |
+
+**Ekran wygaszony (HMI-PWR-005)** nie jest osobnym stanem: po 3 min bez przycisku i bez pracy silnika gaśnie samo podświetlenie, HMI dalej odbiera ramki. Dotyczy też AWARII, bo w niej ECU nie usypia i świecący ekran rozładowałby akumulator (`scripts/hmi_szyny.py`: 90 zamiast 208 mA). Zapala go przycisk, rozruch albo praca silnika, nowy komunikat P3 i „ODŁĄCZ AKUMULATOR” (DTC-OUT-04). Naciśnięcie, które zapala ekran, niczego nie wybiera — także nie odblokowuje K4.
+
+**Znaki dokładane do każdego stanu z danymi:** „TRYB KALIBRACJI” (D.2), czerwona ramka trybu deweloperskiego (D.4), kreska zamiast biegu między położeniami (G.4).
+
+**Kolejność startu:** watchdog i CAN → pierwsza ramka życia ≤ 0,5 s od włączenia zasilania → układ graficzny i panel (J.1) → animacja startowa. Animacja gra tylko wtedy, gdy ECU jest w GOTOWOŚCI i nie ma komunikatu P2 ani P3; przerywa ją przycisk, rozruch i każde ostrzeżenie. Po restarcie HMI w jeździe animacji nie ma.
+
+### J.3 Nadzór i usterki samego ekranu (HMI-SYS-001, HMI-SYS-003, 2.01.2027)
+
+Zasada: **ciemny ekran jest lepszy niż zamrożony**, bo zamrożone obroty wyglądają jak prawdziwe. Zamrożony obraz znika w ≤ 300 ms (`scripts/hmi_grafika.py` p. 8). ECU i silnik pracują bez zmian.
+
+| Co się psuje | Po czym HMI to poznaje | Co robi | Kod |
+|---|---|---|---|
+| **Program zawieszony** | watchdog 250 ms (235–271 ms); odświeżany, gdy odmeldowały się odbiór CAN, rysowanie i przyciski | reset; rezystory ściągają resety układu graficznego i pamięci, obraz znika; przyczyna resetu w ramce identyfikacji i w logu ECU | — |
+| **Układ graficzny stoi** | licznik klatek bez zmiany w 2 kolejnych odczytach co 50 ms (normalnie przybywają 3) albo zgłoszony błąd koprocesora | od razu gasi podświetlenie i uruchamia układ od nowa (J.1); po 3 nieudanych próbach ekran zostaje ciemny, próba co 60 s (jak SYS-COM-010) | DTC-HMI-08 po 3. próbie |
+| **Pamięć obrazów** | przy starcie 3 próby bez odpowiedzi albo obie kopie zasobów systemowych z błędną sumą | **ekran awaryjny**: obroty, temperatura, bieg, numer profilu i teksty ostrzeżeń czcionką wbudowaną w układ graficzny (bez polskich znaków; tylko tu obraz obraca sam układ) | DTC-HMI-07 |
+| **Podświetlenie** | BL_FAULT_N niski w ponad połowie odczytów co 10 ms przez 2 s; sprawdzane, gdy ekran ma świecić, zasilanie HMI ≥ 7,0 V, nie pracuje rozrusznik i minęły 2 s po nim oraz 0,5 s od włączenia | nic nie przełącza — sterownik sam przerywa i wraca (J.1) | DTC-HMI-09 |
+| **Termistor przy ekranie** | odczyt < 5 % albo > 97 % napięcia odniesienia przez 2 s; −40…+100 °C to 8,3–96,6 % (`scripts/hmi_przyciski.py` p. 3) | jasność bez ograniczenia (decyzja Pawła 2.01.2027) | DTC-HMI-06 |
+| **Czujnik światła** | brak odpowiedzi albo wartość poza zakresem przez 2 s | jasność automatyczna 100 %; ręczna bez zmian | DTC-HMI-05 |
+| **Układ ekranu użytkownika** | suma kontrolna, wersja (J.6) | układ fabryczny | DTC-HMI-04 |
+
+**Zasilanie HMI:** napięcie 12 V i 5 V na płytce HMI, temperatura panelu i natężenie światła idą do ECU w ramce wolnozmiennej — do logu i aplikacji, bez własnych kodów. Poniżej 6,5 V na HMI przyciski nie są odczytywane (okna policzone od 6,5 V, HMI-UI-009), bez kodu.
+
+**Czego HMI nie wykryje:** przepalonej pojedynczej diody w ekranie, odłączonego głośniczka, brudnego okienka czujnika światła, powolnej zmiany termistora w granicach zakresu.
+
+### J.4 Co da się zrobić z ekranu (HMI-UI-019, decyzje Pawła 2.01.2027)
+
+Wszystko także przy pracującym silniku. Tu jest zakres; układ menu, kolejność i wygląd to osobny punkt etapu HMI (O-083).
+
+| Funkcja | Gdzie pamiętane | Po uśpieniu | Warunek sprawdzany przez ECU |
+|---|---|---|---|
+| Profil map 1–3 (ECU-IGN-039) | ECU | zostaje | nie w trakcie strojenia ani zapisu map |
+| Światła: wyłączone, mijania, drogowe (ECU-AUX-004) | ECU | wyłączone, świecą postojowe | — |
+| **Aux 1–3: włącz, wyłącz (ECU-AUX-008)** — widoczne tylko udostępnione w aplikacji | ECU | wyłączone | silnik pracuje |
+| Jednostki: km/h albo mph, °C albo °F | ECU (konfiguracja użytkownika) | zostają | — |
+| Data i godzina (ECU-LOG-011) | ECU (zegar) | idzie dalej | — |
+| Jasność automatyczna albo ręczna, motyw, dźwięk (J.5) | HMI | zostają | — |
+| Lista trwających usterek (HMI-UI-008) | — | — | — |
+| Historia usterek (E.2.5) | ECU | zostaje | tylko odczyt; kasowanie w aplikacji |
+| Odblokowanie K4 (HMI-UI-010) — poza menu, z komunikatu P3 | — | — | wał zatrzymany ≥ 2 s (ECU-SAF-029) |
+
+**Tylko w aplikacji:** obwód koła, akumulator, rodzaj lampy, czujnik biegu, przypisanie i udostępnienie wyjść, odstęp ogranicznika, układ ekranu i krzywa jasności, kasowanie kodów, kalibracja.
+
+**Zasady:** HMI wysyła stan docelowy i pokazuje stan z ramki ECU (K.6); odmowa = krótki komunikat z przyczyną. Komunikaty P2 i P3 pojawiają się nad otwartym menu, a przy pracującym silniku obroty zostają widoczne także w menu. Wybór i potwierdzenie nigdy na P4 (HMI-UI-009).
+
+### J.5 Jasność, motyw i dźwięk (HMI-UI-014, -018, -020, decyzje Pawła 2.01.2027)
+
+**Jasność:** poziom = min(automat albo ręczna, ograniczenie temperaturowe).
+- **Automatyczna (fabrycznie):** < 10 lx → 5 %, 10–1000 lx → rampa logarytmiczna, > 1000 lx → 100 %; średnia z 2 s, zmiana przy różnicy ≥ 5 %. Krzywa edytowalna w aplikacji.
+- **Ręczna:** 5–100 %, pamiętana na stałe, czujnik światła jej nie zmienia. W pełnym słońcu 5 % daje kontrast 1,1 : 1, a 3 : 1 dopiero ok. 84 % (`scripts/termika_hmi.py`) — ryzyko zaakceptowane (`otwarte.md` rozdz. 9).
+
+**Motyw jasny albo ciemny:** menu, komunikaty i trzy fabryczne ekrany główne. Ekran z edytora zostaje w kolorach użytkownika, elementy stałe — w stylu stałym (HMI-UI-012).
+
+**Dźwięk:** tylko cztery zdarzenia — komunikat P3, pas P2, DTC-ENG-01 i DTC-OUT-04. Raz, gdy zdarzenie się zaczyna, także przy wygaszonym ekranie; ≤ 100 ms od ramki ECU, z czego 19 ms zajmuje włączenie wzmacniacza (J.1). Dwa zdarzenia naraz — jeden dźwięk. Po restarcie HMI trwające zdarzenie gra raz od nowa. Melodia i długość — O-083.
+
+**Zapis:** jasność, motyw i dźwięk w pamięci zasobów HMI (64 KB, rekordy H.3) — nowy rekord dopisywany w wolnym miejscu, więc zapis w jeździe niczego nie kasuje; sektor kasowany tylko przy starcie HMI albo po zgaszeniu silnika. Uszkodzony zapis → automat, motyw fabryczny, dźwięk włączony.
+
+### J.6 Plik układu ekranu (HMI-UI-012, -013, -016, 2.01.2027)
+
+Jeden plik = zestaw: 3 układy (po jednym na profil) i wspólna biblioteka obrazów, najwyżej 3 MB.
+
+| Część | Zawartość |
+|---|---|
+| Nagłówek | znacznik pliku, wersja formatu (główna.poboczna), rozdzielczość 480 × 320, liczba układów i obrazów, długość, CRC-32 całości |
+| Układ × 3 | najwyżej **64 elementy po 32 bajty** (2 KB na układ; ekran wzorcowy ma ok. 25): rodzaj (wartość, pasek, wskaźnik, etykieta, obraz), numer wielkości, położenie, rozmiar, kolory, czcionka, zakres, obraz |
+| Tabela obrazów | numer, format ASTC, wymiary, miejsce w pliku, długość, CRC-32 |
+| Obrazy | obrócone o 90° do kierunku panelu (J.1) |
+
+- **Numery wielkości** z tego samego źródła co ramki CAN (K.2); raz nadany numer nie zmienia znaczenia. Wielkość nieznana w tej wersji firmware → kreski `---` w tym polu, reszta układu działa.
+- **HMI odrzuca cały zestaw** (układ fabryczny + DTC-HMI-04), gdy nie zgadza się CRC, wersja główna albo rozdzielczość, element wychodzi poza ekran albo wskazuje brakujący obraz. Wyższa wersja poboczna jest przyjmowana, nieznany rodzaj elementu pomijany.
+- **Aplikacja sprawdza to samo przed wysłaniem**, a do tego listę wyświetlania ≤ 1536 poleceń i pamięć graficzną ≤ 768 KB razem z elementami stałymi i menu (HMI-UI-015).
+
+### J.7 Pozostałe ustalenia
+
 - Przy utracie komunikacji z ECU — komunikat o błędzie i **wygaszenie danych** (decyzja L11). Żadna wartość nie jest wyświetlana, żeby nie wprowadzać w błąd zamrożonym odczytem
-- Po resecie MCU wymagana poprawna **reinicjalizacja koprocesora EVE4** (decyzja L22)
-- **Timeout wyświetlacza 3 min** bez interakcji (decyzja A.2)
+- Po resecie MCU wymagana poprawna **reinicjalizacja koprocesora EVE4** (decyzja L22) — układ i pamięć startują od zera (J.1)
 - **Uśpienie na polecenie ECU po CAN** (sekwencja: `produkt.md` rozdz. 6.4). ECU dyryguje; HMI potwierdza **po fizycznym wysłaniu ramki** i dopiero wtedy przechodzi w Go-to-Sleep; naciśnięcie przycisku w trakcie przerywa usypianie. **Własny timeout awaryjny 30 s** bez ramek z ECU. Obsługa zignorowanego Go-to-Sleep jak w ECU (A.4)
 - **Wybudzanie przyciskiem (od 18.10.2026):** drabinka przycisków jest węzłem WAKE transceivera HMI, ten sam rezystor 2,2 kΩ w pracy i w uśpieniu (1.01.2027); naciśnięcie włącza szyny HMI, firmware startuje od zera i dopiero wtedy ADC określa, który przycisk. **Nacisk budzący tylko budzi.** Przy starcie ta sama sekwencja odczytu ERR_N co w ECU (A.4)
 - **Jasność wg temperatury (HMI-UI-004, decyzja Pawła 11.11.2026):** pełna jasność do 70 °C panelu; powyżej ograniczenie do 50 % i zgłoszenie DTC-HMI-03 do ECU; powrót poniżej 67 °C. Temperatura panelu = czujnik + przesunięcie z T-UI-004. Ściemnianie w zakresie pracy odrzucone — podświetlenie to ~10 % ciepła na słońcu (`produkt.md` 8.2)
@@ -2192,11 +2282,9 @@ Silnik pracuje przez cały czas odzyskiwania.
 
 **Dane nieaktualne (HMI-UI-011):** każda wartość ma znacznik świeżości z licznika ramki, z której pochodzi. Wartość z ramki starszej niż **3 okresy nadawania** — kreski `---` w miejscu tej wartości, niezależnie od pozostałych. Utrata całej komunikacji — HMI-UI-003 (300 ms).
 
-**Wygląd ekranu (HMI-UI-012, -013, decyzje Pawła 25.11.2026):** układ z pełnego edytora w aplikacji — widgety, czcionki z zestawu, własne obrazy; bez reguł czytelności. Firmware rysuje układ użytkownika, a **nad nim** elementy stałe: pas usterek P2/P3, symbol usterki P1, ikona wykrzyknika (E.2.5) i numer profilu map, w stałym stylu na własnym nieprzezroczystym tle. Ekrany P3 (K4) i potwierdzenie odblokowania zasłaniają układ w całości. Przy starcie kontrola sumy i wersji układu; błąd → układ domyślny z firmware + DTC-HMI-04.
+**Wygląd ekranu (HMI-UI-012, -013, decyzje Pawła 25.11.2026):** układ z pełnego edytora w aplikacji — widgety, czcionki z zestawu, własne obrazy; bez reguł czytelności. Firmware rysuje układ użytkownika, a **nad nim** elementy stałe: pas usterek P2/P3, symbol usterki P1, ikona wykrzyknika (E.2.5) i numer profilu map, w stałym stylu na własnym nieprzezroczystym tle. Ekrany P3 (K4) i potwierdzenie odblokowania zasłaniają układ w całości. Przy starcie kontrola sumy i wersji układu (J.6); błąd → układ domyślny z firmware + DTC-HMI-04.
 
-**Jasność (HMI-UI-014, HMI-UI-004):** poziom = min(krzywa z czujnika światła, ograniczenie temperaturowe). Krzywa domyślna: < 10 lx → 5 %, 10–1000 lx → rampa logarytmiczna, > 1000 lx → 100 %; średnia z 2 s, zmiana przy różnicy ≥ 5 %. Usterka czujnika → 100 % + DTC-HMI-05.
-
-Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu i obrazów, obsługa heartbeat z ECU.
+**Zostaje:** wygląd ekranów, układ i nawigacja menu, ikony, treść i grafika komunikatów, melodie — punkt UI/UX etapu HMI, przed kodem ekranu (O-083, decyzja Pawła 2.01.2027).
 
 ---
 
@@ -2284,7 +2372,9 @@ Zakres do rozpisania: maszyna stanów HMI, struktura menu, format pliku układu 
 4. Dane wolnozmienne (SYS-COM-002b).
 5. ISO-TP: aktualizacja, zasoby, dostęp deweloperski. Ramki cykliczne zawsze wygrywają (SYS-COM-001a).
 
-**Żądania HMI → ECU:** ECU jest właścicielem stanu. Żądanie niesie stan docelowy i numer. ECU sprawdza warunki, odpowiada numerem żądania i wynikiem (przyjęte albo odmowa z przyczyną). **HMI pokazuje stan z ramki stanu ECU, nie z własnego żądania.** Żądania: światła (ECU-AUX-004), profil map (ECU-IGN-039), zmiana konfiguracji użytkownika z menu, potwierdzenie K4 z identyfikatorem komunikatu (B.4, HMI-UI-010), zgłoszenia DTC z HMI.
+**Żądania HMI → ECU:** ECU jest właścicielem stanu. Żądanie niesie stan docelowy i numer. ECU sprawdza warunki, odpowiada numerem żądania i wynikiem (przyjęte albo odmowa z przyczyną). **HMI pokazuje stan z ramki stanu ECU, nie z własnego żądania.** Żądania: światła (ECU-AUX-004), aux 1–3 (ECU-AUX-008), profil map (ECU-IGN-039), jednostki, data i godzina (J.4), potwierdzenie K4 z identyfikatorem komunikatu (B.4, HMI-UI-010), zgłoszenia DTC z HMI.
+
+**Ramki własne HMI:** ramka życia **co 50 ms** (stan z J.2, numer wyświetlanego komunikatu, naciśnięcia przycisków jako oznaka obecności kierowcy, trwające DTC-HMI) — 20 zgubionych pod rząd daje DTC-COM-01; ramka wolnozmienna (napięcia 12 V i 5 V na HMI, temperatura panelu, światło); identyfikacja przy starcie (SYS-COM-009) z przyczyną ostatniego resetu. Obciążenie policzone w `scripts/budzet_wykonalnosci.py`.
 
 **ISO-TP:** aktualizacja HMI (H.2), zasoby wyglądu (HMI-UI-013), historia usterek z danymi zamrożonymi dla menu (E.2.5), dostęp deweloperski do pamięci HMI (D.4). Zasady transakcji jak w K.5, z tym samym progiem bezczynności 5 s. Parametry przepływu ISO-TP (rozmiar bloku, odstęp ramek) dobrane tak, by obciążenie wynosiło ≤ 80 % w trybie aktualizacji i ≤ 50 % poza nim (SYS-RES-003).
 

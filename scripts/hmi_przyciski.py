@@ -86,6 +86,18 @@ for t in (25, 70, 85):
     if t == 70:
         ocen('temperatura przy granicy panelu 70 st.C', max(map(abs, zle_t)) < 2.0, f'najwyzej {max(map(abs, zle_t)):.1f} K; zwykly rezystor 1 % wystarcza')
 
+# przerwa i zwarcie termistora (DTC-HMI-06, firmware.md J.3): stosunek TEMP_PANEL / VDDA poza 5-97 %
+GR_ZW, GR_PRZ = 0.05, 0.97
+stos = []
+for t in (-40, 100):
+    for bb in (3380.0, B):                      # B25/50 dla zimna, B25/100 dla ciepla - liczone oba
+        for db in (-.01, .01):
+            for dp in (-.016, .016):
+                r = R25 * (1.01 if t < 25 else .99) * math.exp(bb * (1 + db) * (1 / (t + 273.15) - 1 / 298.15))
+                stos.append(r / (r + R_PU * (1 + dp)) + (8 if t < 25 else -8) / 4096)
+ocen('granice przerwy i zwarcia termistora', GR_ZW < min(stos) and max(stos) < GR_PRZ,
+     f'-40...+100 st.C daje {min(stos)*100:.1f}-{max(stos)*100:.1f} % napiecia VDDA; usterka dopiero ponizej {GR_ZW*100:.0f} % (zwarcie) albo powyzej {GR_PRZ*100:.0f} % (przerwa)')
+
 print('\n4. Podswietlenie przyciskow: TLD1114-1EP (zrodlo pradowe od strony plusa)')
 R_SET, R_S, C_OUT = 27.4e3, 22.0, 4.7
 i_typ = 900 * 1.22 / R_SET
