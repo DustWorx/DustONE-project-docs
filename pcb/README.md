@@ -333,7 +333,7 @@ Pliki w `produkcja/HMI/`, tworzy je `produkcja.py` ze zmienną `PLYTA=HMI`:
 | Materiał | **FR4 TG155** (domyślny jest TG135 — zmienić) | decyzja Pawła 1.01.2027; 3,41 USD |
 | Surface finish | ENIG | równe pola pod U201, U301 i gniazdem taśmy (raster 0,5 mm); 17,10 USD |
 | Via covering | **Plugged** (domyślne, bez dopłaty) | otwory poza polami zatkane farbą. Wypełnienie żywicą (jak w ECU) jest na 4 warstwach chwilowo niedostępne, pasta miedziana kosztuje ok. 334 USD. 35 otworów w polach cieplnych zostaje otwartych (decyzja Pawła 2.01.2027) |
-| Min via hole size | 0,2 mm (domyślne jest 0,3 mm) | jak w ECU: otwór 0,3 mm w polu 0,5 mm daje pierścień 0,10 mm, mniej niż nasza reguła z IPC-2221. Dopłata 17,04 USD i test Kelvina 16,81 USD, który strona dolicza sama |
+| Min via hole size | 0,2 mm (domyślne jest 0,3 mm) | **zostaje 0,2 mm (decyzja Pawła 2.01.2027)**, jak w ECU: otwór 0,3 mm w polu 0,5 mm daje pierścień 0,10 mm, mniej niż nasza reguła z IPC-2221, a pole 0,6 mm nie mieści się przy 84 z 174 przelotek. Dopłata 17,04 USD i test Kelvina 16,81 USD, który strona dolicza sama |
 | Via plating method, board outline tolerance | Not specified, ±0,2 mm (domyślne) | płytka HMI nie ma wycięć pasowanych do części |
 | Solder mask / silkscreen | zielona / biały | najmniejsze opisy 0,7 mm (16 szt.: nazwy diod i pól testowych) — mogą wyjść mniej ostre |
 | Confirm production file | tak (ok. 1 USD) | obejrzeć kolejność warstw przed produkcją |
