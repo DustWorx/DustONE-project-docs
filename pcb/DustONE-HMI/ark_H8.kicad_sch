@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid 2cf1e730-33b8-5985-b535-22072b2274b0)
 (paper "A2")
-(title_block (title "H8 Złącze główne, obudowa, diody serwisowe, pola testowe") (date "2027-01-01") (rev "C") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
+(title_block (title "H8 Złącze główne, obudowa, diody serwisowe, pola testowe") (date "2027-01-01") (rev "E") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:J801" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "J" (at 0 7.62 0) (effects (font (size 1.27 1.27))))

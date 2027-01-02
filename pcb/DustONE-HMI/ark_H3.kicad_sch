@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator DustONE)
 (uuid e191feed-2297-5982-abfd-49e1540351ba)
 (paper "A2")
-(title_block (title "H3 Układ graficzny BT818Q, pamięć obrazów, kwarc 12 MHz") (date "2027-01-01") (rev "B") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
+(title_block (title "H3 Układ graficzny BT818Q, pamięć obrazów, kwarc 12 MHz") (date "2027-01-01") (rev "C") (company "DustWorx") (comment 1 "Schemat połączeń z netlisty; rysunek, uwagi i źródła wartości: HMI-schemat.pdf"))
 (lib_symbols
 (symbol "DustONE:U301" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at 0 43.18 0) (effects (font (size 1.27 1.27))))

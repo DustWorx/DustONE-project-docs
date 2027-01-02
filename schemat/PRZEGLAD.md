@@ -69,7 +69,7 @@ Arkusze H1–H8 sprawdzone razem tym samym skryptem (`scripts/przeglad_schematu.
 - **Etykiety i sieci:** każda sieć wychodząca z arkusza ma drugą stronę; żadna nie ma jednego połączenia.
 - **Zasilanie układów:** każdy pin zasilania ma kondensator do masy.
 - **Napięcia:** kondensatory na 12 V mają 50 V wobec najwyżej 36 V; rezystory w granicach swoich serii.
-- **Piny procesora z napięciem z szyny 5 V:** BL_FAULT_N (PB5) i V5_SENSE (PA8) — oba znoszą 5 V, także przy pękniętym dolnym rezystorze dzielnika.
+- **Piny procesora z napięciem z szyny 5 V:** BL_FAULT_N (PD10) i V5_SENSE (PA9) — oba znoszą 5 V, także przy pękniętym dolnym rezystorze dzielnika.
 - **Szyna 3,15 V:** razem 53,6 µF. Ładuje się przy starcie prądem 0,28 A, z poborem 0,46 A wobec ograniczenia 1,3 A (`scripts/hmi_wejscie.py` p. 2). Karta MCP16331 wymaga co najmniej 20 µF i nie podaje górnej granicy — zachowanie przy skoku prądu zmierzyć na prototypie.
 - **Złącze:** styki J801 zgodne z J8101 w ECU (`scripts/hmi_zlacze.py` p. 1).
 

@@ -13,8 +13,9 @@ def odbij(l):
     if l[0] in('at','start','end','center','mid','xy','offset'): return [l[0],l[1],f_(-float(l[2]))]+([f_((-float(l[3]))%360)] if len(l)>3 else [])
     return [odbij(x) if isinstance(x,list) or x.strip('"') in DOL else x for x in l]
 def duzy(r): return r[0] in 'JULYQ' or r=='H801'
-LEDY=('3V15','5V','RUN','GFX','CAN','ERR'); POLA=('12V','3V15','5V','PWR_EN','TX','RX','GND','GND'); LOGO=(62.0,53.5)   # środek logo na spodzie
-TEKSTY=[(t,43.5+4.6*i,3.6,.7) for i,t in enumerate(LEDY)]+[(t,42.8+3.5*i,9.7,.7) for i,t in enumerate(POLA)]+[('Dust ONE HMI',48.4,51.5,1.2),('PCB rev. A  2027-01',48.4,53.5,.8),('LIGHT',96.4,27.2,.7),('SWD + UART',89.45,32.3,.7)]
+LEDY=(('3V15',41.3),('5V',43.35),('ERR',45.3),('CAN',47.3),('GFX',49.3),('RUN',51.3)); LOGO=(55.5,45.5)   # środek logo na spodzie
+POLA=(('12V',36.5,47.1),('PWR_EN',55,49),('5V',58.5,49),('RX',63.7,50.4),('GND',51.5,55.3),('3V15',55,55.3),('GND',58.5,55.3),('TX',63.7,53.9))   # nad górnym rzędem pól, pod dolnym
+TEKSTY=[(t,93.4,y,.7) for t,y in LEDY]+[(t,x,y,.7) for t,x,y in POLA]+[('Dust ONE HMI',54.5,1.9,1.2),('PCB rev. A  2027-01',54.5,3.6,.8),('LIGHT',96.4,26.2,.7),('SWD',89.45,22.6,.7)]
 def ramka(t,x,y,h,k=0): w=len(t)*h*.95; w,h=(w,h*1.25) if k%180==0 else (h*1.25,w); return x-w/2,y-h/2,x+w/2,y+h/2
 def opisy():
     """miejsce opisu każdego dużego elementu: środek obudowy albo tuż obok, nigdy na polu lutowniczym, na innym opisie ani pod innym elementem"""
@@ -77,7 +78,7 @@ def logo():
 def main():
     wz=open(NARZ+'/../DustONE-ECU/DustONE-ECU.kicad_pcb',encoding='utf-8').read(); g=wz[:wz.index('  (net 0 "")')]
     for a in ('    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.PWR")\n    (3 "In3.Cu" signal "In3.SIG")\n    (4 "In4.Cu" signal "In4.GND")\n','(aux_axis_origin 60 152)','(grid_origin 60 152)'): assert a in g,a
-    g=g.replace('    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.PWR")\n    (3 "In3.Cu" signal "In3.SIG")\n    (4 "In4.Cu" signal "In4.GND")\n','    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.GND")\n').replace('(aux_axis_origin 60 152)',f'(aux_axis_origin 60 {f_(Y0+H)})').replace('(grid_origin 60 152)',f'(grid_origin 60 {f_(Y0+H)})')
+    g=g.replace('    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.PWR")\n    (3 "In3.Cu" signal "In3.SIG")\n    (4 "In4.Cu" signal "In4.GND")\n','    (1 "In1.Cu" signal "In1.GND")\n    (2 "In2.Cu" signal "In2.PWR")\n').replace('(aux_axis_origin 60 152)',f'(aux_axis_origin 60 {f_(Y0+H)})').replace('(grid_origin 60 152)',f'(grid_origin 60 {f_(Y0+H)})')
     o=[g+'  (net 0 "")']+[f'  (net {i} "{s}")' for s,i in NR.items()]+[element(r) for r in sorted(el)]+[otwor(i+1,x,y) for i,(x,y,_) in enumerate(OTWORY)]
     R=2.0; k=R*(1-math.sqrt(.5)); rg=[((XL+R,0),(W-R,0)),((W,R),(W,H-R)),((W-R,H),(XL+R,H)),((XL,H-R),(XL,R))]
     for a,b in rg: o+=linie([a,b],'Edge.Cuts',.1,False)
@@ -86,6 +87,7 @@ def main():
     o+=linie(pr(*SZKLO),'Dwgs.User')+linie(pr(*TFT),'Dwgs.User')+linie([(0,5.27),(23,5.27),(23,17.25),(44.9,17.25),(44.9,42.75),(23,42.75),(23,51.9),(0,51.9)],'Cmts.User')
     o+=[tekst(*q) for q in TEKSTY]+[logo()]
     o.append(plaszczyzna('GND_plaszczyzna','GND',['In1.Cu','In2.Cu'],pr(XL+.4,.4,W-.4,H-.4)))
+    o.append(plaszczyzna('V3_plaszczyzna','VDD3_15',['In2.Cu'],V3_IN2).replace('(hatch edge 0.5)','(hatch edge 0.5)\n    (priority 1)',1))   # reszta In2 to masa
     for i,(x,y,_) in enumerate(OTWORY): o.append(zakaz(f'OTWOR_H{i+1}_bez_miedzi',['F.Cu','B.Cu'],kolo(x,y,4),False,False,True))
     hx,hy=P['H801'][:2]; o.append(zakaz('OTWOR_H801_tylko_CHASSIS',['In1.Cu','In2.Cu'],kolo(hx,hy,4),False,False,True))
     o.append(zakaz('PAS_PRZED_GNIAZDEM_TASMY_bez_elementow',['F.Cu'],pr(*PAS)))

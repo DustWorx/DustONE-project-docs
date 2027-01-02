@@ -10,8 +10,8 @@ from arkusz import Arkusz
 import schemdraw.elements as elm
 
 NR, TYTUL = 'H5', 'Podświetlenie ekranu — przetwornica 80 mA'
-REW, DATA = 'B', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'C', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — pin BL_FAULT_N'
 SP = 'podswietlenie.py'
 TL = 'Infineon TLD5097EP Rev. 1.00'
 PIN_U = [('14', 'IN', 'L'), ('13', 'EN/PWMI', 'L'), ('5', 'ST', 'L'), ('10', 'SET', 'L'), ('8', 'COMP', 'L'), ('11', 'FREQ/SYNC', 'L'),
@@ -202,6 +202,6 @@ def uzasadnienia(a):
     for s, t in [('BL_SW', 'Węzeł przełączany: dławik, klucz i C502; skacze między 0 V a sumą wejścia i wyjścia.'), ('BL_SEC', 'Druga strona C502: drugie uzwojenie i dioda D501.'),
                  ('BL_GATE', 'Bramka klucza za R506.'), ('BL_COMP_RC', 'Środek R505 i C505 (regulacja prądu diod).'), ('BL_POL', 'Między D502 i R509 (napięcie na start).'),
                  ('VBAT_HMI', '12 V za diodą D101 (H1): 7–18 V w pracy, do 35 V chwilowo.'), ('GND', 'Masa HMI; tu wraca też prąd diod ekranu (pin 50 taśmy, H4).'), ('PWR_EN', 'Włączanie zasilania z INH transceivera (H6), R101 do masy na H1.'),
-                 ('BL_PWM', 'Jasność z procesora (PC6), 20 kHz, 0–3,15 V.'), ('BL_FAULT_N', 'Do procesora (PB5), niski = usterka.'), ('BL_ANODE', 'Plus diod ekranu (pin 49 taśmy, H4), 13,5–18 V, 80 mA.')]:
+                 ('BL_PWM', 'Jasność z procesora (PC6), 20 kHz, 0–3,15 V.'), ('BL_FAULT_N', 'Do procesora (PD10), niski = usterka.'), ('BL_ANODE', 'Plus diod ekranu (pin 49 taśmy, H4), 13,5–18 V, 80 mA.')]:
         S(s, t)
     return a

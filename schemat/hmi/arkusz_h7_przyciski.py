@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H7', 'Przyciski, pomiary, czujnik światła'
-REW, DATA = 'A', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'B', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — piny procesora'
 SP = 'hmi_przyciski.py'
 TL = 'Infineon TLD1114-1EP Rev. 1.20'
 VE = 'Vishay VEML6031X00 80007 Rev. 1.4'
@@ -111,8 +111,8 @@ def rysuj():
         a.kreska([(x, yw), (x + 2.6, yw)], siec); a.kropka((x + 2.6, yw), siec); do_masy(a, 'C', c, (x + 2.6, yw), siec, '100 nF', 'left')
         a.kreska([(x + 2.6, yw), (x + 5.0, yw)], siec); a.zewnetrzna((x + 5.0, yw), siec, cel, 'right')
 
-    pomiar(63.5, 36.3, 'VDD5_CAN', 'R706', '10 kΩ', 'R707', '10 kΩ', 'C704', 'V5_SENSE', 'H2 PA8 (69)')
-    pomiar(63.5, 26.8, 'VDDA', 'R708', '10 kΩ', 'RT701', 'NTC 10 kΩ', 'C705', 'TEMP_PANEL', 'H2 PA0 (20)')
+    pomiar(63.5, 36.3, 'VDD5_CAN', 'R706', '10 kΩ', 'R707', '10 kΩ', 'C704', 'V5_SENSE', 'H2 PA9 (70)')
+    pomiar(63.5, 26.8, 'VDDA', 'R708', '10 kΩ', 'RT701', 'NTC 10 kΩ', 'C705', 'TEMP_PANEL', 'H2 PB2 (34)')
 
     # ================= podświetlenie przycisków =================
     P = a.ic('U702', 'TLD1114-1EP\nźródło prądowe', (20.5, 2.6), (11.5, 12.6), PIN_U, odstep={'L': 2.0, 'R': 1.7, 'T': 2.5, 'B': 3.0})
@@ -152,7 +152,7 @@ def rysuj():
     x, y = Q['6']
     a.kreska([(x, y), (49.5, y)], 'VDD3_15'); a.kropka((49.5, y), 'VDD3_15'); a.kreska([(49.5, y), (49.5, y + 1.6)], 'VDD3_15'); a.zasilanie((49.5, y + 1.6), 'VDD3_15')
     do_masy(a, 'C', 'C706', (49.5, y), 'VDD3_15', '100 nF', 'right')
-    for p, xr, s, r, cel in (('5', 68.0, 'I2C_SCL', 'R709', 'H2 PC8 (67)'), ('2', 64.0, 'I2C_SDA', 'R710', 'H2 PC9 (68)')):
+    for p, xr, s, r, cel in (('5', 68.0, 'I2C_SCL', 'R709', 'H2 PA15 (78)'), ('2', 64.0, 'I2C_SDA', 'R710', 'H2 PB7 (94)')):
         x, y = Q[p]
         a.kreska([(x, y), (xr, y)], s); a.kropka((xr, y), s); a.kreska([(xr, y), (69.5, y)], s)
         a.zewnetrzna((69.5, y), s, cel, 'right')
@@ -177,7 +177,7 @@ def uzasadnienia(a):
                  ('10', 'Zewnętrzny tranzystor mocy — niepotrzebny, otwarte.'), ('11', 'jw.'), ('14', 'Zgłasza tylko przegrzanie; podciągnięty, bo niski wyłącza wyjście. Bez połączenia z procesorem.'),
                  ('1', 'Niepodłączony w układzie — zostaje otwarty.'), ('3', 'jw.'), ('7', 'Masa.'), ('15', 'Pole chłodzące do masy, z przelotkami.')]:
         U('U702', p, t)
-    for p, t in [('6', 'Zasilanie 3,15 V (2,5–3,6 V).'), ('5', 'Zegar I2C z PC8.'), ('2', 'Dane I2C do PC9.'), ('3', 'Przerwanie nieużywane — procesor sam pyta o jasność kilka razy na sekundę.'), ('1', 'Masa.'), ('4', 'Masa.')]:
+    for p, t in [('6', 'Zasilanie 3,15 V (2,5–3,6 V).'), ('5', 'Zegar I2C z PA15.'), ('2', 'Dane I2C do PB7.'), ('3', 'Przerwanie nieużywane — procesor sam pyta o jasność kilka razy na sekundę.'), ('1', 'Masa.'), ('4', 'Masa.')]:
         U('U701', p, t)
     for q, co in (('Q701', 'drabinki'), ('Q702', '12 V')):
         U(q, '1', 'Bramka na 5 V: w pracy załączony, w uśpieniu wyłączony.'); U(q, '2', f'Do pinu procesora; dzielnik {co}.'); U(q, '3', 'Z górnego opornika dzielnika.')
@@ -185,6 +185,6 @@ def uzasadnienia(a):
                  ('KEY_LADDER', 'Przewód do przycisków i budzenie transceivera (H6).'),
                  ('KEY_LED_OUT', 'Przewód podświetlenia przycisków, 40 mA; C708 i R714 przyjmują wyładowania z przewodu (hmi_przyciski.py p. 4).'),
                  ('TEMP_PANEL', 'Temperatura przy panelu: dzielnik R708 i termistora RT701, zasilany z VDDA jak przetwornik — wahania zasilania się znoszą.'),
-                 ('V5_SENSE', 'Połowa szyny 5 V transceivera (2,5 V) do PA8; ten pin znosi 5 V, gdyby R707 pękł (H2).')]:
+                 ('V5_SENSE', 'Połowa szyny 5 V transceivera (2,5 V) do PA9; ten pin znosi 5 V, gdyby R707 pękł (H2).')]:
         a.uzasadnij_siec(s, t)
     return a

@@ -1,45 +1,16 @@
-"""Płytka HMI: obrys, elementy ustawione ręcznie, przywiązania do pinów. Widok od strony ekranu (kierowcy), początek w lewym górnym rogu szkła ekranu, mm, oś y w dół.
+"""Płytka HMI: obrys, strefy, warstwa In2, przywiązania do pinów; położenia części w uklad_hmi.txt. Widok od strony ekranu (kierowcy), początek w lewym górnym rogu szkła ekranu, mm, oś y w dół.
 Ekran Riverdi RVT35HITNWC00-B: szkło 93,34 × 59,56 od x = 0, taśma wychodzi z lewej i zawraca pod ekran; czujnik światła na pasku z prawej (decyzje Pawła 1.01.2027). Płytka zaczyna się przy x = XL: pod taśmą ekranu jej nie ma (decyzja Pawła 1.01.2027).
 F = strona od ekranu (szczelina 4 mm do tyłu panelu), B = strona od tylnej ściany (5 mm)."""
 from dane_hmi import *
 W,H=99.5,60.0; XL=32.5; SZKLO=(0,.22,93.34,59.78); TFT=(2.65,2.77,85.59,57.23); TASMA=[(0,5.27,23,51.9),(23,17.25,44.9,42.75)]   # szeroka część taśmy i końcówka po zawinięciu
 SZCZELINA_F,SZCZELINA_B=4.0,5.0
 PAS=(XL,15.0,39.2,45.0)   # od brzegu płytki do gniazda taśmy: nic nie stoi; usztywniony koniec taśmy ma ok. 6,0 mm i wchodzi w gniazdo poziomo, 0,7 mm nad płytką
+V3_IN2=[(47.2,17.6),(80.2,17.6),(86.9,24.3),(86.9,27),(85.4,28.5),(85.4,36.6),(94.6,36.6),(94.6,24.2),(W-.4,24.2),(W-.4,51.9),(91.4,51.9),(91.4,H-.4),(47.2,H-.4),(47.2,39.9),(64.3,39.9),(64.3,32.3),(56.9,32.3),(56.9,24.4),(62.95,24.4),(62.95,19.2),(55.5,19.2),(55.5,24.4),(47.2,24.4)]
+# zasilanie 3,15 V na warstwie In2; masą In2 jest pod przetwornicami, pod liniami obrazu i łącza EVE na B (x 47–64 mm) oraz pod parą CAN na B (x 85–94 mm), żeby żadna szybka linia nie przechodziła nad granicą obu pól
 PODKLADKA=3.5; OTWORY=[(XL+3.8,3.8,5.0),(XL+3.8,H-3.8,5.0),(W-3.8,H-3.8,5.0)]   # czwarta śruba to H801 (metalizowana) przy złączu M12
 M12=(82.0,11.6); ODSTEP_M12=3.0; ODSTEP_BRZEG=3.0   # M12: od kołnierza złącza do części i do podkładki śruby H801, po obu stronach (uwaga Pawła 1.01.2027)
-STALE={
- # strona od ekranu: gniazdo taśmy, czujnik światła, złącze programowania za szkłem obok panelu, diody i pola testowe
- 'J401':(46.5,30.0,270,'F'),'U701':(96.4,30.0,0,'F'),'J201':(89.45,27.7,0,'F'),'C305':(58.5,28.25,0,'F'),'RT701':(50.5,55.6,0,'F'),
- # pojemności przy pinach 24, 25, 27 i 28 układu U301: po drugiej stronie płytki, bo z prawej stoi kwarc
- 'C308':(68.8,27.5,0,'F'),'C302':(68.8,29.5,0,'F'),'C309':(68.8,31.5,0,'F'),
- # procesor po stronie ekranu (uwaga Pawła 1.01.2027), za nim układ graficzny; kwarc przy pinach 12 i 13, kondensatory przy swoich pinach
- 'U201':(68.0,47.3,270,'F'),'Y201':(68.8,35.9,90,'F'),'C213':(66.0,35.6,270,'F'),'C212':(72.0,36.4,90,'F'),'C206':(73.9,36.4,90,'F'),'C207':(76.2,36.4,90,'F'),'C201':(62.2,36.4,90,'F'),'C705':(64.1,36.4,90,'F'),'C702':(64.1,33.2,90,'F'),'C703':(62.2,33.2,90,'F'),
- 'C210':(57.4,45.4,180,'F'),'C209':(57.4,47.3,180,'F'),'C208':(57.4,49.2,180,'F'),'C202':(57.4,52.8,180,'F'),'FB201':(54.0,47.3,0,'F'),'R708':(54.0,49.2,180,'F'),
- 'C205':(78.6,41.0,0,'F'),'R201':(78.6,43.4,0,'F'),'C203':(67.7,57.6,180,'F'),'C704':(71.0,57.6,0,'F'),'C204':(74.8,57.6,0,'F'),'R707':(78.2,56.6,270,'F'),'R706':(80.1,56.6,90,'F'),'C211':(67.5,43.0,90,'B'),
- # pomiar przycisków i 12 V w dwóch kolumnach, sygnał z góry na dół do pinów 15 i 17 procesora
- 'R702':(69.4,17.5,270,'F'),'Q701':(69.4,21,90,'F'),'R703':(70.35,24.8,270,'F'),'R704':(65,17.5,270,'F'),'Q702':(65,21,90,'F'),'R705':(65.95,24.8,270,'F'),
- 'R301':(61.8,20.7,90,'F'),'R302':(59.8,20.7,90,'F'),
- # złącze główne, śruba z masą obudowy, układ graficzny z drabinkami
- 'J801':(*M12,270,'B'),'H801':(W-3.8,3.8,0,'B'),'U301':(60.8,28.5,90,'B'),'U302':(77.5,29.3,0,'B'),'D601':(87.7,26.3,270,'B'),'U601':(88,38.8,270,'B'),
- # przetwornica podświetlenia (H5) za gniazdem taśmy: pętla Q501 – C502 – D501 – C503 – R501 w pionie, potem sterownik U501 i jego części; cała grupa ≥ 3 mm od brzegu płytki (uwaga Pawła 1.01.2027)
- 'C501':(46.4,10.6,180,'B'),'C502':(40,18.8,180,'B'),'C503':(42.4,29.1,90,'B'),'C504':(45.6,29.1,90,'B'),'C505':(43.3,47.2,90,'B'),'C506':(38.5,30.5,180,'B'),'C507':(39.3,43.7,90,'B'),'D501':(42,23.6,270,'B'),
- 'D502':(39.5,33,0,'B'),'L501':(40,13,0,'B'),'Q501':(37.6,22.4,270,'B'),'R501':(36.65,26.8,90,'B'),'R502':(45.5,25.5,180,'B'),'R503':(45.5,23.5,180,'B'),'R504':(37.3,43.7,90,'B'),'R505':(43.3,43.7,90,'B'),
- 'R506':(39.2,26,270,'B'),'R507':(41.3,47.2,270,'B'),'R508':(41.3,43.7,90,'B'),'R509':(44,33,180,'B'),'R510':(37.3,47.2,270,'B'),'R511':(39.3,47.2,90,'B'),'R512':(44,34.95,180,'B'),'R513':(44,36.95,0,'B'),
- 'U501':(39.5,38,90,'B'),
- # wejście 12 V i przetwornica 3,15 V (H1): pętla C102 – U101 – D102
- 'C101':(69.9,3.2,90,'B'),'D101':(65.2,3,180,'B'),'C103':(58.8,3.1,0,'B'),'U101':(59.3,8,180,'B'),'C102':(64,6.7,180,'B'),'D102':(64.6,10,180,'B'),'L101':(60.1,14,0,'B'),'C104':(59.2,10.65,180,'B'),'D103':(56.1,10.5,90,'B'),
- 'R103':(54.9,7,0,'B'),'R102':(54.9,5.05,180,'B'),'C109':(54.9,3.1,180,'B'),
- # przewód przycisków tuż przy złączu, masa obudowy przy śrubie, kwarce przy swoich pinach
- 'C708':(65.6,13.3,0,'B'),'C701':(65.6,16.6,0,'B'),'R701':(69.7,18.4,90,'B'),'C801':(95.3,20.65,90,'B'),'R801':(93.15,20,90,'B'),
- 'Y301':(69.3,26.5,180,'B'),'R304':(69.0,29.5,180,'B'),
- 'C311':(68.7,23.6,180,'B'),'C312':(69.5,31.5,0,'B'),
- 'C310':(84.6,26.2,90,'B'),'R305':(84.6,29.4,90,'B'),   # pamięć graficzna: zasilanie (pin 2) i reset (pin 3)
- # CAN: kondensator zasilania przy pinie 10; panel: reset i zasilanie przy pinach 6 i 2 gniazda
- 'C601':(86.7,32.8,270,'B'),'R401':(45.85,39.0,0,'B'),'C402':(45.85,41.5,0,'B'),'C401':(45.85,44.0,0,'B'),
-}
-for i,y in enumerate((43.6,39.9,36.2,32.5,28.8,25.1,21.4)): STALE[f'RN40{i+1}']=(51.5,y,180,'B')
-for i in range(6): STALE[f'D80{i+1}']=(43.5+4.6*i,5.0,0,'F'); STALE[f'R80{i+2}']=(43.5+4.6*i,7.4,0,'F')   # rezystor pod swoją diodą
-for i in range(8): STALE[f'TP80{i+1}']=(42.8+3.5*i,11.3,0,'F')   # 2 mm między polami: arkusz H8
+# Od 2.01.2027 każda część jest ustawiona ręcznie razem ze ścieżkami, a jej położenie stoi w uklad_hmi.txt (oznaczenie x y obrót strona); stąd bierze je program rozmieszczający, więc niczego już nie przesuwa
+STALE={q[0]:(float(q[1]),float(q[2]),float(q[3]),q[4]) for q in (l.split() for l in open(os.path.join(TU,'uklad_hmi.txt'),encoding='utf-8')) if q}
 SZESC=[(-10.7,0),(-5.35,-9.27),(5.35,-9.27),(10.7,0),(5.35,9.27),(-5.35,9.27)]   # kołnierz M12 po obrocie, 0,4 mm zapasu
 def od_kolnierza(o):
     """odległość prostokąta (x0, y0, x1, y1) od sześciokąta kołnierza M12 [mm]; 0 = pod kołnierzem"""
@@ -61,7 +32,7 @@ pw('C402','J401.2',5);pw('C401','J401.2',3);pw('R401','J401.6',2)
 pw('C506','U501.1',7);pw('D502','U501.1',4);pw('R509','D502.1',2);pw('R504','U501.11',5);pw('R505','U501.8',6);pw('C505','U501.8',4);pw('R508 R507','U501.9',5);pw('C507','U501.10',6);pw('R511 R510','U501.10',3);pw('R512 R513','U501.5',1)
 pw('D601','J801.3',4);pw('D601','J801.4',4);pw('C605','D601.1',3);pw('C606','D601.2',3);pw('R603 R604 C604','D601.3',2.5);pw('C601','U601.10',6);pw('R601','U601.10',3);pw('C602','U601.3',7);pw('C607','U601.3',4);pw('C603','U601.5',7);pw('R602','U601.9',3)
 pw('C701','J801.6',4);pw('C708','J801.7',4);pw('R714','U702.13',3);pw('R711','U702.4',6);pw('C707','U702.9',6);pw('R712','U702.14',2);pw('R713','U702.8',2)
-pw('C702','U201.15',4);pw('C703','U201.17',4);pw('C704','U201.69',4);pw('C705','U201.20',4);pw('Q701','U201.15',2);pw('Q702','U201.17',2);pw('C706','U701.6',6)
+pw('C702','U201.15',4);pw('C703','U201.17',4);pw('C704','U201.70',4);pw('C705','U201.34',4);pw('Q701','U201.15',2);pw('Q702','U201.17',2);pw('C706','U701.6',6)
 pw('C801 R801','H801.1',6)
 pw('U102','U601.3',1.5);pw('U702','J801.7',1.2);pw('R714','J801.7',1);pw('R701','J801.6',1.5);pw('R702 R703','Q701.3',2);pw('R704 R705','Q702.3',2);pw('R709 R710','U701.5',.5)
 for i in range(6): pw(f'R80{i+2}',f'D80{i+1}.2',3)

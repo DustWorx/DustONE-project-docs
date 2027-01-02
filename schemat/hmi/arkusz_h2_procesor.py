@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(TU, '..', 'lib'))
 from arkusz import Arkusz
 
 NR, TYTUL = 'H2', 'Procesor HMI — zasilanie, zegar, programowanie, piny'
-REW, DATA = 'F', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'G', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — 20 sygnałów na innych pinach'
 DS = 'ST DS12288 Rev 6'
 AN = 'ST AN5093 Rev 2'
 SYSTEMOWE = {'14': 'PG10-NRST', '95': 'PB8-BOOT0', '76': 'PA13 SWDIO', '77': 'PA14 SWCLK', '90': 'PB3 SWO', '12': 'PF0 OSC_IN', '13': 'PF1 OSC_OUT'}
@@ -182,6 +182,8 @@ def uzasadnienia(a, vdd):
         'PCB: kwarc Y201 z C212 i C213 tuż przy pinach 12 i 13, pod nim masa bez innych sygnałów; C211 przy pinie 14.',
         'J201 — takie samo jak w ECU (decyzja Pawła 31.12.2026), na stronie płytki od ekranu (decyzja Pawła 1.01.2027). Wystaje ok. 5,6 mm i stoi obok panelu, gdzie do szkła jest 8,4 mm; '
         'wgłębienie w tylnej ścianie niepotrzebne. Dostępne po zdjęciu przodu obudowy i odchyleniu ekranu na taśmie; aktualizacje w eksploatacji idą po CAN.',
+        'Piny dobrane razem ze ścieżkami (zgoda Pawła 2.01.2027): sygnały jednej wiązki leżą obok siebie, po stronie, w którą idą. BL_FAULT_N (PD10) i V5_SENSE (PA9) wymagają pinów znoszących 5 V — oba takie są (DS12288 Rev 6 tab. 12: FT). '
+        'PA9 z napięciem 2,5 V włącza w procesorze opornik 5,1 kΩ na PB6, dopóki program tego nie wyłączy; PB6 jest wolny. PA15 ma po starcie podciąganie, zgodne z rezystorem R709 na I2C_SCL.',
     ]
     U = a.uzasadnij
     for p in vdd:

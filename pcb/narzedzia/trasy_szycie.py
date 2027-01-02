@@ -87,9 +87,36 @@ def sciezka(net,A,l,a,b,w):   # tylko przeszkody z kratki 5 mm wokół początku
         x0,y0=k[2]*5-8,k[3]*5-8; T=A[l]; LOK[k]=T[(np.maximum(T[:,0],T[:,2])>=x0)&(np.minimum(T[:,0],T[:,2])<=x0+21)&(np.maximum(T[:,1],T[:,3])>=y0)&(np.minimum(T[:,1],T[:,3])<=y0+21)]
     T=LOK[k]; return (odl((*a,*b),T)-T[:,4]-T[:,6]).min()>=w/2-1e-4
 nowe=[]; brak=[]
+def przy_polach(net,A):
+    """HMI: każde pole masy elementu ma własną przelotkę tuż obok, w osi pola (krótka droga do płaszczyzny, IPC-2221B i noty producentów układów); najpierw 0,6/0,3, w ciasnych miejscach 0,5/0,2 mm"""
+    moze(net,A,1,1,.5,.2); M,O=ZP[net]; gv=[(*v['p'],v['d']/2) for v in D['via'] if v['n']==net]+[(p['x'],p['y'],1) for p in P if p['net']==net and p['drill'][0]>0]; ile=0; bez=[]
+    sr={r:(sum(p['x'] for p in q)/len(q),sum(p['y'] for p in q)/len(q),len(q)) for r in {p['ref'] for p in P} for q in [[p for p in P if p['ref']==r]]}
+    for p in sorted((p for p in P if p['net']==net and p['drill'][0]==0 and p['poly'] and p['w']*p['h']<6),key=lambda p:(p['ref'],p['num'])):
+        X=[c[0] for g in p['poly'] for c in g]; Y=[c[1] for g in p['poly'] for c in g]; x0,x1,y0,y1=min(X),max(X),min(Y),max(Y); l=p['lay'][0]; cx,cy,n=sr[p['ref']]
+        if any(math.hypot(max(x0-a,0,a-x1),max(y0-b,0,b-y1))<r+.6 and sciezka(net,A,l,(p['x'],p['y']),(a,b),.2) for a,b,r in gv): continue
+        dx,dy=p['x']-cx,p['y']-cy; u=((1 if dx>0 else -1),0) if abs(dx)>abs(dy) else (0,(1 if dy>0 else -1)); kier=[u,(u[1],u[0]),(-u[1],-u[0]),(-u[0],-u[1])] if n<=6 else [(-u[0],-u[1]),u]
+        kand=[]
+        for i,(a,b) in enumerate(kier):
+            pol=(x1-x0)/2 if a else (y1-y0)/2
+            for d,h,kara in ((.6,.3,0),(.5,.2,.35)):
+                for k in range(16):
+                    for s in range(-8,9):
+                        e=pol+d/2+.1+.05*k; kand.append((i*.5+kara+.05*k+.08*abs(s),round(p['x']+a*e+(s*.05 if b else 0),3),round(p['y']+b*e+(s*.05 if a else 0),3),d,h))
+        for _,x,y,d,h in sorted(kand):
+            i,j=round(y*10),round(x*10)
+            if not(0<i<M.shape[0] and 0<j<M.shape[1]): continue
+            e=math.hypot(x-j*.1,y-i*.1)
+            if M[i,j]<d/2+e-1e-4 or O[i,j]<h/2+e-1e-4 or not sciezka(net,A,l,(p['x'],p['y']),(x,y),.25): continue
+            nowe.append(('V',net,x,y,d,h)); otwor(x,y,h); gv.append((x,y,d/2)); ile+=1; break
+        else: bez.append(f"{p['ref']}.{p['num']}")
+    print('przelotki przy polach masy',ile,'bez własnej:',*bez)
+    for q in nowe: D['via'].append({'n':q[1],'p':[q[2],q[3]],'d':q[4],'h':q[5]})
+    return len(nowe)
 PLANY={n:[z for z in D['wyp'] if z['n']==n and z['l'] in PLASZCZYZNY] for n in MASY}
 for net in MASY:
-    A=zbuduj(net); W=[z for z in D['wyp'] if z['n']==net and z['l'] in WAR]; el=[('w',z) for z in W]+[('p',p) for p in P if p['net']==net]+[('s',s) for s in D['seg'] if s['n']==net]+[('v',v) for v in D['via'] if v['n']==net]
+    A=zbuduj(net)
+    wlasne=przy_polach(net,A) if PLYTA!='ECU' else 0
+    W=[z for z in D['wyp'] if z['n']==net and z['l'] in WAR]; el=[('w',z) for z in W]+[('p',p) for p in P if p['net']==net]+[('s',s) for s in D['seg'] if s['n']==net]+[('v',v) for v in D['via'] if v['n']==net]
     R=list(range(len(el)+1)); K=len(el)   # K = płaszczyzny
     def zn(i):
         while R[i]!=i: R[i]=R[R[i]]; i=R[i]
@@ -105,7 +132,7 @@ for net in MASY:
         if t=='v' and u!='v' or t=='s' and u in 'wp' or t=='p' and u=='w': return styk(b,a)
         if t=='w':
             if u=='w': return False
-            if u=='p': return not(f['ref']=='J8101' and 'WYL' in e['name']) and (any(wsr(c,e['poly']) for g in f['poly'] for c in g) or any(wsr(c,g) for g in f['poly'] for c in wierzch(e['poly'],(f['x']-9,f['y']-9,f['x']+9,f['y']+9))))
+            if u=='p': return not(f['ref']=='J8101' and 'WYL' in e['name']) and (PLYTA!='ECU' and wsr((f['x'],f['y']),e['poly']) or any(wsr(c,e['poly']) for g in f['poly'] for c in g) or any(wsr(c,g) for g in f['poly'] for c in wierzch(e['poly'],(f['x']-9,f['y']-9,f['x']+9,f['y']+9))))
             return any(wsr(c,e['poly']) for c in ((f['a'],f['b']) if u=='s' else (f['p'],)))
         if t=='p': return False if u=='p' else any(wsr(c,g) for c in ((f['a'],f['b']) if u=='s' else (f['p'],)) for g in e['poly'])
         if t=='s': return odl((*e['a'],*e['b']),np.array([(*f['a'],*f['b']) if u=='s' else (*f['p'],*f['p'])]))[0]<(f['w'] if u=='s' else f['d'])/2
@@ -179,6 +206,11 @@ for net in MASY:
     WY=[z['poly'] for z in W if 'WYL' in z['name']]
     moze(net,A,1,1,.6,.3); T=np.zeros(GX.shape,bool); G6=np.array(gv)
     for g in WY: wypelnij(T,g,True)
+    if PLYTA!='ECU':   # najpierw regularna siatka co 5 mm, potem uzupełnienie luk
+        for i in range(14):
+            for j in range(12):
+                x,y=round(33.5+5*i,1),round(1.5+5.2*j,1)
+                if moze(net,A,x,y,.6,.3) and T[round(y*10),round(x*10)] and np.hypot(G6[:,0]-x,G6[:,1]-y).min()>=3: nowe.append(('V',net,x,y,.6,.3)); otwor(x,y,.3); G6=np.vstack([G6,(x,y)]); zs+=1
     for a in np.argwhere(MP[net,.6]&T):
         if a[0]%4 or a[1]%4: continue
         x,y=round(float(a[1]*.1),1),round(float(a[0]*.1),1)

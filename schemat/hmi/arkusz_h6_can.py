@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H6', 'CAN i wybudzanie — TJA1043'
-REW, DATA = 'B', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'C', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — piny procesora'
 SP = 'scripts/hmi_can.py'
 K = 'NXP TJA1043 Rev. 7.0'
 N = 'NXP AH1014 Rev. 1.4'
@@ -43,8 +43,8 @@ def rysuj():
     P = a.ic('U601', 'TJA1043T', (27, 12), (12, 10), PIN_U, odstep={'L': 1.5, 'R': 1.5, 'T': 4, 'B': 4})
 
     # --- procesor ---
-    for pin, siec, cel in [('1', 'CAN_TXD', 'H2 PA12 (73)'), ('4', 'CAN_RXD', 'H2 PA11 (72)'), ('6', 'CAN_EN', 'H2 PC11 (80)'),
-                           ('14', 'CAN_STB_N', 'H2 PC10 (79)'), ('8', 'CAN_ERR_N', 'H2 PC12 (81)')]:
+    for pin, siec, cel in [('1', 'CAN_TXD', 'H2 PB9 (96)'), ('4', 'CAN_RXD', 'H2 PD0 (82)'), ('6', 'CAN_EN', 'H2 PD5 (87)'),
+                           ('14', 'CAN_STB_N', 'H2 PE1 (98)'), ('8', 'CAN_ERR_N', 'H2 PE0 (97)')]:
         x, y = P[pin]
         a.pin('U601', pin, siec, (x, y))
         a.kreska([(x, y), (17, y)], siec)
@@ -126,9 +126,9 @@ def uzasadnienia(a):
         'Ryzyko przyjęte 28.11.2026, jak w ECU: zwarcie w wiązce CANH do 16 V i jednocześnie CANL do masy daje 1,1 W na R603 i R604 — przerwą się; ECU i silnik pracują dalej bez HMI.',
     ]
     for p, t in [
-        ('1', 'Nadawanie z procesora (PA12); układ sam podciąga pin, więc bez programu milczy.'), ('4', 'Odbiór do procesora (PA11); po wybudzeniu niski.'),
-        ('6', 'Tryb pracy z PC11, bez rezystora — jak w ECU (decyzja Pawła 18.10.2026, Z16).'), ('14', 'Tryb pracy z PC10, bez rezystora — jak w ECU; niski = czuwanie.'),
-        ('8', 'Błąd magistrali i źródło wybudzenia (tab. 6), do PC12.'), ('13', 'Przewód CANH do złącza.'), ('12', 'Przewód CANL do złącza.'),
+        ('1', 'Nadawanie z procesora (PB9); układ sam podciąga pin, więc bez programu milczy.'), ('4', 'Odbiór do procesora (PD0); po wybudzeniu niski.'),
+        ('6', 'Tryb pracy z PD5, bez rezystora — jak w ECU (decyzja Pawła 18.10.2026, Z16).'), ('14', 'Tryb pracy z PE1, bez rezystora — jak w ECU; niski = czuwanie.'),
+        ('8', 'Błąd magistrali i źródło wybudzenia (tab. 6), do PE0.'), ('13', 'Przewód CANH do złącza.'), ('12', 'Przewód CANL do złącza.'),
         ('11', 'Wyjście 0,5 VCC do środka terminacji: trzyma magistralę w połowie napięcia, gdy nikt nie nadaje.'), ('5', 'Poziom logiki 3,15 V, ten sam co w procesorze (2,8–5,5 V).'),
         ('3', 'Zasilanie nadajnika 5 V ze stabilizatora U102 (H1), 4,5–5,5 V.'), ('10', 'Zasilanie czuwania z VBAT_HMI przez R601.'), ('2', 'Masa.'),
         ('7', 'Włącza zasilanie HMI (H1, H5); w uśpieniu odłączone, R101 na H1 ściąga PWR_EN do masy.'), ('9', 'Budzenie przyciskami, przez R602 z węzła drabinki (H7). Nie może wisieć.')]:

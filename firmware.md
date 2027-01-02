@@ -1475,10 +1475,10 @@ Zakres: wymiarowość map, interpolacja, parametry konfiguracyjne, profile per m
 
 | Dioda HMI | Wzór | Znaczenie |
 |---|---|---|
-| RUN (PD2) | 5 Hz / 1 Hz / zgaszona | bootloader / program działa / program nie działa albo HMI śpi |
-| GFX (PD3) | świeci / 1 Hz / zgaszona | układ graficzny i panel odpowiedziały / odpowiedział tylko układ graficzny / układ graficzny nie odpowiada |
-| CAN (PD4) | 5 Hz / zgaszona | zmienia stan co 100 ms, jeśli w tym czasie przyszła ramka z ECU / cisza na CAN |
-| ERR (PD5) | świeci / zgaszona | aktywna usterka HMI (DTC-HMI-xx) / brak usterek HMI |
+| RUN (PC11) | 5 Hz / 1 Hz / zgaszona | bootloader / program działa / program nie działa albo HMI śpi |
+| GFX (PD2) | świeci / 1 Hz / zgaszona | układ graficzny i panel odpowiedziały / odpowiedział tylko układ graficzny / układ graficzny nie odpowiada |
+| CAN (PD6) | 5 Hz / zgaszona | zmienia stan co 100 ms, jeśli w tym czasie przyszła ramka z ECU / cisza na CAN |
+| ERR (PB5) | świeci / zgaszona | aktywna usterka HMI (DTC-HMI-xx) / brak usterek HMI |
 
 **ECU:**
 

@@ -236,6 +236,43 @@ for r in CIEPLO:
     for nz,n,w in [(r,p,b)]+[(z['name'],p,[f(q[k] for q in z['poly']) for f,k in ((min,0),(min,1),(max,0),(max,1))]) for z in D['strefy'] if z['name'].startswith('POLE_STYKU_'+r+'_')]:
         c=spod(n,*w)
         if c<.975: W['spód pod tranzystorem 400 V bez pełnej miedzi'].append((nz,n,'B',f'{100*c:.0f} %'))
+def porzadek():
+    """Porządek ścieżek HMI (uwaga Pawła 2.01.2027): odcinek = ścieżka od pola, przelotki albo rozgałęzienia do następnego, na jednej warstwie"""
+    T=[i for i in range(len(S)) if S[i]['n'] not in MASY]; r=lambda p:(round(p[0],3),round(p[1],3)); byly=set(); O=[]
+    def wezel(n,l,p):
+        if len(wez[n,l,p[0],p[1]])!=2 or (n,p[0],p[1]) in via_w: return True
+        if any(P[i]['net']==n and napad(P[i],l) and any(wsr(p,g) for g in P[i]['poly']) for i in KP.blisko(*p,*p)): return True
+        return any(S[j]['n']==n and S[j]['l']==l and p not in (r(S[j]['a']),r(S[j]['b'])) and dpo(p,S[j]['a'],S[j]['b'])<.011 for j in KS.blisko(*p,*p))
+    for i in T:
+        if i in byly: continue
+        byly.add(i); n,l=S[i]['n'],S[i]['l']; L=[r(S[i]['a']),r(S[i]['b'])]
+        for k in(0,-1):
+            j=i
+            while not wezel(n,l,L[k]):
+                j=next(q for q,_ in wez[n,l,L[k][0],L[k][1]] if q!=j)
+                if j in byly: break
+                byly.add(j); a,b=r(S[j]['a']),r(S[j]['b']); q=b if a==L[k] else a; L=[q]+L if k==0 else L+[q]
+        M=[L[0]]
+        for q in L[1:]:   # odcinki poniżej 0,05 mm to zaokrąglenia środków pól
+            if math.dist(q,M[-1])>=.05: M.append(q)
+        if len(M)>1: O.append((n,l,M))
+    zal=0; naj=0
+    for n,l,L in O:
+        kat=[round((math.atan2(c[1]-b[1],c[0]-b[0])-math.atan2(b[1]-a[1],b[0]-a[0]))/math.pi*180)%360 for a,b,c in zip(L,L[1:],L[2:])]; sk=[q if q<=180 else q-360 for q in kat]; zn=[q>0 for q in sk if abs(q)>2]; zal+=len(zn); naj=max(naj,len(zn)); zm=sum(a!=b for a,b in zip(zn,zn[1:]))
+        for q,p in zip(sk,L[1:]):
+            if abs(q)>50: W['zakręt ostrzejszy niż 45°'].append((n,NZW[l],*p,f'{abs(q)}°'))
+        if len(zn)>MAX_ZAL: W['za dużo załamań między polami'].append((n,NZW[l],*L[0],len(zn)))
+        if zm>MAX_ZYG: W['ścieżka zmienia stronę skrętu za często'].append((n,NZW[l],*L[0],zm))
+        for a,b in zip(L[1:-1],L[2:-1]):
+            if math.dist(a,b)<MIN_ODC: W['odcinek między załamaniami za krótki'].append((n,NZW[l],*a,f'{math.dist(a,b):.2f} mm'))
+    ile=defaultdict(int); pol=defaultdict(int)
+    for v in V: ile[v['n']]+=1
+    for p in P: pol[p['net']]+=1
+    for n in {q[0] for q in O}:
+        if pol[n]==2 and ile[n]>2: W['ponad 2 przelotki na połączeniu dwóch pól'].append((n,ile[n]))
+    syg=sum(v['n'] not in MASY for v in V); print(f'porządek: {len(O)} odcinków, {zal} załamań 45° (najwięcej {naj} na odcinku), prostych bez załamania {sum(len(q[2])==2 for q in O)}, przelotek sygnałów i zasilania {syg}, masy {len(V)-syg}')
+MAX_ZAL=8; MAX_ZYG=4; MIN_ODC=.2; MASY=('GND',)   # HMI: załamania na odcinku, zmiany strony skrętu, najkrótsza prosta między zakrętami
+if PLYTA=='HMI': porzadek()
 waski=sum(math.dist(s['a'],s['b']) for s in S if s['w']<.199); calk=sum(math.dist(s['a'],s['b']) for s in S)
 print(f'ścieżki {calk:.0f} mm (węższe niż 0,2 mm: {waski:.0f} mm), odcinków {len(S)}, przelotek {len(V)}')
 for k in sorted(W,key=lambda k:-len(W[k])):

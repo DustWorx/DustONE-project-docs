@@ -141,6 +141,21 @@ def linie_hmi():
         return o or m<r
     O=[(v['n'],v['p']) for v in D['via'] if v['n']!='GND' and any(w(v['p'],z['poly'],v['d']/2+.2) for z in BL)]; O+=[(s['n'],s['a']) for s in D['seg'] if s['l'] in(1,2,4)]
     ocen('In1 i In2 całe nad BL_SW i BL_SEC',not O,f'obcych przelotek i ścieżek w płaszczyznach: {len(O)} {O[:4] if O else ""}')
+    from uklad_hmi import V3_IN2
+    SZ=re.compile(r'(PNL_|LCD_[RGBDPHVS]|EVE_(IO|SCK|CS)|FLASH_(IO|SCK|CS)|XTAL|HSE|CANH|CANL|CAN_TERM|CAN_RXD|CAN_TXD|SW|DBG)'); GV=[v['p'] for v in D['via'] if v['n']=='GND']; R_=re.compile(r'PNL_|LCD_[RGBDPHV]|EVE_|LCD_SCK$')
+    gr=sorted({s['n'] for s in D['seg'] if s['l']==3 and SZ.match(s['n']) and len({w(tuple(a+(b-a)*t/20 for a,b in zip(s['a'],s['b'])),V3_IN2,0) for t in range(21)})>1})
+    ocen('szybkie linie na B nad jedną płaszczyzną (masa albo 3,15 V), nie nad ich granicą',not gr,f'{len({s["n"] for s in D["seg"] if s["l"]==3 and SZ.match(s["n"])})} sieci, nad granicą: {gr}')
+    d=sorted(((min(math.dist(v['p'],g) for g in GV),v['n']) for v in D['via'] if R_.match(v['n'])),reverse=True); ocen('przelotka masy obok przelotki linii obrazu i łącza EVE',d[0][0]<=5,f'{len(d)} przelotek, najdalej {d[0][0]:.1f} mm ({d[0][1]}), średnio {sum(q[0] for q in d)/len(d):.1f} mm (≤ 5 mm)')
+    Q=[s for s in D['seg'] if re.match(r'PNL_|LCD_[RGBDPHV]|EVE_(IO|SCK|CS)|FLASH_(IO|SCK|CS)',s['n']) and math.dist(s['a'],s['b'])>1]; ro=[]
+    for i,s in enumerate(Q):
+        L_=math.dist(s['a'],s['b']); ux,uy=(s['b'][0]-s['a'][0])/L_,(s['b'][1]-s['a'][1])/L_
+        for t in Q[i+1:]:
+            if t['l']!=s['l'] or t['n']==s['n']: continue
+            c=[((p[0]-s['a'][0])*ux+(p[1]-s['a'][1])*uy,abs((p[0]-s['a'][0])*uy-(p[1]-s['a'][1])*ux)) for p in (t['a'],t['b'])]
+            if abs(c[0][1]-c[1][1])>.02: continue
+            w_=min(L_,max(c[0][0],c[1][0]))-max(0,min(c[0][0],c[1][0]))
+            if w_>1: ro.append((c[0][1]-(s['w']+t['w'])/2,s['n'],t['n'],w_))
+    ro.sort(); ocen('odstęp między równoległymi szybkimi liniami',ro[0][0]>=.3-.004,f'{len(ro)} par, najmniej {ro[0][0]:.2f} mm ({ro[0][1]} – {ro[0][2]}) wobec 2 × szerokość = 0,30 mm')
     print('Bez wad.' if not zle else 'ŹLE: '+'; '.join(zle)); return len(zle)
 if __name__=='__main__':
     for f in (sieci,pola,dlugosci,odsprzeganie): print('\n== '+f.__name__); f()

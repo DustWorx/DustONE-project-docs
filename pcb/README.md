@@ -254,42 +254,64 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 ## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
 
-**Stan 1.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — poprowadzony, do przeglądu przez Pawła** (418 połączeń, brakuje 0; DRC bez uwag; reguły prowadzenia: 0 wad). Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU.
+**Stan 2.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — pierwsza wersja odrzucona przez Pawła 2.01.2027 (nieporządek, dziwne załamania); poprowadzone od nowa 2.01.2027, do przeglądu** (418 połączeń, brakuje 0; DRC bez uwag; reguły prowadzenia i porządku: 0 wad). Za zgodą Pawła drobne elementy i 20 sygnałów procesora przestawione pod proste ścieżki; obrys, śruby, złącze M12, gniazdo taśmy, czujnik światła i odstępy 3 mm bez zmian. Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU, a do tego zasady porządku (niżej).
 
 | Cecha | Wartość |
 |---|---|
-| Wymiary | 67 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 i In2 — masa. W programach x = 0 to lewa krawędź szkła ekranu, a płytka zaczyna się przy XL = 32,5 |
-| Elementy | 158: 59 na F (strona od ekranu), 99 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
-| F | procesor U201 z kwarcem i kondensatorami (C211 na B, przy pinie 14), J401 (taśma), J201, U701 (czujnik światła), RT701 pod panelem, diody z rezystorami, pola testowe, pomiary przycisków, 12 V i 5 V (Q701, Q702 i ich R, C), R301, R302 i cztery kondensatory U301, dla których nie ma miejsca na B |
+| Wymiary | 67 × 60 mm, 1,6 mm, 4 warstwy: F i B — elementy i ścieżki, In1 — cała masa, In2 — 3,15 V (pod przetwornicami, liniami obrazu i parą CAN masa; `V3_IN2` w `uklad_hmi.py`). W programach x = 0 to lewa krawędź szkła ekranu, a płytka zaczyna się przy XL = 32,5 |
+| Elementy | 158: 61 na F (strona od ekranu), 97 na B (strona od tylnej ściany); złącze M12 (J801) wychodzi na B, śruba H801 ma pola po obu stronach |
+| F | procesor U201 z kwarcem i kondensatorami, J401 (taśma), J201, U701 (czujnik światła), RT701 pod panelem, diody z rezystorami przy pinach procesora, pola testowe, drabinki RN401, RN403, RN405 i RN407, dziewięć kondensatorów U301 dokładnie pod nim |
 | Taśma ekranu | pod nią nie ma płytki (decyzja Pawła 1.01.2027). Od brzegu płytki do gniazda J401 zostaje wolne 6,7 mm — obszar zakazany w pliku: usztywniony koniec taśmy ma 6,0 mm i wchodzi w gniazdo poziomo |
-| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki RN401–RN407 → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401, **≥ 3 mm od brzegu płytki** (uwaga Pawła 1.01.2027; pilnuje `sprawdz_hmi.py`) |
+| B | pozostałe. Linie obrazu idą prosto: U301 → drabinki (na przemian F i B) → J401. Zasilacz podświetlenia (H5) stoi za gniazdem J401, **≥ 3 mm od brzegu płytki** (uwaga Pawła 1.01.2027; pilnuje `sprawdz_hmi.py`) |
 | Zasilacz a taśma | `zasilacz_tasma.py`: z masami na In1 i In2 do 15 mV na linii obrazu wobec 545 mV zapasu, bez nich 1,45 V; na linie obrazu po tej samej stronie płytki, 4,5 mm dalej, 0,3 mV. Na gotowych ścieżkach In1 i In2 są całe nad miedzią BL_SW i BL_SEC, a ta miedź jest 4,6 mm od lewego brzegu (≥ 1 mm; pilnuje `trasy_przeglad.py`) |
 | Najwyższe | F: J401 2,75 mm (szczelina do panelu 4 mm), J201 5,6 mm obok panelu, gdzie jest 8,4 mm; B: L501 3,6 mm (do ściany 5 mm) |
 | Kołnierz M12 | sześciokąt 18 mm, 3 mm nad płytką. Pod nim i **3 mm dookoła nie ma części, po obu stronach** (uwaga Pawła 1.01.2027); do podkładki Ø 7 śruby H801 też 3 mm. Pilnuje `sprawdz_hmi.py` |
-| Połączenie obudowy z masą | C801 i R801 obok siebie pod złączem M12, ≥ 3 mm od brzegu (uwaga Pawła 1.01.2027: odsunąć od narożnika; pilnuje `sprawdz_hmi.py`), 12 mm od podkładki śruby H801. CHASSIS od H801 do C801 idzie polem miedzi szerszym niż 3 mm, a masa C801 pięcioma przelotkami tuż przy polu (największa bierze 6 z 30 A impulsu). W pierwszej nanosekundzie wyładowania śruba ma wtedy 222 V (przedtem ok. 190), a przerwa 0,3 mm trzyma 1,8 kV (`scripts/hmi_zlacze.py` p. 3) |
+| Połączenie obudowy z masą | C801 i R801 obok siebie pod złączem M12, ≥ 3 mm od brzegu (uwaga Pawła 1.01.2027: odsunąć od narożnika; pilnuje `sprawdz_hmi.py`), 12 mm od podkładki śruby H801. CHASSIS od H801 do C801 idzie polem miedzi szerszym niż 3 mm, a masa C801 sześcioma przelotkami tuż przy polu (największa bierze 6 z 30 A impulsu). W pierwszej nanosekundzie wyładowania śruba ma wtedy 222 V (przedtem ok. 190), a przerwa 0,3 mm trzyma 1,8 kV (`scripts/hmi_zlacze.py` p. 3) |
 | Przetwornice | podświetlenie (H5) i 3,15 V (H1) ustawione ręcznie: krótka pętla klucz – kondensator – dioda, dzielniki przy swoich pinach |
-| Pamięć U302 | 5,6 mm od U301; najdłuższa linia 27 mm, 8,6 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm razem z przelotkami) |
+| Pamięć U302 | 7,5 mm od U301; najdłuższa linia 30 mm, 8,9 pF z pinem wobec 15 pF z karty pamięci (szacunek 0,13 pF/mm razem z przelotkami) |
 
-**Ścieżki HMI (1.01.2027).** Cztery warstwy wystarczają: wszystkie ścieżki są na F i B, a In1 i In2 to dwie całe płaszczyzny masy, bez żadnej ścieżki. Razem ok. 3,0 m ścieżek i 391 przelotek.
+**Ścieżki HMI (2.01.2027).** Wszystkie sygnały narysowane ręcznie (`hmi/miedz_hmi.py`), w wiązkach; program `trasy_szycie.py` dokłada tylko przelotki masy. Gotowy autorouter i własny `trasy.cpp` nie są tu używane.
 
-| Obwód | Jak | Wynik |
+| | Wersja odrzucona (1.01.2027) | Obecna (2.01.2027) |
 |---|---|---|
-| Ręcznie (`hmi/miedz_hmi.py`) | 12 V, przetwornica 3,15 V, podświetlenie, 3,15 V i 1,2 V do układów, kwarce, CAN, obudowa z masą, kondensatory przy pinach, wachlarz 28 linii obrazu do gniazda J401 | pola miedzi prostokątne albo o stałej szerokości |
-| Z programu | pozostałe sygnały, w tym pamięć i łącze procesora z układem graficznym | sprawdzone sieć po sieci |
-| Oporność obwodów z prądem (`prady.py`) | 12 V od złącza do diody D101 | 6,5 mΩ (granica 10) |
-| | 12 V do dławika podświetlenia | 12 mΩ (15) |
-| | przetwornica 3,15 V | 1,0–1,4 mΩ (5) |
-| | podświetlenie, prąd do 3 A | ≤ 2,3 mΩ (5) |
-| | 1,2 V układu graficznego | 36 mΩ (80; spadek 5 mV przy 0,15 A) |
-| Linie obrazu U301 – J401 | 9–30 mm, zegar PCLK 23 mm | obliczenie zakłada 40 mm |
-| Kwarce | 5–8 mm, bez przelotek | ≤ 1,0 pF wobec 2 pF w obliczeniu |
-| Pin zasilania – kondensator | najdalej 4,6 mm, połowa ≤ 3,0 mm | 21 pinów |
-| Czułe sygnały obok zakłócających | żadnej pary | CAN, pomiary, reset, kwarce, sterowanie podświetlenia |
+| Wady porządku (`trasy_normy.py`, tabela niżej) | 42 | 0 |
+| Załamania ścieżek | 800 | 367 |
+| Przelotki sygnałów i zasilania | 195 | 125 |
+| Przelotki masy | 196 | 178 |
+| Długość ścieżek | 2,97 m | 2,45 m |
+
+**Zasady porządku — tylko HMI, dodatkowo do tabeli reguł ECU.** Pilnują ich `trasy_normy.py` (P) i `trasy_przeglad.py` (G). Źródło tam, gdzie jest: Texas Instruments SCAA082A, „High-Speed Layout Guidelines”, rew. 08.2017. Norm IPC-2221B i IPC-2222 Claude nie miał w pełnym tekście; z opracowań wzięte są szerokości, odstępy i pierścienie przelotek (tabela i źródła wyżej).
+
+| Zasada | Granica | Skąd |
+|---|---|---|
+| Zakręt ścieżki | tylko 45°, dwa po 45° zamiast jednego 90° (P) | SCAA082A rozdz. 2.5 |
+| Załamania na odcinku między polami lub przelotkami | najwyżej 8; zmiana strony skrętu najwyżej 4 razy (P) | dobór Claude: tyle trzeba, żeby obejść róg układu; odrzucona wersja miała do 13 |
+| Prosta między dwoma zakrętami | ≥ 0,20 mm (P) | dobór Claude: krótszej nie widać jako prostej |
+| Przelotki na połączeniu dwóch pól | najwyżej 2 (P) | SCAA082A rozdz. 2.5: bez zbędnych przelotek |
+| Wiązka | równe odstępy, zakręty w jednym miejscu, przelotki w rzędzie; między szybkimi liniami co najmniej 2 szerokości (0,30 mm) (G) | SCAA082A rozdz. 1.4 i 2.5 |
+| Szybka linia na B | cała nad jedną płaszczyzną, nie nad granicą masy i 3,15 V (G) | SCAA082A rozdz. 1.6: prąd powrotny płynie pod ścieżką |
+| Przelotka linii obrazu i łącza EVE | przelotka masy najwyżej 5 mm obok (G); najdalej 4,2, średnio 2,7 mm | SCAA082A rozdz. 2.5; wartość: dobór Claude |
+| Pole masy elementu | własna przelotka tuż obok, gdzie jest miejsce; resztę łączy wylewka, najdalej 5,3 mm do przelotki | SCAA082A rozdz. 2.4 |
+| Zasilanie 3,15 V | z warstwy In2 własną przelotką przy każdym odbiorniku, bez ścieżek przez płytkę | dobór Claude; w odrzuconej wersji 3,15 V szło ścieżkami: 95 załamań i 30 przelotek |
+
+| Obwód | Wynik |
+|---|---|
+| 12 V od złącza do diody D101 (`prady.py`) | 6,5 mΩ (granica 10) |
+| 12 V do dławika podświetlenia | 12 mΩ (15) |
+| przetwornica 3,15 V | 1,0–1,3 mΩ (5) |
+| 3,15 V do odbiorników, przez In2 | 5–8 mΩ (60–400) |
+| podświetlenie, prąd do 3 A | ≤ 2,3 mΩ (5) |
+| 1,2 V układu graficznego | 6,3 mΩ (80) |
+| Linie obrazu U301 – J401 | 9–22 mm, zegar PCLK 19 mm; obliczenie zakłada 40 mm |
+| Łącze procesor – U301 | najwyżej 36 mm; obliczenie zakłada 50 mm |
+| Kwarce | najwyżej 11 mm, bez przelotek; 1,4 pF wobec 2 pF w obliczeniu |
+| Pin zasilania – kondensator | najdalej 5,3 mm ścieżki (5 mm w linii prostej), połowa ≤ 3,1 mm; 21 pinów |
+| Czułe sygnały obok zakłócających | żadnej pary: CAN, pomiary, reset, kwarce, sterowanie podświetlenia |
 
 **Kolejność (`narzedzia/hmi/`; F = zwykły Python, P = Python z KiCad):**
 
 1. `F biblioteka_hmi.py` — footprinty: 19 kopii sprawdzonych z ECU i 13 własnych, głównie z rysunków producentów.
-2. `uklad_hmi.py` — obrys, elementy ustawione ręcznie, przywiązania do pinów (dane); `F rozmiesc_hmi.py [s] [prób] [--od układ]` — resztę układa `sa.cpp` (płytka w odbiciu lustrzanym), wynik `uklad_hmi.txt`; `F rysuj_hmi.py układ obraz` — rysunek obu stron.
+2. `uklad_hmi.txt` — położenia wszystkich części (od 2.01.2027 ustawiane ręcznie razem ze ścieżkami); `uklad_hmi.py` — obrys, strefy, warstwa In2, przywiązania do pinów; `F rozmiesc_hmi.py [s] [prób] [--od układ]` — resztę układa `sa.cpp` (płytka w odbiciu lustrzanym), wynik `uklad_hmi.txt`; `F rysuj_hmi.py układ obraz` — rysunek obu stron.
 3. `F schemat_hmi.py` — schemat połączeń KiCad z netlisty; `F buduj_hmi.py` — płytka, klasy sieci, reguły, opisy, logo.
-4. Ścieżki — te same programy co dla ECU, uruchamiane ze zmienną `PLYTA=HMI`: miedź ręczna w `hmi/miedz_hmi.py`, wynik programu w `hmi/trasy.txt`. `P trasy.py --wypelnij` → `P trasy_dane.py dane.json` → `F trasy_wejscie.py` → `trasy_runda.sh` → `F srodki.py` → `F trasy_porzadek.py dane.json` (usuwa z `trasy.txt` ścieżki GND leżące w całości na wylewce i ślepe końce) → `F trasy_szycie.py` → znowu `trasy_porzadek.py`; przed każdym krokiem płytka i `dane.json` od nowa. Kontrole: `F trasy_normy.py` (0 wad), `F prady.py`, `F trasy_przeglad.py dane.json hmi/trasy.txt` (długości wobec obliczeń arkuszy H3–H5). Rysunek miedzi: `F rysuj_trasy.py dane.json obraz.png F|B`.
+4. Ścieżki — te same programy co dla ECU, uruchamiane ze zmienną `PLYTA=HMI`: wszystkie sygnały w `hmi/miedz_hmi.py`, przelotki masy z programu w `hmi/trasy.txt`. Pusty `trasy.txt` → `F buduj_hmi.py` → `P trasy.py --wypelnij` → `P trasy_dane.py dane.json` → `F trasy_szycie.py dane.json hmi/trasy.txt` (przelotka przy każdym polu masy, potem siatka co 5 mm) → płytka i `dane.json` od nowa. Kontrole: `F trasy_normy.py` (0 wad), `F prady.py`, `F trasy_przeglad.py dane.json hmi/trasy.txt` (długości wobec obliczeń arkuszy H3–H5). Rysunek miedzi: `F rysuj_trasy.py dane.json obraz.png F|B`.
 5. `P sprawdz_hmi.py --drc` — netlista = schemat = płytka, położenie pól, obrysy, wysokości, taśma, kołnierz, śruby, odległości kondensatorów, opisy, DRC; `F zasilacz_tasma.py` — zakłócenia od zasilacza podświetlenia na taśmie ekranu.

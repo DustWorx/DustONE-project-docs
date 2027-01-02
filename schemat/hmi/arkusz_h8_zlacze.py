@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H8', 'Złącze główne, obudowa, diody serwisowe, pola testowe'
-REW, DATA = 'D', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'E', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — piny procesora, położenie diod i pól'
 SP = 'hmi_zlacze.py'
 # styk, kolor żyły wtyku, nazwa pinu, sieć w HMI, arkusz, pin J8101 w ECU (None: przewód idzie do przycisków)
 STYKI = [('1', 'biały', '+12V', 'HMI_PWR', 'H1 D101', '10'), ('2', 'brązowy', 'GND', 'GND', None, '21'), ('3', 'zielony', 'CANH', 'CANH', 'H6 D601', '9'),
@@ -20,10 +20,10 @@ STYKI = [('1', 'biały', '+12V', 'HMI_PWR', 'H1 D101', '10'), ('2', 'brązowy', 
 # dioda, opornik, napis na płytce, kolor, przykładowy numer, zasilanie, skąd, kiedy świeci (wybór zestawu: decyzja Pawła 1.01.2027)
 DIODY = [('D801', 'R802', '3V15', 'zielona', 'LTST-C191KGKT', 'VDD3_15', 'H1', 'jest zasilanie logiki (bez udziału programu)'),
          ('D802', 'R803', '5V', 'zielona', 'LTST-C191KGKT', 'VDD5_CAN', 'H1', 'jest zasilanie CAN (bez udziału programu)'),
-         ('D803', 'R804', 'RUN', 'zielona', 'LTST-C191KGKT', 'LED_RUN', 'H2 PD2 (84)', 'miga, gdy program działa'),
-         ('D804', 'R805', 'GFX', 'zielona', 'LTST-C191KGKT', 'LED_GFX', 'H2 PD3 (85)', 'układ graficzny i panel odpowiedziały przy starcie'),
-         ('D805', 'R806', 'CAN', 'pomarańczowa', 'LTST-C191KFKT', 'LED_CAN', 'H2 PD4 (86)', 'miga, gdy przychodzą dane z ECU'),
-         ('D806', 'R807', 'ERR', 'czerwona', 'SML-D15UWT86C', 'LED_ERR', 'H2 PD5 (87)', 'jest aktywna usterka HMI')]
+         ('D803', 'R804', 'RUN', 'zielona', 'LTST-C191KGKT', 'LED_RUN', 'H2 PC11 (80)', 'miga, gdy program działa'),
+         ('D804', 'R805', 'GFX', 'zielona', 'LTST-C191KGKT', 'LED_GFX', 'H2 PD2 (84)', 'układ graficzny i panel odpowiedziały przy starcie'),
+         ('D805', 'R806', 'CAN', 'pomarańczowa', 'LTST-C191KFKT', 'LED_CAN', 'H2 PD6 (88)', 'miga, gdy przychodzą dane z ECU'),
+         ('D806', 'R807', 'ERR', 'czerwona', 'SML-D15UWT86C', 'LED_ERR', 'H2 PB5 (92)', 'jest aktywna usterka HMI')]
 # pole, sieć, opis na sitodruku, po co
 POLA = [('TP801', 'VBAT_HMI', '12V', '12 V za diodą wejściową'), ('TP802', 'VDD3_15', '3V15', 'szyna logiki: 3,02–3,28 V'), ('TP803', 'VDD5_CAN', '5V', '5 V transceivera: 4,9–5,1 V, w uśpieniu 0'),
         ('TP804', 'PWR_EN', 'PWR_EN', 'włączanie zasilania: w pracy ok. napięcia akumulatora, w uśpieniu ≤ 0,28 V'), ('TP805', 'DBG_TX', 'TX', 'komunikaty z programu'),
@@ -107,7 +107,7 @@ def rysuj():
         elif siec in ('VBAT_HMI', 'VDD3_15', 'VDD5_CAN'):
             a._punkt((x, 4.6), siec); a.szyny.add(siec); a.d.add(elm.Vdd().at((x, 4.6)).theta(180)); a.ax.text(x, 3.4, siec, ha='center', va='top', fontsize=8); x += 5.5
         else:
-            a.zewnetrzna((x, 4.6), siec, {'PWR_EN': 'H6 INH · H1', 'DBG_TX': 'H2 PA9 (70)', 'DBG_RX': 'H2 PA10 (71)'}[siec], 'right'); x += 11.5
+            a.zewnetrzna((x, 4.6), siec, {'PWR_EN': 'H6 INH · H1', 'DBG_TX': 'H2 PB10 (47)', 'DBG_RX': 'H2 PE15 (46)'}[siec], 'right'); x += 11.5
     return uzasadnienia(a)
 
 
@@ -120,8 +120,7 @@ def uzasadnienia(a):
         'Wyładowania na styki: +12 V przyjmuje C101 (H1), CAN dioda D601 (H6), drabinkę C701, podświetlenie C708 (H7). Ze styku 8 iskra przeskoczy na sąsiedni styk, a każdy sąsiad ma ochronę.',
         'Diody: widać je tylko przy otwartej obudowie. 3V15 i 5V świecą wprost z szyn, więc działają także bez programu; pozostałe zapala procesor. W uśpieniu obie szyny są wyłączone i wszystkie diody gasną. '
         'Diody na 12 V nie ma, bo świeciłaby też w uśpieniu: ok. 1 mA wobec 0,065 mA całego HMI. Można wlutować dowolną LED 0603 ok. 2 V; niebieska i biała potrzebują ok. 3 V i na 3,15 V mogą nie zaświecić.',
-        'PA9 i PA10 w stanie wysokim włączają wewnątrz procesora oporniki 5,1 kΩ na PB6 i PB4, dopóki program tego nie wyłączy. W HMI oba te piny są wolne, więc nic się nie dzieje.',
-        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm, pod kołnierzem nic. C801 i R801 pod złączem M12, połączone z H801 szerokim polem miedzi, krótko do masy. Diody w jednym rzędzie na stronie od ekranu (decyzja Pawła 1.01.2027: tył zasłania ściana), z opisem i zaznaczoną katodą; na czujnik światła dają ok. 0,4 lx wobec progu 10 lx (szacunek). Pola testowe obok diod, z opisem na płytce; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
+        'PCB: J801 w otworze tylnej ściany, elementy obok niższe niż 5 mm, pod kołnierzem nic. C801 i R801 pod złączem M12, połączone z H801 szerokim polem miedzi, krótko do masy. Diody na stronie od ekranu (decyzja Pawła 1.01.2027: tył zasłania ściana), jedna pod drugą, z opisem i zaznaczoną katodą; na czujnik światła dają ok. 0,4 lx wobec progu 10 lx (szacunek). Diody obok procesora, w kolejności jego pinów. Pola testowe z opisem na płytce, 12 V osobno przy lewym brzegu; między VBAT_HMI a sąsiednim polem co najmniej 2 mm, żeby końcówka miernika ich nie zwarła. '
         'Żadnych pól na szybkich liniach ekranu i kwarcach — ich przebieg zmieniłby się od samego pola.',
     ]
     for n, kol, naz, siec, cel, ecu in STYKI:

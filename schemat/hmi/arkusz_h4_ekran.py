@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from arkusz import Arkusz
 
 NR, TYTUL = 'H4', 'Ekran — gniazdo taśmy, linie obrazu, ustawianie panelu'
-REW, DATA = 'B', '2027-01-01'
-STATUS = 'SPRAWDZONY przez Pawła 1.01.2027'
+REW, DATA = 'C', '2027-01-02'
+STATUS = 'DO PRZEGLĄDU — kolejność w 4 drabinkach, piny'
 RV, IL, BT = 'RVT35HITNWC00-B', 'ILI9488', 'BRT_000302'
 PL = {'R': 'czerwony', 'G': 'zielony', 'B': 'niebieski'}
 
@@ -27,6 +27,7 @@ def _linie():
 
 
 LINIE = _linie()
+OD_EKRANU = ('RN401', 'RN403', 'RN405', 'RN407')   # drabinki po stronie ekranu: widziane z tej strony mają odwrotną kolejność pól, więc linie idą przez nie prosto
 
 
 def rysuj():
@@ -52,14 +53,16 @@ def rysuj():
     for k in range(7):
         ref, cztery = f'RN40{k + 1}', LINIE[4 * k:4 * k + 4]
         srodek = (y(4 * k) + y(4 * k + 3)) / 2
-        Q = a.ic(ref, '4 × 47 Ω', (17, srodek - 2.4), (5, 4.8), [(str(8 - i), f'R{i + 1}', 'L') for i in range(4)] + [(str(i + 1), f'R{i + 1}', 'R') for i in range(4)],
+        kol = range(3, -1, -1) if ref in OD_EKRANU else range(4)
+        Q = a.ic(ref, '4 × 47 Ω', (17, srodek - 2.4), (5, 4.8), [(str(8 - i), f'R{i + 1}', 'L') for i in kol] + [(str(i + 1), f'R{i + 1}', 'R') for i in kol],
                  odstep={'L': KROK, 'R': KROK, 'T': 2, 'B': 2})
         for i, (p, n, sp, sl, op) in enumerate(cztery):
-            wej, wyj = Q[str(8 - i)], Q[str(i + 1)]
-            a.pin(ref, str(8 - i), sl, wej); a.zewnetrzna(wej, sl, 'H3')
-            a.pin(ref, str(i + 1), sp, wyj); a.pin('J401', p, sp, J[p]); a.kreska([wyj, J[p]], sp)
+            j = 3 - i if ref in OD_EKRANU else i      # numer rezystora w drabince
+            wej, wyj = Q[str(8 - j)], Q[str(j + 1)]
+            a.pin(ref, str(8 - j), sl, wej); a.zewnetrzna(wej, sl, 'H3')
+            a.pin(ref, str(j + 1), sp, wyj); a.pin('J401', p, sp, J[p]); a.kreska([wyj, J[p]], sp)
             a.tekst((27.0, J[p][1] + 0.18), sp, fontsize=6.5)
-            a.uzasadnij(ref, str(8 - i), f'{op} Z układu graficznego (arkusz H3).'); a.uzasadnij(ref, str(i + 1), f'Do panelu, pin {p} taśmy.')
+            a.uzasadnij(ref, str(8 - j), f'{op} Z układu graficznego (arkusz H3).'); a.uzasadnij(ref, str(j + 1), f'Do panelu, pin {p} taśmy.')
             a.uzasadnij('J401', p, op)
 
     # ---------------- prawa strona gniazda ----------------
@@ -106,7 +109,7 @@ def uzasadnienia(a):
         'Zgodność sprawdzić na wydruku 1:1 z panelem w ręku, przed zamówieniem płytki.',
         'Grupy czerwona i niebieska są zamienione między układem graficznym a panelem (BT818Q po drugiej stronie płytki niż gniazdo): ścieżki idą równolegle, bez krzyżowania 16 linii. '
         f'Układ ma do tego gotowe ustawienie REG_SWIZZLE = 2 ({BT} tab. 4-13). Kolejność bitów jest zwykła. Decyzja Pawła 1.01.2027.',
-        'PCB: drabinki RN401–RN407 przy U301, linie do gniazda nad jednolitą masą, C402 i C401 przy pinie 2.',
+        'PCB: drabinki RN401–RN407 między U301 a gniazdem, na przemian po obu stronach płytki; linie nad jednolitą masą, C402 i C401 przy pinie 2. RN401, RN403, RN405 i RN407 są po stronie ekranu, a U301 po drugiej, dlatego ich rezystory idą w odwrotnej kolejności (R4 u góry) i żadna linia się nie krzyżuje.',
         'Program: REG_PCLK_POL = 0 (dane zmieniają się na opadającym zboczu zegara, panel czyta na narastającym), REG_CSPREAD = 1 (kolory przełączają się po kolei, nie wszystkie naraz), wyjścia obrazu 2,5 mA (ustawienie fabryczne). SPI panelu 5 MHz.',
         'Na gotowej płytce zmierzyć zegar obrazu na pinie 9 gniazda (Z73). Gdy cofa się o więcej niż 0,2 V, zmienić wartość drabinek — pola zostają te same.',
     ]
@@ -114,9 +117,9 @@ def uzasadnienia(a):
     for p, t in [
         ('1', 'Masa.'), ('2', f'Zasilanie panelu 3,02–3,28 V (karta {RV}: 2,5–3,3 V); C401 i C402.'),
         ('3', 'Wybór łącza: IM2, IM1, IM0 = 111, czyli SPI z czterema liniami (karta rozdz. 9.1, uwaga 2).'), ('4', 'jw. — stan wysoki.'), ('5', 'jw. — stan wysoki.'),
-        ('6', 'Reset z procesora (PB10), aktywny niskim; R401 trzyma go do startu programu.'), ('35', f'Wyjście nieużywane — zostaje wolne ({IL} rozdz. 3.3).'),
+        ('6', 'Reset z procesora (PB12), aktywny niskim; R401 trzyma go do startu programu.'), ('35', f'Wyjście nieużywane — zostaje wolne ({IL} rozdz. 3.3).'),
         ('36', 'Odczyt identyfikatora i stanu panelu (PB14).'), ('37', 'Dane ustawień z procesora (PB15).'), ('38', f'Nieużywany w SPI — na stałe wysoki ({IL} rozdz. 3.3).'),
-        ('39', 'Zegar SPI, 5 MHz (PB13).'), ('40', 'Polecenie / dana (PB11).'), ('41', 'Wybór panelu na SPI (PB12).'), ('42', 'Masa.'), ('48', 'Masa.'),
+        ('39', 'Zegar SPI, 5 MHz (PB13).'), ('40', 'Polecenie / dana (PD8).'), ('41', 'Wybór panelu na SPI (PD9).'), ('42', 'Masa.'), ('48', 'Masa.'),
         ('49', 'Podświetlenie, plus (arkusz H5); 80 mA.'), ('50', 'Podświetlenie, minus — wprost do masy, bo prąd diod mierzony jest po stronie plusa (H5). Decyzja Pawła 1.01.2027.'), ('MP1', 'Blaszka mocująca gniazda — masa.'), ('MP2', 'Blaszka mocująca gniazda — masa.')]:
         U('J401', p, t)
     for p in ('43', '44', '45', '46', '47'):
