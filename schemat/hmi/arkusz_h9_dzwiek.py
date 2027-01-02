@@ -9,7 +9,7 @@ from arkusz import Arkusz
 
 NR, TYTUL = 'H9', 'Wyjście na głośniczek'
 REW, DATA = 'A', '2027-01-02'
-STATUS = 'DO PRZEGLĄDU'
+STATUS = 'SPRAWDZONY przez Pawła 2.01.2027'
 SP = 'hmi_dzwiek.py'
 TI = 'TI SLOS369G'
 BT = 'BRT_000302'

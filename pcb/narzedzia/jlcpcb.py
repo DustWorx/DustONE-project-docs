@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""jlcpcb.py dane.json — płytka z granicami JLCPCB dla 6 warstw i miedzi 1 oz (jlcpcb.com/capabilities/pcb-capabilities, odczyt 27.12.2026), liczone z geometrii, niezależnie od DRC KiCad.
+"""jlcpcb.py dane.json — płytka (ECU albo PLYTA=HMI) z granicami JLCPCB dla płytek wielowarstwowych i miedzi zewnętrznej 1 oz (jlcpcb.com/capabilities/pcb-capabilities, odczyt 27.12.2026), liczone z geometrii, niezależnie od DRC KiCad.
 Otwory: do obcej miedzi na każdej warstwie, otwór do otworu, pierścienie, wiertła, szczeliny. Przekroczenie = kod 1. Dane: trasy_dane.py; Python z numpy."""
 import json,sys,math,re,numpy as np
 from sciezki import *
-D=json.load(open(sys.argv[1],encoding='utf-8')); NZW=('F','In1','In2','B','In3','In4'); X0,Y0=60.0,40.0
+D=json.load(open(sys.argv[1],encoding='utf-8')); NZW=MIEDZ; X0,Y0=60.0,40.0
 # granica [mm], opis; źródło: tabela „Rigid PCB Capabilities”, wiersze Multilayer
 GR=dict(via_otw=.20,via_pole=.45,via_miedz=.20,pth_miedz_zewn=.28,pth_miedz_wewn=.30,npth_miedz=.20,pierscien=.15,otw_otw=.20,pad_pad=.45,npth=.50,owal=.50,sciezka=.09,pole_smd=.25)
 # otwory: rodzaj, sieć, odcinek osi (owal: dwa końce), promień, element
 O=[('via',v['n'],np.array(v['p']),np.array(v['p']),v['h']/2,'',v['d']/2-v['h']/2) for v in D['via']]
-t=open(PROJ+'/DustONE-ECU.kicad_pcb',encoding='utf-8').read()
+t=open(PLIK+'.kicad_pcb',encoding='utf-8').read()
 for f in re.split(r'\n\s*(?=\(footprint ")',t)[1:]:
     r=re.search(r'"Reference" "([^"]+)"|fp_text reference "([^"]+)"',f); r=r[1] or r[2]; a=re.search(r'\n\s*\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)',f); fx,fy,fk=float(a[1])-X0,float(a[2])-Y0,math.radians(float(a[3] or 0))
     for b in re.split(r'\(pad (?=")',f)[1:]:
@@ -26,7 +26,7 @@ def odl(a,b,P,Q):   # odległość odcinka a-b od odcinków P[i]-Q[i]
 def wsr(p,W):       # punkt w wielokącie
     A,B=W; k=((A[:,1]>p[1])!=(B[:,1]>p[1])); x=A[:,0]+(p[1]-A[:,1])*(B[:,0]-A[:,0])/np.where(B[:,1]==A[:,1],1,B[:,1]-A[:,1]); return (k&(p[0]<x)).sum()%2==1
 M=[]
-for L in range(6):
+for L in range(len(NZW)):
     P,Q,W,N,op,wiel=[],[],[],[],[],[]
     for s in D['seg']:
         if s['l']==L: P.append(s['a']);Q.append(s['b']);W.append(s['w']/2);N.append(s['n']);op.append('ścieżka')
@@ -43,7 +43,7 @@ for rodz,n,a,b,r,ref,pier in O:
     if rodz=='via': zapisz('przelotka: otwór',2*r,g,GR['via_otw']); zapisz('przelotka: średnica pola (bez dopłaty)',2*r+2*pier,g,GR['via_pole']); zapisz('przelotka: pierścień',pier,g,.10)
     elif rodz=='pth': zapisz('otwór elementu: pierścień',pier,g,GR['pierscien']); zapisz('otwór elementu: najmniejszy, także szczelina',2*r,g,GR['owal'])
     else: zapisz('otwór bez metalizacji: najmniejszy',2*r,g,GR['npth'])
-    for L in range(6):
+    for L in range(len(NZW)):
         P,Q,W,N,op,wiel,lo,hi=M[L]; z0=np.minimum(a,b)-r-1; z1=np.maximum(a,b)+r+1; j=np.where((hi[:,0]>z0[0])&(lo[:,0]<z1[0])&(hi[:,1]>z0[1])&(lo[:,1]<z1[1]))[0]; j=j[N[j]!=n] if n else j   # tylko miedź do 1 mm od otworu
         d=odl(a,b,P[j],Q[j])-W[j]-r if len(j) else np.array([9.]); i=int(d.argmin()); dm=float(d[i]); i=j[i] if len(j) else 0
         if any(o[0]!=n and (u<=a).all() and (a<=v).all() and wsr(a,z) for z,o,u,v in wiel): dm=-9.

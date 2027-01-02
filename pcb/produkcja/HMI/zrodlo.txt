@@ -1,0 +1,1 @@
+sha256 DustONE-HMI.kicad_pcb (końce wierszy LF): b23eba11c7f840b565a0b5c53be7404c4652cbdfa2398d1de6a8330a69e4526d

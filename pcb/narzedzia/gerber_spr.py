@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""gerber_spr.py pliki.zip dane.json [katalog_podglądu] — sprawdza pliki produkcyjne niezależnie od KiCad: własny czytnik Gerber i Excellon odtwarza miedź, maskę i otwory (siatka 0,025 mm).
-1. Połączenia: miedź 6 warstw + otwory metalizowane → każde pole lutownicze ma być połączone ze swoją siecią i z żadną inną (jedyny wyjątek: zwora mas NT3101). 2. Otwory: liczba, średnica, miejsce.
+"""gerber_spr.py pliki.zip dane.json [katalog_podglądu] — sprawdza pliki produkcyjne (ECU albo PLYTA=HMI) niezależnie od KiCad: własny czytnik Gerber i Excellon odtwarza miedź, maskę i otwory (siatka 0,025 mm).
+1. Połączenia: miedź wszystkich warstw + otwory metalizowane → każde pole lutownicze ma być połączone ze swoją siecią i z żadną inną (jedyny wyjątek: zwora mas NT3101 w ECU). 2. Otwory: liczba, średnica, miejsce.
 3. Maska: każde pole odsłonięte, przelotki poza polami zakryte. 4. Obrys zamknięty, wymiary. Wada = kod 1. Dane: trasy_dane.py. Numpy, scipy, PIL (Python z FreeCAD)."""
 import sys,zipfile,json,re,math,collections,numpy as np
 from PIL import Image,ImageDraw
 from scipy.ndimage import label,binary_dilation
-K=40; X0,Y0=60.0,40.0; W,H=80,112; M=1.0; NX,NY=int((W+2*M)*K),int((H+2*M)*K)          # K pikseli na mm, margines M
+from sciezki import PLYTA,MIEDZ,ROZMIAR
+K=40; X0,Y0=60.0,40.0; W,H=ROZMIAR; M=1.0; NX,NY=int((W+2*M)*K),int((H+2*M)*K)          # K pikseli na mm, margines M
 Z=zipfile.ZipFile(sys.argv[1]); D=json.load(open(sys.argv[2],encoding='utf-8')); wady=[]
 px=lambda x,y:((x-X0+M)*K,(-y-Y0+M)*K)                                               # Gerber: Y w górę
 def czytaj(nazwa):
@@ -90,7 +91,7 @@ def wiertla(nazwa):
         if m: a=(float(m[1]),float(m[2])); b=(float(m[3]),float(m[4])) if m[3] else a; o.append((a,b,T[n]))
         elif re.match(r'[XYG]\S*[XY]',l) : raise SystemExit('nieznany zapis wiercenia: '+l)
     return o
-CU=['F_Cu.gtl','In1_GND.g1','In2_PWR.g2','B_Cu.gbl','In3_SIG.g3','In4_GND.g4']          # kolejność jak w dane.json
+CU=['F_Cu.gtl','In1_GND.g1','In2_PWR.g2','B_Cu.gbl','In3_SIG.g3','In4_GND.g4'][:len(MIEDZ)]          # kolejność jak w dane.json
 OBR={n:gerber(n) for n in CU+['F_Mask.gts','B_Mask.gbs','F_Silkscreen.gto','B_Silkscreen.gbo','F_Paste.gtp','B_Paste.gbp','Edge_Cuts.gm1']}
 PTH,NPTH=wiertla('-PTH.drl'),wiertla('-NPTH.drl')
 # --- połączenia
@@ -105,7 +106,7 @@ def pkt(L,x,y):
 for a,b,s in PTH:
     e=[]
     for q in (a,b):
-        for L in range(6):
+        for L in range(len(CU)):
             for k in range(16): v=pkt(L,q[0]+(s/2+.05)*math.cos(k*math.pi/8),q[1]+(s/2+.05)*math.sin(k*math.pi/8)); v and e.append(v)
     if not e: wady.append(f'otwór bez miedzi @ {a[0]-X0:.2f},{-a[1]-Y0:.2f}'); continue
     for v in set(e): R[zn(v)]=zn(e[0])
@@ -113,7 +114,7 @@ S=collections.defaultdict(set); G=collections.defaultdict(set); pol=0
 for p in D['pady']:
     if p['npth'] or not p['net']: continue
     w=np.array(sum(p['poly'],[])); c=(w.min(0)+w.max(0))/2; pr=0
-    for L in (p['lay'] or range(6)):
+    for L in [l for l in p['lay'] if l<len(CU)] or range(len(CU)):
         if p['drill'][0]>0: v={pkt(L,p['x']+X0+(max(p['drill'])/2+.05)*math.cos(k),-(p['y']+Y0)+(max(p['drill'])/2+.05)*math.sin(k)) for k in (0,math.pi/2,math.pi,-math.pi/2)}-{0}
         else: v={pkt(L,c[0]+X0,-(c[1]+Y0))}-{0}
         if not v: wady.append(f"pole bez miedzi {p['ref']}.{p['num']} {CU[L]}"); continue
@@ -122,7 +123,18 @@ for p in D['pady']:
 przerwy={n:len(s) for n,s in S.items() if len(s)>1}; zwarcia=[sorted(g) for g in G.values() if len(g)>1]
 print(f'połączenia: pól {pol}, sieci {len(S)}, obszarów miedzi {ile[-1]}; przerwy {przerwy or 0}; połączone różne sieci {zwarcia}')
 if przerwy: wady.append(f'przerwy {przerwy}')
-if zwarcia!=[['GND','GND_IGN']]: wady.append(f'zwarcia {zwarcia} (dozwolone tylko GND–GND_IGN w NT3101)')
+if zwarcia!=([['GND','GND_IGN']] if PLYTA=='ECU' else []): wady.append(f'zwarcia {zwarcia} (dozwolone tylko GND–GND_IGN w NT3101 na płytce ECU)')
+# --- kolejność warstw: pola miedzi i ścieżki każdej warstwy płytki muszą być w pliku tej warstwy (zamiana plików nie zmienia połączeń, więc wyżej jej nie widać)
+zg=[]
+for L in range(len(CU)):
+    im=Image.new('1',(NX,NY)); d=ImageDraw.Draw(im)
+    for z in D['wyp']:
+        if z['l']==L: d.polygon([px(x+X0,-(y+Y0)) for x,y in z['poly']],fill=1)
+    for q in D['seg']:
+        if q['l']==L: d.line([px(x+X0,-(y+Y0)) for x,y in (q['a'],q['b'])],fill=1)
+    o=np.array(im); zg.append(OBR[CU[L]][o].mean() if o.any() else 1.)
+print('warstwy: zgodność miedzi płytki z plikiem [%]',dict(zip(CU,[round(100*v,1) for v in zg])))
+if min(zg)<.99: wady.append(f'plik warstwy nie zgadza się z płytką: {[CU[L] for L in range(len(CU)) if zg[L]<.99]}')
 # --- otwory
 wz=collections.Counter((round(v['p'][0],2),round(v['p'][1],2),round(v['h'],2)) for v in D['via'])+collections.Counter((round(p['x'],2),round(p['y'],2),round(min(p['drill']),2)) for p in D['pady'] if p['drill'][0]>0)
 pl=collections.Counter((round((a[0]+b[0])/2-X0,2),round(-(a[1]+b[1])/2-Y0,2),round(s,2)) for a,b,s in PTH+NPTH)
@@ -141,10 +153,10 @@ for p in D['pady']:
 od=0
 for v in D['via']:
     a,b=px(v['p'][0]+X0,-(v['p'][1]+Y0)); od+=bool(OBR['F_Mask.gts'][int(b),int(a)]) or bool(OBR['B_Mask.gbs'][int(b),int(a)])
-print(f'maska: pól odsłoniętych {n}, przelotek zakrytych {len(D["via"])-od}, w odsłoniętych polach (cieplne i Q5101) {od}')
+print(f'maska: pól odsłoniętych {n}, przelotek zakrytych {len(D["via"])-od}, w odsłoniętych polach {od}')
 # --- obrys
 e=OBR['Edge_Cuts.gm1']; zewn,_=label(~e); s=zewn!=zewn[0,0]; y,x=np.where(s); print(f'obrys: {(x.max()-x.min()+1)/K-.1:.2f} × {(y.max()-y.min()+1)/K-.1:.2f} mm, pole {s.sum()/K/K:.0f} mm²')
-if s.sum()/K/K<8500: wady.append('obrys niezamknięty')
+if s.sum()/K/K<(8500 if PLYTA=='ECU' else 3900): wady.append('obrys niezamknięty')
 for q in CU:
     if (OBR[q]&~s).any(): wady.append(f'miedź poza obrysem {q}')
 if len(sys.argv)>3:

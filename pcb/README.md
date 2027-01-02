@@ -195,7 +195,7 @@ Producent: **JLCPCB (decyzja Pawła 27.12.2026)**. Pliki w `produkcja/`, tworzy 
 
 **Układ warstw 7628 zamiast 3313 (31.12.2026):** masa jest 0,2 mm od warstw zewnętrznych, nie 0,1 mm. Szacunek (wzór na linię nad masą): najdłuższa droga do kondensatora, U7101 14,7 mm, ma 5,2 nH zamiast 3,4 nH — przy czterech wyjściach pamięci przełączanych w 2 ns to spadek ok. 0,26 V, zostaje ok. 3,0 V wobec wymaganych 2,7 V. Sygnały na In2 i In3 mają lepiej: 0,25 mm do masy zamiast 0,55 mm i 0,51 mm między sobą zamiast 0,11 mm.
 
-**Sprawdzenie plików bez KiCad** (`gerber_spr.py` czyta zip od nowa i odtwarza miedź): 1538 pól w 321 sieciach — 0 przerw, 0 zwarć (GND i GND_IGN łączy tylko NT3101); 1453 otwory zgodne co do miejsca i średnicy; maska odsłania każde pole lutownicze; obrys zamknięty. Program sprawdzony na trzech celowo zepsutych paczkach (brak otworu, zwarcie, brak ścieżki) — wykrył każdą.
+**Sprawdzenie plików bez KiCad** (`gerber_spr.py` czyta zip od nowa i odtwarza miedź): 1538 pól w 321 sieciach — 0 przerw, 0 zwarć (GND i GND_IGN łączy tylko NT3101); 1453 otwory zgodne co do miejsca i średnicy; maska odsłania każde pole lutownicze; obrys zamknięty. Program sprawdzony na trzech celowo zepsutych paczkach (brak otworu, zwarcie, brak ścieżki) — wykrył każdą. Od 2.01.2027 porównuje też miedź każdego pliku z warstwą płytki, bo zamiany warstw wewnętrznych miejscami samo sprawdzenie połączeń nie widzi; paczka ECU: 100 % zgodności.
 
 Gdyby montaż maszynowy zlecać w JLCPCB, kąty elementów trzeba obejrzeć w ich podglądzie: ich biblioteka liczy obrót niektórych obudów inaczej niż KiCad.
 
@@ -223,7 +223,7 @@ Kolejność: `biblioteka.py` (footprinty z kart producentów) → `schemat.py` (
 9. `F kill_zwarcia.py dane.json` — dla każdej pary sąsiednich sieci kill switcha: odstęp i skutek zwarcia policzony z układu arkuszy 3.2 i 4.3; błąd, gdy zwarcie odbiera STOP obu ścieżkom, a sieci są bliżej niż 0,4 mm.
 10. `sprawdz.py --drc`, `F trasy_przeglad.py dane.json trasy.txt` (długości, sąsiedztwo czułych sygnałów, droga do kondensatorów), `P opisy.py`.
 11. `F jlcpcb.py dane.json` — otwory, pierścienie, przelotki, ścieżki i pola wobec granic JLCPCB; błąd przy każdym przekroczeniu.
-12. `P produkcja.py` tworzy cały katalog `produkcja/`, potem `F gerber_spr.py ../produkcja/DustONE-ECU-gerber.zip dane.json [katalog podglądu]` sprawdza paczkę niezależnie od KiCad. **Po każdej zmianie płytki oba od nowa** — `scripts/kontrola.py` zgłasza błąd, gdy pliki produkcyjne są ze starej płytki.
+12. `P produkcja.py` tworzy cały katalog `produkcja/`, potem `F gerber_spr.py ../produkcja/DustONE-ECU-gerber.zip dane.json [katalog podglądu]` sprawdza paczkę niezależnie od KiCad. Dla HMI te same programy ze zmienną `PLYTA=HMI`, pliki w `produkcja/HMI/`. **Po każdej zmianie płytki oba od nowa** — `scripts/kontrola.py` zgłasza błąd, gdy pliki produkcyjne są ze starej płytki.
 
 Logo: `logo.py <plik.svg> <szerokość mm>` tworzy footprint `Logo_DustWorx`, `logo.py --wstaw` wpisuje go na spód płytki. Modele 3D: `modele3d.py` (Python z FreeCAD) tworzy pliki STEP, `biblioteka.py --modele` wpisuje je do footprintów i płytki. `sa.cpp` z czasem 0 naprawia tylko kolizje, reszty nie rusza. Wymagają KiCad 7 z modułem `pcbnew`.
 
@@ -254,7 +254,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 ## Płytka HMI (`DustONE-HMI/`, od 1.01.2027)
 
-**Stan 2.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — pierwsza wersja odrzucona przez Pawła 2.01.2027 (nieporządek, dziwne załamania); poprowadzone od nowa i przyjęte przez Pawła 2.01.2027** (brakuje 0 połączeń; DRC bez uwag; reguły prowadzenia i porządku: 0 wad). **Potem doszło wyjście na głośniczek (arkusz H9, decyzja Pawła 2.01.2027) — ta zmiana czeka na przegląd Pawła.** Za zgodą Pawła drobne elementy i 20 sygnałów procesora przestawione pod proste ścieżki; obrys, śruby, złącze M12, gniazdo taśmy, czujnik światła i odstępy 3 mm bez zmian. Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU, a do tego zasady porządku (niżej).
+**Stan 2.01.2027: etap 1 — obrys i rozmieszczenie — przyjęty przez Pawła 1.01.2027. Etap 2 — ścieżki — pierwsza wersja odrzucona przez Pawła 2.01.2027 (nieporządek, dziwne załamania); poprowadzone od nowa i przyjęte przez Pawła 2.01.2027** (brakuje 0 połączeń; DRC bez uwag; reguły prowadzenia i porządku: 0 wad). **Potem doszło wyjście na głośniczek (arkusz H9, decyzja Pawła 2.01.2027) — przyjęte przez Pawła 2.01.2027. Etap 3 — pliki produkcyjne — gotowy 2.01.2027 (niżej). Projekt zamknięty: każda następna zmiana najpierw za zgodą Pawła.** Za zgodą Pawła drobne elementy i 20 sygnałów procesora przestawione pod proste ścieżki; obrys, śruby, złącze M12, gniazdo taśmy, czujnik światła i odstępy 3 mm bez zmian. Obrys, otwory i położenie złączy z uzasadnieniem: `produkt.md` 8.6. Rysunki obu stron: `DustONE-HMI/rozmieszczenie.png` (elementy), `sciezki-F.png` i `sciezki-B.png` (miedź). Reguły prowadzenia ścieżek i opisów te same co dla ECU, a do tego zasady porządku (niżej).
 
 | Cecha | Wartość |
 |---|---|
@@ -273,7 +273,7 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 
 **Ścieżki HMI (2.01.2027).** Wszystkie sygnały narysowane ręcznie (`hmi/miedz_hmi.py`), w wiązkach; program `trasy_szycie.py` dokłada tylko przelotki masy. Gotowy autorouter i własny `trasy.cpp` nie są tu używane.
 
-| | Wersja odrzucona (1.01.2027) | Przyjęta (2.01.2027) | Z głośniczkiem, do przeglądu |
+| | Wersja odrzucona (1.01.2027) | Przyjęta (2.01.2027) | Z głośniczkiem, przyjęta (2.01.2027) |
 |---|---|---|---|
 | Wady porządku (`trasy_normy.py`, tabela niżej) | 42 | 0 | 0 |
 | Załamania ścieżek | 800 | 367 | 394 |
@@ -309,6 +309,51 @@ Footprinty na płytce: 33 typy (521 elementów, od 31.12.2026) to kopie z biblio
 | Kwarce | najwyżej 11 mm, bez przelotek; 1,4 pF wobec 2 pF w obliczeniu |
 | Pin zasilania – kondensator | najdalej 5,3 mm ścieżki (5 mm w linii prostej), połowa ≤ 3,1 mm; 21 pinów |
 | Czułe sygnały obok zakłócających | żadnej pary: CAN, pomiary, reset, kwarce, sterowanie podświetlenia |
+
+### Pliki produkcyjne i zamówienie HMI w JLCPCB (etap 3, 2.01.2027)
+
+Pliki w `produkcja/HMI/`, tworzy je `produkcja.py` ze zmienną `PLYTA=HMI`:
+
+| Plik | Do czego |
+|---|---|
+| `DustONE-HMI-gerber.zip` | **ten plik wgrać do JLCPCB** — Gerber 11 warstw i dwa pliki wierceń |
+| `montaz-HMI.csv` | 169 elementów: położenie, strona (Top = od ekranu), kąt, wartość, numer producenta |
+| `montaz-HMI-ekran.pdf`, `-sciana.pdf` | rysunki montażowe 2:1 na A4; strona od ściany widziana od ściany |
+| `wydruk-1do1-ekran.pdf`, `-sciana.pdf` | pola lutownicze i obrys 1:1 — wydrukować w skali 100 % (bez „dopasuj do strony”), zmierzyć szerokość 67 mm i przyłożyć ekran z taśmą, złącze M12 i resztę części przed zamówieniem |
+| `DustONE-HMI.step` | model 3D płytki z elementami, do obudowy |
+
+**Ustawienia zamówienia** (strona JLCPCB, odczyt 2.01.2027; ceny za 5 płytek bez wysyłki i podatków):
+
+| Pole | Wartość | Dlaczego |
+|---|---|---|
+| Layers / wymiary / grubość | 4 / 67 × 60 mm / 1,6 mm | — |
+| Kolejność warstw | F.Cu (`gtl`), In1 GND (`g1`), In2 3,15 V (`g2`), B.Cu (`gbl`) | — |
+| Outer / inner copper weight | 1 oz / **0,5 oz** (domyślne) | przez warstwy wewnętrzne płynie tylko 3,15 V i masa: `prady.py --wewn 15.2` bez przekroczeń, najgorszy odcinek 3,15 V 17 mΩ wobec granicy 200. Miedź 1 oz kosztowałaby 16,71 USD i nic nie daje. **W ECU jest odwrotnie: tam musi być 1 oz** |
+| Specify Stackup → Layer Stackup | Yes → **JLC04161H-7628**, bez kontroli impedancji | układ domyślny, bez dopłaty: F – masa In1 i B – In2 po 0,21 mm; obliczenia linii obrazu i podświetlenia przyjmują 0,2 mm |
+| Materiał | **FR4 TG155** (domyślny jest TG135 — zmienić) | decyzja Pawła 1.01.2027; 3,41 USD |
+| Surface finish | ENIG | równe pola pod U201, U301 i gniazdem taśmy (raster 0,5 mm); 17,10 USD |
+| Via covering | **Plugged** (domyślne, bez dopłaty) | otwory poza polami zatkane farbą. Wypełnienie żywicą (jak w ECU) jest na 4 warstwach chwilowo niedostępne, pasta miedziana kosztuje ok. 334 USD. 35 otworów w polach cieplnych zostaje otwartych (decyzja Pawła 2.01.2027) |
+| Min via hole size | 0,2 mm (domyślne jest 0,3 mm) | jak w ECU: otwór 0,3 mm w polu 0,5 mm daje pierścień 0,10 mm, mniej niż nasza reguła z IPC-2221. Dopłata 17,04 USD i test Kelvina 16,81 USD, który strona dolicza sama |
+| Via plating method, board outline tolerance | Not specified, ±0,2 mm (domyślne) | płytka HMI nie ma wycięć pasowanych do części |
+| Solder mask / silkscreen | zielona / biały | najmniejsze opisy 0,7 mm (16 szt.: nazwy diod i pól testowych) — mogą wyjść mniej ostre |
+| Confirm production file | tak (ok. 1 USD) | obejrzeć kolejność warstw przed produkcją |
+| Uwaga do zamówienia | `4 layers, stackup JLC04161H-7628, FR4 TG155. Vias in the exposed pads of U102, U301, U501, U702 and U901 are intentionally open.` | żeby JLCPCB nie pytał o otwarte otwory |
+
+Cena z tymi ustawieniami: ok. 63 USD za 5 płytek.
+
+**Lutowanie pól cieplnych.** Otwory wciągają cynę, więc pod te układy trzeba dać jej więcej (otwory liczone z metalizacją 0,02 mm, pasta z szablonu 0,12 mm, połowa jej objętości to metal):
+
+| Układ | Otwory | Zmieszczą cyny | Daje pasta |
+|---|---|---|---|
+| U501 (podświetlenie) | 6 × 0,3 mm | 0,49 mm³ | 0,28 mm³ |
+| U702 (diody przycisków) | 6 × 0,3 mm | 0,49 mm³ | 0,59 mm³ |
+| U102 (5 V) | 8 × 0,2 mm | 0,25 mm³ | 0,28 mm³ |
+| U901 (głośniczek) | 6 × 0,2 mm | 0,18 mm³ | 0,17 mm³ |
+| U301 (układ graficzny) | 9 × 0,2 mm | 0,28 mm³ | 1,30 mm³ |
+
+**Sprawdzenie:** `jlcpcb.py` — 0 wad: przelotka 0,5/0,2 mm, otwór przelotki – miedź 0,30 mm (granica 0,20), otwór – otwór 0,37 mm (0,20), pierścień otworów pól 0,30 mm (0,15), ścieżka i odstęp 0,15 mm (0,09). `gerber_spr.py` — 620 pól w 166 sieciach, 0 przerw, 0 zwarć, 336 otworów zgodnych, miedź czterech warstw w 100 % zgodna z płytką, obrys zamknięty; trzy celowo zepsute paczki (brak otworu, brak ścieżki, zamienione warstwy wewnętrzne) wykryte.
+
+### Narzędzia HMI
 
 **Kolejność (`narzedzia/hmi/`; F = zwykły Python, P = Python z KiCad):**
 
